@@ -110,11 +110,14 @@
   /* groups: [{ title, sub, items: [{label, sub, value, cls, key}] }] */
   function treemapSVG(groups, opts) {
     opts = opts || {};
-    var W = 1000, pad = 2, headH = 30, gap = 12;
+    // 手机竖屏用窄画布重排：200 个方块在 1000 宽的 viewBox 里缩到 375px 会看不清
+    var narrow = window.innerWidth < 620;
+    var W = narrow ? 400 : 1000;
+    var pad = 2, headH = narrow ? 26 : 30, gap = 12;
     var heights = [], totalH = 0;
     groups.forEach(function (g) {
       var n = g.items.length || 1;
-      var h = Math.max(90, Math.min(360, Math.sqrt(n) * (opts.perItem || 42)));
+      var h = Math.max(90, Math.min(narrow ? 420 : 360, Math.sqrt(n) * (opts.perItem || 42) * (narrow ? 1.5 : 1)));
       heights.push(h);
       totalH += h + headH + gap;
     });
@@ -264,6 +267,32 @@
     var src = "口径：逐块读 coinbase 的 P2PK 输出（公钥明文写在脚本里），直接查输出花费状态；"
       + "近 7 天内被花才计为触发，历史已花单独标注。数据源 mempool.space。";
     $("canary-src").textContent = src;
+
+    // 点方块看明细
+    var map = {};
+    tiers.forEach(function (t) {
+      (t.items || []).forEach(function (it) { map[it.id] = it; });
+    });
+    state.canaryMap = map;
+  }
+
+  function showCanaryPanel(id) {
+    var it = (state.canaryMap || {})[id];
+    var panel = $("dt-canary");
+    if (!it) { panel.hidden = true; return; }
+    var st = canaryStatus(it);
+    panel.innerHTML = '<div class="panel-h"><h3>区块 ' + it.height + " · " + btc(it.btc) + " BTC</h3>" +
+      '<button type="button" class="ghost" id="panel-x">关闭</button></div>' +
+      "<dl>" +
+      "<dt>造币</dt><dd>" + esc(it.mint || "–") + "</dd>" +
+      "<dt>状态</dt><dd><span class=\"st " + st.cls + "\">" + st.label + "</span></dd>" +
+      "<dt>公钥</dt><dd class=\"mono\">" + esc((it.pubkey || "").slice(0, 34)) + "…</dd>" +
+      "<dt>输出</dt><dd class=\"mono\"><a href=\"https://mempool.space/tx/" + esc(it.txid) +
+      "\" target=\"_blank\" rel=\"noopener\">" + shortTx(it.txid) + ":0</a></dd>" +
+      (it.spent_txid ? "<dt>花费交易</dt><dd class=\"mono\"><a href=\"https://mempool.space/tx/" +
+        esc(it.spent_txid) + "\" target=\"_blank\" rel=\"noopener\">" + shortTx(it.spent_txid) + "</a></dd>" : "") +
+      "</dl>";
+    panel.hidden = false;
   }
 
   /* ---------------- 论文 ---------------- */
@@ -502,7 +531,13 @@
 
   document.addEventListener("click", function (ev) {
     var btn = ev.target.closest("#reload");
-    if (btn) { ev.preventDefault(); load(); }
+    if (btn) { ev.preventDefault(); load(); return; }
+    if (ev.target.closest("#panel-x")) {
+      $("dt-canary").hidden = true;
+      return;
+    }
+    var tile = ev.target.closest("#tm-canary .tile");
+    if (tile) showCanaryPanel(tile.getAttribute("data-key"));
   });
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load);
