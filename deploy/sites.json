@@ -104,7 +104,8 @@
       "id": "qday",
       "domain": "qday.btchao.com",
       "src": "sites/qday",
-      "out": "sites/qday"
+      "out": "sites/qday",
+      "json_cache": 300
     }
   ]
 }

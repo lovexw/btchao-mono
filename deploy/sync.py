@@ -225,7 +225,14 @@ def render_nginx(cfg):
         for h in common_headers:
             b.append("        " + h)
         b.append("    }")
-        # 3) 图片/字体：一个月
+        # 3) JSON 数据：只有显式配了 json_cache（秒）的站点才加，其余站不受影响
+        if site.get("json_cache"):
+            b.append("    location ~* \\.json$ {")
+            b.append('        add_header Cache-Control "public, max-age=%d";' % int(site["json_cache"]))
+            for h in common_headers:
+                b.append("        " + h)
+            b.append("    }")
+        # 4) 图片/字体：一个月
         b.append("    location ~* \\.(?:png|jpe?g|gif|svg|webp|avif|ico|woff2?|ttf)$ {")
         b.append('        add_header Cache-Control "public, max-age=2592000";')
         for h in common_headers:
