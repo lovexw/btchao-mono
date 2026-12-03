@@ -6,3 +6,4 @@ dist/
 __pycache__/
 .dns-backup.json
 deploy/api/.env
+sites/qday/data/snapshot.json

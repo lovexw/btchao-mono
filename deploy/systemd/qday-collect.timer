@@ -1,0 +1,12 @@
+[Unit]
+Description=每 6 小时采集一次 qday 看板数据
+
+[Timer]
+OnBootSec=4min
+OnUnitActiveSec=6h
+AccuracySec=2min
+RandomizedDelaySec=90s
+Unit=qday-collect.service
+
+[Install]
+WantedBy=timers.target

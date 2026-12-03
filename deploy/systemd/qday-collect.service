@@ -1,0 +1,22 @@
+[Unit]
+Description=qday 比特币金丝雀数据采集（价格 / 链上金丝雀 / ECDLP 论文 / 公钥暴露）
+Documentation=https://github.com/lovexw/btchao-mono/blob/main/sites/qday/index.html
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=/opt/btchao-app
+# 同时写仓库内副本（随下次站点发布带上）与发布目录（立即生效）
+ExecStart=/usr/bin/python3 /opt/btchao-app/scripts/qday/collect.py \
+  --out /opt/btchao-app/sites/qday/data/snapshot.json \
+  --also /opt/1panel/apps/openresty/openresty/www/btchao/qday/data/snapshot.json
+TimeoutStartSec=900
+Nice=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=qday-collect
+
+[Install]
+WantedBy=multi-user.target

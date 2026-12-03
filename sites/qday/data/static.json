@@ -1,0 +1,79 @@
+{
+  "_comment": "人工维护的公开基线。circuit 来自论文资源估计，curves 来自各链的签名方案。改动请在 commit 里注明出处。",
+  "circuit": {
+    "qubits": 1200,
+    "toffoli": 90000000,
+    "physical": "少于 50 万物理比特",
+    "hardware": "超导 · 表面码 · 10⁻³ 物理错误率 · 分钟级运行",
+    "variants": [
+      {
+        "name": "低量子比特方案",
+        "qubits": 1200,
+        "toffoli": 90000000,
+        "note": "优先省逻辑比特，门数上限 9000 万"
+      },
+      {
+        "name": "低门数方案",
+        "qubits": 1450,
+        "toffoli": 70000000,
+        "note": "优先省 Toffoli 门，逻辑比特放宽到 1450"
+      }
+    ],
+    "note": "Google Quantum AI 等 2026-03 的白皮书给出的 secp256k1 资源估计，比此前单次求解的最优结果在时空体积上低约一个数量级。电路本身未公开，用零知识证明验证了资源上限。",
+    "sources": [
+      {
+        "label": "Securing Elliptic Curve Cryptocurrencies against Quantum Vulnerabilities（Babbush et al., 2026-03）",
+        "url": "https://quantumai.google/static/site-assets/downloads/cryptocurrency-whitepaper.pdf"
+      }
+    ]
+  },
+  "curves": {
+    "curves": [
+      {
+        "id": "secp256k1",
+        "zh": "secp256k1",
+        "chains": ["比特币", "以太坊", "多数 EVM 链"],
+        "exposure_zh": "地址即公钥 / 花费后暴露",
+        "canary": true,
+        "weight": 10,
+        "note_zh": "比特币 P2PK、P2TR 直接暴露公钥；P2PKH、P2WPKH 在首次花费时暴露。本站金丝雀盯的就是这条曲线。"
+      },
+      {
+        "id": "ed25519",
+        "zh": "Ed25519",
+        "chains": ["Solana", "Cardano", "Stellar", "TON", "Near"],
+        "exposure_zh": "地址即公钥",
+        "canary": false,
+        "weight": 7,
+        "note_zh": "Edwards 曲线，Solana 等链的账户地址直接由公钥编码，链上长期明文可见。"
+      },
+      {
+        "id": "p256",
+        "zh": "NIST P-256",
+        "chains": ["Tezos tz3", "Passkey / WebAuthn", "部分企业链"],
+        "exposure_zh": "花费后暴露",
+        "canary": false,
+        "weight": 6,
+        "note_zh": "地址多为公钥哈希，首次签名时公钥进入链上；WebAuthn 场景下公钥本身是公开凭证。"
+      },
+      {
+        "id": "bls12-381",
+        "zh": "BLS12-381",
+        "chains": ["以太坊 PoS 验证者", "Filecoin", "Danksharding"],
+        "exposure_zh": "公钥明文",
+        "canary": false,
+        "weight": 4,
+        "note_zh": "验证者公钥与签名聚合公开在共识层，暴露面比账户模型更直接。"
+      },
+      {
+        "id": "stark-curve",
+        "zh": "Stark 曲线",
+        "chains": ["StarkNet"],
+        "exposure_zh": "地址为公钥哈希",
+        "canary": false,
+        "weight": 2,
+        "note_zh": "账户地址由公钥哈希派生，签名时公钥进入链上，属于花费后暴露。"
+      }
+    ]
+  }
+}

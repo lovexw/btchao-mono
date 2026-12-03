@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>比特币金丝雀 · 量子威胁看板 · btchao.com</title>
+  <meta name="description" content="盯住比特币的量子倒计时：早期 P2PK 公钥暴露地址的链上金丝雀、ECDLP 论文预警、量子电路最优成本，以及全链公钥暴露量。数据每日自采，口径公开。">
+  <meta name="robots" content="max-snippet:-1, max-image-preview:large">
+  <link rel="canonical" href="https://qday.btchao.com/">
+  <meta property="og:title" content="比特币金丝雀 · 量子威胁看板">
+  <meta property="og:description" content="链上金丝雀、ECDLP 论文预警、量子电路成本、公钥暴露量：一页看完比特币的量子倒计时。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://qday.btchao.com/">
+  <meta property="og:site_name" content="比特囤币">
+  <meta name="theme-color" content="#FFFBF2">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="btc-shared/styles/tokens.css">
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<main class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <span class="btc-tag">btchao.com 家族</span>
+      <h1>比特币金丝雀</h1>
+      <p class="lede">公钥暴露、ECDLP 论文、量子电路成本：一页看清比特币的量子倒计时。</p>
+    </div>
+    <div class="top-r">
+      <span class="pill" id="gen-chip" role="status">数据加载中…</span>
+      <button type="button" class="ghost" id="reload" title="重新拉取快照">刷新</button>
+    </div>
+  </header>
+
+  <div class="banner bad" id="banner" role="alert" hidden></div>
+  <div class="banner warn" id="stale" role="status" hidden></div>
+  <div class="empty" id="load-err" hidden>
+    数据暂时取不到。页面会每 60 秒自动重试；也可以点右上角「刷新」。
+  </div>
+
+  <section class="kpis" aria-label="关键指标">
+    <article class="kpi" id="kpi-canary">
+      <div class="lab">金丝雀哨位</div>
+      <div class="val">–</div>
+      <div class="sub">&nbsp;</div>
+    </article>
+    <article class="kpi" id="kpi-paper">
+      <div class="lab">最近 ECDLP 预警</div>
+      <div class="val">–</div>
+      <div class="sub">&nbsp;</div>
+    </article>
+    <article class="kpi" id="kpi-circuit">
+      <div class="lab">量子电路最优成本</div>
+      <div class="val">–</div>
+      <div class="sub">&nbsp;</div>
+    </article>
+    <article class="kpi" id="kpi-exposure">
+      <div class="lab">BTC 公钥已暴露</div>
+      <div class="val">–</div>
+      <div class="sub">&nbsp;</div>
+    </article>
+  </section>
+
+  <section class="card" id="sec-canary">
+    <div class="card-h">
+      <h2>金丝雀哨位</h2>
+      <span class="stamp" id="canary-stamp"></span>
+    </div>
+    <p class="sub">
+      每个方块是一个<b>公钥已经明文写在链上</b>的早期 coinbase 输出。这些币的主人在 2009 年就把公钥交了出去，
+      从来没有隐藏过。它们动了，只有两种解释：持有人自己转了账，或者对应私钥被人算了出来。
+      后者一旦发生，secp256k1 的离散对数假设就不再成立 —— 这就是煤矿里的那只金丝雀。
+    </p>
+    <div class="legend" id="canary-legend"></div>
+    <div class="tm" id="tm-canary"></div>
+    <div class="panel" id="dt-canary" hidden></div>
+    <div id="canary-tiers"></div>
+    <p class="sub src" id="canary-src"></p>
+  </section>
+
+  <section class="card" id="sec-paper">
+    <div class="card-h">
+      <h2>ECDLP 论文预警</h2>
+      <span class="stamp" id="paper-stamp"></span>
+    </div>
+    <p class="sub">
+      每次运行会扫一遍 IACR ePrint 的最新稿件，把声称对椭圆曲线离散对数给出
+      <b>优于通用 √n 算法</b>的论文挑出来分级。RED / YELLOW 是<b>声称强度</b>的初判，不是对结论正确性的判决；
+      真正的检验永远在密码学社区手里。
+    </p>
+    <div id="paper-body"></div>
+  </section>
+
+  <section class="card" id="sec-circuit">
+    <div class="card-h">
+      <h2>量子电路最优成本</h2>
+      <span class="stamp" id="circuit-stamp"></span>
+    </div>
+    <p class="sub">
+      攻破 secp256k1 需要的量子资源，来自公开文献里的最优构造。逻辑比特和 Toffoli 门数越低，
+      离「工程可行」越近 —— 这条曲线往下走的速度，比大多数人的直觉要快。
+    </p>
+    <div class="grid2">
+      <div class="big-num">
+        <div class="bn-row"><span class="bn" id="cq-qubits">–</span><span class="bn-lab">逻辑比特</span></div>
+        <div class="bn-row"><span class="bn" id="cq-toffoli">–</span><span class="bn-lab">Toffoli 门</span></div>
+        <p class="sub" id="cq-note"></p>
+      </div>
+      <div class="chart" id="cq-chart"></div>
+    </div>
+    <div id="cq-table"></div>
+  </section>
+
+  <section class="card" id="sec-exposure">
+    <div class="card-h">
+      <h2>公钥暴露</h2>
+      <span class="stamp" id="exp-stamp"></span>
+    </div>
+    <p class="sub">
+      公钥一旦公开，足够强的量子计算机就能从它反推私钥。这里统计全链<b>已经暴露公钥</b>的 BTC 数量，
+      分两种暴露方式：公钥直接写在输出脚本里（P2PK / P2TR / 裸多签），
+      以及哈希型地址在历史上的某次花费中把公钥露了出来（P2PKH / P2WPKH / P2SH / P2WSH）。
+    </p>
+    <div class="kpis three" id="exp-kpis"></div>
+    <div class="tm" id="tm-exposure"></div>
+    <div class="legend" id="exp-legend"></div>
+    <div id="exp-types"></div>
+    <p class="sub src" id="exp-src"></p>
+  </section>
+
+  <section class="card" id="sec-curves">
+    <div class="card-h"><h2>曲线暴露</h2></div>
+    <p class="sub">
+      不同链用不同的椭圆曲线，量子计算机对它们同样有效。区别在于公钥什么时候公开，
+      以及有没有人真的在盯着。square 大小是人工设定的相对权重，只用来表达量级，不是市值。
+    </p>
+    <div class="tm small" id="tm-curves"></div>
+    <div id="curves-table"></div>
+  </section>
+
+  <section class="card" id="sec-method">
+    <div class="card-h"><h2>口径与来源</h2></div>
+    <dl class="method">
+      <dt>金丝雀</dt>
+      <dd>自采。逐块读比特币 coinbase 交易，解析 P2PK 输出，直接查每个输出的花费状态（mempool.space）。
+        每 6 小时一轮；历史已被花掉的输出单独标注，不计入告警。</dd>
+      <dt>论文</dt>
+      <dd>自采。IACR ePrint 最新稿件标题与摘要做关键词分级，只列 RED / YELLOW，GREEN 只计数。</dd>
+      <dt>电路成本</dt>
+      <dd>公开文献基线，人工维护并标注出处；不是实时数据。</dd>
+      <dt>公钥暴露</dt>
+      <dd>每周抓取 ChainQuery《Quantum Exposure》周报的公开数字，只存数值，口径以原报告为准。</dd>
+      <dt>免责</dt>
+      <dd>本站是研究型看板，不构成任何投资建议。所有分级都是启发式判断，请自行复核原始来源。</dd>
+    </dl>
+  </section>
+
+  <div id="btc-footer"></div>
+</main>
+
+<script src="btc-shared/footer.js?v=2" defer
+  data-name="比特币金丝雀"
+  data-desc="链上金丝雀、ECDLP 论文预警、量子电路成本与公钥暴露，一页看清比特币的量子倒计时"
+  data-repo="lovexw/btchao-mono"
+  data-meta="数据由本站定时任务自采；公钥暴露量引自 ChainQuery 周报，口径以原报告为准。仅供研究，不构成投资建议。"></script>
+<script src="app.js?v=1" defer></script>
+</body>
+</html>
