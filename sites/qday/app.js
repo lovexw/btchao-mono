@@ -108,6 +108,54 @@
   }
 
   /* groups: [{ title, sub, items: [{label, sub, value, cls, key}] }] */
+  /* 金丝雀哨位：一个格子就是一个哨位。
+     这些 coinbase 的金额全都一样（早期区块奖励固定 50 BTC），拿面积编码等于什么都没编码，
+     所以这里用等大方阵，格子只承载「哪一块、动没动」。 */
+  function gridSVG(groups, opts) {
+    opts = opts || {};
+    var narrow = window.innerWidth < 620;
+    var W = narrow ? 400 : 1000;
+    var cols = narrow ? 10 : 25;
+    var pad = 6, gap = 3, headH = 34;
+    var cell = (W - pad * 2) / cols;
+    var layout = [], H = 4;
+    groups.forEach(function (g) {
+      var rows = Math.max(1, Math.ceil((g.items || []).length / cols));
+      layout.push({ rows: rows, h: rows * cell, y: H });
+      H += headH + rows * cell + 16;
+    });
+    var parts = ['<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' +
+      esc(opts.aria || "哨位方阵") + '">'];
+
+    groups.forEach(function (g, gi) {
+      var L = layout[gi], top = L.y + headH;
+      parts.push('<text class="zone-title" x="' + pad + '" y="' + (L.y + 14) + '">' + esc(g.title) + "</text>");
+      if (g.sub) {
+        parts.push('<text class="zone-sub" x="' + pad + '" y="' + (L.y + 29) + '">' + esc(g.sub) + "</text>");
+      }
+      parts.push('<rect class="zone-bg" x="0" y="' + top + '" width="' + W + '" height="' + L.h +
+        '" rx="8"/>');
+
+      (g.items || []).forEach(function (it, k) {
+        var cx0 = pad + (k % cols) * cell + gap / 2;
+        var cy0 = top + Math.floor(k / cols) * cell + gap / 2;
+        var side = cell - gap;
+        parts.push('<g class="tile" data-key="' + esc(it.key) + '" data-g="' + gi + '">' +
+          '<rect x="' + cx0.toFixed(1) + '" y="' + cy0.toFixed(1) + '" width="' + side.toFixed(1) +
+          '" height="' + side.toFixed(1) + '" rx="4" fill="' + it.fill + '"/>');
+        if (side >= 26) {
+          var num = String(it.label || "").replace(/[^0-9]/g, "");
+          parts.push('<text class="t1" x="' + (cx0 + side / 2).toFixed(1) + '" y="' +
+            (cy0 + side / 2 + 4).toFixed(1) + '" text-anchor="middle">' + esc(num) + "</text>");
+        }
+        parts.push("</g>");
+      });
+    });
+    parts.push("</svg>");
+    return parts.join("");
+  }
+
+  /* groups: [{ title, sub, items: [{label, sub, value, cls, key}] }] */
   function treemapSVG(groups, opts) {
     opts = opts || {};
     // 手机竖屏用窄画布重排：200 个方块在 1000 宽的 viewBox 里缩到 375px 会看不清
@@ -222,7 +270,7 @@
       };
     });
     $("tm-canary").innerHTML = groups.length
-      ? treemapSVG(groups, { aria: "金丝雀哨位方块图" })
+      ? gridSVG(groups, { aria: "金丝雀哨位方阵（一格一个哨位）" })
       : '<div class="empty">还没有哨位数据。</div>';
 
     // 图例
