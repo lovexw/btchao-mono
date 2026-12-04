@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-03T21:43:53.135Z",
+  "generatedAt": "2026-12-04T11:11:50.962Z",
   "source": "bitbo.io/treasuries/etf-flows（每日净流入=ETF持仓逐日变化）",
-  "priceSource": "coinbase 1068 天",
+  "priceSource": "coinbase 1069 天",
   "rows": [
     {
       "date": "2024-01-12",
@@ -7256,12 +7256,12 @@
     {
       "date": "2026-12-03",
       "flowBtc": 3428,
-      "flowUsd": 184206597,
-      "price": 53735.88,
+      "flowUsd": 180836358,
+      "price": 52752.73,
       "holdingsBtc": 1186119,
-      "holdingsUsd": 63737148250,
+      "holdingsUsd": 62571015355,
       "cumFlowBtc": 519050,
-      "cumFlowUsd": 47174452066
+      "cumFlowUsd": 47171081828
     }
   ]
 }
