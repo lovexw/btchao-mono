@@ -5,8 +5,9 @@
   "use strict";
 
   var SNAP_URL = "data/snapshot.json";
+  var STATIC_URL = "data/static.json";
   var REFRESH_MS = 60000;
-  var state = { snap: null, selected: null };
+  var state = { snap: null, selected: null, static: null };
 
   /* ---------------- 工具 ---------------- */
   function $(id) { return document.getElementById(id); }
@@ -519,17 +520,9 @@
     var cv = snap.curves || {};
     var list = cv.curves || [];
     if (!list.length) {
-      $("tm-curves").innerHTML = '<div class="empty">暂无数据。</div>';
-      $("curves-table").innerHTML = "";
+      $("curves-table").innerHTML = '<div class="empty">暂无数据。</div>';
       return;
     }
-    var items = list.map(function (c) {
-      return {
-        key: c.id, label: c.zh || c.id, sub: c.note_zh || "",
-        value: Math.max(1, c.weight || 3), fill: c.canary ? "#e3f4ea" : "#efece5"
-      };
-    });
-    $("tm-curves").innerHTML = treemapSVG([{ title: "椭圆曲线", sub: "", items: items }], { perItem: 46, aria: "曲线暴露方块图" });
 
     var rows = list.map(function (c) {
       return "<tr><td data-label=\"曲线\" class=\"mono\">" + esc(c.zh || c.id) + "</td>" +
@@ -541,6 +534,84 @@
     $("curves-table").innerHTML = '<div class="twrap"><table class="stack"><thead><tr>' +
       "<th>曲线</th><th>链</th><th>暴露方式</th><th>金丝雀</th><th>说明</th>" +
       "</tr></thead><tbody>" + rows + "</tbody></table></div>";
+  }
+
+  /* ---------------- 还差多远 ---------------- */
+  function srcLine(list) {
+    if (!list || !list.length) return "";
+    return "来源：" + list.map(function (s) {
+      return s.url
+        ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.label) + "</a>"
+        : esc(s.label);
+    }).join("；");
+  }
+
+  function renderGap(hw) {
+    if (!hw || !hw.need || !hw.have) return;
+    $("gap-stamp").textContent = hw.as_of ? "基线 " + hw.as_of : "";
+    // 对数刻度：1,000,000 封顶，最小值保 2% 宽度，否则 48 这种数在条上等于看不见
+    var LOG_MAX = 6;
+    function width(v) {
+      var p = Math.log10(Math.max(1, v)) / LOG_MAX * 100;
+      return Math.max(2, Math.min(100, p)).toFixed(1);
+    }
+    function row(who, v, cls) {
+      return '<div class="row"><span class="who">' + who + "</span>" +
+        '<span class="track"><i class="fill ' + cls + '" style="width:' + width(v) + '%"></i></span>' +
+        '<span class="num">' + nf(v) + "</span></div>";
+    }
+    var need = hw.need, have = hw.have;
+    $("gap-bars").innerHTML =
+      '<div class="grp"><div class="gtitle">逻辑比特 · 真正能拿来跑算法的单位</div>' +
+      row("需要", need.logical, "need") + row("现在", have.logical, "have") +
+      '<p class="fine">相差约 ' + Math.round(need.logical / have.logical) + " 倍。" +
+      esc(have.logical_note || "") + "</p></div>" +
+      '<div class="grp"><div class="gtitle">物理比特 · 硬件上真实存在的比特</div>' +
+      row("需要", need.physical, "need") + row("现在", have.physical, "have") +
+      '<p class="fine">相差约 ' + nf(Math.round(need.physical / have.physical)) + " 倍，是数量级的差距。" +
+      esc(need.physical_note || "") + "</p></div>";
+
+    var rows = (hw.machines || []).map(function (m) {
+      return "<tr><td data-label=\"机器\"><b>" + esc(m.name) + "</b></td>" +
+        '<td data-label="路线">' + esc(m.type) + "</td>" +
+        '<td data-label="物理比特" class="num">' + nf(m.physical) + "</td>" +
+        '<td data-label="逻辑比特" class="num">' + (m.logical == null ? "–" : nf(m.logical)) + "</td>" +
+        '<td data-label="公布" class="num">' + esc(m.when || "") + "</td></tr>";
+    }).join("");
+    $("hw-table").innerHTML = rows
+      ? '<table class="stack"><thead><tr><th>机器</th><th>路线</th>' +
+        '<th class="num">物理比特</th><th class="num">逻辑比特</th><th class="num">公布</th>' +
+        "</tr></thead><tbody>" + rows + "</tbody></table>"
+      : "";
+    $("gap-src").innerHTML = srcLine(hw.sources) + (hw.note ? "　" + esc(hw.note) : "");
+  }
+
+  /* ---------------- 时间表 ---------------- */
+  var KIND_ZH = { event: "已发生", estimate: "估计", deadline: "期限" };
+
+  function renderTimeline(tl) {
+    if (!tl || !tl.items) return;
+    $("tl-list").innerHTML = tl.items.map(function (it) {
+      var kind = it.kind === "event" || it.kind === "deadline" ? it.kind : "estimate";
+      return '<li class="' + kind + '">' +
+        '<div class="when">' + esc(it.date) +
+        '<span class="kind ' + kind + '">' + KIND_ZH[kind] + "</span></div>" +
+        "<h4>" + esc(it.title) + "</h4>" +
+        "<p>" + esc(it.desc || "") + "</p></li>";
+    }).join("");
+    $("tl-src").innerHTML = srcLine(tl.sources) + (tl.note ? "　" + esc(tl.note) : "");
+  }
+
+  /* ---------------- 地址分层：把已暴露量填进表 ---------------- */
+  function fillTiers(snap) {
+    var types = (snap && snap.exposure && snap.exposure.types) || [];
+    var map = {};
+    types.forEach(function (t) { map[t.key] = t; });
+    var cells = document.querySelectorAll("[data-exp]");
+    for (var i = 0; i < cells.length; i++) {
+      var t = map[cells[i].getAttribute("data-exp")];
+      cells[i].textContent = t ? btc(t.btc) + " BTC" : "–";
+    }
   }
 
   /* ---------------- 主流程 ---------------- */
@@ -562,19 +633,29 @@
     try { renderCircuit(snap); } catch (e) { console.error("circuit", e); }
     try { renderExposure(snap); } catch (e) { console.error("exposure", e); }
     try { renderCurves(snap); } catch (e) { console.error("curves", e); }
+    try { fillTiers(snap); } catch (e) { console.error("tiers", e); }
   }
 
   function load() {
-    fetch(SNAP_URL + "?t=" + Math.floor(Date.now() / 900000), { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (snap) {
-        $("load-err").hidden = true;
-        render(snap);
-      })
-      .catch(function (err) {
-        console.error("load snapshot failed", err);
-        $("load-err").hidden = false;
-      });
+    var snapReq = fetch(SNAP_URL + "?t=" + Math.floor(Date.now() / 900000), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+    // 科普用的基线数据（硬件现状 / 时间表）跟快照分开取：改文案不必等采集器跑一轮
+    var staticReq = state.static
+      ? Promise.resolve(state.static)
+      : fetch(STATIC_URL, { cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : {}; })
+          .catch(function (err) { console.warn("static.json 读取失败", err); return {}; });
+
+    Promise.all([snapReq, staticReq]).then(function (res) {
+      state.static = res[1] || {};
+      try { renderGap(state.static.hardware); } catch (e) { console.error("gap", e); }
+      try { renderTimeline(state.static.timeline); } catch (e) { console.error("timeline", e); }
+      $("load-err").hidden = true;
+      render(res[0]);
+    }).catch(function (err) {
+      console.error("load snapshot failed", err);
+      $("load-err").hidden = false;
+    });
   }
 
   document.addEventListener("click", function (ev) {

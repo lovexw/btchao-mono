@@ -32,7 +32,11 @@
       {
         "id": "secp256k1",
         "zh": "secp256k1",
-        "chains": ["比特币", "以太坊", "多数 EVM 链"],
+        "chains": [
+          "比特币",
+          "以太坊",
+          "多数 EVM 链"
+        ],
         "exposure_zh": "地址即公钥 / 花费后暴露",
         "canary": true,
         "weight": 10,
@@ -41,7 +45,13 @@
       {
         "id": "ed25519",
         "zh": "Ed25519",
-        "chains": ["Solana", "Cardano", "Stellar", "TON", "Near"],
+        "chains": [
+          "Solana",
+          "Cardano",
+          "Stellar",
+          "TON",
+          "Near"
+        ],
         "exposure_zh": "地址即公钥",
         "canary": false,
         "weight": 7,
@@ -50,7 +60,11 @@
       {
         "id": "p256",
         "zh": "NIST P-256",
-        "chains": ["Tezos tz3", "Passkey / WebAuthn", "部分企业链"],
+        "chains": [
+          "Tezos tz3",
+          "Passkey / WebAuthn",
+          "部分企业链"
+        ],
         "exposure_zh": "花费后暴露",
         "canary": false,
         "weight": 6,
@@ -59,7 +73,11 @@
       {
         "id": "bls12-381",
         "zh": "BLS12-381",
-        "chains": ["以太坊 PoS 验证者", "Filecoin", "Danksharding"],
+        "chains": [
+          "以太坊 PoS 验证者",
+          "Filecoin",
+          "Danksharding"
+        ],
         "exposure_zh": "公钥明文",
         "canary": false,
         "weight": 4,
@@ -68,11 +86,128 @@
       {
         "id": "stark-curve",
         "zh": "Stark 曲线",
-        "chains": ["StarkNet"],
+        "chains": [
+          "StarkNet"
+        ],
         "exposure_zh": "地址为公钥哈希",
         "canary": false,
         "weight": 2,
         "note_zh": "账户地址由公钥哈希派生，签名时公钥进入链上，属于花费后暴露。"
+      }
+    ]
+  },
+  "hardware": {
+    "as_of": "2026-10",
+    "note": "需求来自量子电路成本那一节的白皮书估计；现状取自各家公开机器与已发表的纠错演示。两边都不是同一个任务，只用来比量级。",
+    "need": {
+      "logical": 1200,
+      "physical": 500000,
+      "physical_note": "白皮书给的上限：少于 50 万物理比特"
+    },
+    "have": {
+      "logical": 48,
+      "physical": 1180,
+      "logical_note": "公开演示里最多的纠错逻辑比特（48 个纠错 / 94 个检错，跑在约 100 比特的机器上）"
+    },
+    "machines": [
+      {
+        "name": "Atom Computing",
+        "type": "中性原子",
+        "physical": 1180,
+        "logical": null,
+        "when": "2023-10"
+      },
+      {
+        "name": "IBM Condor",
+        "type": "超导",
+        "physical": 1121,
+        "logical": null,
+        "when": "2023-12"
+      },
+      {
+        "name": "IBM Nighthawk",
+        "type": "超导",
+        "physical": 120,
+        "logical": null,
+        "when": "2025-11"
+      },
+      {
+        "name": "Google Willow",
+        "type": "超导",
+        "physical": 105,
+        "logical": 1,
+        "when": "2024-12"
+      }
+    ],
+    "sources": [
+      {
+        "label": "Q-Day Countdown · 量子硬件追踪（2026-10 读数）",
+        "url": "https://qdaycountdown.com/trackers/quantum-hardware"
+      },
+      {
+        "label": "Securing Elliptic Curve Cryptocurrencies against Quantum Vulnerabilities（Babbush et al., 2026-03）",
+        "url": "https://quantumai.google/static/site-assets/downloads/cryptocurrency-whitepaper.pdf"
+      }
+    ]
+  },
+  "timeline": {
+    "note": "下面的日期来自不同机构，口径不一样：有的是技术估计，有的是监管或机构的准备期限，不能混为一谈。本站不做预测。",
+    "items": [
+      {
+        "date": "2026-03",
+        "kind": "event",
+        "title": "Google 把资源估计压到约 1/20",
+        "desc": "同一篇白皮书把「破解所需机器」的门槛大幅下调，并把内部应急准备的期限提前到 2029 年。"
+      },
+      {
+        "date": "2026-05",
+        "kind": "estimate",
+        "title": "Project Eleven：基准情形 2033 年",
+        "desc": "最早情形 2030，乐观情形 2042；该机构给出的判断是 2033 年之前发生概率超过 50%。"
+      },
+      {
+        "date": "2026-07",
+        "kind": "estimate",
+        "title": "Allianz Research：十年内 28–49%",
+        "desc": "同时提示「现在收集、以后解密」已经在发生，隐私类数据的风险早于资产类。"
+      },
+      {
+        "date": "2029",
+        "kind": "deadline",
+        "title": "Google 的内部准备期限",
+        "desc": "不是 Q-Day，是这家公司要求自己完成抗量子迁移的时点。"
+      },
+      {
+        "date": "2030",
+        "kind": "deadline",
+        "title": "NIST 停用旧算法 / 欧盟关键金融基础设施迁移截止",
+        "desc": "监管层面给出的迁移窗口，比多数技术估计更早。"
+      },
+      {
+        "date": "2033",
+        "kind": "estimate",
+        "title": "基线：Q-Day 中位判断",
+        "desc": "Project Eleven 的基准情形，也是目前被引用最多的一个年份。"
+      },
+      {
+        "date": "2034",
+        "kind": "estimate",
+        "title": "Citi：累计概率 34%",
+        "desc": "花旗研究院 2026 年报告的量化判断，2044 年升到 82%。"
+      }
+    ],
+    "sources": [
+      {
+        "label": "Project Eleven 威胁报告（2026-05，转引）",
+        "url": "https://dex.gate.com/zh-tw/blog/110217/q-day-when-will-it-arrive-a-full-breakdown-of-bitcoin-s-quantum-computing-threat-institutional-defense-and-protocol-upgrades"
+      },
+      {
+        "label": "Allianz Research《Cracking finance》（2026-07-29）",
+        "url": "https://www.allianz.com/content/dam/onemarketing/azcom/Allianz_com/economic-research/publications/specials/en/2026/july/2026_07_29_Quantum.pdf"
+      },
+      {
+        "label": "Citi Institute《2026 量子威胁报告》（转引）",
+        "url": "https://www.sgpjbg.com/labelsyh/2026liangziweixiebaogao/1/6993643.html"
       }
     ]
   }

@@ -4,18 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>比特币金丝雀 · 量子威胁看板 · btchao.com</title>
-  <meta name="description" content="盯住比特币的量子倒计时：早期 P2PK 公钥暴露地址的链上金丝雀、ECDLP 论文预警、量子电路最优成本，以及全链公钥暴露量。数据每日自采，口径公开。">
+  <meta name="description" content="盯住比特币的量子倒计时。先用三分钟讲清公钥、Shor 算法与金丝雀的原理，再给数据：早期 P2PK 哨位的链上花费状态、ECDLP 论文预警、量子电路成本、硬件差距、Q-Day 时间表，以及全链公钥暴露量。数据定时自采，口径公开。">
   <meta name="robots" content="max-snippet:-1, max-image-preview:large">
   <link rel="canonical" href="https://qday.btchao.com/">
   <meta property="og:title" content="比特币金丝雀 · 量子威胁看板">
-  <meta property="og:description" content="链上金丝雀、ECDLP 论文预警、量子电路成本、公钥暴露量：一页看完比特币的量子倒计时。">
+  <meta property="og:description" content="三分钟看懂量子威胁，再看链上金丝雀、硬件差距、时间表与公钥暴露量。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://qday.btchao.com/">
   <meta property="og:site_name" content="比特囤币">
   <meta name="theme-color" content="#FFFBF2">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="btc-shared/styles/tokens.css">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <main class="wrap">
@@ -24,7 +24,7 @@
     <div class="brand">
       <span class="btc-tag">btchao.com 家族</span>
       <h1>比特币金丝雀</h1>
-      <p class="lede">公钥暴露、ECDLP 论文、量子电路成本：一页看清比特币的量子倒计时。</p>
+      <p class="lede">公钥暴露、ECDLP 论文、量子电路成本：一页看清比特币的量子倒计时。<a class="jump" href="#sec-intro">第一次来？先看三分钟科普</a></p>
     </div>
     <div class="top-r">
       <span class="pill" id="gen-chip" role="status">数据加载中…</span>
@@ -59,6 +59,50 @@
       <div class="val">–</div>
       <div class="sub">&nbsp;</div>
     </article>
+  </section>
+
+  <section class="card" id="sec-intro">
+    <div class="card-h"><h2>三分钟看懂：这一页在盯什么</h2></div>
+    <p class="sub">
+      一句话：比特币的安全性押在「从公钥倒推私钥几乎不可能」上，量子计算机是第一个可能让这件事变简单的东西。
+      下面四步说清它为什么可能、今天到哪一步了；再往下才是数据。
+    </p>
+
+    <div class="flow">
+      <div class="node"><b>私钥</b><span>256 位随机数，只有你知道</span></div>
+      <div class="arrow"><span>乘一个固定点</span><b>一瞬间</b></div>
+      <div class="node"><b>公钥</b><span>写在链上，全世界可见</span></div>
+      <div class="back">反方向：平均要试 2<sup>128</sup> 次才能倒推 —— Shor 算法在这条路上开了条捷径</div>
+    </div>
+
+    <div class="steps">
+      <article class="step">
+        <div class="n">1</div>
+        <h3>单向门</h3>
+        <p>从私钥算公钥是一瞬间的事，反过来要试 2<sup>128</sup> 次。今天全世界的算力加起来，算到太阳熄灭也算不完。</p>
+        <p class="fine">所以公钥本来就可以公开。地址只是把公钥做了哈希，等于把图纸收进抽屉。</p>
+      </article>
+      <article class="step">
+        <div class="n">2</div>
+        <h3>量子计算机换了条路</h3>
+        <p>1994 年 Shor 给出一个量子算法，把「倒推」从指数级压到多项式级。它不是把算盘换成计算器，是绕开了原来的地形。</p>
+        <p class="fine">代价是要机器：上千个逻辑比特、上亿个门，还要能纠错。难的是这一步。</p>
+      </article>
+      <article class="step">
+        <div class="n">3</div>
+        <h3>算出来就等于拿到钱</h3>
+        <p>谁有私钥，谁就能签一笔合法交易把币转走，没有客服、没有找回。而「先收集、后解密」已经在发生：今天链上的公钥可以被存档，等机器到位再算。</p>
+        <p class="fine">所以暴露不是未来的假设，是已经写进区块链的事实。</p>
+      </article>
+      <article class="step">
+        <div class="n">4</div>
+        <h3>为什么盯这 200 个地址</h3>
+        <p>2009 年的早期 coinbase 把公钥直接写进输出脚本，十几年没动过。它们的私钥一旦被算出来，第一个动作一定是把币转走 —— 这是全网最早、最干净、最难伪造的信号。</p>
+        <p class="fine">矿工带金丝雀下井，鸟死了说明毒气来了。鸟不预测毒气什么时候来，只负责叫。</p>
+      </article>
+    </div>
+
+    <p class="sub src">这一节是背景知识，不随数据更新；下面几块才是实时看板。</p>
   </section>
 
   <section class="card" id="sec-canary">
@@ -111,6 +155,40 @@
     <div id="cq-table"></div>
   </section>
 
+  <section class="card" id="sec-gap">
+    <div class="card-h">
+      <h2>还差多远：需要多少机器，现在有多少</h2>
+      <span class="stamp" id="gap-stamp"></span>
+    </div>
+    <p class="sub">
+      破解 secp256k1 大约需要 <b>1,200 个逻辑比特</b>跑完 <b>9,000 万个 Toffoli 门</b>。
+      麻烦在于逻辑比特得靠物理比特纠错堆出来：目前最好的公开演示是 <b>101 个物理比特编出 1 个逻辑比特</b>（Google Willow）。
+      按这个效率倒推，1,200 个逻辑比特要十几万个物理比特 —— 和白皮书给的「少于 50 万」是同一个量级。
+    </p>
+    <div class="gap" id="gap-bars"></div>
+    <p class="fine">条形用对数刻度，每一格是 10 倍。它只用来看量级，别读成「完成度」。</p>
+    <div class="twrap" id="hw-table"></div>
+    <p class="sub src" id="gap-src"></p>
+  </section>
+
+  <section class="card" id="sec-when">
+    <div class="card-h"><h2>时间表：谁在给日期</h2></div>
+    <p class="sub">
+      这一节全是别人的判断，不是本站的预测。三者的口径不一样：<b>技术估计</b>是「机器大概什么时候够用」，
+      <b>监管期限</b>是「要求你什么时候迁完」，<b>已发生</b>是既成事实。排在一起是为了看清窗口有多窄。
+    </p>
+    <ol class="tl" id="tl-list"></ol>
+    <div class="fix">
+      <h3>已经在修的部分</h3>
+      <ul>
+        <li><b>BIP-360（P2MR）</b>：把 Taproot 输出里的公钥拿掉，只提交脚本树的默克尔根。已有团队在量子测试网上跑通实现。</li>
+        <li><b>后量子签名标准</b>：NIST 的首批 PQC 标准 2025 年已发布，问题从「有没有替代方案」变成「什么时候迁完」。</li>
+        <li><b>难点在存量</b>：新地址可以换格式，但早期 P2PK 输出在链上改不了，只能等协议层的讨论结果 —— 目前还没有干净的迁移路径。</li>
+      </ul>
+    </div>
+    <p class="sub src" id="tl-src"></p>
+  </section>
+
   <section class="card" id="sec-exposure">
     <div class="card-h">
       <h2>公钥暴露</h2>
@@ -128,14 +206,106 @@
     <p class="sub src" id="exp-src"></p>
   </section>
 
+  <section class="card" id="sec-you">
+    <div class="card-h"><h2>你的币在哪一层</h2></div>
+    <p class="sub">
+      同样一枚比特币，「公钥什么时候上链」决定了它在量子面前有多脆弱。最后一列是链上已经暴露的量。
+      注意 P2PKH 那一行：它平时只有哈希保护，但<b>你花过一次之后</b>，公钥就永久留在链上了。
+    </p>
+    <div class="twrap">
+      <table class="stack tiers">
+        <thead>
+          <tr><th>输出类型</th><th>公钥何时可见</th><th>量子面前</th><th class="num">已暴露</th><th>能不能迁</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="类型"><b>P2PK</b><span class="fine">早期 coinbase</span></td>
+            <td data-label="公钥">一开始就写在脚本里</td>
+            <td data-label="风险"><span class="tag bad">最危险</span></td>
+            <td class="num" data-exp="P2PK">–</td>
+            <td data-label="迁移">改不了，历史输出只能等协议方案</td>
+          </tr>
+          <tr>
+            <td data-label="类型"><b>P2TR</b><span class="fine">Taproot 密钥路径</span></td>
+            <td data-label="公钥">建立地址时就提交到输出</td>
+            <td data-label="风险"><span class="tag bad">高</span></td>
+            <td class="num" data-exp="P2TR">–</td>
+            <td data-label="迁移">可以，换新格式地址</td>
+          </tr>
+          <tr>
+            <td data-label="类型"><b>P2PKH</b><span class="fine">最常见的 1 开头地址</span></td>
+            <td data-label="公钥">首次花费时</td>
+            <td data-label="风险"><span class="tag mid">中</span></td>
+            <td class="num" data-exp="P2PKH">–</td>
+            <td data-label="迁移">可以，但别拿老地址做小额试转</td>
+          </tr>
+          <tr>
+            <td data-label="类型"><b>P2WPKH</b><span class="fine">bc1q 地址</span></td>
+            <td data-label="公钥">首次花费时</td>
+            <td data-label="风险"><span class="tag mid">中</span></td>
+            <td class="num" data-exp="P2WPKH">–</td>
+            <td data-label="迁移">可以</td>
+          </tr>
+          <tr>
+            <td data-label="类型"><b>P2SH</b><span class="fine">3 开头 / 多签</span></td>
+            <td data-label="公钥">花费时暴露脚本</td>
+            <td data-label="风险"><span class="tag mid">中</span></td>
+            <td class="num" data-exp="P2SH">–</td>
+            <td data-label="迁移">可以</td>
+          </tr>
+          <tr>
+            <td data-label="类型"><b>P2WSH</b><span class="fine">bc1q 多签</span></td>
+            <td data-label="公钥">花费时暴露脚本</td>
+            <td data-label="风险"><span class="tag mid">中</span></td>
+            <td class="num" data-exp="P2WSH">–</td>
+            <td data-label="迁移">可以</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="advice">
+      <h3>如果你今天只做一件事</h3>
+      <ol>
+        <li><b>别复用地址。</b>同一个地址花第二次，等于把公钥再摆出来一次，而且这次是永久的。</li>
+        <li><b>老地址别做小额试转。</b>每一笔花费都会把公钥写进链上、不可撤销。真要迁移就一次做完，别在威胁迫近时还分批试探。</li>
+        <li><b>盯住 BIP-360 之类的新输出格式。</b>等钱包支持后，把长期不动的币迁到不含公钥的格式上，是目前唯一能自己做的准备。</li>
+      </ol>
+    </div>
+  </section>
+
   <section class="card" id="sec-curves">
     <div class="card-h"><h2>曲线暴露</h2></div>
     <p class="sub">
       不同链用不同的椭圆曲线，量子计算机对它们同样有效。区别在于公钥什么时候公开，
-      以及有没有人真的在盯着。square 大小是人工设定的相对权重，只用来表达量级，不是市值。
+      以及有没有人真的在盯着。这张表按「公钥暴露的时机」排，越靠前越难救。
     </p>
-    <div class="tm small" id="tm-curves"></div>
     <div id="curves-table"></div>
+  </section>
+
+  <section class="card" id="sec-gloss">
+    <details>
+      <summary><span class="smt">术语表：看不懂的词都在这</span></summary>
+      <dl class="gloss">
+        <dt>私钥 / 公钥</dt>
+        <dd>私钥是一个 256 位随机数，公钥是它乘上椭圆曲线上的一个固定点得到的结果。正着算一瞬间，倒着算几乎不可能。</dd>
+        <dt>ECDSA / secp256k1</dt>
+        <dd>比特币用的签名算法，以及它依赖的那条椭圆曲线。签名能证明「我有私钥」，但不会泄露私钥。</dd>
+        <dt>ECDLP</dt>
+        <dd>椭圆曲线离散对数问题：已知公钥求私钥。整个比特币的签名安全都押在它够难上。</dd>
+        <dt>Shor 算法</dt>
+        <dd>1994 年的量子算法，能在多项式时间内解 ECDLP。它需要一台足够大、能纠错的量子计算机 —— 这正是现在缺的东西。</dd>
+        <dt>逻辑比特 / 物理比特</dt>
+        <dd>物理比特是硬件上真实存在的量子比特，容易出错；逻辑比特是几十到几千个物理比特纠错打包后的「干净」比特。造一个逻辑比特的代价，就是这两者的差距。</dd>
+        <dt>Toffoli 门</dt>
+        <dd>量子电路里的一种基本操作，用来衡量「要跑多少步」，类似经典计算里的指令数。</dd>
+        <dt>P2PK / P2PKH / P2TR</dt>
+        <dd>比特币的几种输出格式。P2PK 直接把公钥写在链上；P2PKH 只写公钥的哈希；P2TR 在密钥路径花费时把公钥写进输出。</dd>
+        <dt>Q-Day</dt>
+        <dd>量子计算机真正能破解现行公钥密码的那一天。目前只有估计，没有日期。</dd>
+        <dt>HNDL</dt>
+        <dd>Harvest Now, Decrypt Later：今天把加密数据存下来，等机器到位再解密。对需要长期保密的数据，威胁是现在时，不是未来时。</dd>
+      </dl>
+    </details>
   </section>
 
   <section class="card" id="sec-method">
@@ -148,6 +318,14 @@
       <dd>自采。IACR ePrint 最新稿件标题与摘要做关键词分级，只列 RED / YELLOW，GREEN 只计数。</dd>
       <dt>电路成本</dt>
       <dd>公开文献基线，人工维护并标注出处；不是实时数据。</dd>
+      <dt>硬件差距</dt>
+      <dd>需求取自上面那篇白皮书；现状取自各家公开机器与已发表的纠错演示（2026-10 读数）。
+        两边不是同一个任务，只用来比量级，不能当成「完成了百分之多少」。</dd>
+      <dt>时间表</dt>
+      <dd>Project Eleven、Allianz Research、Citi 等机构的公开判断，人工摘录并标注口径。
+        <b>本站不做预测</b>，这些日期随时可能被新的论文或硬件进展推翻。</dd>
+      <dt>科普与术语</dt>
+      <dd>人工撰写的背景说明，不随数据更新。目的是让第一次接触的人能读懂上面的数字，不构成技术建议。</dd>
       <dt>公钥暴露</dt>
       <dd>每周抓取 ChainQuery《Quantum Exposure》周报的公开数字，只存数值，口径以原报告为准。</dd>
       <dt>免责</dt>
@@ -163,6 +341,6 @@
   data-desc="链上金丝雀、ECDLP 论文预警、量子电路成本与公钥暴露，一页看清比特币的量子倒计时"
   data-repo="lovexw/btchao-mono"
   data-meta="数据由本站定时任务自采；公钥暴露量引自 ChainQuery 周报，口径以原报告为准。仅供研究，不构成投资建议。"></script>
-<script src="app.js?v=3" defer></script>
+<script src="app.js?v=5" defer></script>
 </body>
 </html>
