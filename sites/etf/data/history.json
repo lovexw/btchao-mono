@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-11T11:43:40.490Z",
+  "generatedAt": "2026-12-12T05:59:54.412Z",
   "source": "bitbo.io/treasuries/etf-flows（每日净流入=ETF持仓逐日变化）",
-  "priceSource": "coinbase 1076 天",
+  "priceSource": "coinbase 1077 天",
   "rows": [
     {
       "date": "2024-01-12",
@@ -7266,12 +7266,12 @@
     {
       "date": "2026-12-04",
       "flowBtc": -4508,
-      "flowUsd": -204855376,
-      "price": 45442.63,
+      "flowUsd": -204794473,
+      "price": 45429.12,
       "holdingsBtc": 1181614,
-      "holdingsUsd": 53695647805,
+      "holdingsUsd": 53679684200,
       "cumFlowBtc": 514542,
-      "cumFlowUsd": 46960347398
+      "cumFlowUsd": 46960408302
     },
     {
       "date": "2026-12-07",
@@ -7281,7 +7281,7 @@
       "holdingsBtc": 1158265,
       "holdingsUsd": 54900683814,
       "cumFlowBtc": 491193,
-      "cumFlowUsd": 45853626513
+      "cumFlowUsd": 45853687416
     },
     {
       "date": "2026-12-08",
@@ -7291,7 +7291,7 @@
       "holdingsBtc": 1171637,
       "holdingsUsd": 55399238686,
       "cumFlowBtc": 504565,
-      "cumFlowUsd": 46485903080
+      "cumFlowUsd": 46485963983
     },
     {
       "date": "2026-12-09",
@@ -7301,7 +7301,7 @@
       "holdingsBtc": 1174554,
       "holdingsUsd": 59243317460,
       "cumFlowBtc": 507482,
-      "cumFlowUsd": 46633033613
+      "cumFlowUsd": 46633094517
     }
   ]
 }
