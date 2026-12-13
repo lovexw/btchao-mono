@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T11:56:36.195Z",
+  "generatedAt": "2026-12-13T04:46:35.226Z",
   "sources": {
     "bitboFlows": {
       "ok": true,
@@ -11,7 +11,7 @@
     },
     "priceHistory": {
       "ok": true,
-      "detail": "coinbase 1077 天"
+      "detail": "coinbase 1078 天"
     },
     "priceSpot": {
       "ok": true,
