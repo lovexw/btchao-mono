@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-17T02:42:57.027Z",
+  "generatedAt": "2026-12-17T17:59:25.212Z",
   "sources": {
     "bitboFlows": {
       "ok": true,
-      "detail": "735 个交易日, 至 2026-12-16"
+      "detail": "736 个交易日, 至 2026-12-17"
     },
     "bitboHoldings": {
       "ok": true,
-      "detail": "13 只基金, asOf 2026-12-16"
+      "detail": "13 只基金, asOf 2026-12-17"
     },
     "priceHistory": {
       "ok": true,
