@@ -106,6 +106,12 @@
       "src": "sites/qday",
       "out": "sites/qday",
       "json_cache": 300
+    },
+    {
+      "id": "depth",
+      "domain": "depth.btchao.com",
+      "src": "sites/depth",
+      "out": "sites/depth"
     }
   ]
 }

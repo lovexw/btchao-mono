@@ -1,0 +1,70 @@
+#obJump,#obLogJump{font-weight:650;color:#214f99;text-decoration:none;padding:5px 9px;background:#edf4ff;border-radius:6px}
+#obLens{font-size:15px;color:#122439;border-top:1px solid #dde6ef;padding:16px 0;margin:12px 0 22px;scroll-margin-top:10px;min-width:0;line-height:1.5;container-type:inline-size;--positive:#007b65;--negative:#b41b47}
+#obLens .ob-title,#obLens .ob-sub,#obLens .ob-tail,#obLens .ob-key,#obKey,#obScoreline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#obLens .ob-title h3{font-size:22px;line-height:1.2;margin:0}
+#obLens .ob-sub{justify-content:space-between;color:#526880;font-size:14px}
+#obLens .ob-sub b{font-size:17px;color:#152d45}
+#obLens small,#obLens details,#obAsOf,#obLens output,#obLocation{font-size:13px;color:#53687e;line-height:1.65}
+#obLens small{display:block}
+#obLens details{padding:8px 0 0}
+#obLens details>summary{color:#31577f;font-weight:600;cursor:pointer}
+#obLens .ob-pos{color:var(--positive)}
+#obLens .ob-neg{color:var(--negative)}
+#obLens .ob-switch{display:flex;background:#f0f4f8;border-radius:8px;padding:3px;margin-left:auto}
+#obLens button{font-size:14px;font-weight:600;color:#24496d;min-height:34px;padding:5px 12px}
+#obLens [data-hours]{border:0;background:none;color:#526880}
+#obLens [aria-pressed=true]{background:white;box-shadow:0 1px 4px #10253f26;color:#1b54af}
+#obInsight{background:#f0f6ff;border-left:3px solid #2867db;padding:12px 16px;margin:14px 0 16px;font-size:16px;line-height:1.75;font-weight:600}
+#obLens .ob-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,3vw,50px)}
+#obLens .ob-grid section{min-width:0}
+#obScoreline{font-size:14px;color:#53687e}
+#obScoreline strong{font-size:32px}
+#obLens .ob-step,#obLens .ob-tr{display:grid;gap:4px;align-items:center;text-align:right;border-bottom:1px solid #e9eef3;padding:6px 2px;font-size:15px;font-variant-numeric:tabular-nums;grid-template-columns:1.2fr 1fr 1fr}
+#obLens .ob-step{grid-template-columns:0.59fr 1fr 1.15fr 1fr;font-weight:600;padding:13px 2px}
+#obLens .ob-step>div{text-align:center;padding:0 7%}
+#obLens .ob-step svg{height:6px;margin:3px 0;border-radius:2px}
+#obLens .ob-step>:first-child,#obLens .ob-tr>:first-child{text-align:left}
+#obLens .ob-thin{grid-column:2/-1;text-align:center;color:#667487;font-weight:400}
+#obLens .ob-thead{font-weight:500;color:#5b7086;font-size:13px;background:#f6f8fb}
+#obLens .ob-em{font-weight:700}
+#obLens .ob-section{border-top:1px solid #dbe4ee;margin-top:18px;padding-top:16px;min-width:0}
+#obLens svg{width:100%;display:block;overflow:hidden}
+#obLens svg[tabindex]{cursor:crosshair;margin:10px 0 4px;touch-action:pan-y}
+#obLens svg:focus-visible{outline:2px solid #4473b9}
+#obKey,#obLens .ob-key{margin:6px 0;font-size:14px;font-weight:600;gap:5px 10px}
+#obLens .ob-bin{color:#2258c7}
+#obLens .ob-cb{color:#975701}
+#obLens .ob-key i,#obKey span:before{content:"";display:inline-block;vertical-align:middle;width:12px;height:12px;border-radius:50%;background:#2867db}
+#obKey span:before{width:20px;height:0;border-radius:0;border-top:3px solid currentColor;background:none;margin-right:6px}
+#obKey .ob-cb:before{border-top-style:dashed}
+#obLens .ob-key i:nth-of-type(2),#obLens .ob-heat-key i:first-child{background:var(--positive)}
+#obLens .ob-key i:nth-of-type(3),#obLens .ob-heat-key i:nth-child(2){background:var(--negative)}
+#obLens .ob-heat-key i{border-radius:2px}
+#obLens .ob-heat-key i:nth-child(3){background:white;border:1px solid #c2cddd}
+#obLens .ob-heat-key i:nth-child(4){background:#e6ecf2}
+#obLens .ob-walls{display:grid;grid-template-columns:1fr 1fr;gap:8px;color:#20384b;margin-top:10px}
+#obLens .ob-walls>div{padding:9px 12px;background:#f2faf7}
+#obLens .ob-walls>div+div{background:#fff5f7}
+#obLens output{display:block;background:#f5f8fb;color:#1b3854;font-size:14px;font-weight:600;padding:6px 10px;min-height:34px}
+#obPolicy{font-size:13px;font-weight:400;color:#5b7086}
+#obLens .ob-tail{margin-top:9px}
+#obLens .ob-tail a{color:#2258a5;margin-left:auto}
+#obRecords{scroll-margin-top:10px}
+@container (max-width:840px){
+ #obLens .ob-grid{grid-template-columns:1fr}
+ #obLens .ob-walls{grid-template-columns:1fr}
+ #obLens .ob-switch{margin-left:0}
+}
+@container (max-width:520px){
+ #obLens .ob-sub b{font-size:16px}
+ #obLens .ob-step,#obLens .ob-tr{font-size:13px}
+ #obLens .ob-thead,#obLens small,#obLens .ob-key,#obKey{font-size:12px}
+ #obLens output{font-size:13px}
+ #obLens .ob-walls{font-size:13px}
+ #obInsight{font-size:14px;padding:9px 11px}
+ #obScoreline{gap:6px;font-size:13px}
+ #obScoreline strong{font-size:26px}
+ #obLens .ob-title h3{width:100%;font-size:19px}
+ #obLens .ob-switch{width:100%}
+ #obLens .ob-switch button{flex:1}
+}

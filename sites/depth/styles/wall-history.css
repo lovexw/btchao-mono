@@ -1,0 +1,72 @@
+.wh-history,.wh-ledger{
+  --wh-line:#e2e8ef;--wh-mute:#53697e;--wh-ink:#122439;
+  color:var(--wh-ink);background:#fff;padding:20px 0 4px;
+  font-size:15px;font-variant-numeric:tabular-nums;text-align:left;
+  min-width:0;container-type:inline-size
+}
+.wh-title,.wh-filters,.wh-foot{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.wh-title{justify-content:space-between}
+.wh-title h3{font-size:clamp(18px,1.45vw,22px);line-height:1.4;margin:0;font-weight:700;color:inherit}
+.wh-secondary,.wh-meta,.wh-counter{color:var(--wh-mute);font-size:14px}
+.wh-meta{margin:6px 0 13px}
+.wh-grid{border:1px solid var(--wh-line);border-radius:12px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));overflow:hidden}
+.wh-cell{display:grid;gap:6px;padding:16px clamp(11px,1.4vw,22px);box-shadow:-1px -1px var(--wh-line)}
+.wh-label,.wh-cell b{color:var(--wh-ink)}
+.wh-label{font-weight:500;line-height:1.45}
+.wh-cell b{font-size:clamp(24px,2.1vw,34px);letter-spacing:-.04em;line-height:1.25}
+.wh-bar{width:100%;height:4px;border-radius:4px;overflow:hidden;background:#edf1f5}
+.wh-bar span{display:block;background:currentColor;height:100%;border-radius:4px}
+.wh-bid{color:#007964}.wh-ask{color:#bc2651}.wh-neutral{color:#2867db}
+.wh-filters select{color:var(--wh-ink);border-color:#d6dfe9;border-radius:9px;min-height:38px;font-size:14px}
+.wh-line{display:grid;grid-template-columns:1.25fr .85fr 1.65fr .8fr 1.05fr 16px;align-items:center;gap:10px;line-height:1.55}
+.wh-head{padding:11px 15px;color:var(--wh-mute);background:#f4f7fa;font-size:14px;border-radius:8px}
+button.wh-entry{border:none;border-bottom:1px solid var(--wh-line);padding:14px 15px;width:100%;border-radius:0;text-align:left;font:inherit;color:var(--wh-ink);background:#fff}
+button.wh-entry:hover,button.wh-entry:focus-visible{background:#f4f8fd;color:#122439}
+.wh-range{font-weight:600}.wh-range strong{margin-right:8px}
+.wh-arrow{color:#899aac;margin:0 .65em}
+.wh-unit{display:none}
+.wh-money{font-weight:500}
+.wh-jump{color:#63819d;font-size:22px;text-align:right;line-height:1}
+.wh-status{display:flex;align-items:center;gap:8px}
+.wh-status:before{content:'';width:7px;height:7px;border-radius:50%;background:#aebcca;flex:none}
+.wh-open:before{background:#2867db}.wh-below:before{background:#cf8924}
+.wh-gap,.wh-date{color:var(--wh-mute)}
+.wh-foot{margin-top:12px;justify-content:flex-end}
+.wh-foot button{font-size:14px;padding:5px 12px;min-height:34px}
+.wh-history .wh-help,.wh-ledger .wh-help{padding:9px 0 2px;line-height:1.65;color:var(--wh-mute)}
+.wh-help p{margin:6px 0 0;font-size:14px}
+.wh-help summary{font-size:14px;color:var(--wh-mute);font-weight:500}
+.wh-empty{padding:26px 0;text-align:center;color:var(--wh-mute)}
+@container (width < 1010px){
+  .wh-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .wh-line{font-size:14px;gap:6px}
+  .wh-head,button.wh-entry{padding:12px 6px}
+  .wh-arrow{margin:0 .4em}
+}
+@container (width < 805px){
+  .wh-head{display:none}
+  .wh-list{border-top:1px solid var(--wh-line)}
+  button.wh-entry{grid-template-columns:auto 1fr 15px;grid-template-areas:"range status arrow" "cash cash arrow" "when duration arrow";gap:5px 8px;padding:13px 1px;font-size:15px}
+  .wh-range{grid-area:range}.wh-status{grid-area:status;justify-self:end;font-size:14px}
+  .wh-money{grid-area:cash}.wh-unit{display:inline;color:var(--wh-mute);font-size:13px}
+  .wh-date{grid-area:when}.wh-duration{grid-area:duration;justify-self:end}
+  .wh-duration,.wh-date{font-size:13px;color:var(--wh-mute)}
+  .wh-date:before{content:'首次 '}.wh-duration:before{content:'持续 '}
+  .wh-jump{grid-area:arrow}
+}
+@container (width < 545px){
+  .wh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wh-cell{padding:12px;gap:5px}
+  .wh-title{gap:6px}
+  .wh-label{font-size:14px}
+  .wh-secondary,.wh-meta,.wh-counter{font-size:13px}
+  .wh-foot{justify-content:center;gap:8px}
+  .wh-filters{gap:8px}
+  .wh-filters select{font-size:16px;min-height:42px}
+}
+@container (width < 330px){
+  button.wh-entry{font-size:13px;gap:4px}
+  .wh-range strong{margin-right:4px}
+  .wh-date,.wh-duration,.wh-status{font-size:12px}
+  .wh-cell{padding:9px}.wh-label{font-size:13px}
+}

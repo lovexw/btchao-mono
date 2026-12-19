@@ -1,0 +1,6 @@
+{
+  "name": "btc-spot-depth",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test tests/archive.test.js tests/book-model.test.js tests/wall-history.test.js" }
+}
