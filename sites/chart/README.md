@@ -37,7 +37,8 @@ deploy 侧：
 4. `js/settings.js`：About 增加 btchao 在线版说明与源码/上游链接，隐藏桌面应用行；不注册 `Keys & connections` 分区（对应接口已屏蔽）。
 5. `js/stop.js`：不注册「Stop ChartDesk」（共享部署不提供关机）。
 6. `manifest.webmanifest`：中文名称与描述。
-7. 新增 `css/btchao.css`、`js/btchao.js`、`favicon.svg`、`btc-shared/`。
+7. 新增 `css/btchao.css`、`js/btchao.js`、`favicon.svg`、`btc-shared/`；`css/btchao.css` 同时隐藏 `#desktopBtn`（在线版不提供桌面快捷方式/本地安装说明）。
+8. **界面全量中文化**：`js/*.js`（约 110 个文件）、`index.html`、`offline.html` 中所有界面文案（按钮、提示、对话框、空状态、错误提示、设置分区、命令面板、帮助浮层、提醒/交易表单、数据与备份/服务状态等）均改为简体中文；`js/format.js` 的 `fmtDay` 改用 `zh-CN`（日期显示为「2026年12月19日」），`js/alerts.js`、`js/notes-model.js`、`js/explorer.js` 的本地时间显示同步改用 `zh-CN`。保留不译的仅：标的代码与公司/ETF 名称、指标缩写（SMA/RSI/MACD 等）、TradingView Lightweight Charts™ 及 ChartDesk/btchao 品牌名、`YTD/Max` 等数据键、键盘按键名（Enter/Esc/Ctrl 等）与 JSON/CSV/TSV 等技术名词。
 
 ## 本地预览
 
