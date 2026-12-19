@@ -1,0 +1,218 @@
+/* ChartDesk design tokens (item 42): the ONE place colours are defined.
+   - Every colour is a custom property, defined per theme: Dark (default), Light, Midnight (true
+     black for OLED) and Gold (gold on dark). The up/down colours are overridden per scheme
+     (green/red is each theme's own; blue/orange; monochrome = hollow up, filled down).
+   - The page shows <html data-theme data-scheme> (js/toolbar.js applyTheme). The chart library
+     gets the same values: js/theme.js reads them with getComputedStyle from a hidden element that
+     carries a theme + scheme, so EVERY theme block must define EVERY theme token (an element with
+     data-theme="light" never sees :root's values). tests/tokens.test.js checks that, and checks
+     each contrast pair against its target (node tools/contrast.mjs prints the table).
+   - Format, kept simple on purpose (the test and the tool parse this file): only the selectors
+     :root, [data-theme], [data-theme="x"], [data-scheme="y"] and compounds of them; one rule per
+     block; no @media. Values: #hex, rgb()/rgba(), var(--x), color-mix(in srgb, A p%, B), numbers.
+   - Chart-read tokens (js/theme.js PALETTE_TOKENS) must be plain colours or var() of them (not
+     color-mix): the library parses only rgb()/rgba()/#hex; translucent chart colours are made in
+     JS from the base colour and the --*-alpha numbers.
+   - offline.html (item 53) cannot load this file: it carries a copy of the few tokens it uses,
+     and a test checks the copy equals these values. */
+
+/* ---- theme-independent tokens and the ones derived from the theme's own ---- */
+:root, [data-theme]{
+  /* shape */
+  --radius-1:4px; --radius-2:6px; --radius-3:8px; --radius-4:12px;
+  /* one focus ring for every interactive element (app.css :focus-visible) */
+  --focus-width:2px; --focus-offset:2px;
+  /* indicator series */
+  --ind-sma20:#2962ff; --ind-sma50:#ff9800; --ind-sma200:#e91e63; --ind-ema9:#00bcd4; --ind-ema21:#9c27b0;
+  --ind-bb:#787b86; --ind-vwap:#ab47bc; --ind-rsi:#7e57c2; --ind-macd:#2962ff; --ind-macd-signal:#ff6d00;
+  /* item 43: the indicator colours as TEXT (legend values, pane labels): the series colours lightened
+     until they read 4.5:1 on the legend backing over any candle body in the dark themes (Dark,
+     Midnight, Gold); Light has its own darker set below. tools/contrast.mjs checks them. */
+  --ind-sma20-text:#6d94ff; --ind-sma50-text:#ff9800; --ind-sma200-text:#f16d9a; --ind-ema9-text:#00bcd4;
+  --ind-ema21-text:#c580d0; --ind-bb-text:#9799a2; --ind-vwap-text:#c580d1; --ind-rsi-text:#a78dd6;
+  --ind-macd-text:#6d94ff; --ind-macd-signal-text:#ff7a1a;
+  /* item 20: the relative-strength pane (its line and its 50-bar average) and the compare lines
+     (up to four, over the main series in percent mode), as series and as legend text */
+  --ind-rs:#2962ff; --ind-rs-avg:#ff9800; --ind-rs-text:#6d94ff; --ind-rs-avg-text:#ff9800;
+  /* item 36 part 2: indicators drawn in the up / down colours (Supertrend's two trends, Ichimoku's cloud, resistance and
+     support): the scheme's own, so blue / orange and monochrome follow; their text is the up / down text colour */
+  --ind-up:var(--up); --ind-down:var(--down); --ind-up-text:var(--up-text); --ind-down-text:var(--down-text);
+  /* fix round 1: green, magenta, sky blue, then orange: the first compares (vs SPY, vs QQQ) stay
+     clear of the main line (--chart-line = --accent: blue, Gold's gold) and of the default SMA 20
+     (blue) / SMA 50 (orange) colours */
+  --cmp-1:#7cb342; --cmp-2:#e040fb; --cmp-3:#29b6f6; --cmp-4:#f7a600;
+  --cmp-1-text:#8bc34a; --cmp-2-text:#ea80fc; --cmp-3-text:#29b6f6; --cmp-4-text:#f7a600;
+  /* item 43: the legend's translucent backing (only behind its text lines; app.css adds a 4 px
+     blur). 82%, not the plan's ~70%: at 70% the secondary text over a solid orange candle body
+     (Dark, blue/orange) read 3.9:1; at 82% every legend text pair is 4.5:1 (tertiary 3:1) over any
+     candle body in every theme and scheme (tools/contrast.mjs "legend" pairs) */
+  --legend-bg:color-mix(in srgb, var(--chart-bg) 82%, transparent);
+  /* opacities of the translucent chart colours (volume, area, baseline, MACD histogram) */
+  --vol-alpha:.45; --vol-ext-alpha:.225; --area-alpha-top:.28; --area-alpha-bottom:.02;
+  --baseline-alpha:.28; --baseline-alpha-weak:.03; --hist-alpha:.55;
+  /* item 44: the watchlist sparkline's soft area fill, at the line's highest point (it fades to 0 at the bottom) */
+  --spark-fill-alpha:.2;
+  /* item 47: the main pane's watermark (symbol, interval): the chart text at this opacity (decorative,
+     no contrast target). Item 38: 6% at most, so that it never hides a candle */
+  --watermark-alpha:.06;
+  /* item 35: a Long / Short position drawing: its reward (--up) and risk (--down) zones over the
+     candles, and the chart background behind its labels (--up-text, --text, --down-text on it: more
+     opaque than --legend-bg, whose pairs over any candle body tools/contrast.mjs checks) */
+  --zone-alpha:.16; --zone-label-alpha:.88;
+  /* item 24: the options' implied-move band after the last bar (the fill and the hatch over it, in --move-line) */
+  --move-alpha:.12; --move-hatch-alpha:.42;
+  /* item 36 part 2: an indicator's shaded band in its line colour (Bollinger, Keltner, Donchian, VWAP's ±1σ), Ichimoku's
+     cloud (the up / down colour), a pane's band between its guides (RSI's 70 / 30) and its line beyond them (behind the
+     lines and candles; decorative, no contrast target) */
+  --ind-band-alpha:.07; --ind-cloud-alpha:.16; --ind-shade-alpha:.07; --ind-extreme-alpha:.24;
+  /* item 36 part 2: the volume profile's rows over the candles at the right edge: outside the value area, inside it */
+  --vp-alpha:.28; --vp-va-alpha:.45;
+  /* derived: they follow whichever theme and scheme the element has */
+  --candle-up-body:var(--up); --candle-down-body:var(--down);
+  --up-fill:color-mix(in srgb, var(--up) 15%, transparent);
+  --down-fill:color-mix(in srgb, var(--down) 15%, transparent);
+  --chart-bg:var(--bg); --chart-text:var(--text); --chart-border:var(--border); --chart-line:var(--accent);
+  --draw:var(--accent);
+  /* item 16: an earnings marker without an EPS surprise (or before its results) and the next
+     earnings date's dashed line and label border: the secondary text colour */
+  --earn-mark:var(--text-2);
+  /* item 21: a news marker ("N" over the bar of a headline): the text-safe accent */
+  --news-mark:var(--accent-text);
+  /* item 34: a pinned note's speech bubble over its bar (the count in it is the chart's background) */
+  --note-mark:var(--warn);
+  /* item 23: the chart's third-party lines (Auto levels, Analyst targets): a dashed line in the
+     tertiary grey and a grey label (the secondary text on the raised surface), never the drawing
+     colour (--draw), so they never read as the user's own lines */
+  --level-line:var(--text-3); --level-label:var(--surface-2); --level-label-text:var(--text-2);
+  /* item 24: the options' implied-move band after the last bar: dashed edges, a hatch and a faint fill in the
+     neutral tertiary text colour, apart from item 35's solid --up / --down zones in every theme and scheme */
+  --move-line:var(--text-3);
+  /* item 38: the chart's optional price lines (dotted; their labels are the levels' above): previous close,
+     day / pre-market / 52-week high and low; bid and ask */
+  --ref-line:var(--text-2); --bid-line:var(--up-text); --ask-line:var(--down-text);
+  /* item 28: a held symbol's average-cost line (dashed; its axis label and title in this colour,
+     the library picks the label's text colour), apart from the user's lines (--draw) and the grey
+     third-party levels */
+  --pos-line:var(--warn);
+  /* item 29: the Portfolio tab's expected-dividend bars (graphics, 3:1 on the panel and the hovered
+     row: the text-safe accent, so the hue is the Financials bars' and every theme passes) */
+  --div-bar:var(--accent-text);
+  /* item 32: the watchlist's five flag colours (a 3 px stripe on the row's left edge and a swatch in
+     the menus: graphics, 3:1 on the row, hovered and chosen; their names are always in words too).
+     Light has its own darker set below. */
+  --flag-red:#f7525f; --flag-orange:#ff9800; --flag-green:#4caf50; --flag-blue:#42a5f5; --flag-purple:#ba68c8;
+  /* item 30: an alert's level on the chart (a dashed line with a bell title and its axis label in
+     this colour; the library letters the label) and the bell marks in the Alerts tab: the purple
+     flag colour (Light's darker one there), apart from the user's lines (--draw), the grey
+     third-party levels and the amber average cost */
+  --alert-line:var(--flag-purple);
+  /* fix round 1: the digits of that axis label (4.5:1 on --alert-line; the library would letter the
+     dark themes' purple in white, 3.6:1). Light has its darker purple and white digits. */
+  --alert-label-text:#131722;
+  /* final audit A9: the ChartDesk mark in a chart's bottom left corner (app.css .cd-mark, chart.js makeMark), shown at
+     --mark-alpha (decorative, no contrast target). Final audit LOGO: the mark is the owner's logo itself
+     (icons/chartdesk.svg in an <img>), whose dark tile stays dark in every theme, so it has no colour tokens of its own */
+  --mark-alpha:.75;
+}
+
+/* ---- Dark (the original palette, contrast corrected) ---- */
+:root, [data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#131722; --surface-1:#1e222d; --surface-2:#2a2e39; --hover:#2a2e39; --selected:#2f3443;
+  --border:#2a2e39; --border-strong:#434651;
+  --text:#d1d4dc; --text-2:#9da1ac; --text-3:#7a7e8a;
+  --accent:#2962ff; --accent-hover:#1e4bd8; --accent-contrast:#ffffff; --accent-text:#7ba1ff;
+  --up:#26a69a; --down:#ef5350; --up-text:#2bbbad; --down-text:#f87c79;
+  --warn:#f89f1b; --info:#5b9cf6; --ok:#2bbbad; --danger:#f87c79; --danger-contrast:#131722;
+  --focus:#7ba1ff;
+  --scrim:rgba(0,0,0,.55);
+  --shadow-1:0 4px 16px rgba(0,0,0,.45); --shadow-2:0 12px 40px rgba(0,0,0,.6);
+  --chart-grid:#1e222d; --chart-cross:#758696; --chart-cross-label:#363a45;
+  --ext-pre:rgba(255,152,0,.06); --ext-post:rgba(41,98,255,.08);
+  --spark-base:rgba(120,123,134,.5);
+}
+
+/* ---- Light: darker up/down text, slightly warmer greys. The up colour is TradingView's #089981
+   a shade darker: as a sparkline it must reach 3:1 on the hovered and the active watchlist row too
+   (#089981 read 2.97 / 2.91 there) ---- */
+[data-theme="light"]{
+  color-scheme:light;
+  --bg:#ffffff; --surface-1:#f8f8f6; --surface-2:#efefeb; --hover:#ebeae6; --selected:#e4e8f4;
+  --border:#e1e0db; --border-strong:#c5c4be;
+  --text:#17181c; --text-2:#55585f; --text-3:#7d8088;
+  --accent:#2962ff; --accent-hover:#1e53e5; --accent-contrast:#ffffff; --accent-text:#1d4fd8;
+  --up:#07907a; --down:#f23645; --up-text:#006b5e; --down-text:#b71c1c;
+  --warn:#955000; --info:#1e6fd9; --ok:#006b5e; --danger:#b71c1c; --danger-contrast:#ffffff;
+  --focus:#2962ff;
+  --scrim:rgba(20,22,30,.35);
+  --shadow-1:0 4px 16px rgba(60,64,80,.18); --shadow-2:0 12px 40px rgba(60,64,80,.28);
+  --chart-grid:#f1f1ee; --chart-cross:#9598a1; --chart-cross-label:#d3d2cc;
+  --ext-pre:rgba(255,152,0,.08); --ext-post:rgba(41,98,255,.06);
+  --spark-base:rgba(120,123,134,.5);
+  --area-alpha-top:.22; --spark-fill-alpha:.16;
+  /* item 43: the indicator colours as text on white (darkened to 4.5:1 on the legend backing) */
+  --ind-sma20-text:#2455de; --ind-sma50-text:#8f5500; --ind-sma200-text:#bf1951; --ind-ema9-text:#006d7b;
+  --ind-ema21-text:#9c27b0; --ind-bb-text:#60626b; --ind-vwap-text:#933da2; --ind-rsi-text:#734fb1;
+  --ind-macd-text:#2455de; --ind-macd-signal-text:#a34600;
+  /* item 20: on white the compare lines are darker (3:1 as lines) and so is their legend text (4.5:1) */
+  --ind-rs-text:#2455de; --ind-rs-avg-text:#8f5500;
+  --cmp-1:#4f8a1c; --cmp-2:#b000c4; --cmp-3:#0277bd; --cmp-4:#b86e00;
+  --cmp-1-text:#3f6f16; --cmp-2-text:#9c00ad; --cmp-3-text:#01659e; --cmp-4-text:#9a4f00;
+  /* item 32: the flags on white (3:1 as graphics on the row, hovered and chosen) */
+  --flag-red:#d32f2f; --flag-orange:#c25e00; --flag-green:#2e7d32; --flag-blue:#1565c0; --flag-purple:#8e24aa;
+  --alert-label-text:#ffffff;            /* item 30 fix round 1: on the purple above */
+}
+
+/* ---- Midnight: true black for OLED screens ---- */
+[data-theme="midnight"]{
+  color-scheme:dark;
+  --bg:#000000; --surface-1:#0a0b0d; --surface-2:#15171b; --hover:#15171b; --selected:#1c1f26;
+  --border:#1c1e23; --border-strong:#33363e;
+  --text:#e1e3e8; --text-2:#a1a5ae; --text-3:#757983;
+  --accent:#2962ff; --accent-hover:#1e4bd8; --accent-contrast:#ffffff; --accent-text:#7ba1ff;
+  --up:#26a69a; --down:#ef5350; --up-text:#2bbbad; --down-text:#f87c79;
+  --warn:#f89f1b; --info:#5b9cf6; --ok:#2bbbad; --danger:#f87c79; --danger-contrast:#000000;
+  --focus:#7ba1ff;
+  --scrim:rgba(0,0,0,.7);
+  --shadow-1:0 4px 16px rgba(0,0,0,.8); --shadow-2:0 12px 40px rgba(0,0,0,.9);
+  --chart-grid:#0f1013; --chart-cross:#6b7480; --chart-cross-label:#262930;
+  --ext-pre:rgba(255,152,0,.07); --ext-post:rgba(41,98,255,.09);
+  --spark-base:rgba(120,123,134,.5);
+}
+
+/* ---- Gold: gold on near-black. The red as TEXT (--down-text, --danger) is lighter than the
+   red candles (#e0533d), which reads 3.9:1 on --selected and 4.3:1 on --surface-2 as text ---- */
+[data-theme="gold"]{
+  color-scheme:dark;
+  --bg:#0c0d10; --surface-1:#15171c; --surface-2:#1b1e24; --hover:#1b1e24; --selected:#23262d;
+  --border:#23262d; --border-strong:#2a2e37;
+  --text:#e9e6dc; --text-2:#9aa0ab; --text-3:#6b7280;
+  --accent:#f6b21a; --accent-hover:#ffcf45; --accent-contrast:#241a00; --accent-text:#f6b21a;
+  --up:#3fb27f; --down:#e0533d; --up-text:#3fb27f; --down-text:#ef7a66;
+  --warn:#e07a1c; --info:#5aa9e6; --ok:#3fb27f; --danger:#ef7a66; --danger-contrast:#0c0d10;
+  --focus:#ffcf45;
+  --scrim:rgba(0,0,0,.6);
+  --shadow-1:0 4px 16px rgba(0,0,0,.55); --shadow-2:0 12px 40px rgba(0,0,0,.7);
+  --chart-grid:#17191e; --chart-cross:#6b7280; --chart-cross-label:#2a2e37;
+  --ext-pre:rgba(224,122,28,.07); --ext-post:rgba(90,169,230,.07);
+  --spark-base:rgba(154,160,171,.45);
+  /* item 20 fix round 1: the fourth compare is pink here, not orange beside the gold main line */
+  --cmp-4:#f06292; --cmp-4-text:#f48fb1;
+}
+
+/* ---- up/down schemes (green/red is each theme's own, above) ---- */
+/* blue / orange, colour-blind safe: dark themes */
+[data-scheme="blue-orange"]{
+  --up:#3d8fe8; --down:#f7931a; --up-text:#5aa9e6; --down-text:#ffa64d;
+}
+[data-theme="light"][data-scheme="blue-orange"]{
+  --up:#1565c0; --down:#e65100; --up-text:#0f56a8; --down-text:#a84300;
+}
+[data-theme="gold"][data-scheme="blue-orange"]{
+  --up:#5aa9e6; --down:#e07a1c; --up-text:#5aa9e6; --down-text:#e07a1c;
+}
+/* monochrome: up hollow, down filled, in the theme's own greys */
+[data-scheme="mono"]{
+  --up:var(--text); --down:var(--text-2); --up-text:var(--text); --down-text:var(--text-2);
+  --candle-up-body:transparent;
+}

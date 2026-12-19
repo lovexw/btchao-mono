@@ -1,0 +1,37 @@
+Third-party software in ChartDesk
+=================================
+
+ChartDesk contains one piece of software written by someone else:
+
+TradingView Lightweight Charts™ 5.3.0 (the chart drawing library)
+  File:        vendor/lightweight-charts-5.3.0.standalone.production.js, as published, unchanged
+  Copyright:   Copyright (c) 2026 TradingView, Inc. https://www.tradingview.com/
+               (the file's own header; the NOTICE file says 2025)
+  Licence:     Apache License 2.0, full text in vendor/LICENSE-lightweight-charts-5.3.0.txt
+               (also at https://www.apache.org/licenses/LICENSE-2.0)
+  Notice:      vendor/NOTICE-lightweight-charts-5.3.0.txt (the library's NOTICE text: its name
+               and copyright line, as the package publishes it)
+  Source:      https://github.com/tradingview/lightweight-charts
+  Attribution: Settings > About in ChartDesk names the library and links to
+               https://www.tradingview.com/. Each chart's corner shows ChartDesk's own mark
+               instead of the library's logo (the library's attributionLogo option is off);
+               the written attribution in About stays.
+
+Everything else is ChartDesk's own code, Copyright (C) 2026 0xh0ll0w, free software under the GNU
+Affero General Public License, version 3 (LICENSE.txt in this folder; no warranty). It is plain
+JavaScript, CSS and HTML in the browser and a small server that uses only Python's standard library. No other library, framework or web font is
+included, and nothing is downloaded when ChartDesk runs except the market data below. Nearly all
+of it is fetched by the local server; the browser itself connects to two outside hosts only:
+Coinbase's public price feed (for a crypto pair on the chart) and, only when you switch news
+thumbnails on, Yahoo's image host s.yimg.com. When the
+Python package "requests" happens to be installed on the computer, the server uses it for its
+web requests (it is not included here; without it the standard library is used).
+
+Where the data comes from (services, not software included here; Yahoo Finance, FRED's CSV
+download and Coinbase need no key, Telegram needs the token of your own bot):
+  - Yahoo Finance: prices, charts, quotes, news and company data, through Yahoo's public web
+    endpoints. This is not an official or supported Yahoo service; data may be delayed or wrong.
+  - FRED (Federal Reserve Bank of St. Louis): macro series, through FRED's free CSV download.
+  - Coinbase Exchange: live crypto prices, through its public market data feed.
+  - Telegram: only if you add your own bot; alerts are then sent to your own chat.
+ChartDesk is not affiliated with Yahoo, the St. Louis Fed, Coinbase, Telegram or TradingView.

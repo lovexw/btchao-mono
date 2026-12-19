@@ -34,6 +34,7 @@ TARGETS=(
   "sites/etf:sites/etf/btc-shared"
   "sites/draw:sites/draw/btc-shared"
   "sites/depth:sites/depth/btc-shared"
+  "sites/chart:sites/chart/btc-shared"
 )
 
 for entry in "${TARGETS[@]}"; do

@@ -1,0 +1,2604 @@
+/* Layout: terminal grid — header / (tool rail | chart stack | watchlist) / status bar
+   Item 42: every colour, radius, shadow and the focus ring come from css/tokens.css (loaded
+   first); this file holds no colour value of its own. */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font:13px/1.45 -apple-system,"Segoe UI",system-ui,Roboto,Helvetica,Arial,sans-serif;
+  overflow:hidden; -webkit-font-smoothing:antialiased;
+}
+button{font:inherit; color:inherit; background:none; border:none; cursor:pointer; border-radius:var(--radius-2)}
+input{font:inherit; color:inherit}
+a{color:var(--accent-text)}
+/* item 42: ONE focus ring, on every interactive element (buttons, links, inputs, rows, menu items).
+   Elements inside a scrolling list draw the same ring inset, so the list does not clip it. */
+:focus-visible{outline:var(--focus-width) solid var(--focus); outline-offset:var(--focus-offset)}
+.wrow:focus-visible, .res:focus-visible, .menu .mi:focus-visible, #searchInput:focus-visible{outline-offset:calc(-1 * var(--focus-width))}
+.num{font-variant-numeric:tabular-nums}
+.up{color:var(--up-text)} .down{color:var(--down-text)}
+.token-probe{display:none}   /* js/theme.js reads the chart colours from it */
+
+#app{display:grid; height:100%;
+  /* item 12: the key-stats strip is the second row (30 px) */
+  grid-template-rows:46px auto 1fr 34px;
+  grid-template-columns:44px 1fr auto;
+  grid-template-areas:"top top top" "strip strip strip" "tools chart watch" "bottom bottom bottom";
+}
+
+/* ---------- top toolbar ----------
+   Item 43: groups separated by dividers, every control 28 px tall; nothing wraps, and at 1,280 px
+   (and 1,024 px, which hides some labels below) nothing needs scrolling. The phone layout is
+   item 46's (until then the bar scrolls sideways there, as before). */
+#topbar{grid-area:top; display:flex; align-items:center; gap:4px; padding:0 10px;
+  background:var(--surface-1); border-bottom:1px solid var(--border); overflow-x:auto; overflow-y:hidden; scrollbar-width:none;
+  white-space:nowrap}
+#topbar::-webkit-scrollbar{display:none}
+.logo{display:flex; align-items:center; gap:7px; font-weight:700; font-size:14px; letter-spacing:.2px; margin-right:2px; white-space:nowrap; flex:none}
+.logo img{flex:none}
+.tb-group{display:flex; align-items:center; gap:2px; flex:none}
+.tb-spacer{flex:1 1 0; min-width:8px}
+.tb-sep{width:1px; height:20px; background:var(--border); margin:0 5px; flex:none}
+.tb-btn{height:28px; padding:0 9px; border-radius:var(--radius-2); color:var(--text); white-space:nowrap; display:flex; align-items:center; gap:6px; flex:none}
+.tb-btn:hover{background:var(--hover)}
+.tb-btn.on, .tb-btn[aria-expanded="true"]{background:var(--selected); color:var(--accent-text)}
+.tb-btn svg{display:block; flex:none}
+#tbApp .tb-btn, #tbTools .tb-btn{width:30px; padding:0; justify-content:center}   /* icon-only buttons */
+#tbChart #cmpBtn, #tbChart #tplBtn{width:30px; padding:0; justify-content:center}   /* item 20, item 36: icon-only in the bar */
+#tbChart #cmpBtn .tb-lbl, #tbChart #tplBtn .tb-lbl{display:none}
+#watchBtn[aria-pressed="true"]{color:var(--accent-text)}
+#symBtn{font-weight:700; font-size:14px; padding:0 10px 0 9px; max-width:280px}
+#symBtn .mag{color:var(--text-2)}
+#symBtnTxt{overflow:hidden; text-overflow:ellipsis}
+/* item 43: the exchange and type badges beside the symbol */
+.sym-badge{font-size:10.5px; font-weight:600; letter-spacing:.2px; line-height:18px; padding:0 6px; border-radius:var(--radius-1);
+  color:var(--text-2); background:var(--surface-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:none}
+.sym-badge.exch{max-width:96px; margin-left:2px}
+.sym-badge[hidden]{display:none}
+/* item 43: segmented controls (the intervals here, the price scale in the status bar): a track
+   with the choices inside it; the chosen one is a raised chip */
+.seg{background:var(--bg); border:1px solid var(--border); border-radius:var(--radius-2); padding:1px; gap:1px; display:flex; align-items:center}
+.tb-group.seg{height:28px}
+#ivWrap,#rgWrap{display:flex; gap:1px; flex:none}
+.iv-btn{height:24px; min-width:24px; justify-content:center; padding:0 7px; border-radius:var(--radius-1); color:var(--text-2); font-weight:600; flex:none; display:flex; align-items:center; gap:3px}
+.iv-btn:hover{background:var(--hover); color:var(--text)}
+.iv-btn.on{color:var(--accent-text); background:var(--selected)}
+.iv-btn.iv-more{padding:0 6px; color:var(--text-2)}
+.iv-btn.iv-more[aria-expanded="true"]{background:var(--selected)}
+#ivMenu, #tzMenu{min-width:180px}
+#ivMenu .mi .hint, #tzMenu .mi .hint, #rgMenu .mi .hint{display:block; font-size:11px; color:var(--text-2)}   /* item 18 fix round 1: #rgMenu */
+#ivMenu .mi .lbl, #tzMenu .mi .lbl, #rgMenu .mi .lbl{min-width:0}
+/* item 43: the quote block: price, a tinted change pill, the session badge; the extended-hours
+   line (item 12) under them; "as of" in its tooltip */
+#quoteBox{display:flex; flex-direction:column; justify-content:center; white-space:nowrap; flex:none; cursor:default; min-width:0}
+#quoteBox .q-main{display:flex; align-items:center; gap:7px}
+#qPrice{font-size:17px; font-weight:700; letter-spacing:-.1px}
+#qChg{font-size:12px; font-weight:600}
+.chg-pill{padding:1px 7px; border-radius:var(--radius-1); line-height:18px}
+.chg-pill.up{background:var(--up-fill)} .chg-pill.down{background:var(--down-fill)}
+.chg-pill.flat{color:var(--text-2)}                   /* item 25: a FRED series that stayed where it was */
+.chg-pill.none, .chg-pill:empty{display:none}
+#qState{font-size:11px; font-weight:600; color:var(--text-2); display:flex; align-items:center; gap:5px;
+  line-height:18px; padding:0 7px; border-radius:999px; background:var(--surface-2)}
+#qState.off{display:none}
+@media (max-width:1250px){ #qState.fred{display:none} }          /* item 25: the status bar's pill and the strip say the date */
+#qState .dot{width:7px; height:7px; border-radius:50%; background:var(--text-3); display:inline-block; flex:none}
+#qState.open .dot{background:var(--ok)} #qState.pre .dot,#qState.post .dot{background:var(--warn)}
+.q-ext{display:flex; align-items:baseline; gap:6px; font-size:11px; color:var(--text-2); line-height:14px; margin-top:1px}
+.q-ext[hidden]{display:none}
+.q-ext b{color:var(--text); font-weight:600}
+.q-ext .t{color:var(--text-2)}
+.q-ext .lbl-s{display:none}            /* the phone's short label (below) */
+/* narrower windows: labels give way before anything would scroll (the icons and tooltips stay) */
+/* item 46 fix round 1: a finger's 40 px controls make the bar wider (all labels: up to 1,385 px;
+   icons only: up to 1,185), so under a finger the labels give way below 1,440 px and the compact
+   bar takes over below 1,240 (responsive.js ICONS_QUERY, COMPACT_QUERY) */
+/* item 30: the alert bell (one more 30 px button) made the mouse's full bar 1,310 px wide with
+   CL=F's badge (1,233 without the logo's text): the logo's text gives way below 1,340 px and the
+   chart group's labels below 1,250 (were 1,240 / 1,140) */
+/* item 36: with the templates button the full bar and the logo text need 1,349 px with CL=F: the text gives way below 1,370 */
+/* item 39 part 2: the layout button (30 px): 1,406 px with CL=F (measured at 1,440: 34 px to spare there): below 1,425 */
+@media (max-width: 1425px), (max-width: 1439.98px) and (pointer: coarse){ .logo-txt{display:none} }
+/* item 30: at 1,024 px BTC-USD's quote (price, change pill, session) left the full bar 11 px too
+   wide with the bell: the logo's mark (and its separator) give way below 1,060 px, a mouse's (the
+   compact bar takes over below 900; the window's title and the app's icon still name ChartDesk) */
+/* item 36: the templates button (30 px) left BTC-USD's bar up to 47 px too wide between 1,061 and 1,149 px: the logo's mark gives
+   way to 1,120 px and the symbol's type badge to 1,170 (both measured with BTC-USD, CL=F and ^GSPC) */
+/* item 39 part 2: the layout button (30 px): BTC-USD's bar needs 1,121 px with the mark and 1,173 with the type badge
+   (measured at 1,121 and 1,171): the mark gives way to 1,155 px and the badge to 1,210 */
+@media (min-width: 900px) and (max-width: 1155px) and (not (pointer: coarse)){ #topbar > .logo, #topbar > .logo + .tb-sep{display:none} }
+@media (max-width: 1210px){ .sym-badge.type{display:none} }
+/* item 36: the templates button (30 px) made the full bar 1,272 px wide with CL=F: the labels give way below 1,290 */
+/* item 39 part 2: the layout button: 1,297 px with CL=F (measured at 1,291): below 1,330 */
+@media (max-width: 1330px), (max-width: 1439.98px) and (pointer: coarse){
+  /* the labels stay the buttons' names for screen readers (visually hidden) */
+  #tbChart .tb-lbl{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap}
+  #tbChart .tb-btn{position:relative}
+  .sym-badge.exch{display:none}
+}
+@media (max-width: 1100px){
+  .sym-badge.type{display:none}        /* the symbol button's tooltip still names exchange and type */
+  /* item 39 part 2: the layout button (30 px) left BTC-USD's bar 4 px too wide at 1,024: the dividers' margins give 16 */
+  .tb-sep{margin:0 1px}
+}
+/* item 36: the templates button left BTC-USD's full bar 15 px too wide at 1,024 px with a mouse: the session's word
+   gives way below 1,060 px as it does below 900 (the dot, the tooltip and the screen reader's text stay) */
+@media (max-width: 900px), (min-width: 900px) and (max-width: 1060px) and (not (pointer: coarse)){
+  /* the dot stays; the word is kept for screen readers (visually hidden) and the tooltip */
+  #qState #qStateTxt{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap}
+  #qState{padding:0 5px; position:relative}
+}
+/* final audit A5: the measured fallback (js/topbar-fit.js). The breakpoints above were measured with the default
+   watchlist's symbols; when a symbol's texts are longer still (^TNX's "Cboe Indices" badge and four-decimal change ran
+   the bar 5 px past the window at 1,426-1,430 px), the bar gives way one step more, in the same order, until it fits:
+   1 the logo's text, 2 the chart group's labels and the exchange badge, 3 the type badge, 4 the logo's mark, 5 the
+   dividers' margins, 6 the session's word (responsive.js FIT_STEPS) */
+#topbar[data-fit~="1"] .logo-txt{display:none}
+#topbar[data-fit~="2"] #tbChart .tb-lbl{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap}
+#topbar[data-fit~="2"] #tbChart .tb-btn{position:relative}
+#topbar[data-fit~="2"] .sym-badge.exch{display:none}
+#topbar[data-fit~="3"] .sym-badge.type{display:none}
+#topbar[data-fit~="4"] > .logo, #topbar[data-fit~="4"] > .logo + .tb-sep{display:none}
+#topbar[data-fit~="5"] .tb-sep{margin:0 1px}
+#topbar[data-fit~="6"] #qState #qStateTxt{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap}
+#topbar[data-fit~="6"] #qState{padding:0 5px; position:relative}
+/* Long names and quotes can outgrow the full desktop bar even at the last step. */
+@media (min-width:900px) and (max-width:1099.98px) and (not (pointer: coarse)){
+  #topbar[data-fit~="6"]{gap:2px; padding-inline:5px}
+  #topbar[data-fit~="6"] .tb-sep{display:none}
+  #topbar[data-fit~="6"] #symBtn{max-width:clamp(96px,calc(100vw - 804px),220px); padding-inline:5px}
+  #topbar[data-fit~="6"] .iv-btn{padding-inline:4px}
+  #topbar[data-fit~="6"] :is(#tbApp,#tbTools,#tbChart) .tb-btn{width:26px; padding:0; justify-content:center}
+  #topbar[data-fit~="6"] #tbChart #typeBtn{width:32px; gap:3px}
+}
+@keyframes flashUp{0%{background:var(--up-fill)}100%{background:transparent}}
+@keyframes flashDn{0%{background:var(--down-fill)}100%{background:transparent}}
+.flash-up{animation:flashUp .8s ease-out} .flash-dn{animation:flashDn .8s ease-out}
+/* item 49: identical twins; alternating the name restarts the flash without a forced layout (quote.js) */
+@keyframes flashUp2{0%{background:var(--up-fill)}100%{background:transparent}}
+@keyframes flashDn2{0%{background:var(--down-fill)}100%{background:transparent}}
+.flash-up2{animation:flashUp2 .8s ease-out} .flash-dn2{animation:flashDn2 .8s ease-out}
+
+/* ---------- key-stats strip (item 12): one 30 px row under the top bar ----------
+   The chips wrap onto a second line that the strip clips, so as many as fit show, from the left
+   (js/keystats.js); the rest are in the Details tab, which the button at the end opens. */
+#keyStats{grid-area:strip; display:flex; align-items:stretch; height:30px; min-width:0; overflow:hidden;
+  background:var(--surface-1); border-bottom:1px solid var(--border); padding:0 4px 0 2px}
+#ksChips{flex:1 1 auto; min-width:0; display:flex; flex-wrap:wrap; align-content:flex-start; height:29px; overflow:hidden}
+.ks-chip{flex:none; display:flex; align-items:center; gap:4px; height:29px; padding:0 8px; white-space:nowrap; font-size:12px;
+  line-height:16px; border-left:1px solid var(--border); cursor:default}
+.ks-chip:first-child{border-left:none}
+.ks-l{color:var(--text-2); font-size:11px}
+.ks-v{color:var(--text); font-weight:600}
+.ks-s{color:var(--text-2)}
+.ks-s.warn{color:var(--warn); font-weight:600} .ks-s.danger{color:var(--danger); font-weight:600}
+.ks-s.up{color:var(--up-text)} .ks-s.down{color:var(--down-text)}
+.ks-tag{font-size:10px; font-weight:600; letter-spacing:.2px; color:var(--text-2); background:var(--surface-2); border-radius:var(--radius-1); padding:0 4px; line-height:15px}
+/* a range: low [track with the last price's marker] high */
+.ks-bar{position:relative; width:40px; height:4px; border-radius:2px; background:var(--border-strong); flex:none}
+.ks-bar i{position:absolute; top:-3px; width:3px; height:10px; margin-left:-1.5px; border-radius:1px; background:var(--text)}
+.ks-bar i[hidden]{display:none}
+#ksMore{flex:none; align-self:center; height:24px; display:flex; align-items:center; gap:4px; padding:0 8px; margin-left:4px;
+  font-size:11.5px; font-weight:600; color:var(--accent-text); border-radius:var(--radius-2)}
+#ksMore:hover{background:var(--hover)}
+#ksMore svg{display:block}
+
+/* ---------- item 22: the grid's "strip" row: the market strip over the key-stats strip ---------- */
+#strips{grid-area:strip; display:flex; flex-direction:column; min-width:0}
+/* the market strip: one slim row of chips (short name, last, day change) that scrolls sideways
+   inside itself (a mouse wheel too: js/market-strip.js), never the page; the pencil opens Settings */
+#mktStrip{display:flex; align-items:stretch; height:26px; min-width:0; overflow:hidden; background:var(--bg); border-bottom:1px solid var(--border)}
+#mktStrip[hidden]{display:none}
+#msChips{flex:1 1 auto; min-width:0; display:flex; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; overscroll-behavior-x:contain}
+#msChips::-webkit-scrollbar{display:none}
+.ms-chip{flex:none; display:flex; align-items:center; gap:5px; height:25px; padding:0 8px; white-space:nowrap; font-size:11.5px; line-height:15px;
+  border-radius:0; border-right:1px solid var(--border)}
+.ms-chip:hover{background:var(--hover)}
+.ms-chip[aria-current="true"]{background:var(--selected)}
+.ms-chip:focus-visible{outline-offset:calc(-1 * var(--focus-width))}
+.ms-n{color:var(--text-2); font-weight:600}
+.ms-v{display:flex; align-items:baseline; gap:5px}
+.ms-p{color:var(--text); font-weight:600}
+.ms-c{font-weight:600}
+#msEdit{flex:none; width:28px; display:flex; align-items:center; justify-content:center; color:var(--text-2); border-radius:0; border-left:1px solid var(--border)}
+#msEdit:hover{background:var(--hover); color:var(--text)}
+#msEdit svg{display:block}
+/* Settings > Market strip: the list editor (a custom row: its control under the label) */
+.set-row[data-row="stripSymbols"] .set-ctl{flex-basis:100%}
+.ms-edit{display:flex; flex-direction:column; gap:8px; width:100%}
+.ms-elist{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; border:1px solid var(--border); border-radius:var(--radius-2)}
+.ms-elist:empty{display:none}
+.ms-eitem{display:flex; align-items:center; gap:8px; padding:3px 4px 3px 10px; border-top:1px solid var(--border); font-size:12.5px}
+.ms-eitem:first-child{border-top:none}
+.ms-esym{font-weight:700; min-width:76px}
+.ms-ename{flex:1; min-width:0; color:var(--text-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ms-eacts{display:flex; gap:2px; flex:none}
+.ms-ebtn{width:26px; height:26px; display:flex; align-items:center; justify-content:center; color:var(--text-2); border-radius:var(--radius-1)}
+.ms-ebtn:hover:not(:disabled){background:var(--hover); color:var(--text)}
+.ms-ebtn:disabled{opacity:.35; cursor:default}
+.ms-eadd{display:flex; align-items:center; gap:6px}
+
+/* ---------- item 22: the Markets tab (same frame as Details: .dt-head, .dt-scroll) ---------- */
+.mk-tab .dt-head{gap:8px}
+.mk-stripbtn{height:24px}                 /* 24 px: a target on its own in the head (WCAG 2.5.8) */
+#moreViews .tabbar-badge{position:static; flex:none}  /* after the label (item 33 fix round 1: the tab bar's place is over it) */
+.mk-tab [hidden]{display:none}
+.mk-h{display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 6px; font-size:11px; font-weight:700;
+  letter-spacing:.6px; text-transform:uppercase; color:var(--text-2)}
+.mk-hsub{font-weight:600; letter-spacing:0; text-transform:none}
+/* the sector heat row: a tile per sector ETF, tinted by today's change (three levels each way,
+   markets-model.js heatLevel); the signed percent is always written (never colour alone) */
+.mk-heat{display:grid; grid-template-columns:repeat(auto-fill, minmax(74px, 1fr)); gap:4px; margin:0 0 14px}
+.mk-tile{display:flex; flex-direction:column; align-items:flex-start; gap:1px; min-width:0; padding:5px 7px; border-radius:var(--radius-2);
+  background:var(--surface-2); color:var(--text); text-align:left}
+.mk-tile:hover{box-shadow:inset 0 0 0 1px var(--border-strong)}
+.mk-tile .l{font-size:11px; font-weight:600; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.mk-tile .v{font-size:12.5px; font-weight:700}
+.mk-tile[data-dir="up"][data-level="1"]{background:color-mix(in srgb, var(--up) 12%, var(--surface-1))}
+.mk-tile[data-dir="up"][data-level="2"]{background:color-mix(in srgb, var(--up) 22%, var(--surface-1))}
+.mk-tile[data-dir="up"][data-level="3"]{background:color-mix(in srgb, var(--up) 32%, var(--surface-1))}
+.mk-tile[data-dir="down"][data-level="1"]{background:color-mix(in srgb, var(--down) 12%, var(--surface-1))}
+.mk-tile[data-dir="down"][data-level="2"]{background:color-mix(in srgb, var(--down) 22%, var(--surface-1))}
+.mk-tile[data-dir="down"][data-level="3"]{background:color-mix(in srgb, var(--down) 32%, var(--surface-1))}
+/* the four lists as one row of equal buttons under the "Movers" heading */
+.mk-lists{display:flex; width:100%; margin:0 0 6px}
+.mk-lists .pf-wbtn{flex:1 1 0; min-width:0; padding:0 4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.mk-sub{margin:2px 0 6px}
+.mk-loading{margin:0 0 8px}
+.mk-list{list-style:none; margin:0; padding:0}
+.mk-row{display:grid; grid-template-columns:minmax(0, 1fr) auto 60px 26px; align-items:center; gap:6px; padding:3px 0; border-bottom:1px solid var(--border)}
+.mk-open{display:flex; flex-direction:column; align-items:flex-start; min-width:0; padding:2px 4px; margin-left:-4px; border-radius:var(--radius-1); text-align:left}
+.mk-open:hover{background:var(--hover)}
+.mk-open[aria-current="true"]{background:var(--selected)}
+.mk-sym{font-weight:700; font-size:12.5px; color:var(--text)}
+.mk-name{font-size:11px; color:var(--text-2); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.mk-p{font-size:12.5px; font-weight:600; text-align:right}
+.mk-c{font-size:12px; font-weight:600; text-align:right}
+.mk-add{width:26px; height:26px; display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:700; color:var(--accent-text); border-radius:var(--radius-1)}
+.mk-add:hover:not(:disabled){background:var(--hover)}
+.mk-add:disabled{color:var(--text-2); cursor:default; font-size:13px}
+
+
+/* dropdown menus */
+.menu{position:fixed; z-index:60; background:var(--surface-1); border:1px solid var(--border); border-radius:var(--radius-3);
+  box-shadow:var(--shadow-1); padding:5px; min-width:190px; display:none;
+  /* item 46 fix round 1: never taller than the window (44 px items under a finger make the Indicators
+     menu about 540 px): it scrolls inside, and toolbar.js toggleMenu keeps it on screen */
+  max-height:calc(100vh - 8px); max-height:calc(100dvh - 8px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin}
+.menu.open{display:block}
+.menu .mi{display:flex; align-items:center; gap:9px; width:100%; padding:7px 10px; border-radius:var(--radius-2); text-align:left}
+.menu .mi:hover{background:var(--hover)}
+.menu .mi .swatch{width:9px; height:9px; border-radius:2px; flex:none; background:var(--ind, var(--text-2))}
+.menu .mi .tick{margin-left:auto; color:var(--accent-text); visibility:hidden}
+.menu .mi.on .tick, .menu .mi[aria-checked="true"] .tick{visibility:visible}
+.menu .mh{padding:6px 10px 3px; font-size:10.5px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--text-2)}
+/* item 42: indicator colours by key (legend dots, menu swatches); the values are the theme's tokens.
+   Item 43: --ind-text is the same colour made readable as text (legend values, pane labels). */
+[data-ind="sma20"]{--ind:var(--ind-sma20); --ind-text:var(--ind-sma20-text)}
+[data-ind="sma50"]{--ind:var(--ind-sma50); --ind-text:var(--ind-sma50-text)}
+[data-ind="sma200"]{--ind:var(--ind-sma200); --ind-text:var(--ind-sma200-text)}
+[data-ind="ema9"]{--ind:var(--ind-ema9); --ind-text:var(--ind-ema9-text)}
+[data-ind="ema21"]{--ind:var(--ind-ema21); --ind-text:var(--ind-ema21-text)}
+[data-ind="bb"]{--ind:var(--ind-bb); --ind-text:var(--ind-bb-text)}
+[data-ind="vwap"]{--ind:var(--ind-vwap); --ind-text:var(--ind-vwap-text)}
+[data-ind="rsi"]{--ind:var(--ind-rsi); --ind-text:var(--ind-rsi-text)}
+[data-ind="macd"]{--ind:var(--ind-macd); --ind-text:var(--ind-macd-text)}
+[data-ind="macdSignal"]{--ind:var(--ind-macd-signal); --ind-text:var(--ind-macd-signal-text)}
+/* item 20: the relative-strength pane and the compare lines (by position in the compare list) */
+[data-ind="rs"]{--ind:var(--ind-rs); --ind-text:var(--ind-rs-text)}
+[data-ind="rsAvg"]{--ind:var(--ind-rs-avg); --ind-text:var(--ind-rs-avg-text)}
+[data-ind="up"]{--ind:var(--ind-up); --ind-text:var(--ind-up-text)}
+[data-ind="down"]{--ind:var(--ind-down); --ind-text:var(--ind-down-text)}
+[data-cmp="0"]{--cmp:var(--cmp-1); --cmp-text:var(--cmp-1-text)}
+[data-cmp="1"]{--cmp:var(--cmp-2); --cmp-text:var(--cmp-2-text)}
+[data-cmp="2"]{--cmp:var(--cmp-3); --cmp-text:var(--cmp-3-text)}
+[data-cmp="3"]{--cmp:var(--cmp-4); --cmp-text:var(--cmp-4-text)}
+/* item 42: the theme menu (theme + up/down scheme; item 47's settings dialog will hold them too) */
+#themeMenu{min-width:230px}
+#themeMenu .mi .hint{display:block; font-size:11px; color:var(--text-2)}
+#themeMenu .mi .lbl{min-width:0}
+.theme-sw{width:22px; height:16px; border-radius:var(--radius-1); flex:none; background:var(--bg);
+  border:1px solid var(--border-strong); position:relative; overflow:hidden}
+.theme-sw::before{content:""; position:absolute; left:0; top:0; bottom:0; width:8px; background:var(--surface-2)}
+.theme-sw::after{content:""; position:absolute; right:3px; top:4px; width:7px; height:6px; border-radius:2px; background:var(--accent)}
+.scheme-sw{display:flex; gap:3px; align-items:flex-end; width:22px; height:16px; flex:none; justify-content:center}
+.scheme-sw i{display:block; width:6px; border-radius:1px}
+.scheme-sw .u{height:12px; background:var(--candle-up-body); border:1.5px solid var(--up)}
+.scheme-sw .d{height:9px; background:var(--candle-down-body); border:1.5px solid var(--down)}
+
+/* ---------- left tool rail ---------- */
+#tools{grid-area:tools; background:var(--surface-1); border-right:1px solid var(--border);
+  display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 0;
+  /* item 35: a low window (a phone turned sideways) scrolls the rail instead of cutting its last tools */
+  min-height:0; overflow:hidden auto; scrollbar-width:none}
+#tools::-webkit-scrollbar{display:none}
+.tool{width:32px; height:32px; flex:none; display:flex; align-items:center; justify-content:center; border-radius:var(--radius-2); color:var(--text-2)}
+.tool:hover{background:var(--hover); color:var(--text)}
+.tool.on{background:var(--selected); color:var(--accent-text)}
+.tool-sep{width:22px; height:1px; background:var(--border); margin:5px 0}
+
+/* ---------- chart stack ---------- */
+/* item 39 part 2: the chart area holds the stale banner and the layout's grid of cells (1 to 4 charts); each cell is a
+   column of panes as the page's chart (#chartCol) always was. The cells are 1 px apart (the grid's gap shows the
+   border colour); a CSS-grid cell holding a flex column of panes needs min-height:0 (section 2, pitfall 2). */
+#chartArea{grid-area:chart; display:flex; flex-direction:column; min-width:0; min-height:0; position:relative; background:var(--bg)}
+#cells{flex:1 1 auto; min-height:0; min-width:0; display:grid; gap:1px; background:var(--border);
+  grid-template-columns:minmax(0, 1fr); grid-template-rows:minmax(0, 1fr); grid-template-areas:"a"}
+#cells[data-layout="2h"]{grid-template-columns:repeat(2, minmax(0, 1fr)); grid-template-areas:"a b"}
+#cells[data-layout="2v"]{grid-template-rows:repeat(2, minmax(0, 1fr)); grid-template-areas:"a" "b"}
+#cells[data-layout="3"]{grid-template-columns:minmax(0, 2fr) minmax(0, 1fr); grid-template-rows:repeat(2, minmax(0, 1fr)); grid-template-areas:"a b" "a c"}
+#cells[data-layout="4"]{grid-template-columns:repeat(2, minmax(0, 1fr)); grid-template-rows:repeat(2, minmax(0, 1fr)); grid-template-areas:"a b" "c d"}
+#cells > .cell:nth-child(1){grid-area:a} #cells > .cell:nth-child(2){grid-area:b} #cells > .cell:nth-child(3){grid-area:c} #cells > .cell:nth-child(4){grid-area:d}
+:is(#chartCol,.cell){display:flex; flex-direction:column; min-width:0; min-height:0; position:relative; background:var(--bg)}
+/* the active cell (the toolbar's, the keys', the watchlist's): an accent frame over its charts, only while there are
+   several; pointer events go through it */
+#cells:not([data-layout="1"]) > .cell.is-active::after{content:""; position:absolute; inset:0; z-index:23; pointer-events:none;
+  box-shadow:inset 0 0 0 1px var(--accent)}
+/* a cell's load that found nothing, while it is not the active one (the active cell has the full-pane message) */
+.cell-msg{position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); z-index:14; max-width:calc(100% - 24px);
+  padding:6px 10px; border-radius:var(--radius-2); background:var(--surface-1); border:1px solid var(--border); color:var(--text-2);
+  font-size:12px; text-align:center; pointer-events:none}
+.cell-msg[hidden]{display:none}
+/* a pane's host keeps what it holds inside its box (the labels, the legend's rows) */
+.pane{position:relative; min-height:0; overflow:hidden}
+/* item 41 part 2 (lightweight-charts 5's native panes): a chart view is ONE chart, made in a .cd-stack inside the main
+   pane's host and as tall as the column of panes (--stack-h, js/panes.js: the column without the stale banner, made even
+   as the library keeps its size), so it reaches under the sub-pane hosts (the main host lets it overflow). The hosts are
+   the boxes laid over the library's panes, each as tall as its pane (--pane-h, js/panes.js, from the library's layout:
+   .laid), the last one with the time axis under it; until the chart is laid out the main host fills the column. The stack
+   is a stacking context of its own at the bottom (the library's canvases have z-indexes 1 and 2), so the sub-pane hosts,
+   later in the column, are painted over it. */
+:is(#paneMain,[data-h="paneMain"]){flex:1 1 auto; overflow:visible}
+:is(#chartCol,.cell).laid > :is(#paneMain,[data-h="paneMain"]){flex:0 0 var(--pane-h)}
+.cd-stack{position:absolute; left:0; top:0; width:100%; height:var(--stack-h, 100%); z-index:0}
+/* item 44: a sub-pane host: its label takes the pointer, the rest of it lets the pointer through to the chart */
+.pane.sub{flex:0 0 var(--pane-h, 118px); pointer-events:none}
+.pane.sub > .pane-label{pointer-events:auto}
+/* item 41 part 2: the library draws the 1 px separator between two panes and drags it (its hover in the accent: the
+   chart's layout.panes); this one, over it, is the keyboard's (role="separator", js/panes.js): no pointer */
+.pane-split{flex:0 0 1px; position:relative; z-index:13; pointer-events:none}
+.pane-split::before{content:""; position:absolute; left:0; right:0; top:0; height:1px; background:transparent}
+.pane-split:focus-visible::before{top:-2px; height:5px; background:var(--accent)}
+.pane-split:focus-visible{outline:none}
+.pane-split[hidden]{display:none}
+:is(#chartCol,.cell).resizing, :is(#chartCol,.cell).resizing *{cursor:row-resize !important; user-select:none}
+/* item 41 part 2: the library's separator (a row of one cell over its three columns) carries its own drag zone, 4 px
+   either side of its 1 px line. Fix round 1: a separator next to a folded pane cannot be dragged (item 44: fixed;
+   js/panes.js marks its cell data-cd-fixed): no drag zone there, so no row-resize cursor or accent, and the pane under
+   it takes the pointer up to the line. (The zone is the cell's absolutely placed child; the fixed one is the full-page
+   layer the library shows during a drag.) */
+.cd-stack td[data-cd-fixed] > div[style*="absolute"]{display:none}
+/* a folded sub-pane: 24 px, its label only; its library pane is as tall and covered by the host (item 41 part 2).
+   Item 43: a maximised sub-pane (its label's button; chart.js sets :is(#chartCol,.cell)[data-max] and .maxed on its host)
+   takes the panes' room. Item 41 part 2: every other pane of the chart is laid out at the library's least (2 px, js/panes.js),
+   and its host covers it with the chart's background (the main host by a cover of its own: the chart is inside it).
+   Fix round 1: a cover stops above the time axis the library draws under its last pane, whatever is folded or maximised
+   (js/panes.js writes the axis' height as --axis-h on the last host, which is that much taller), so the dates and the
+   crosshair's date label stay shown under a folded bottom pane and under a maximised pane above it */
+.pane.sub.folded::before, :is(#chartCol,.cell)[data-max] > .pane.sub:not(.maxed)::before{content:""; position:absolute; left:0; right:0; top:0;
+  bottom:var(--axis-h, 0px); background:var(--chart-bg)}
+.pane.sub.folded > .pane-label{top:0; padding-top:0; padding-bottom:0}   /* item 46: its 24 px buttons fill the 24 px fold (40 and 40 under a finger) */
+/* #41 fix round 1 (4.2.0's look): the time axis under the last pane that is not folded; the folded panes under it lie below
+   the chart, each its strip under the app's own separator, which draws the line the library draws between two panes.
+   #41 fix round 2 (a checker's finding: their library panes, 2 px each, and separators were a covered strip right above
+   the axis, where the price axis' border, the grid's vertical lines and the crosshair's stopped short of it): those rows
+   of the library's table are collapsed (js/chart.js setCollapsed marks them; a collapsed row keeps its cells' sizes and
+   the page skips it), so the axis lies right under the last open pane's plot; the separator over each strip takes their
+   3 px (--split-h: 4 px, js/panes.js TAIL_SPLIT), its line 1 px down as 4.2.0's splitter drew it (its focus ring as any
+   separator's). The rows of the panes under a maximised pane are collapsed the same way (their hosts, 2 px each and
+   covered, under the axis). Since then no covered host holds the axis (--axis-h above stays 0 on them). */
+.cd-stack tr[data-cd-collapsed]{visibility:collapse}
+/* WebKit distributes the collapsed rows' spare height over the visible panes
+   when the library table still fills the full stack. Let the cell heights win. */
+.cd-stack table:has(tr[data-cd-collapsed]){height:auto !important}
+.pane-split.under-axis{flex-basis:var(--split-h, 1px)}
+.pane-split.under-axis:not(:focus-visible)::before{top:1px; background:var(--chart-border)}
+:is(#chartCol,.cell)[data-max] > .pane-split{visibility:hidden}
+:is(#chartCol,.cell)[data-max] > .pane.sub:not(.maxed) > *{visibility:hidden}
+:is(#chartCol,.cell)[data-max] > :is(#paneMain,[data-h="paneMain"]) > :not(.cd-stack){visibility:hidden}
+:is(#chartCol,.cell)[data-max] > :is(#paneMain,[data-h="paneMain"])::after{content:""; position:absolute; left:0; right:0; top:0; bottom:var(--axis-h, 0px);
+  z-index:1; background:var(--chart-bg)}
+/* final audit A9 (the owner's request): the ChartDesk mark (chart.js makeMark / updateMark: one per chart, in the main
+   pane or a maximised sub-pane) where lightweight-charts drew its TradingView logo, which is off on every chart (the
+   attribution is text: #sideFoot, Settings > About, the chart image's footer). 22 px, the logo's 35 x 19 footprint;
+   10 px from the plot's bottom left corner as the logo was: 10 px from the pane's foot, and above the time axis when
+   the pane shows it (.on-axis: the axis is 28 px at the chart's 11 px font; tests/mark.test.js checks the place against
+   the library's own logo on a real chart). Over the chart (as the logo's z-index 3), under the drawing overlay (11), the legend and pane
+   labels (12) and the drawer; decorative: no pointer (a press there is the chart's), aria-hidden in its markup.
+   Final audit LOGO: the mark is the owner's logo, icons/chartdesk.svg in an <img> (its dark tile, silver rim and
+   white candles are the same in every theme; nothing here recolours or filters it), at --mark-alpha. */
+.cd-mark{position:absolute; left:10px; bottom:10px; z-index:3; width:22px; height:22px; pointer-events:none; opacity:var(--mark-alpha)}
+.cd-mark.on-axis{bottom:38px}
+.cd-mark img{display:block; width:100%; height:100%}
+/* hidden where the library's logo was hidden: on a folded pane, and under the open drawer (js/drawer.js syncCovered
+   puts .mark-under on its pane while the mark's middle is under it) */
+.pane.sub.folded > .cd-mark, .pane.mark-under > .cd-mark{visibility:hidden}
+
+/* ---------- legend and pane labels (item 43) ----------
+   Each text line sits on its own translucent, blurred backing (--legend-bg: the chart background
+   at 82%), only as wide as its text, so the candles stay visible around it. The block itself lets
+   the pointer through to the chart; the rows, the chevron and the buttons take it. */
+/* item 41 fix round 1: the main pane's host lets the chart's stack overflow (it reaches under the sub-panes), so the
+   legend clips itself where the host used to clip it: at the main pane's top and foot (its 6 px from the top are padding,
+   so a focus ring there stays shown; across, nothing is cut). Its rows never lie over a sub-pane.
+   Fix round 2: and room at its foot for the focus ring of its last control ("+N more" / "Show less": the ring reaches
+   focus-width + focus-offset below it; the clip is the padding box's edge). The box is still at most the main pane's
+   height (border-box), so a taller legend is still cut exactly at the main pane's foot. */
+:is(#legend,[data-h="legend"]){position:absolute; z-index:12; top:0; padding-top:6px; padding-bottom:calc(var(--focus-width) + var(--focus-offset));
+  max-height:100%; overflow:visible clip; left:8px; pointer-events:none; max-width:calc(100% - 90px);
+  display:flex; flex-direction:column; align-items:flex-start; gap:1px}
+.lg-line, :is(#indLegend,[data-h="indLegend"]) .row, .pane-label{background:var(--legend-bg); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+  border-radius:var(--radius-1); padding:1px 6px; max-width:100%}
+:is(#legendTop,[data-h="legendTop"]){display:flex; flex-wrap:wrap; align-items:center; gap:3px 8px; font-size:12.5px}
+:is(#legendTop,[data-h="legendTop"]) .sym{font-weight:700; font-size:13.5px; color:var(--text)}
+:is(#legendTop,[data-h="legendTop"]) .mut{color:var(--text-2); font-size:11.5px}
+/* item 17: the total-return label (item 42: the accent as text, 4.5:1 or more in every theme) */
+:is(#legendTop,[data-h="legendTop"]) .tr{color:var(--accent-text); font-size:11.5px; font-weight:600}
+:is(#legendTop,[data-h="legendTop"]) .tr.off{display:none}
+:is(#legendOHLC,[data-h="legendOHLC"]){display:flex; flex-wrap:wrap; gap:8px; font-size:12px}
+:is(#legendOHLC,[data-h="legendOHLC"]) span{color:var(--text-2)} :is(#legendOHLC,[data-h="legendOHLC"]) b{font-weight:600}
+:is(#legendOHLC,[data-h="legendOHLC"]) .ha b{font-weight:600}            /* item 38: the Heikin-Ashi close beside the real one */
+:is(#legendOHLC,[data-h="legendOHLC"]) .time{color:var(--text-2)}   /* item 46: text is 4.5:1 (--text-3 is for icons and dots: 4.41:1 here in Dark) */
+:is(#indLegend,[data-h="indLegend"]){display:flex; flex-direction:column; align-items:flex-start; gap:1px; margin-top:2px; font-size:11.5px; max-width:100%}
+:is(#indLegend,[data-h="indLegend"]).collapsed{display:none}
+:is(#indLegend,[data-h="indLegend"]) .row{display:flex; align-items:center; gap:6px; color:var(--text-2); pointer-events:auto; min-height:20px}
+/* item 43: values in the series' text colour (tokens.css --ind-<key>-text, 4.5:1 on the backing) */
+:is(#indLegend,[data-h="indLegend"]) .row b, .pane-label b[data-ind]{color:var(--ind-text, var(--text)); font-weight:600}
+:is(#indLegend,[data-h="indLegend"]) .dot, .pane-label .dot{width:8px; height:3px; border-radius:1px; flex:none; background:var(--ind)}
+/* hidden by its eye: still listed, dimmed to --text-3 (3:1 on the backing), the value off */
+:is(#indLegend,[data-h="indLegend"]) .row.hid, .pane-label.hid{color:var(--text-3)}
+:is(#indLegend,[data-h="indLegend"]) .row.hid b, .pane-label.hid b, .pane-label.hid .dot, :is(#indLegend,[data-h="indLegend"]) .row.hid .dot{display:none}
+:is(#indLegend,[data-h="indLegend"]) .row.fold{display:none}
+/* item 36 part 2: a row with several values (Ichimoku, pivots, the previous day's lines) wraps on a narrow chart; a value
+   with none at this bar is left out */
+:is(#indLegend,[data-h="indLegend"]) .row.multi{flex-wrap:wrap; row-gap:0}
+:is(#indLegend,[data-h="indLegend"]) .row b.off{display:none}
+/* item 20 fix round 1: in percent mode the price-scale overlays are not drawn (chart.js overlayDrawn):
+   the row keeps its value and says so in the tertiary text (3:1 on the backing) */
+:is(#indLegend,[data-h="indLegend"]) .lg-note{display:none; color:var(--text-3); font-weight:400}
+:is(#indLegend,[data-h="indLegend"]) .row.pct .lg-note{display:inline}
+/* item 20: one legend row per compare symbol (js/compare.js): its colour, symbol, % from the first
+   bar in view and a remove button; the same backing and hover controls as an indicator row */
+:is(#cmpLegend,[data-h="cmpLegend"]){display:flex; flex-direction:column; align-items:flex-start; gap:1px; margin-top:2px; font-size:11.5px; max-width:100%}
+:is(#cmpLegend,[data-h="cmpLegend"]):empty{display:none}
+:is(#cmpLegend,[data-h="cmpLegend"]) .row{display:flex; align-items:center; gap:6px; color:var(--text-2); pointer-events:auto; min-height:20px;
+  background:var(--legend-bg); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); border-radius:var(--radius-1); padding:0 6px}
+:is(#cmpLegend,[data-h="cmpLegend"]) .row .dot{width:8px; height:3px; border-radius:1px; flex:none; background:var(--cmp)}
+:is(#cmpLegend,[data-h="cmpLegend"]) .row .cmp-sym{color:var(--text); font-weight:600}
+:is(#cmpLegend,[data-h="cmpLegend"]) .row b{color:var(--cmp-text, var(--text)); font-weight:600}
+:is(#cmpLegend,[data-h="cmpLegend"]) .row.na b{color:var(--text-2); font-weight:400}
+:is(#cmpLegend,[data-h="cmpLegend"]) .row:hover .lg-acts, :is(#cmpLegend,[data-h="cmpLegend"]) .row:focus-within .lg-acts{opacity:1}
+:is(#cmpLegend,[data-h="cmpLegend"]) .lg-btn[data-cmp-act="remove"]:hover{color:var(--danger)}
+/* item 20: the compare menu: the current compares' swatches, a preset that cannot apply */
+#cmpMenu .swatch[data-cmp]{background:var(--cmp)}
+#cmpMenu .mi[aria-disabled="true"]{color:var(--text-3); cursor:default}
+#cmpMenu .mi[aria-disabled="true"]:hover{background:none}
+.lg-more{pointer-events:auto; font-size:11px; font-weight:600; color:var(--text-2); margin-top:1px; line-height:18px}
+.lg-more:hover{color:var(--text)}
+.lg-more.off{display:none}
+/* the row controls: always laid out (keyboard focus reaches them), seen on hover or focus.
+   Fix round 1: their own class (.lg-acts; the dialogs' button rows are .acts and stay visible),
+   and always shown where the primary pointer cannot hover (a phone): a tap must land on a
+   control the user can see */
+.lg-acts{display:flex; align-items:center; gap:1px; margin-left:2px; opacity:0; transition:opacity .12s}
+:is(#indLegend,[data-h="indLegend"]) .row:hover .lg-acts, :is(#indLegend,[data-h="indLegend"]) .row:focus-within .lg-acts, .pane-label:hover .lg-acts, .pane-label:focus-within .lg-acts{opacity:1}
+:is(#indLegend,[data-h="indLegend"]) .row.hid .lg-acts, .pane-label.hid .lg-acts{opacity:1}     /* a hidden indicator shows its crossed eye: why it is dim, and the way back */
+@media (hover: none){ .lg-acts{opacity:1} }
+/* item 46: 24 x 24 px (WCAG 2.2's 2.5.8 minimum; they sit side by side, so spacing cannot stand in for size) */
+.lg-btn{pointer-events:auto; width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center;
+  color:var(--text-2); border-radius:var(--radius-1); flex:none}
+.lg-btn:hover{color:var(--text); background:var(--hover)}
+.lg-btn[data-act="remove"]:hover{color:var(--danger)}
+.lg-btn svg{display:block}
+.lg-btn .slash{display:none}
+.hid .lg-btn[data-act="eye"] .slash, .lg-btn[data-act="eye"][aria-pressed="true"] .slash{display:inline}
+.lg-btn .i-restore{display:none}
+.pane-label.max .lg-btn .i-max{display:none} .pane-label.max .lg-btn .i-restore{display:inline}
+/* item 44: the fold button: a chevron down folds the pane to its label, up unfolds it */
+.lg-btn .i-unfold{display:none}
+.pane-label.folded .lg-btn .i-fold{display:none} .pane-label.folded .lg-btn .i-unfold{display:inline}
+.pane-label.folded .lg-acts{opacity:1}       /* a folded pane shows the way back */
+.pane-label.max .lg-btn[data-act="fold"]{display:none}
+.lg-btn[data-act="plmore"]{display:none}      /* final audit A5: a pane label's "more", shown on a phone only (below) */
+.lg-btn:focus-visible{outline-offset:-1px}
+.lg-chev{width:24px; color:var(--text-2); transition:transform .12s}
+.lg-chev svg{width:14px; height:14px}
+.lg-chev.folded{transform:rotate(180deg)}
+.lg-chev.off{display:none}
+.pane-label{position:absolute; z-index:12; top:4px; left:8px; font-size:11.5px; color:var(--text-2);
+  display:flex; gap:6px; align-items:center; min-height:20px}
+/* item 51: the legend's elements are built once; parts with nothing to show are hidden by a class */
+:is(#legendOHLC,[data-h="legendOHLC"]).off, :is(#legendOHLC,[data-h="legendOHLC"]) span.off, :is(#indLegend,[data-h="indLegend"]) .row.off{display:none}
+/* item 28: the chart symbol's own position ("13 sh · avg 96.97 · P/L +$169.40 (+13.4%)"); the P/L in
+   the text-safe up / down colours (4.5:1 on the legend backing, the "legend" pairs) */
+:is(#legendPos,[data-h="legendPos"]){font-size:12px; color:var(--text-2)}
+:is(#legendPos,[data-h="legendPos"]).off{display:none}
+:is(#legendPos,[data-h="legendPos"]) b{font-weight:600; color:var(--text)}
+:is(#legendPos,[data-h="legendPos"]) b.up{color:var(--up-text)} :is(#legendPos,[data-h="legendPos"]) b.down{color:var(--down-text)}
+/* ---------- item 45: loading and error states of the chart (js/load-ui.js) ----------
+   While new bars load, the chart on screen stays as it is (never dimmed): the 2 px bar runs under
+   the top bar at once, #loadBox is a transparent layer over the chart (no crosshair, pan or drawing
+   on bars that are about to go; cursor "progress"), and its spinner shows only after 400 ms. */
+#loadBar{position:absolute; left:0; right:0; top:0; height:2px; z-index:24; overflow:hidden; pointer-events:none;
+  background:color-mix(in srgb, var(--accent) 18%, transparent)}
+#loadBar[hidden]{display:none}
+#loadBar i{position:absolute; left:0; top:0; bottom:0; width:38%; border-radius:1px; background:var(--accent);
+  animation:loadSlide 1.1s cubic-bezier(.45,0,.25,1) infinite}
+@keyframes loadSlide{0%{transform:translateX(-100%)}100%{transform:translateX(265%)}}
+#loadBox{position:absolute; inset:0; z-index:20; display:none; align-items:center; justify-content:center; cursor:progress}
+#loadBox.show{display:flex}
+#loadBox .spinner{display:none}
+#loadBox.slow .spinner{display:block; transition:opacity .14s ease-out}
+@starting-style{ #loadBox.slow .spinner{opacity:0} }
+/* on its own small backing (the legend's), so it reads over any candle */
+.spinner{width:34px; height:34px; border:3px solid var(--border-strong); border-top-color:var(--accent); border-radius:50%;
+  background:var(--legend-bg); box-shadow:0 0 0 7px var(--legend-bg); animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* the skeleton until the first bars ever (index.html #chartSkel: candles, grid lines, axis labels) */
+#chartSkel{position:absolute; inset:0; z-index:1; pointer-events:none; background:var(--chart-bg); overflow:hidden}
+#chartSkel[hidden]{display:none}
+#chartSkel .sk-plot{position:absolute; left:10px; top:52px; width:calc(100% - 78px); height:calc(100% - 90px); overflow:visible}
+#chartSkel .sk-grid{fill:none; stroke:var(--chart-grid); stroke-width:1px; vector-effect:non-scaling-stroke}
+/* the tertiary text colour, thinned: reads as a grey shape in every theme (--surface-2 alone all but
+   vanished on Light's white) */
+#chartSkel .sk-wick{fill:none; stroke:color-mix(in srgb, var(--text-3) 55%, transparent); stroke-width:1px; vector-effect:non-scaling-stroke}
+#chartSkel .sk-body{fill:color-mix(in srgb, var(--text-3) 38%, transparent)}
+#chartSkel .sk-yaxis{position:absolute; top:0; right:0; bottom:28px; width:58px; border-left:1px solid var(--chart-border);
+  display:flex; flex-direction:column; justify-content:space-around; align-items:center}
+#chartSkel .sk-xaxis{position:absolute; left:0; right:58px; bottom:0; height:28px; border-top:1px solid var(--chart-border);
+  display:flex; justify-content:space-around; align-items:center}
+#chartSkel .sk-legend{position:absolute; left:12px; top:10px; right:70px; display:flex; flex-direction:column; gap:7px}
+#chartSkel i{display:block; border-radius:3px; background:color-mix(in srgb, var(--text-3) 30%, transparent)}
+#chartSkel .sk-yaxis i{width:34px; height:9px}
+#chartSkel .sk-xaxis i{width:40px; height:9px}
+#chartSkel .sk-legend i{width:min(190px, 70%); height:12px}
+#chartSkel .sk-legend i + i{width:min(280px, 90%); height:9px}
+#chartSkel .sk-plot, #chartSkel i{animation:skelPulse 1.4s ease-in-out infinite}
+/* the full-pane message: only with nothing to show at all; the card is offline.html's (item 53) */
+#errBox{position:absolute; inset:0; z-index:21; display:none; align-items:center; justify-content:center; padding:24px 16px;
+  background:var(--bg); overflow:auto; font-size:14px; line-height:1.5}
+#errBox.show{display:flex; transition:opacity .14s ease-out}
+@starting-style{ #errBox.show{opacity:0} }
+.err-card{width:min(520px, 100%); background:var(--surface-1); border:1px solid var(--border); border-radius:var(--radius-4); padding:22px 22px 18px}
+.err-head{display:flex; align-items:center; gap:10px; margin-bottom:6px}
+.err-head img{flex:none}
+#errTitle{margin:0; font-size:17px; font-weight:700}
+#errBox .why{margin:8px 0; color:var(--text-2)}
+#errBox .why[hidden]{display:none}
+#errBox .why b, #errBox .why code{color:var(--text)}
+#errBox .why code{background:var(--bg); padding:1px 5px; border-radius:var(--radius-1); overflow-wrap:anywhere}
+.err-acts{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:14px}
+.err-acts .btn{padding:7px 18px; font-size:13px}
+.err-acts .btn[hidden]{display:none}
+#errState{font-size:12.5px; color:var(--text-2); font-variant-numeric:tabular-nums}
+:is(#drawCanvas,[data-h="drawCanvas"]){position:absolute; inset:0; z-index:11; pointer-events:none}
+
+/* ---------- sidebar (item 44): panel (tab panels + footer) | icon rail ----------
+   The panel's width is --side-w (js/sidebar.js: 220-520 px, saved), capped so the chart keeps
+   room on a small window; dragging its left edge (#sideGrip) resizes it. Collapsed = the rail only. */
+#side{grid-area:watch; display:flex; min-height:0; position:relative; z-index:30; --side-w:272px}
+#sidePanel{position:relative; display:flex; flex-direction:column; min-height:0; min-width:0;
+  width:clamp(220px, var(--side-w), calc(100vw - 480px)); background:var(--surface-1); border-left:1px solid var(--border)}
+#sidePanel[hidden]{display:none}
+#sideGrip{position:absolute; left:-4px; top:0; bottom:0; width:7px; z-index:5; cursor:col-resize; touch-action:none}
+#sideGrip::after{content:""; position:absolute; left:3px; top:0; bottom:0; width:2px; background:transparent; transition:background .12s}
+#sideGrip:hover::after, #sideGrip.dragging::after, #sideGrip:focus-visible::after{background:var(--accent)}
+#sideGrip:focus-visible{outline-offset:-2px}
+#side.resizing, #side.resizing *{cursor:col-resize !important; user-select:none}
+#sideTabs{flex:1; min-height:0; display:flex; flex-direction:column}
+.side-tab{flex:1; min-height:0; display:flex; flex-direction:column}
+.side-tab[hidden]{display:none}
+#sideFoot{padding:7px 12px; border-top:1px solid var(--border); font-size:10.5px; color:var(--text-2)}
+#sideFoot .credit{margin-top:3px}     /* item 43: the chart library's text credit (final audit A9: the attribution, no chart shows the library's logo) */
+#sideFoot a{color:var(--accent-text); text-decoration:none}
+#sideFoot a:hover{text-decoration:underline}
+/* the rail: one button per tab (the selected one with an accent edge toward the panel), a count
+   badge where a tab gives one, the collapse button at the bottom */
+#sideRail{width:40px; flex:none; display:flex; flex-direction:column; align-items:center; gap:2px; padding:6px 0;
+  background:var(--surface-1); border-left:1px solid var(--border)}
+#sideTablist{display:flex; flex-direction:column; align-items:center; gap:2px; width:100%; min-height:0;
+  overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; overscroll-behavior:contain}
+#sideTablist .rail-tab,#sideToggle{flex:none}
+.rail-sp{flex:1}
+.rail-tab, .rail-btn{width:32px; height:32px; display:flex; align-items:center; justify-content:center; position:relative;
+  border-radius:var(--radius-2); color:var(--text-2)}
+.rail-tab:hover, .rail-btn:hover{background:var(--hover); color:var(--text)}
+.rail-tab[aria-selected="true"]{color:var(--accent-text)}
+#side:not(.collapsed) .rail-tab[aria-selected="true"]{background:var(--selected)}
+#side:not(.collapsed) .rail-tab[aria-selected="true"]::before{content:""; position:absolute; left:-4px; top:6px; bottom:6px; width:2px;
+  border-radius:1px; background:var(--accent)}
+.rail-ic, .rail-ic svg{display:block}
+.rail-badge{position:absolute; top:1px; right:1px; min-width:15px; height:15px; padding:0 4px; border-radius:8px;
+  font-size:9.5px; font-weight:700; line-height:15px; text-align:center; background:var(--accent); color:var(--accent-contrast)}
+.rail-badge[hidden]{display:none}
+#sideToggle svg{transition:transform .12s}
+#side.collapsed #sideToggle svg{transform:rotate(180deg)}
+
+/* ---------- the Details tab (item 12): grouped tables, scrolling inside the panel ---------- */
+.dt-head{display:flex; align-items:center; min-height:38px; padding:6px 12px 5px; border-bottom:1px solid var(--border)}
+.dt-head .t{flex:1; font-weight:700; font-size:12px; letter-spacing:.6px; text-transform:uppercase; color:var(--text-2)}
+/* position:relative (item 29 fix round 1): the scroller is the containing block of what is
+   absolutely placed inside it (a table's .sr-only caption), so that is clipped by it; else it sat
+   at its unscrolled place under the panel and made the whole page taller than the window */
+.dt-scroll{position:relative; flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--surface-2) transparent; padding:10px 12px 14px}
+.dt-title{display:flex; flex-direction:column; gap:1px; margin-bottom:8px}
+.dt-name{font-size:14px; font-weight:700; color:var(--text); overflow-wrap:anywhere}
+.dt-sub{font-size:11.5px; color:var(--text-2)}
+.dt-note{margin:0 0 8px; padding:6px 9px; font-size:12px; color:var(--text-2); background:var(--surface-2); border-radius:var(--radius-2)}
+.dt-note[hidden]{display:none}
+.dt-group{margin-top:12px}
+.dt-group h3{margin:0 0 4px; font-size:10.5px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--text-2)}
+.dt-rows{margin:0; display:flex; flex-direction:column}
+.dt-row{display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px solid var(--border); font-size:12.5px}
+.dt-row dt{color:var(--text-2); flex:none; white-space:nowrap}
+.dt-row dd{margin:0; color:var(--text); font-weight:600; text-align:right; min-width:0; overflow-wrap:anywhere}
+.dt-link{color:var(--accent-text); text-decoration:none; font-weight:600}
+.dt-link:hover{text-decoration:underline}
+.dt-desc{margin:8px 0 0; font-size:12.5px; line-height:1.5; color:var(--text); display:-webkit-box; -webkit-box-orient:vertical;
+  -webkit-line-clamp:4; line-clamp:4; overflow:hidden}
+.dt-desc.open{display:block; -webkit-line-clamp:unset; line-clamp:none; overflow:visible}
+.dt-more{margin-top:4px; padding:3px 0; font-size:12px; font-weight:600; color:var(--accent-text)}
+.dt-more:hover{text-decoration:underline}
+.dt-more[hidden]{display:none}
+/* item 23: the Technical outlook section (js/insights.js) under the name: three term badges (an
+   arrow and the term; up / down tinted as the change pill, neutral grey), the valuation, levels
+   and rating rows, the providers and "Third-party opinion, not advice." */
+.dt-pre .dt-group:first-child{margin-top:4px}
+.dt-outlook[hidden], .ol-badges[hidden], .ol-rows[hidden]{display:none}
+.ol-badges{list-style:none; margin:2px 0 4px; padding:0; display:flex; flex-wrap:wrap; gap:6px}
+.ol-badge{display:inline-flex; align-items:center; gap:4px; padding:2px 8px 2px 6px; border-radius:var(--radius-1);
+  font-size:12px; font-weight:600; line-height:18px; background:var(--surface-2); color:var(--text-2)}
+.ol-badge[data-dir="up"]{background:color-mix(in srgb, var(--up) 15%, var(--surface-1)); color:var(--up-text)}
+.ol-badge[data-dir="down"]{background:color-mix(in srgb, var(--down) 15%, var(--surface-1)); color:var(--down-text)}
+.ol-ic, .ol-ic svg{display:block; flex:none}
+.ol-src{margin:6px 0 0; font-size:11px; line-height:1.45; color:var(--text-2)}
+/* item 24: the Options section (js/options.js) after the groups: the expirations (the Performance tab's
+   .pf-win buttons), the figures (.dt-row), the switch of the chart's band and the chain table, which scrolls
+   sideways inside its own box when the sidebar is narrow (its strikes stay) */
+.dt-options[hidden], .dt-options [hidden]{display:none !important}     /* over the display of .pf-win and .op-toggle below */
+.dt-options .dt-more{margin:0; min-height:24px}
+.dt-options .pf-win{display:flex}
+.op-exps .pf-wbtn, .op-sides .pf-wbtn{flex:1 1 0; min-width:0; height:24px; padding:0 4px; white-space:nowrap}
+.op-when, .op-note, .op-closed{margin:6px 0 2px; font-size:11.5px; line-height:1.45; color:var(--text-2)}
+.op-closed{padding:5px 8px; background:var(--surface-2); border-radius:var(--radius-2)}
+.op-check{min-height:24px; margin-top:8px}
+.op-check input{width:16px; height:16px; margin:0; flex:none}
+.op-why{margin-top:2px}
+.dt-options .op-toggle{display:inline-flex; align-items:center; margin-top:6px}
+.op-chain{margin-top:4px}
+.op-wrap{margin-top:6px; overflow-x:auto; scrollbar-width:thin; scrollbar-color:var(--surface-2) transparent}
+.op-table{width:100%; border-collapse:separate; border-spacing:0; font-size:11px}
+.op-table th, .op-table td{padding:3px; text-align:right; border-bottom:1px solid var(--border); white-space:nowrap; font-weight:500; color:var(--text)}
+.op-table thead th{font-size:10.5px; font-weight:600; color:var(--text-2)}
+.op-table th:first-child{position:sticky; left:0; padding-left:0; text-align:left; background:var(--surface-1); font-weight:700}
+.op-table thead th:first-child{font-weight:600}
+.op-table .op-atm th, .op-table .op-atm td{background:var(--selected)}
+.op-table .op-spot td{padding:2px 3px; text-align:center; font-size:10.5px; font-weight:600; color:var(--accent-text); background:var(--surface-1)}
+
+/* ---------- item 25: the Macro tab (same frame as Details: .dt-head, .dt-scroll, .dt-group; the Performance tab's
+   .pf-win buttons and .pf-table). The charts are chart.js' (their colours the palette's); a line's swatch repeats its
+   colour and its dash, its name is always in words beside it. Text pairs are the ones tools/contrast.mjs checks
+   (--text / --text-2 / --accent-text on --surface-1). ---------- */
+.mc-tab{container-type:inline-size; container-name:mc}
+.mc-tab .dt-head{gap:8px}
+.mc-tab [hidden]{display:none !important}
+.mc-win .pf-wbtn{padding:0 7px}
+.mc-body .mc-sec:first-child{margin-top:2px}
+.mc-sec h3{min-width:0}
+.mc-now{display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; margin:0 0 4px; font-size:11.5px; color:var(--text-2)}
+.mc-val{font-size:15px; font-weight:700; color:var(--text)}
+.mc-sec[data-m="curve"] .mc-val{font-size:12px; font-weight:600}
+.mc-chg{margin-left:auto; font-weight:600}
+.mc-chart{height:104px; border:1px solid var(--border); border-radius:var(--radius-2); overflow:hidden}
+.mc-curve{height:132px}
+.mc-open{min-height:24px; min-width:24px; padding:0 6px; margin:0 -6px; font-size:11.5px; font-weight:700; text-align:left; color:var(--accent-text); border-radius:var(--radius-1)}
+.mc-open:hover{background:var(--hover)}
+.mc-id{flex:none; font-size:11px; letter-spacing:.2px; text-align:right}
+.mc-legend{display:flex; flex-wrap:wrap; gap:2px 10px; margin:0 0 5px; padding:0; list-style:none; font-size:10.5px; color:var(--text-2)}
+.mc-legend li{display:flex; align-items:center; gap:5px}
+.mc-sw{display:inline-block; flex:none; width:16px; height:0; border-top:2px solid var(--chart-line)}
+.mc-sw[data-l="m1"]{border-top-color:var(--cmp-4); border-top-style:dashed}
+.mc-sw[data-l="y1"]{border-top-color:var(--level-line); border-top-style:dotted}
+.mc-table{margin-top:5px}
+.mc-table th .mc-sw{margin-right:4px; vertical-align:middle}
+.mc-table th.pf-p{padding-top:0; padding-bottom:0}
+.mc-note{margin-top:5px}
+.mc-src{margin-top:14px; padding-top:8px; border-top:1px solid var(--border)}
+@container mc (max-width: 235px){
+  .mc-table th .mc-sw{display:none}
+}
+
+/* ---------- the Performance tab (item 14): returns table, risk / benchmark / trend rows, drawdown chart ----------
+   Same frame as Details (.dt-head, .dt-scroll, .dt-group, .dt-row). The returns cells are tinted
+   with the watchlist pill's solid pair (the up/down colour at 15% over --surface-1, --up-text /
+   --down-text: 4.7:1 or more in every theme, item 44). A panel narrower than 260 px (the default
+   is 272) drops the CAGR column (its figure stays in the row's tooltip). Fix round 1: every cell
+   is at most "+12.34%" wide (performance-model.js pctText compact: "+349k%" for AAPL's Max) and
+   2 px of side padding, so the five columns fit 237 px (272) and the four 185 px (220). */
+.pf-tab{container-type:inline-size; container-name:pf}
+.pf-tab .dt-head{gap:8px}
+.pf-bench-l{display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text-2)}
+.pf-bench{height:24px; max-width:112px; padding:0 4px; font:inherit; font-size:12px; color:var(--text); background:var(--surface-2);
+  border:1px solid var(--border-strong); border-radius:var(--radius-1)}
+.pf-gh{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px}
+.pf-gh h3{margin:0}
+.pf-table{width:100%; border-collapse:collapse; font-size:11.5px}
+.pf-table th, .pf-table td{padding:3px 2px; text-align:right; border-bottom:1px solid var(--border); white-space:nowrap}
+.pf-table thead th{font-size:10.5px; font-weight:600; color:var(--text-2)}
+.pf-table th.pf-b{max-width:5.5em; overflow:hidden; text-overflow:ellipsis}
+.pf-table th.pf-p{padding-left:0; text-align:left; font-weight:600; color:var(--text-2)}
+.pf-table td{font-weight:600; color:var(--text)}
+.pf-table td.up{color:var(--up-text); background:color-mix(in srgb, var(--up) 15%, var(--surface-1))}
+.pf-table td.down{color:var(--down-text); background:color-mix(in srgb, var(--down) 15%, var(--surface-1))}
+.pf-table td.na, .pf-tab .dt-row dd.na{color:var(--text-2); font-weight:400}
+.pf-tab .dt-row dd.up{color:var(--up-text)}
+.pf-tab .dt-row dd.down{color:var(--down-text)}
+.pf-win{display:inline-flex; gap:2px; padding:2px; background:var(--surface-2); border-radius:var(--radius-2)}
+.pf-wbtn{height:20px; padding:0 8px; font-size:11px; font-weight:600; color:var(--text-2); border-radius:var(--radius-1)}
+.pf-wbtn:hover{color:var(--text); background:var(--hover)}
+.pf-wbtn[aria-pressed="true"]{color:var(--accent-text); background:var(--selected)}
+.pf-rf{margin:6px 0 0; font-size:11px; color:var(--text-2)}
+.pf-rf:empty{display:none}
+.pf-ddchart{height:90px; margin-top:2px; border:1px solid var(--border); border-radius:var(--radius-2); overflow:hidden}
+.pf-ddchart[hidden]{display:none}
+@container pf (max-width: 259px){
+  .pf-table th.pf-cagr, .pf-table td[data-c="cagr"]{display:none}
+}
+
+/* ---------- item 28: the Portfolio tab (same frame as Details / Performance: .dt-head, .dt-scroll,
+   .dt-group, .dt-row, .pf-table, .pf-wbtn). Text pairs are the ones tools/contrast.mjs checks
+   (--text / --text-2 on --surface-1, --up-text / --down-text); the donut's slices and swatches are
+   graphics (their labels and percentages are in words beside them). ---------- */
+.pfo-tab{container-type:inline-size; container-name:pfo}
+.pfo-tab .dt-head{gap:6px}
+.pfo-acct-sel[hidden]{display:none}
+.pfo-eye{width:28px; height:26px; display:inline-flex; align-items:center; justify-content:center; color:var(--text-2); border-radius:var(--radius-1)}
+.pfo-eye:hover{color:var(--text); background:var(--hover)}
+.pfo-eye .slash{display:none}
+.pfo-eye.hid{color:var(--accent-text)} .pfo-eye.hid .slash{display:inline}
+.pfo-bar{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px}
+.pfo-bar .btn{padding:5px 10px; font-size:12px}
+.pfo-tab .dt-row dd.up{color:var(--up-text)} .pfo-tab .dt-row dd.down{color:var(--down-text)}
+.pfo-tab .dt-row.pfo-sub{padding:2px 0 2px 12px; font-size:11.5px; border-bottom:none}
+.pfo-tab .dt-row.pfo-sub dt, .pfo-tab .dt-row.pfo-sub dd{color:var(--text-2); font-weight:400}
+.pfo-tax{margin-top:4px}
+.pfo-pos{table-layout:fixed}
+.pfo-pos th:first-child{width:33%}
+.pfo-pos td{vertical-align:top}
+.pfo-pos .pfo-a, .pfo-pos .pfo-b{display:block}
+.pfo-pos .pfo-b{font-size:10.5px; font-weight:400; color:var(--text-2)}
+.pfo-pos td.up .pfo-a, .pfo-pos td.up .pfo-b{color:var(--up-text)} .pfo-pos td.down .pfo-a, .pfo-pos td.down .pfo-b{color:var(--down-text)}
+.pfo-pos td.up, .pfo-pos td.down{background:none}
+.pfo-pos thead th{text-align:right} .pfo-pos thead th.pf-p{text-align:left}
+.pfo-pos[hidden]{display:none}
+.pfo-open{display:flex; flex-direction:column; align-items:flex-start; gap:1px; width:100%; padding:2px 3px; margin-left:-3px; border-radius:3px; text-align:left; min-height:24px}
+.pfo-open b{font-weight:700; color:var(--text)}
+.pfo-open:hover{background:var(--hover)} .pfo-open:hover b{color:var(--accent-text)}
+.pfo-sh{font-size:10.5px; color:var(--text-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%}
+.pfo-pos th[aria-sort] .wt-sort{color:var(--text)}
+.pfo-pos th[aria-sort="ascending"] .wt-sort::after{content:" ▲"; font-size:8px} .pfo-pos th[aria-sort="descending"] .wt-sort::after{content:" ▼"; font-size:8px}
+.pfo-abox{display:flex; align-items:center; gap:12px}
+.pfo-abox[hidden]{display:none}
+.pfo-donut{width:96px; height:96px; flex:none}
+.pfo-alist{list-style:none; margin:0; padding:0; flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; font-size:11.5px}
+.pfo-alist li{display:flex; align-items:center; gap:6px}
+.pfo-al{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text)}
+.pfo-ap{color:var(--text-2)}
+.pfo-sw{width:9px; height:9px; border-radius:2px; flex:none}
+.pfo-c0{--c:var(--cmp-3)} .pfo-c1{--c:var(--cmp-2)} .pfo-c2{--c:var(--cmp-1)} .pfo-c3{--c:var(--cmp-4)} .pfo-c4{--c:var(--ind-sma20)}
+.pfo-c5{--c:var(--ind-sma200)} .pfo-c6{--c:var(--ind-rsi)} .pfo-c7{--c:var(--ind-ema9)} .pfo-cash{--c:var(--text-3)} .pfo-other{--c:var(--border-strong)}
+.pfo-s{fill:var(--c); stroke:var(--surface-1); stroke-width:.6}
+.pfo-sw{background:var(--c)}
+.pfo-eq{height:130px}
+.pfo-key{margin:4px 0 2px; font-size:11px; color:var(--text-2)}
+.pfo-key:empty{display:none}
+.pfo-vnote:empty{display:none}
+.pfo-split{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px; margin-top:6px}
+.pfo-split .dt-more{margin:0; padding:0}
+.pfo-txs{list-style:none; margin:0; padding:0}
+.pfo-tx{display:flex; align-items:flex-start; gap:6px; padding:5px 0; border-bottom:1px solid var(--border); font-size:12px}
+.pfo-txm{flex:1; min-width:0}
+.pfo-txt{display:flex; flex-wrap:wrap; align-items:baseline; gap:0 6px; min-width:0}
+.pfo-alloc .pf-gh{flex-wrap:wrap; row-gap:4px}
+.pfo-open b{max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.pfo-txd{color:var(--text-2); font-size:11.5px; white-space:nowrap}
+.pfo-txt .pfo-badge, .pfo-txt b{white-space:nowrap}
+.pfo-pos td{padding-left:4px}
+.pfo-badge{font-size:10px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; color:var(--text-2)}
+.pfo-badge.buy, .pfo-badge.deposit{color:var(--up-text)} .pfo-badge.sell, .pfo-badge.withdrawal{color:var(--down-text)}
+.pfo-badge.dividend{color:var(--accent-text)}
+.pfo-txs b, .pfo-txt b{font-weight:700}
+.pfo-txa{margin-left:auto; font-weight:600; color:var(--text)}
+.pfo-txa.up{color:var(--up-text)}
+.pfo-txx{color:var(--text-2); font-size:11.5px; overflow-wrap:anywhere}
+.pfo-txx:empty{display:none}
+.pfo-txw{margin-top:2px; font-size:11.5px; color:var(--text)}
+.pfo-txb{display:flex; gap:2px; flex:none}
+.pfo-ib{width:24px; height:24px; display:inline-flex; align-items:center; justify-content:center; color:var(--text-2); border-radius:var(--radius-1); font-size:12px}
+.pfo-ib:hover{color:var(--text); background:var(--hover)}
+.pfo-rm:hover{color:var(--danger)}
+.pfo-empty .empty-state{margin:6px 0}
+.pfo-foot{margin-top:14px}
+/* the dialog (add / edit a transaction, import CSV): the desktop dialog's frame; under the search
+   (z 100), so the symbol search opens over it */
+.pfo-wrap{position:fixed; inset:0; z-index:95; display:flex; align-items:flex-start; justify-content:center;
+  background:var(--scrim); padding:8vh 16px 16px; overflow:auto; transition:opacity .15s ease-out}
+.pfo-wrap[hidden]{display:none}
+.pfo-dlg{width:min(560px, 100%); background:var(--surface-1); border:1px solid var(--border); border-radius:var(--radius-4);
+  box-shadow:var(--shadow-2); display:flex; flex-direction:column; max-height:84vh; min-width:0; transition:transform .15s ease-out}
+@starting-style{ .pfo-wrap{opacity:0} .pfo-dlg{transform:translateY(6px)} }
+.pfo-dlg [hidden]{display:none !important}
+.pfo-body{padding-top:12px}
+.pfo-grid{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px 12px}
+.pfo-field{display:flex; flex-direction:column; gap:3px; min-width:0}
+.pfo-field[data-f="note"], .pfo-field[data-f="symbol"], .pfo-field[data-f="account"]{grid-column:1 / -1}
+.pfo-lab{font-size:12px; font-weight:600; color:var(--text-2)}
+.pfo-in{height:30px; padding:0 8px; font:inherit; font-size:13px; color:var(--text); background:var(--surface-2); border:1px solid var(--border-strong);
+  border-radius:var(--radius-2); min-width:0; width:100%}
+.pfo-in.num{font-variant-numeric:tabular-nums}
+textarea.pfo-in{height:auto; padding:6px 8px; resize:vertical}
+.pfo-in[aria-invalid="true"]{border-color:var(--danger)}
+.pfo-sym, .pfo-acct, .pfo-ratio{display:flex; gap:6px; align-items:center; min-width:0}
+.pfo-symin{flex:1; text-transform:uppercase}
+.pfo-ratio .pfo-in{width:5.5em; flex:none}
+.pfo-for{color:var(--text-2); font-size:12px}
+.pfo-hint{margin:0; font-size:11px; color:var(--text-2)}
+.pfo-err{margin:0; font-size:11.5px; color:var(--danger)}
+.pfo-sum{margin:10px 0 0; font-size:12.5px; color:var(--text-2); min-height:1em}
+.pfo-acts{display:flex; gap:8px; margin-top:12px}
+.pfo-intro{margin:0 0 10px; font-size:12.5px; color:var(--text-2)}
+.pfo-pick{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:8px}
+.pfo-file{font:inherit; font-size:12.5px; color:var(--text); max-width:100%}
+.pfo-file::file-selector-button{font:inherit; font-weight:600; padding:5px 10px; margin-right:8px; color:var(--text); background:var(--surface-2);
+  border:1px solid var(--border-strong); border-radius:var(--radius-2); cursor:pointer}
+.pfo-or{font-size:12px; color:var(--text-2)}
+.pfo-paste{font-family:ui-monospace, Consolas, monospace; font-size:12px}
+.pfo-map{grid-template-columns:repeat(3, minmax(0, 1fr))}
+.pfo-prev{margin-top:8px; max-height:38vh; overflow:auto; border:1px solid var(--border); border-radius:var(--radius-2)}
+.pfo-prev:empty{display:none}
+.pfo-ptable{width:100%; font-size:11.5px}
+.pfo-ptable td, .pfo-ptable th{height:24px; white-space:nowrap}
+.pfo-ptable tr.dup td{color:var(--text-2)}
+.pfo-ptable tr.skip td{color:var(--text-2)}
+.pfo-ptable td.pfo-st{text-align:left; font-weight:600}
+.pfo-ptable tr.new td.pfo-st{color:var(--up-text)}
+.pfo-ptable td.pfo-why{text-align:left; white-space:normal}
+/* Settings > Portfolio > Accounts */
+.pfo-accts{list-style:none; margin:0 0 8px; padding:0; display:flex; flex-direction:column; gap:6px}
+.pfo-accts li{display:flex; align-items:center; gap:8px}
+.pfo-accts .set-text{flex:1; min-width:0}
+.pfo-acn{font-size:11.5px; color:var(--text-2); white-space:nowrap}
+/* the positions table (the drawer) */
+.pfo-wt tfoot th, .pfo-wt tfoot td{font-weight:700; border-top:1px solid var(--border-strong)}
+.pfo-spk svg{display:block; margin-left:auto}
+.pfo-spk path{fill:none; stroke-width:1.4}
+.pfo-spk path.up{stroke:var(--up)} .pfo-spk path.down{stroke:var(--down)}
+/* ---------- item 30: alerts. The Alerts tab (same frame as Details: .dt-head, .dt-scroll, .dt-group;
+   the switch is Settings' .set-switch, the edit / delete buttons the Portfolio tab's .pfo-ib), the
+   alert dialog (the portfolio dialog's frame: .pfo-wrap, .pfo-field ...), a fired alert's toast, the
+   chart's alert lines (a dashed --alert-line, drawn by chart.js; the pointer over one: ns-resize) and
+   a watchlist row's bell. Text pairs: --text / --text-2 on --surface-1, the bell icons in
+   --alert-line (3:1 on the panel and the hovered row: tools/contrast.mjs). ---------- */
+.al-tab .dt-head{gap:8px}
+.al-add{padding:4px 10px; font-size:12px}
+.al-perm{display:flex; flex-wrap:wrap; align-items:center; gap:6px}
+.al-perm[hidden]{display:none}
+.al-perm .btn{padding:3px 9px; font-size:11.5px}
+.al-perm .btn[hidden]{display:none}
+.al-list{list-style:none; margin:0; padding:0}
+.al-list[hidden]{display:none}
+.al-row{display:flex; align-items:flex-start; gap:8px; padding:6px 0; border-bottom:1px solid var(--border); font-size:12px}
+.al-row:hover{background:var(--hover)}
+.al-sw{margin-top:1px}
+.al-main{flex:1; min-width:0; display:flex; flex-direction:column; gap:1px}
+.al-l1{display:flex; align-items:baseline; flex-wrap:wrap; gap:0 6px; min-width:0}
+.al-bell{color:var(--alert-line); flex:none; align-self:center; display:inline-flex}
+.al-sym{font-weight:700; color:var(--text); padding:0 2px; margin-left:-2px; border-radius:3px; white-space:nowrap}
+.al-sym:hover{color:var(--accent-text)}
+.al-cond{color:var(--text); overflow-wrap:anywhere}
+.al-st{font-size:11px; color:var(--text-2); font-variant-numeric:tabular-nums}
+.al-nt{font-size:11px; color:var(--text-2); font-style:italic; overflow-wrap:anywhere}
+.al-nt[hidden]{display:none}
+.al-row.off .al-cond, .al-row.off .al-sym{color:var(--text-2)}
+.al-row.off .al-bell{color:var(--text-2)}
+.al-btns{display:flex; gap:2px; flex:none}
+.al-del:hover{color:var(--danger)}
+.al-empty .empty-state{margin:4px 0}
+.al-hist .pf-gh{margin-bottom:2px}
+.al-clear[hidden]{display:none}
+.al-hist .al-clear{min-height:24px; min-width:24px; margin:0; padding:3px 6px}
+.al-log{list-style:none; margin:0; padding:0}
+.al-le{display:flex; flex-direction:column; gap:1px; padding:5px 0; border-bottom:1px solid var(--border); font-size:12px}
+.al-lt{font-size:11px; color:var(--text-2); font-variant-numeric:tabular-nums}
+.al-lx{color:var(--text); overflow-wrap:anywhere}
+.al-ln{font-size:11px; color:var(--text-2); font-style:italic; overflow-wrap:anywhere}
+.al-lognone[hidden]{display:none}
+.al-lognone{margin:4px 0; font-size:12px; color:var(--text-2)}
+/* the dialog */
+.al-symin{text-transform:uppercase}
+.al-check{display:flex; align-items:center; gap:8px; margin-top:10px; font-size:12.5px; color:var(--text)}
+.al-check[hidden]{display:none}
+.al-check input{width:16px; height:16px; margin:0}
+.al-check input:disabled + span{color:var(--text-2)}
+.al-rephint{margin-top:4px}
+.al-rephint:empty{display:none}
+.al-preview:empty{display:none}
+.al-foot{margin-top:10px}
+.al-form .pfo-field[data-f="note"]{grid-column:1 / -1}
+/* a fired alert's toast: stays until dismissed (dom.js sticky), its ✕ and its "Open chart" */
+.toast.sticky{pointer-events:auto; display:flex; align-items:center; gap:10px; padding:6px 5px 6px 14px; text-align:left}
+.toast.al-toast{border-left:3px solid var(--alert-line)}
+.toast-x{flex:none; width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center; color:var(--text-2); border-radius:var(--radius-1); font-size:12px}
+.toast-x:hover{color:var(--text); background:var(--hover)}
+/* the chart: the pointer over an alert line, and while one is dragged (item 35: or a position's line) */
+:is(#paneMain,[data-h="paneMain"]).al-hover, :is(#paneMain,[data-h="paneMain"]).al-hover *, :is(#paneMain,[data-h="paneMain"]).al-drag, :is(#paneMain,[data-h="paneMain"]).al-drag *,
+:is(#paneMain,[data-h="paneMain"]).pos-hover, :is(#paneMain,[data-h="paneMain"]).pos-hover *, :is(#paneMain,[data-h="paneMain"]).pos-drag, :is(#paneMain,[data-h="paneMain"]).pos-drag *{cursor:ns-resize !important}
+/* a watchlist row's bell (shown once the alerts are wired: #watch[data-bell]) */
+.wrow .wbell{width:22px; height:22px; display:none; align-items:center; justify-content:center; color:var(--text-2); border-radius:var(--radius-1)}
+#watch[data-bell] .wrow .wbell{display:flex}
+/* the chart's right-click menu (js/chart-menu.js): an entry's hint under its words */
+#chartMenu .mi .lbl{min-width:0}
+#chartMenu .mi .hint{display:block; font-size:11px; font-weight:400; color:var(--text-2)}
+/* item 27: the chart image menu's Data group (Export CSV, Copy as TSV): a hint under the words */
+#shotMenu .mi .lbl{min-width:0}
+#shotMenu .mi .hint{display:block; font-size:11px; font-weight:400; color:var(--text-2)}
+#shotMenu{max-width:min(340px, calc(100vw - 16px))}
+#shotMenu .mi > svg{flex:none}
+.wrow .wbell:hover{color:var(--alert-line); background:var(--hover)}
+/* ---------- item 33: the Calendar tab (same frame as Details: .dt-head, .dt-scroll; the Performance
+   tab's .pf-win buttons as filter chips). Text pairs are the ones tools/contrast.mjs checks on every
+   surface; a row's kind is a letter and its words, never a colour alone ---------- */
+.cal-tab [hidden]{display:none}
+.cal-bar{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px}
+.cal-chips .pf-wbtn{height:24px}
+.cal-sub{margin:0 0 4px}
+.cal-note{margin:6px 0 4px}
+.cal-loading{margin:8px 0}
+.cal-day{margin:10px 0 0}
+.cal-day h3{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:0 0 2px; padding:0 0 3px;
+  border-bottom:1px solid var(--border-strong); font-size:12px; font-weight:700; color:var(--text)}
+.cal-when{font-size:11px; font-weight:600; color:var(--text-2)}
+.cal-rows{list-style:none; margin:0; padding:0}
+.cal-row{display:grid; grid-template-columns:minmax(0, 1fr) 26px; align-items:center; gap:4px; border-bottom:1px solid var(--border)}
+.cal-open{display:grid; grid-template-columns:18px minmax(0, 1fr); align-items:start; gap:8px; min-width:0; margin-left:-4px; padding:5px 4px;
+  border-radius:var(--radius-1); text-align:left}
+.cal-open:hover{background:var(--hover)}
+.cal-open[aria-current="true"]{background:var(--selected)}
+.cal-mark{display:flex; align-items:center; justify-content:center; width:18px; height:18px; border:2px solid var(--accent-text); border-radius:50%;
+  font-size:10px; font-weight:700; line-height:1; color:var(--text)}
+.cal-mark[data-t="ex"]{border-color:var(--info)}
+.cal-mark[data-t="pay"]{border-color:var(--ok)}
+.cal-main{display:flex; flex-direction:column; gap:1px; min-width:0}
+.cal-l1{display:flex; align-items:baseline; gap:6px; min-width:0}
+.cal-sym{flex:none; font-size:12.5px; font-weight:700; color:var(--text)}
+.cal-name{min-width:0; font-size:11px; color:var(--text-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.cal-l2{font-size:11.5px; color:var(--text-2); font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+.cal-title{color:var(--text)}
+.cal-est{margin-left:5px; padding:0 4px; border:1px solid var(--border-strong); border-radius:3px; font-size:10px; font-weight:600; color:var(--text-2); white-space:nowrap}
+.cal-rest:not(:empty)::before{content:" · "}
+.cal-bell{display:flex; align-items:center; justify-content:center; width:26px; height:26px; color:var(--text-2); border-radius:var(--radius-1)}
+.cal-bell:hover{background:var(--hover); color:var(--text)}
+.cal-bell.on{color:var(--alert-line)}
+.cal-bell.on:not(.moved) svg{fill:currentColor}   /* moved: set for the event's old date */
+.cal-bell[aria-disabled="true"]{color:var(--text-3); opacity:.55; cursor:default; background:none}
+.cal-empty .empty-state{margin:6px 0}
+.cal-foot{margin-top:12px}
+
+/* ---------- item 34: the Notes tab (same frame as Details: .dt-head, .dt-scroll, .dt-group; the boxes are
+   the portfolio dialog's .pfo-in, the buttons its .pfo-ib) and the note dialog (.pfo-wrap, .pfo-dlg).
+   A user's text keeps its line breaks (pre-wrap) and breaks anywhere. Text pairs are ones
+   tools/contrast.mjs checks: --text and --text-2 on --surface-1 and --hover. ---------- */
+.nt-tab [hidden]{display:none}
+.nt-tab .dt-head{gap:8px}
+.nt-thesis{margin-top:4px}
+.nt-status{font-size:11px; color:var(--text-2)}
+.nt-thesis .pfo-field{margin-top:7px}
+.nt-tab .pfo-in, .nt-dlg .pfo-in{font-size:12.5px}
+textarea.nt-ta{min-height:46px; max-height:46vh; line-height:1.45; field-sizing:content; overflow-y:auto}
+.nt-new{margin:0 0 4px}
+.nt-bar{display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin:6px 0 2px}
+.nt-addbtn{padding:4px 10px; font-size:12px}
+.nt-hint{min-width:0; font-size:11px; color:var(--text-2); font-variant-numeric:tabular-nums}
+.nt-q{margin-bottom:4px}
+.nt-count{margin:2px 0 4px}
+.nt-h3{margin:10px 0 2px; font-size:10.5px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--text-2)}
+.nt-list{list-style:none; margin:0; padding:0}
+.nt-item{display:flex; align-items:flex-start; gap:4px; padding:7px 0; border-bottom:1px solid var(--border)}
+.nt-item:focus-visible{outline-offset:-2px}
+.nt-item.hit{background:var(--hover)}
+.nt-main{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px}
+.nt-hd{display:flex; flex-wrap:wrap; align-items:baseline; gap:0 6px; font-size:11px; color:var(--text-2)}
+.nt-symb{padding:0 3px; margin-left:-3px; border-radius:3px; font-size:12.5px; font-weight:700; color:var(--text)}
+.nt-symb:hover{color:var(--accent-text); background:var(--hover)}
+.nt-at{font-weight:600; color:var(--text)}
+.nt-ed{font-style:italic}
+.nt-pin{display:flex; align-items:center; gap:4px; font-size:11px; color:var(--text-2)}
+.nt-pinic{flex:none; display:inline-flex; color:var(--note-mark)}
+.nt-pinic svg{display:block}
+.nt-text{font-size:12.5px; line-height:1.45; color:var(--text); white-space:pre-wrap; overflow-wrap:anywhere}
+.nt-acts{display:flex; flex:none; gap:0}
+.nt-del:hover{color:var(--danger)}
+.nt-more{min-height:24px}
+.nt-empty .empty-state{margin:6px 0}
+.nt-form{display:flex; flex-direction:column; gap:10px}
+/* the pointer on a note's bubble (a click opens it), unless a drawing tool is armed */
+:is(#paneMain,[data-h="paneMain"]).nt-hover:not([style*="crosshair"]), :is(#paneMain,[data-h="paneMain"]).nt-hover:not([style*="crosshair"]) *{cursor:pointer !important}
+/* a watchlist row's page icon: its symbol has notes (in the symbol's line, beside the delay clock) */
+.wrow .wnote{flex:none; display:inline-flex; color:var(--text-2)}
+.wrow .wnote svg{display:block}
+.wrow .wnote[hidden]{display:none}
+
+/* ---------- item 35: the position-size and risk calculator (js/risk.js; the portfolio dialog's frame:
+   .pfo-wrap, .pfo-dlg, .pfo-field, .pfo-in; the pairs of buttons are the Performance tab's .pf-wbtn).
+   Text pairs are the ones tools/contrast.mjs checks: --text, --text-2 and --danger on --surface-1,
+   --accent-text on --selected, --warn on --surface-1. ---------- */
+.rk-top{display:flex; align-items:center; gap:10px; margin:10px 0}
+.rk-seg{display:inline-flex; flex:none; gap:2px; padding:2px; background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-2)}
+.rk-seg .pf-wbtn{height:24px; min-width:34px; padding:0 10px; font-size:12px}
+.rk-line{display:flex; align-items:center; gap:6px; min-width:0}
+.rk-acts{display:flex; flex-wrap:wrap; align-items:center; gap:4px}
+.rk-acts:empty{display:none}
+.rk-b{padding:3px 8px; font-size:11.5px; min-height:24px}
+.rk-x{color:var(--text-2); font-size:12px}
+.pfo-in.rk-mult{width:4.2em; height:24px; padding:0 6px; font-size:12px; flex:none}
+.pfo-in.rk-from{height:24px; padding:0 4px; font-size:11.5px}
+.rk-grid .pfo-hint:empty{display:none}
+.rk-out{margin-top:12px; padding:10px 12px; border:1px solid var(--border); border-radius:var(--radius-3)}
+.rk-lead{margin:0 0 6px; font-size:15px; font-weight:700; color:var(--text-2); font-variant-numeric:tabular-nums}
+.rk-lead.ok{color:var(--text)}
+.rk-dl{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0 18px; margin:0}
+.rk-row{display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 8px; padding:3px 0; font-size:12.5px; min-width:0}
+.rk-row dt{color:var(--text-2)}
+.rk-row dd{margin:0; color:var(--text); font-weight:600; text-align:right; overflow-wrap:anywhere}
+.rk-row[data-r="value"], .rk-row[data-r="risk"]{grid-column:1 / -1}
+.rk-notes:empty{display:none}
+.rk-note{margin:6px 0 0; font-size:11.5px; color:var(--text-2)}
+.rk-note.warn{color:var(--text)}
+.rk-note.warn::before{content:"!"; display:inline-block; width:14px; height:14px; margin-right:6px; border-radius:50%; text-align:center; font-weight:700; font-size:10px; line-height:14px;
+  color:var(--surface-1); background:var(--warn)}
+.rk-foot{margin-top:8px}
+.rk-dlg .pfo-acts{flex-wrap:wrap}
+@media (max-width: 479.98px){ .rk-grid{grid-template-columns:minmax(0, 1fr)} .rk-dl{grid-template-columns:minmax(0, 1fr)} }
+/* item 29: the Dividend income section (the same frame: .dt-rows, .pf-table, .pfo-open, the
+   transaction rows' type). The month bars are graphics in --div-bar (3:1 on the panel: the
+   "dividend month bar" pairs in tools/contrast.mjs); each month's amount is in its tooltip and the
+   chart's accessible name, the tallest month's amount is the scale in words. */
+.pfo-div [hidden]{display:none !important}
+.pfo-dchart{position:relative; margin-top:8px; padding-top:14px}
+.pfo-dmax{position:absolute; left:0; top:0; font-size:10px; line-height:12px; color:var(--text-2)}
+.pfo-dbars{display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); gap:3px; margin:0; padding:0; list-style:none; border-top:1px dashed var(--border)}
+.pfo-dcol{display:flex; flex-direction:column; align-items:stretch; gap:2px; min-width:0}
+.pfo-dplot{position:relative; height:60px; border-bottom:1px solid var(--border-strong)}
+.pfo-dbar{position:absolute; left:14%; right:14%; bottom:0; height:calc(var(--h, 0) * 1%); background:var(--div-bar); border-radius:2px 2px 0 0}
+.pfo-dcol.zero .pfo-dbar{display:none}
+.pfo-dcol:hover .pfo-dbar{filter:brightness(1.15)}
+.pfo-dx{font-size:10px; line-height:12px; text-align:center; color:var(--text-2)}
+.pfo-dcol.jan .pfo-dx{font-weight:700; color:var(--text)}
+.pfo-dsub{margin:12px 0 2px; font-size:10.5px; font-weight:600; color:var(--text-2)}
+.pfo-dtab{table-layout:fixed}
+.pfo-dtab th:first-child{width:40%}
+.pfo-dtab thead th{text-align:right} .pfo-dtab thead th.pf-p{text-align:left}
+.pfo-dtab td{vertical-align:top}
+.pfo-dlist{list-style:none; margin:0; padding:0}
+.pfo-drow{padding:5px 0; border-bottom:1px solid var(--border); font-size:12px}
+.pfo-doffer{display:flex; align-items:center; gap:6px}
+.pfo-dtop{display:flex; flex-wrap:wrap; align-items:baseline; gap:0 6px; min-width:0}
+.pfo-dtop b{font-weight:700; white-space:nowrap}
+.pfo-dest{font-size:10px; font-weight:700; letter-spacing:.3px; text-transform:uppercase; color:var(--text-2)}
+.pfo-dobar{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:6px}
+.pfo-dobar .dt-more{margin:0}
+.pfo-dall, .pfo-dadd, .pfo-drm{padding:3px 9px; font-size:12px}
+@container pfo (max-width: 250px){
+  .pfo-pos th:first-child{width:28%}
+  .pfo-pos td{padding-left:2px}
+  .pfo-pos .pfo-a{font-size:11px}
+  .pfo-donut{width:76px; height:76px}
+}
+
+/* ---------- the Financials tab (item 15): bar charts, P/E line, earnings record, analysts ----------
+   Same frame as Details and Performance (.dt-head, .dt-scroll, .dt-group, .pf-gh, .pf-win buttons,
+   .pf-table). Charts are elements and an inline SVG drawn with the theme's tokens, so a theme or
+   scheme change and a sidebar resize need no repaint. Text pairs are the ones already checked by
+   tools/contrast.mjs (--text / --text-2 on --surface-1, --up-text / --down-text, the tinted
+   table cells); the bars, segments and markers are graphics, not text. Geometry comes in as
+   unitless custom properties (financials.js setVar): --t / --h / --z bar top, height and zero line
+   in % of the plot, --x / --y the P/E dot and median label, --w a segment's share, --a / --b the
+   target range. A panel narrower than 250 px drops the earnings table's Reported column (its date
+   stays in the row's tooltip). */
+.fn-tab{container-type:inline-size; container-name:fn}
+.fn-tab .dt-head{gap:8px}
+.fn-small{margin:4px 0 0; font-size:11px; line-height:1.4; color:var(--text-2)}
+.fn-last{display:flex; align-items:baseline; gap:6px; min-width:0; font-size:12px; color:var(--text); white-space:nowrap}
+.fn-last b{font-weight:700}
+.fn-g{font-size:10.5px; font-weight:600; color:var(--text-2); white-space:nowrap}
+.fn-g.up{color:var(--up-text)}
+.fn-g.down{color:var(--down-text)}
+.fn-bars{display:grid; grid-template-columns:repeat(var(--n, 5), minmax(0, 1fr)); gap:4px; margin-top:2px}
+.fn-col{display:flex; flex-direction:column; align-items:center; gap:2px; min-width:0}
+.fn-col .fn-g{min-height:14px; line-height:14px}
+.fn-plot{position:relative; width:100%; height:72px}
+.fn-plot::after{content:""; position:absolute; left:0; right:0; top:calc(var(--z, 100) * 1%); height:1px; background:var(--border-strong)}
+.fn-bar{position:absolute; left:16%; right:16%; top:calc(var(--t, 100) * 1%); height:calc(var(--h, 0) * 1%); min-height:1px;
+  background:color-mix(in srgb, var(--accent) 62%, var(--surface-1)); border-radius:2px 2px 0 0}
+.fn-bar.last{background:var(--accent)}
+.fn-bar.neg{background:var(--down); border-radius:0 0 2px 2px}
+.fn-col:hover .fn-bar{filter:brightness(1.18)}
+.fn-x{font-size:10.5px; color:var(--text-2); white-space:nowrap}
+.fn-v{max-width:100%; overflow:hidden; text-overflow:ellipsis; font-size:10.5px; font-weight:600; color:var(--text); white-space:nowrap}
+.fn-yoy{margin-top:8px}
+.fn-pechart{position:relative; height:76px; margin-top:4px; border:1px solid var(--border); border-radius:var(--radius-2)}
+.fn-pechart svg{position:absolute; left:8px; top:8px; width:calc(100% - 16px); height:calc(100% - 16px); overflow:visible}
+.fn-line{fill:none; stroke:var(--accent); stroke-width:1.75; stroke-linejoin:round; stroke-linecap:round}
+.fn-med{stroke:var(--text-2); stroke-width:1; stroke-dasharray:4 3}
+.fn-dot{position:absolute; left:calc(8px + (100% - 16px) * var(--x, 100) / 100); top:calc(8px + (100% - 16px) * var(--y, 50) / 100);
+  width:7px; height:7px; margin:-3.5px 0 0 -3.5px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 2px var(--surface-1)}
+.fn-medl{position:absolute; left:10px; top:calc(8px + (100% - 16px) * var(--y, 50) / 100); transform:translateY(-115%); padding:0 3px;
+  font-size:10px; color:var(--text-2); background:color-mix(in srgb, var(--surface-1) 85%, transparent); border-radius:2px}
+.fn-axis{display:flex; justify-content:space-between; gap:8px; margin-top:2px; font-size:10.5px; color:var(--text-2)}
+.fn-etable{margin-top:2px}
+.fn-etable th.fn-q{padding-left:0; text-align:left; font-weight:600; color:var(--text-2)}
+.fn-next{margin-top:6px}
+.fn-rating{font-size:11.5px; font-weight:600}
+.fn-sub{margin:10px 0 4px; font-size:10.5px; font-weight:600; color:var(--text-2)}
+.fn-rec{display:flex; flex-direction:column; gap:4px}
+.fn-recrow{display:grid; grid-template-columns:30px minmax(0, 1fr) 26px; align-items:center; gap:6px; font-size:11px}
+.fn-m{color:var(--text-2)}
+.fn-n{text-align:right; font-weight:600; color:var(--text)}
+.fn-stack{display:flex; gap:1px; height:12px; border-radius:var(--radius-1); overflow:hidden; background:var(--surface-2)}
+.fn-seg{flex:var(--w, 0) 1 0; min-width:0}
+.fn-seg.sb, .fn-sw.sb{background:var(--up)}
+.fn-seg.b, .fn-sw.b{background:color-mix(in srgb, var(--up) 55%, var(--surface-1))}
+.fn-seg.h, .fn-sw.h{background:var(--text-3)}
+.fn-seg.s, .fn-sw.s{background:color-mix(in srgb, var(--down) 55%, var(--surface-1))}
+.fn-seg.ss, .fn-sw.ss{background:var(--down)}
+.fn-legend{display:flex; flex-wrap:wrap; gap:2px 10px; margin:6px 0 0; padding:0; list-style:none; font-size:10.5px; color:var(--text-2)}
+.fn-legend li{display:flex; align-items:center; gap:4px}
+.fn-legend b{font-weight:600; color:var(--text)}
+.fn-sw{display:inline-block; flex:none; width:9px; height:9px; border-radius:2px}
+.fn-target{padding:6px 0 5px}
+.fn-track{position:relative; height:8px; border-radius:4px; background:var(--surface-2)}
+.fn-range{position:absolute; top:0; bottom:0; left:calc(var(--a, 0) * 1%); width:calc((var(--b, 0) - var(--a, 0)) * 1%); border-radius:4px;
+  background:color-mix(in srgb, var(--accent) 45%, var(--surface-2))}
+.fn-mean{position:absolute; top:-3px; bottom:-3px; left:calc(var(--x, 50) * 1%); width:2px; margin-left:-1px; background:var(--accent)}
+.fn-price{position:absolute; top:50%; left:calc(var(--x, 50) * 1%); width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%;
+  background:var(--text); box-shadow:0 0 0 2px var(--surface-1)}
+.fn-tlabels{display:flex; justify-content:space-between; gap:6px; font-size:10.5px; color:var(--text-2); white-space:nowrap}
+.fn-tmean{font-weight:600; color:var(--text)}
+.fn-upg{margin:0; padding:0; list-style:none}
+.fn-upg li{padding:4px 0; border-bottom:1px solid var(--border); font-size:11.5px}
+.fn-u1{display:flex; align-items:baseline; gap:6px; min-width:0}
+.fn-d{flex:none; color:var(--text-2)}
+.fn-firm{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; color:var(--text)}
+.fn-u2{display:flex; flex-wrap:wrap; gap:0 6px; margin-top:1px; color:var(--text-2)}
+.fn-act{font-weight:600; color:var(--text)}
+.fn-act.up{color:var(--up-text)}
+.fn-act.down{color:var(--down-text)}
+.fn-pt{margin-left:auto}
+@container fn (max-width: 249px){
+  .fn-etable .fn-rep{display:none}
+}
+.fn-tab [hidden]{display:none}
+
+/* ---------- the News tab (item 21): headlines with their source, time and related-ticker chips ----------
+   Same frame as Details (.dt-head, .dt-scroll, .dt-title, .dt-note) with the Performance tab's
+   button pair for the Symbol / Watchlist view. Text pairs are ones tools/contrast.mjs already
+   checks: the title in --text, the publisher and time in --text-2, the chips' symbol in
+   --accent-text, all on --surface-1 (a chip's fill is --surface-2: --accent-text on it is checked
+   too). The thumbnail (Settings > Data > News thumbnails) is a 48 px square beside the text. */
+.nw-tab .dt-head{gap:8px}
+.nw-loading{margin:0 0 8px}
+.nw-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column}
+.nw-item{display:flex; gap:9px; align-items:flex-start; padding:8px 0 9px; border-bottom:1px solid var(--border)}
+.nw-item:first-child{padding-top:2px}
+.nw-thumb{flex:none; width:48px; height:48px; border-radius:var(--radius-2); object-fit:cover; background:var(--surface-2)}
+.nw-body{flex:1; min-width:0; display:flex; flex-direction:column; gap:3px}
+.nw-title{font-size:12.5px; font-weight:600; line-height:1.35; color:var(--text); text-decoration:none; overflow-wrap:anywhere;
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; line-clamp:3; overflow:hidden}
+.nw-title:hover{text-decoration:underline; color:var(--accent-text)}
+.nw-title:visited{color:var(--text-2)}
+.nw-meta{display:flex; align-items:baseline; gap:6px; min-width:0; font-size:11.5px; color:var(--text-2)}
+.nw-pub{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.nw-time{flex:none; white-space:nowrap}
+.nw-time::before{content:"·"; margin-right:6px}
+.nw-chips{display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:2px}
+.nw-chiplist{display:contents}
+.nw-chip{height:20px; padding:0 6px; font-size:11px; font-weight:600; color:var(--accent-text); background:var(--surface-2);
+  border-radius:var(--radius-1)}
+.nw-chip:hover{background:var(--hover); color:var(--text)}
+.nw-chip[aria-current="true"]{color:var(--text); background:var(--selected)}
+.nw-more{font-size:11px; color:var(--text-2)}
+.nw-tab [hidden]{display:none}
+
+/* ---------- watchlist (item 44: a column grid with a header, two densities, change as text or a pill) ----------
+   #watch carries data-density (comfortable: 40 px rows, symbol over name, price over change;
+   compact: 30 px, one line) and data-change (text | pill); the header and the rows share the grid
+   (--wl-cols). Below a certain panel width the sparkline column gives way (container query). */
+#watch{container-type:inline-size; container-name:wl; --wl-cols:minmax(0,1fr) 58px 76px; --wl-q:76px}
+#watch[data-density="compact"]{--wl-cols:minmax(0,1fr) 40px 66px 54px; --wl-q:125px}   /* --wl-q: the price + change columns */
+#watchHead{display:flex; align-items:center; gap:2px; padding:6px 6px 5px 12px; border-bottom:1px solid var(--border)}
+#watchHead .t{min-width:0; font-weight:700; font-size:12px; letter-spacing:.6px; text-transform:uppercase; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+/* item 32: the list picker (the active list's name and a chevron), its name box, the spacer */
+.wl-list{display:inline-flex; align-items:center; gap:5px; min-width:0; max-width:100%; height:26px; padding:0 6px; margin-left:-6px;
+  border-radius:var(--radius-1); color:var(--text-2)}
+.wl-list svg{flex:none}
+.wl-list:hover, .wl-list[aria-expanded="true"]{background:var(--hover); color:var(--text)}
+.wl-name-in{flex:1; min-width:0; height:26px; padding:0 6px; margin-left:-6px; font:inherit; font-size:12px; font-weight:600;
+  color:var(--text); background:var(--bg); border:1px solid var(--accent); border-radius:var(--radius-1)}
+.wl-name-in[hidden], .wl-list[hidden]{display:none}
+.wl-sp{flex:1; min-width:4px}
+#wlConfirm{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:8px 10px 8px 12px; font-size:12px; line-height:1.4;
+  background:var(--surface-2); border-bottom:1px solid var(--border)}
+#wlConfirm[hidden]{display:none}
+#wlConfirmTxt{flex:1 1 140px; min-width:0}
+.wl-confirm-acts{display:flex; gap:6px}
+.wl-confirm-acts .btn{padding:4px 10px; font-size:12px}
+/* item 32: shown in the header row while the list is sorted: "Custom order" goes back to the order
+   made by hand (what the list is sorted by is in its name and tooltip; the sorted column has an arrow) */
+.wl-custom{flex:none; height:22px; padding:0 7px; margin-right:2px; font-size:11px; font-weight:600; color:var(--accent-text);
+  border:1px solid var(--border-strong); border-radius:11px; white-space:nowrap}
+.wl-custom:hover{background:var(--hover)}
+.wl-custom[hidden]{display:none}
+/* fix round 1: the flag filter's bar under the header ("Red flags only" and Show all), any list */
+.wl-fbar{display:flex; align-items:center; gap:6px; min-height:26px; padding:0 6px 0 12px; font-size:11.5px; color:var(--text-2);
+  background:var(--surface-2); border-bottom:1px solid var(--border)}
+.wl-fbar[hidden]{display:none}
+.wl-fbar-t{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.wl-fbar-btn{flex:none; height:22px; padding:0 8px; font-size:11px; font-weight:600; color:var(--accent-text); border-radius:var(--radius-1)}
+.wl-fbar-btn:hover{background:var(--hover)}
+/* a flag's colour in a menu */
+.wl-swatch{width:9px; height:9px; border-radius:2px; flex:none; background:var(--text-3)}
+.wl-swatch[data-flag="red"]{background:var(--flag-red)} .wl-swatch[data-flag="orange"]{background:var(--flag-orange)}
+.wl-swatch[data-flag="green"]{background:var(--flag-green)} .wl-swatch[data-flag="blue"]{background:var(--flag-blue)}
+.wl-swatch[data-flag="purple"]{background:var(--flag-purple)}
+.wl-hbtn{width:26px; height:26px; display:flex; align-items:center; justify-content:center; color:var(--text-2); border-radius:var(--radius-1)}
+.wl-hbtn:hover, .wl-hbtn[aria-expanded="true"]{background:var(--hover); color:var(--text)}
+.wl-hbtn svg{display:block}
+#wlOptMenu{min-width:220px}
+#wlOptMenu .mi .hint, #wlRowMenu .mi .hint, #wlListMenu .mi .hint{display:block; font-size:11px; font-weight:400; color:var(--text-2)}
+#wlRowMenu, #wlListMenu{min-width:220px; max-width:300px}
+/* item 32: the list options hold five groups: a tighter rhythm keeps them on a 768 px tall window without scrolling */
+#wlOptMenu .mi{padding-top:4px; padding-bottom:4px}
+#wlOptMenu .mh{padding-top:4px}
+#wlRowMenu .mi .lbl, #wlListMenu .mi .lbl{min-width:0; overflow:hidden; text-overflow:ellipsis}
+#wlOptMenu .mi .lbl{min-width:0}
+/* fix round 1: the header and the rows scroll in one box (#watchScroll), the header sticky at its
+   top, so a scrollbar takes its width from both and the columns stay aligned (with the header
+   outside, the rows lost the scrollbar's ~10 px and the header did not); scroll-padding keeps a
+   row that keyboard focus scrolls to out from under the header */
+#watchScroll{flex:1; min-height:0; overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--surface-2) transparent; scroll-padding-top:24px}
+#watchCols{display:grid; grid-template-columns:var(--wl-cols); gap:5px; align-items:center; height:24px; padding:0 8px 0 14px;
+  font-size:10.5px; font-weight:600; letter-spacing:.3px; color:var(--text-2); border-bottom:1px solid var(--border); white-space:nowrap;
+  position:sticky; top:0; z-index:3; background:var(--surface-1)}
+/* item 32: the header's cells are sort buttons. Comfortable: "Symbol · <4th>" over the name column,
+   "Last · Chg %" over the price column; compact: each button over its own column (the wrappers
+   step aside: display:contents), the fourth column's over its own. An arrow shows the sorted one. */
+#watchCols .c-sym, #watchCols .c-q{display:flex; align-items:center; gap:3px; min-width:0; grid-row:1}
+#watchCols .c-sym{grid-column:1}
+#watchCols .c-q{grid-column:-2 / -1; justify-content:flex-end}
+#watchCols .c-spark{grid-row:1}
+.wsort{font:inherit; font-weight:600; letter-spacing:inherit; color:var(--text-2); padding:0 2px; border-radius:3px; white-space:nowrap; line-height:18px;
+  min-height:24px; min-width:24px}   /* 24 px targets (WCAG 2.2 target size) */
+.wsort:hover{color:var(--text); background:var(--hover)}
+.wsort[aria-pressed="true"]{color:var(--text)}
+.wsort[data-dir="asc"]::after{content:" ▲"; font-size:8px; vertical-align:1px}
+.wsort[data-dir="desc"]::after{content:" ▼"; font-size:8px; vertical-align:1px}
+.wsort[hidden], #watch:not([data-col4]) #watchCols .c-4sep{display:none}
+#watch[data-density="compact"] #watchCols .c-sym, #watch[data-density="compact"] #watchCols .c-q{display:contents}
+#watch[data-density="compact"] #watchCols .wsort{grid-row:1}
+#watch[data-density="compact"] #watchCols .c-4sep, #watch[data-density="compact"] #watchCols .c-qsep{display:none}
+#watch[data-density="compact"] #watchCols .wsort[data-key="sym"]{grid-column:1; justify-self:start}
+#watch[data-density="compact"] #watchCols .c-4{grid-column:-4 / -3; justify-self:end}
+#watch[data-density="compact"] #watchCols .wsort[data-key="last"]{grid-column:-3 / -2; justify-self:end}
+#watch[data-density="compact"] #watchCols .wsort[data-key="chg"]{grid-column:-2 / -1; justify-self:end}
+#watchRows{position:relative}
+.wrow{display:grid; grid-template-columns:var(--wl-cols); gap:5px; align-items:center; height:40px;
+  padding:0 8px 0 14px; cursor:pointer; position:relative}
+#watch[data-density="compact"] .wrow{height:30px}
+.wrow::before{content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:transparent}   /* the active row's accent edge */
+.wrow:hover{background:var(--hover)}
+.wrow.active, .wrow.active:hover{background:var(--selected)}
+.wrow.active::before{background:var(--accent)}
+.wrow .ws{min-width:0}
+.wrow .wsym{font-weight:700; font-size:12.5px; line-height:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.wrow .wname{font-size:10.5px; line-height:14px; color:var(--text-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.wrow .wspark{width:58px; height:26px; display:block}
+.wrow .wq{text-align:right; min-width:0}
+.wrow .wp{font-weight:600; font-size:12.5px; line-height:16px; white-space:nowrap}
+.wrow .wc{font-size:11px; font-weight:600; line-height:15px; white-space:nowrap}
+/* item 13: line 1 = the symbol and the amber delay clock; line 2 = the extended-hours move
+   ("AH +0.40%", dim) before the name. Compact rows (one line, no name) put the move in small type
+   under the change, in the last column (negative grid lines, so it holds with or without the
+   sparkline column); the other cells span both grid rows, so a row without a move is as before */
+.wrow .wl1{display:flex; align-items:center; gap:3px; min-width:0}
+.wrow .wl1 .wsym{min-width:0; flex:0 1 auto}
+.wrow .wclk{flex:none; display:inline-flex; color:var(--warn)}
+.wrow .wclk svg{display:block}
+.wrow .wsub{display:flex; align-items:baseline; gap:4px; min-width:0}
+.wrow .wext{flex:none; font-size:10.5px; line-height:14px; color:var(--text-2); white-space:nowrap}
+.wrow .wsub .wname{min-width:0; flex:1 1 auto}
+.wrow .wclk[hidden], .wrow .wext[hidden]{display:none}
+#watch[data-density="compact"] .wrow{grid-template-rows:auto auto; align-content:center; row-gap:0}
+#watch[data-density="compact"] .ws, #watch[data-density="compact"] .wsub{display:contents}
+#watch[data-density="compact"] .wl1{grid-column:1; grid-row:1 / span 2}
+#watch[data-density="compact"] .wspark{grid-column:2; grid-row:1 / span 2}
+#watch[data-density="compact"] .wp{grid-column:-3 / -2; grid-row:1 / span 2}
+#watch[data-density="compact"] .wc{grid-column:-2 / -1; grid-row:1}
+#watch[data-density="compact"] .wext{grid-column:-2 / -1; grid-row:2; font-size:9.5px; line-height:11px; text-align:right;
+  min-width:0; overflow:hidden; text-overflow:ellipsis}
+#watch[data-density="compact"] .wname{display:none}
+#watch[data-density="compact"] .wq{display:contents}
+#watch[data-density="compact"] .wp, #watch[data-density="compact"] .wc{text-align:right}
+#watch[data-density="compact"] .wspark{width:40px; height:18px}
+/* the change as a tinted pill: the quote block's tint (the up/down colour at 15%), painted solid over
+   --surface-1 so it reads the same on a hovered or an active row (a translucent tint over --selected
+   fell below 4.5:1 in Dark, Light and Gold; tools/contrast.mjs) */
+#watch[data-change="pill"] .wc{display:inline-block; padding:0 5px; border-radius:var(--radius-1); justify-self:end}
+#watch[data-change="pill"] .wc.up{background:color-mix(in srgb, var(--up) 15%, var(--surface-1))}
+#watch[data-change="pill"] .wc.down{background:color-mix(in srgb, var(--down) 15%, var(--surface-1))}
+#watch[data-change="pill"] .wc:empty{padding:0}
+/* the drag handle (left) and the actions (right, just left of the price and change, which stay
+   readable): laid out absolutely from the start, faded in on hover or keyboard focus, so showing
+   them moves nothing */
+.wgrip{position:absolute; left:4px; top:50%; width:8px; height:14px; margin-top:-7px; opacity:0; cursor:grab; touch-action:none;
+  background-image:radial-gradient(circle, var(--text-3) 1px, transparent 1.4px); background-size:4px 4px; transition:opacity .12s}
+.wacts{position:absolute; right:calc(var(--wl-q) + 12px); top:50%; transform:translateY(-50%); display:flex; gap:2px; opacity:0; pointer-events:none;
+  transition:opacity .12s, pointer-events 0s; transition-behavior:allow-discrete}
+.wrow:hover .wgrip, .wrow:focus-visible .wgrip, .wrow:focus-within .wgrip{opacity:1}
+/* fix round 1: the actions take clicks only once they have faded in (pointer-events turns on after
+   the .12s fade, off again at once). Until then a click where the ✕ appears (over the sparkline's
+   right half) reaches the row and loads it, instead of removing a symbol nobody saw a ✕ on. */
+.wrow:hover .wacts, .wrow:focus-visible .wacts, .wrow:focus-within .wacts{opacity:1; pointer-events:auto;
+  transition:opacity .12s, pointer-events 0s .12s; transition-behavior:allow-discrete}
+#watchRows.reordering .wrow .wacts{opacity:0; pointer-events:none}
+.wrow .wx{width:22px; height:22px; display:flex; align-items:center; justify-content:center; font-size:12px;
+  color:var(--text-2); background:var(--surface-2); border-radius:var(--radius-1); box-shadow:0 0 0 1px var(--border)}
+.wrow .wx:hover{color:var(--danger)}
+.wrow.dragging{background:var(--hover); opacity:.75}
+#watchRows.reordering, #watchRows.reordering *{cursor:grabbing !important; user-select:none}
+.wdrop{position:absolute; left:0; right:0; top:0; height:2px; background:var(--accent); pointer-events:none; display:none; z-index:2}
+.wdrop.on{display:block}
+/* skeleton rows until the first data (grey blocks pulsing in the cells); "No data" when Yahoo has none */
+@keyframes skelPulse{0%{opacity:.5}50%{opacity:1}100%{opacity:.5}}
+.wrow.skel .wp{color:transparent; width:52px; height:10px; margin:3px 0 3px auto; border-radius:3px; background:var(--surface-2); animation:skelPulse 1.4s ease-in-out infinite}
+.wrow.skel .wc{width:36px; height:9px; margin:2px 0 2px auto; border-radius:3px; background:var(--surface-2); animation:skelPulse 1.4s ease-in-out infinite}
+.wrow.skel .wspark{border-radius:3px; background:var(--surface-2); animation:skelPulse 1.4s ease-in-out infinite}
+.wrow.skel .wname:empty::before{content:""; display:block; width:64%; height:8px; margin-top:3px; border-radius:3px; background:var(--surface-2);
+  animation:skelPulse 1.4s ease-in-out infinite}
+#watch[data-density="compact"] .wrow.skel .wp, #watch[data-density="compact"] .wrow.skel .wc{margin:0 0 0 auto}
+.wrow.nodata .wname{color:var(--text-2)}   /* item 46: text at 4.5:1 */
+/* fix round 1: compact rows hide the name line, so there the note goes in the change cell (a row
+   with no data has no change; its first data removes .nodata and the note with it) */
+#watch[data-density="compact"] .wrow.nodata .wc::before{content:"No data"; color:var(--text-2); font-weight:400}
+/* item 45: the remove hint: a row with no data shows its ✕ at rest (hover is not needed to find it) */
+.wrow.nodata .wacts{opacity:1; pointer-events:auto}
+/* item 45: while the watchlist feed fails, rows still waiting for data stop pulsing (nothing is loading) */
+#watch[data-feed="down"] .wrow.skel .wp, #watch[data-feed="down"] .wrow.skel .wc, #watch[data-feed="down"] .wrow.skel .wspark,
+#watch[data-feed="down"] .wrow.skel .wname:empty::before{animation:none}
+/* item 45: an empty list: the shared empty state (js/empty-state.js) instead of the column header */
+#watch[data-empty="1"] #watchCols{display:none}
+/* ---- item 32: sections, flags, the fourth column, the row's ⋯, the add row ---- */
+/* a section: its header (sticky under the column header while its rows scroll), a click folds it */
+.wsec-h{position:sticky; top:24px; z-index:2; display:flex; align-items:center; gap:6px; height:24px; padding:0 8px 0 10px;
+  background:var(--surface-1); border-bottom:1px solid var(--border); font-size:10.5px; font-weight:700; letter-spacing:.5px;
+  text-transform:uppercase; color:var(--text-2); cursor:pointer; user-select:none}
+.wsec-h:hover{color:var(--text); background:var(--hover)}
+.wsec-chev{flex:none; width:0; height:0; border-left:4px solid transparent; border-right:4px solid transparent; border-top:5px solid currentColor;
+  transition:transform .12s}
+.wsec.collapsed .wsec-chev{transform:rotate(-90deg)}
+.wsec-n{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.wsec-n[hidden]{display:none}
+.wsec-c{flex:none; font-weight:600; letter-spacing:0}
+.wsec-acts{display:flex; gap:2px; opacity:0; pointer-events:none; transition:opacity .12s}
+.wsec-h:hover .wsec-acts{opacity:1; pointer-events:auto}
+.wsec-acts button{width:20px; height:20px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:400;
+  color:var(--text-2); background:var(--surface-2); border-radius:var(--radius-1); box-shadow:0 0 0 1px var(--border)}
+.wsec-acts button:hover{color:var(--text)}
+.wsec-acts .wsec-x:hover{color:var(--danger)}
+.wsec-in{flex:1; min-width:0; height:20px; padding:0 4px; font:inherit; text-transform:none; letter-spacing:0; color:var(--text);
+  background:var(--bg); border:1px solid var(--accent); border-radius:3px}
+.wsec.collapsed .wsec-b{display:none}
+.wsec-empty{padding:7px 14px; font-size:11px; color:var(--text-2)}
+.wsec-empty[hidden]{display:none}
+/* a row scrolled to by keyboard focus stops below the section's sticky header too */
+#watch[data-sections] .wrow{scroll-margin-top:24px}
+/* a filtered-out row */
+.wrow[hidden]{display:none}
+/* the flag: a stripe on the row's left edge (its colour named in the row's words and tooltip); the
+   chosen row's accent edge then sits just inside it */
+.wflag{position:absolute; left:0; top:0; bottom:0; width:3px; display:none; pointer-events:none}
+.wrow[data-flag] .wflag{display:block}
+.wrow[data-flag="red"] .wflag{background:var(--flag-red)}
+.wrow[data-flag="orange"] .wflag{background:var(--flag-orange)}
+.wrow[data-flag="green"] .wflag{background:var(--flag-green)}
+.wrow[data-flag="blue"] .wflag{background:var(--flag-blue)}
+.wrow[data-flag="purple"] .wflag{background:var(--flag-purple)}
+.wrow.active[data-flag]::before{left:3px; width:2px}
+/* the fourth column: on a comfortable row's name line ("Vol 80.5M"; nothing while unknown), a
+   column of its own in compact rows ("—" while unknown); the extended-hours % chosen as the fourth
+   column replaces the row's own "AH" note */
+.wrow .w4{flex:none; font-size:10.5px; line-height:14px; color:var(--text-2); white-space:nowrap}
+.wrow .w4[hidden], .wrow .w4.unk{display:none}
+.wrow .w4-l{margin-right:3px}
+.wrow .w4-v.up{color:var(--up-text)} .wrow .w4-v.down{color:var(--down-text)}
+#watch[data-col4="ext"] .wrow .wext{display:none}
+#watch[data-density="compact"][data-col4]{--wl-cols:minmax(0,1fr) 50px 66px 54px}
+#watch[data-density="compact"][data-col4] .wspark, #watch[data-density="compact"][data-col4] #watchCols .c-spark{display:none}
+#watch[data-density="compact"] .wrow .w4{grid-column:-4 / -3; grid-row:1 / span 2; text-align:right; font-size:11px; line-height:15px; font-weight:600}
+#watch[data-density="compact"] .wrow .w4.unk{display:block}
+#watch[data-density="compact"] .wrow .w4-l{display:none}
+/* the row's ⋯ (its menu) beside the ✕, the same look */
+.wrow .wmore{width:22px; height:22px; display:flex; align-items:center; justify-content:center; font-size:13px; line-height:1;
+  color:var(--text-2); background:var(--surface-2); border-radius:var(--radius-1); box-shadow:0 0 0 1px var(--border)}
+.wrow .wmore:hover{color:var(--text)}
+/* a sorted list shows no drag handle (the order shown is not the one made by hand) */
+#watch[data-sorted] .wgrip{display:none}
+/* the add row under the list */
+.wadd-row{display:flex; align-items:center; gap:6px; width:100%; min-height:30px; padding:0 14px; font-size:12px; color:var(--text-2);
+  border-top:1px solid var(--border); text-align:left}
+.wadd-row:hover{color:var(--text); background:var(--hover)}
+.wadd-row span{font-size:15px; line-height:1}
+#watch[data-empty="1"] .wadd-row{display:none}
+/* item 28: the Holdings list is read-only (it follows the open positions): no add button or row, no
+   drag handle, no ✕, no section buttons; a lock after its name */
+#watch[data-auto] #watchAdd, #watch[data-auto] .wadd-row, #watch[data-auto] .wgrip, #watch[data-auto] .wx,
+#watch[data-auto] .wsec-acts{display:none}
+.wl-lock{display:inline-flex; align-items:center; margin-left:4px; color:var(--text-2)}
+.wl-lock[hidden]{display:none}
+/* a narrow panel: the sparkline gives way first */
+@container wl (max-width: 235px){
+  .wrow, #watchCols{grid-template-columns:minmax(0,1fr) 76px}
+  .wrow .wspark, #watchCols .c-spark{display:none}
+}
+@container wl (max-width: 255px){
+  #watch[data-density="compact"] .wrow, #watch[data-density="compact"] #watchCols{grid-template-columns:minmax(0,1fr) 66px 54px}
+  #watch[data-density="compact"] .wspark, #watch[data-density="compact"] #watchCols .c-spark{display:none}
+  /* item 32: with a fourth column, it keeps its column and the sparkline is gone already */
+  #watch[data-density="compact"][data-col4] .wrow, #watch[data-density="compact"][data-col4] #watchCols{grid-template-columns:minmax(0,1fr) 48px 62px 52px}
+}
+/* item 32: a wide panel has room for the sparkline beside a compact row's fourth column */
+@container wl (min-width: 340px){
+  #watch[data-density="compact"][data-col4] .wrow, #watch[data-density="compact"][data-col4] #watchCols{grid-template-columns:minmax(0,1fr) 40px 52px 66px 54px}
+  #watch[data-density="compact"][data-col4] .wspark{display:block}
+  #watch[data-density="compact"][data-col4] #watchCols .c-spark{display:block}
+}
+
+/* ---------- status bar (item 43: ranges | time zone · price scale · TR / EXT · clock · feed pill) ---------- */
+#bottom{grid-area:bottom; display:flex; align-items:center; gap:2px; padding:0 10px;
+  background:var(--surface-1); border-top:1px solid var(--border); overflow-x:auto; scrollbar-width:none; white-space:nowrap}
+#bottom::-webkit-scrollbar{display:none}
+.rg-btn{height:24px; padding:0 8px; border-radius:var(--radius-1); color:var(--text-2); font-weight:600; font-size:12px; flex:none}
+.rg-btn:hover{color:var(--text); background:var(--hover)}
+.rg-btn.on{color:var(--accent-text); background:var(--selected)}
+#bottom .right{margin-left:auto; display:flex; align-items:center; gap:6px; white-space:nowrap; padding-left:10px; min-width:0}
+#bottom #srcPill{min-width:64px}
+#srcTxt{overflow:hidden; text-overflow:ellipsis}
+#bottom #srcPill .dot,#bottom .sc-seg{flex:none}
+@media (min-width:700px) and (max-width:759.98px){
+  #bottom .right{gap:3px; padding-left:0}
+  #bottom .sc-sep{display:none}
+}
+.sc-btn{height:24px; padding:0 7px; font-size:11.5px; font-weight:600; color:var(--text-2); border-radius:var(--radius-1); flex:none;
+  display:inline-flex; align-items:center; gap:4px}
+.sc-btn:hover{background:var(--hover); color:var(--text)}
+.sc-btn.on{color:var(--accent-text); background:var(--selected)}
+.sc-btn.tz-btn[aria-expanded="true"]{background:var(--selected); color:var(--accent-text)}
+.sc-seg{height:28px}
+.sc-seg .sc-btn{height:24px; min-width:24px; justify-content:center}   /* item 46: 24 px targets */
+/* item 38: the fit and scale-options buttons are icons in the bar; their words show in the More view */
+.sc-btn.sc-ic{min-width:26px; padding:0 5px; justify-content:center}
+.sc-btn .sc-lbl{display:none}
+.sc-btn.sc-ic[aria-expanded="true"]{background:var(--selected); color:var(--accent-text)}
+#scaleMenu{width:224px}
+#scaleMenu .mi{padding-top:5px; padding-bottom:5px}
+#scaleMenu .mi .lbl{min-width:0}
+#scaleMenu .mi .hint{display:block; font-size:11px; font-weight:400; color:var(--text-2)}
+#scaleMenu .mi .hint[hidden]{display:none}
+.sc-sep{width:1px; height:16px; background:var(--border); flex:none}
+/* item 17: TR on an intraday interval (aria-disabled, so the tooltip still shows) */
+.sc-btn.dis{opacity:.45; cursor:default}
+.iv-btn.dis, .rg-btn.dis{opacity:.45; cursor:default}          /* item 25: what a FRED series does not have */
+.iv-btn.dis:hover, .rg-btn.dis:hover{background:none; color:var(--text-2)}
+.menu .mi[aria-disabled="true"]{color:var(--text-3); cursor:default}
+.menu .mi[aria-disabled="true"]:hover{background:none}
+.sc-btn.dis:hover{background:none; color:var(--text-2)}
+#clock{font-size:11.5px; color:var(--text-2)}
+#srcPill{display:flex; align-items:center; gap:6px; font-size:11px; color:var(--text-2); padding:3px 9px; border-radius:999px; background:var(--surface-2); min-height:24px}
+#srcPill .dot{width:7px; height:7px; border-radius:50%; background:var(--text-3)}
+#srcPill.ok .dot{background:var(--ok)} #srcPill.bad .dot{background:var(--danger)}
+#srcPill.warn .dot{background:var(--warn)} #srcPill.warn{color:var(--warn)} #srcPill.bad{color:var(--danger)}
+#srcPill.closed .dot{background:transparent; box-shadow:inset 0 0 0 1.5px var(--text-2)}   /* item 49: market closed, data current */
+#srcPill.cached .dot{background:var(--accent)}   /* item 50: a cached copy on screen, being revalidated */
+/* item 47: polling set to Manual: hollow like CLOSED; the pill is a button (a click refreshes now) */
+#srcPill.manual .dot{background:transparent; box-shadow:inset 0 0 0 1.5px var(--text-2)}
+#srcPill{cursor:pointer; font-variant-numeric:tabular-nums; flex:none; white-space:nowrap}
+#srcPill:hover{background:var(--hover)}
+
+/* ---------- stale-feed banner (item 7): thin, above the chart, never blocks it ----------
+   z-index above #loadBox/#errBox (20/21, inset:0 over the whole column) so Retry stays clickable */
+#feedBanner{flex:none; position:relative; z-index:22; display:flex; align-items:center; gap:8px; min-height:28px; padding:3px 10px;
+  font-size:12px; color:var(--text); background:color-mix(in srgb, var(--warn) 14%, var(--bg));
+  border-bottom:1px solid color-mix(in srgb, var(--warn) 45%, var(--border))}
+#feedBanner[hidden]{display:none}
+#feedBanner .dot{width:7px; height:7px; border-radius:50%; background:var(--warn); flex:none}
+#feedBannerTxt{flex:1; min-width:0; font-variant-numeric:tabular-nums}
+#feedRetry{flex:none; padding:2px 10px; font-weight:600; font-size:11.5px; color:var(--accent-contrast); background:var(--accent)}
+#feedRetry:hover{background:var(--accent-hover)}
+.sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+/* item 46: on a phone the status bar no longer scrolls (the ranges are a dropdown and the display
+   controls are in the More view), so the feed pill keeps its place at the right end */
+
+/* ---------- search modal ---------- */
+#modalWrap{position:fixed; inset:0; z-index:100; display:none; align-items:flex-start; justify-content:center;
+  background:var(--scrim); padding-top:9vh}
+#modalWrap.open{display:flex}
+#modal{width:min(560px, 92vw); background:var(--surface-1); border:1px solid var(--border); border-radius:var(--radius-4);
+  box-shadow:var(--shadow-2); overflow:hidden; display:flex; flex-direction:column; max-height:70vh}
+#modalHead{display:flex; align-items:center; gap:10px; padding:13px 16px; border-bottom:1px solid var(--border)}
+#modalHead .mag{color:var(--text-2); flex:none}
+#searchInput{flex:1; min-width:0; background:none; border:none; font-size:16px; font-weight:600; letter-spacing:.3px; border-radius:var(--radius-1)}
+#searchInput::placeholder{color:var(--text-2); font-weight:400}     /* item 46: text at 4.5:1 */
+#modalHint{font-size:10.5px; color:var(--text-2); white-space:nowrap}
+#results{overflow-y:auto; padding:6px; scrollbar-width:thin}
+#searchLocal{padding:10px 16px 4px; font-size:12px; color:var(--text-2); line-height:1.45}
+.res.res-local .rexch{display:none}
+.res.res-local .rtype{font-size:10.5px; font-weight:600; color:var(--accent-text); background:var(--selected); letter-spacing:0}
+.res.res-local.sel{background:var(--selected); box-shadow:inset 3px 0 var(--accent)}
+.res.res-local .rsym{min-width:68px; max-width:45%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+@media(max-width:500px){
+  #modalHint{display:none}
+  #results .res{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 8px}
+  #results .rsym{max-width:100%; text-overflow:ellipsis; white-space:nowrap; overflow:hidden}
+  #results .rname{grid-row:2; font-size:11.5px; min-width:0}
+  #results .rtype{grid-area:1 / 2; justify-self:end}
+  #results .rexch{grid-area:2 / 2; max-width:100px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+}
+.res{display:flex; align-items:center; gap:10px; width:100%; padding:9px 10px; border-radius:var(--radius-2); text-align:left}
+.res:hover,.res.sel{background:var(--hover)}
+.res .rsym{font-weight:700; min-width:86px}
+.res .rname{flex:1; color:var(--text-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.res .rtype{font-size:10px; font-weight:700; letter-spacing:.4px; padding:2px 7px; border-radius:var(--radius-1); background:var(--surface-2); color:var(--text-2)}
+.res .rexch{font-size:10.5px; color:var(--text-2); min-width:52px; text-align:right}
+#resEmpty{color:var(--text-2); display:none}
+
+/* ---------- settings dialog (item 10; item 47: sections on the left, the chosen one on the right) ---------- */
+#setWrap{position:fixed; inset:0; z-index:110; display:flex; align-items:flex-start; justify-content:center;
+  background:var(--scrim); padding:6vh 16px 16px; overflow:auto}
+#setWrap[hidden]{display:none}
+#setDlg{width:min(860px, 100%); background:var(--surface-1); border:1px solid var(--border); border-radius:var(--radius-4);
+  box-shadow:var(--shadow-2); display:flex; flex-direction:column; height:min(640px, 88vh); max-height:88vh; min-width:0}
+.set-layout{display:flex; flex:1; min-height:0}
+#setNav{flex:none; width:184px; padding:8px; border-right:1px solid var(--border); overflow:auto; display:flex; flex-direction:column; gap:2px}
+.set-tab{display:block; width:100%; padding:7px 10px; text-align:left; color:var(--text-2); font-weight:600; font-size:12.5px; white-space:nowrap}
+.set-tab:hover{background:var(--hover); color:var(--text)}
+.set-tab[aria-selected="true"]{background:var(--selected); color:var(--accent-text)}
+#setPanels{flex:1; min-width:0; overflow:auto; padding:0 18px 16px; overscroll-behavior:contain}
+.set-panel[hidden]{display:none}
+.set-head{position:sticky; top:0; z-index:1; display:flex; align-items:center; gap:10px; padding:12px 0 10px; background:var(--surface-1)}
+.set-head h3{flex:1; margin:0; font-size:14px; font-weight:700}
+.set-restore{padding:4px 10px; font-size:12px}
+.set-intro{margin-top:-2px}
+.set-row.dis .txt b, .set-row.dis .txt span{opacity:.6}
+.set-hint[hidden]{display:none}
+.set-ctl{display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-width:0}
+.set-row .txt span.set-hint{display:block}
+/* a row of choices: real radio buttons (one Tab stop, arrow keys), drawn as segments */
+.set-seg{display:flex; flex-wrap:wrap; gap:4px}
+.set-opt{position:relative; display:inline-flex}
+.set-opt input{position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer}
+.set-opt span{display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border:1px solid var(--border-strong); border-radius:var(--radius-2);
+  font-size:12.5px; font-weight:600; color:var(--text-2); background:var(--surface-2); white-space:nowrap}
+.set-opt:hover span{color:var(--text)}
+.set-opt input:checked + span{background:var(--selected); border-color:var(--accent); color:var(--accent-text)}
+.set-opt input:focus-visible + span{outline:var(--focus-width) solid var(--focus); outline-offset:var(--focus-offset)}
+.set-opt input:disabled{cursor:default}
+.set-opt input:disabled + span{opacity:.45}
+/* a switch: a real checkbox (role=switch) over a track */
+.set-switch{position:relative; display:inline-flex; width:36px; height:20px; flex:none}
+.set-switch input{position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; z-index:1}
+.set-switch .track{width:100%; height:100%; border-radius:999px; background:var(--surface-2); border:1px solid var(--border-strong); position:relative; transition:background .12s}
+.set-switch .track::after{content:""; position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:var(--text-2); transition:transform .12s}
+.set-switch input:checked + .track{background:var(--accent); border-color:var(--accent)}
+.set-switch input:checked + .track::after{transform:translateX(16px); background:var(--accent-contrast)}
+.set-switch input:focus-visible + .track{outline:var(--focus-width) solid var(--focus); outline-offset:var(--focus-offset)}
+.set-switch input:disabled{cursor:default}
+.set-switch input:disabled + .track{opacity:.45}
+.set-sel, .set-num, .set-text{padding:5px 8px; border:1px solid var(--border-strong); border-radius:var(--radius-2); background:var(--bg); color:var(--text); font-size:12.5px}
+.set-sel{min-width:130px}
+.set-num{width:72px; font-variant-numeric:tabular-nums}
+.set-text{width:150px}
+.set-sel:disabled, .set-num:disabled, .set-text:disabled{opacity:.45}
+.set-unit{color:var(--text-2); font-size:12px}
+/* item 27: Settings > Data > Cached history (its size) */
+.set-readout{color:var(--text-2); font-size:12.5px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+/* Data & backup: the server health readout */
+.set-health{display:grid; grid-template-columns:max-content 1fr; gap:4px 14px; margin:0 0 6px; font-size:12px}
+.set-health dt{color:var(--text-2)}
+.set-health dd{margin:0; overflow-wrap:anywhere}
+.set-health dd.warn{color:var(--warn)}
+.set-about-name{margin:0 0 8px; font-size:13px; font-weight:700}
+@media (max-width: 640px){
+  #setWrap{padding:16px}
+  #setDlg{height:calc(100dvh - 32px); max-height:none}
+  .set-layout{flex-direction:column}
+  #setNav{width:auto; flex-direction:row; overflow-x:auto; overflow-y:hidden; border-right:none; border-bottom:1px solid var(--border); scrollbar-width:none}
+  #setNav::-webkit-scrollbar{display:none}
+  .set-tab{width:auto; flex:none}
+  #setPanels{padding:0 14px 14px}
+  .set-row .txt{flex-basis:100%}
+}
+.dlg-head{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 16px; border-bottom:1px solid var(--border)}
+.dlg-head h2{margin:0; font-size:15px; font-weight:700}
+.dlg-x{color:var(--text-2); padding:4px 9px}
+.dlg-x:hover{background:var(--hover); color:var(--text)}
+.dlg-body{overflow:auto; padding:2px 16px 14px; min-height:0}
+.set-sec h3{margin:14px 0 6px; font-size:11px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--text-2)}
+.set-note{margin:0 0 8px; color:var(--text-2); font-size:12px}
+.set-note code,.set-confirm code{color:var(--text); background:var(--surface-2); padding:1px 5px; border-radius:var(--radius-1); overflow-wrap:anywhere}
+.set-status{margin:0 0 6px; font-size:12px; color:var(--ok)}
+.set-status.set-err{color:var(--warn)}
+.set-err{color:var(--danger)}
+.set-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:10px 0; border-top:1px solid var(--border)}
+.set-row .txt{flex:1 1 240px; min-width:0}
+.set-row .txt b{display:block; font-size:13px}
+.set-row .txt span{color:var(--text-2); font-size:12px}
+.set-chk{display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-2); cursor:pointer}
+.set-chk input{accent-color:var(--accent)}
+.btn{padding:6px 12px; border:1px solid var(--border-strong); background:var(--surface-2); font-weight:600; font-size:12.5px; white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.btn:disabled{opacity:.45; cursor:default}
+.btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-contrast)}
+.btn.primary:hover{background:var(--accent-hover); border-color:var(--accent-hover)}
+.btn.danger{color:var(--danger)}
+.btn.danger.primary{background:var(--danger); border-color:var(--danger); color:var(--danger-contrast)}
+.set-confirm{margin:0 0 10px; padding:10px 12px; border:1px solid var(--border); border-radius:var(--radius-3); background:var(--surface-2); font-size:12.5px}
+.set-confirm p{margin:6px 0}
+.set-confirm ul{margin:6px 0; padding-left:18px; color:var(--text-2)}
+.set-confirm .acts,.key-card .acts{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px}
+.key-card{margin:0 0 10px; padding:10px 12px; border:1px solid var(--border); border-radius:var(--radius-3)}
+.key-card .kh{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.key-card .kh b{font-size:13px}
+.key-card p{margin:4px 0; color:var(--text-2); font-size:12px; overflow-wrap:anywhere}
+.key-card .kv{color:var(--text); font-variant-numeric:tabular-nums}
+.key-card a{color:var(--accent-text)}
+.chip{font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--surface-2); color:var(--text-2)}
+.chip.ok{color:var(--ok); background:color-mix(in srgb, var(--ok) 15%, transparent)}
+.chip.err{color:var(--danger); background:color-mix(in srgb, var(--danger) 15%, transparent)}
+.chip.warn{color:var(--warn); background:color-mix(in srgb, var(--warn) 15%, transparent)}
+.key-form{display:grid; gap:8px; margin-top:8px}
+.key-form label{display:grid; gap:3px; font-size:12px; color:var(--text-2)}
+.key-form input{width:100%; min-width:0; padding:6px 8px; border:1px solid var(--border-strong); border-radius:var(--radius-2); background:var(--bg); color:var(--text)}
+.key-form small{color:var(--text-2); font-size:11px}
+
+/* ---------- "Get the desktop app" (item 53): same dialog frame as Settings, above it ---------- */
+#desktopBtn[hidden]{display:none}
+#deskWrap{position:fixed; inset:0; z-index:120; display:flex; align-items:flex-start; justify-content:center;
+  background:var(--scrim); padding:8vh 16px 16px; overflow:auto}
+#deskWrap[hidden]{display:none}
+#deskDlg{width:min(560px, 100%); background:var(--surface-1); border:1px solid var(--border); border-radius:var(--radius-4);
+  box-shadow:var(--shadow-2); display:flex; flex-direction:column; max-height:84vh; min-width:0}
+#deskDlg [hidden]{display:none !important}
+#deskBody > .set-note:first-child{margin-top:12px}
+.desk-card{margin:0 0 10px; padding:11px 12px; border:1px solid var(--border); border-radius:var(--radius-3)}
+.desk-card .dh{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.desk-card .dh b{font-size:13.5px}
+.desk-card .dh .num{width:20px; height:20px; border-radius:50%; flex:none; display:inline-flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:700; color:var(--accent-contrast); background:var(--accent)}
+.desk-card p{margin:6px 0; color:var(--text-2); font-size:12.5px; overflow-wrap:anywhere}
+.desk-card .acts{display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 2px}
+.desk-card .set-chk{margin-top:6px}
+.desk-result{color:var(--text) !important}
+.desk-result.set-err{color:var(--danger) !important}
+.desk-result:empty{display:none}
+.desk-inapp{margin-top:12px}
+.desk-card p.desk-python{color:var(--text)}   /* final audit MAC: the Mac's Python 3 prerequisite */
+/* final audit STOP: "Stop ChartDesk": the question over everything the app opens (Settings 110, the desktop dialog
+   120, help 130), then the "server isn't running" card (#errBox's / offline.html's) on the page's own background */
+#stopWrap{position:fixed; inset:0; z-index:140; display:flex; align-items:flex-start; justify-content:center;
+  background:var(--scrim); padding:12vh 16px 16px; overflow:auto; font-size:14px; line-height:1.5}
+#stopWrap[hidden]{display:none}
+#stopWrap.stopped{background:var(--bg); align-items:center; padding:24px 16px}
+#stopDlg{box-shadow:var(--shadow-2); min-width:0}
+#stopWrap.stopped #stopDlg{box-shadow:none}
+#stopDlg .why{margin:8px 0; color:var(--text-2)}
+#stopDlg .why[hidden]{display:none}
+#stopDlg .why b, #stopDlg .why code{color:var(--text)}
+#stopDlg .why code{background:var(--bg); padding:1px 5px; border-radius:var(--radius-1); overflow-wrap:anywhere}
+#stopDlg .stop-err{color:var(--danger)}
+#stopTitle{margin:0; font-size:17px; font-weight:700}
+#stopState{font-size:12.5px; color:var(--text-2); font-variant-numeric:tabular-nums}
+/* item 52: the first-run welcome: a panel in the corner (a sheet on a phone), never a modal: no
+   backdrop, the app behind it stays usable. Fix round 1: z-index 34, UNDER every layer the app opens
+   over it (the More panel / the phone's More view 55 / 35, menus 60, the dialogs on the .pfo-wrap
+   frame 95, an indicator's settings 96, the symbol search and the palette 100, Settings 110, the
+   desktop dialog 120, help 130: their backdrops dim it) and above the sidebar (30, the overlay and
+   phone views included); modal.js makes it inert with the page while a modal layer is open (was:
+   z-index 100, drawn over the search, the alert and Indicators dialogs and an indicator's settings,
+   and clickable there). Where the phone's tab bar shows, the layout's phone block lifts it above the
+   bar (tests/welcome.test.js checks the order) */
+#welWrap{position:fixed; right:16px; bottom:16px; z-index:34; width:min(460px, calc(100vw - 32px)); pointer-events:none}
+#welWrap[hidden]{display:none}
+#welDlg{pointer-events:auto; background:var(--surface-1); border:1px solid var(--border); border-radius:var(--radius-4);
+  box-shadow:var(--shadow-2); display:flex; flex-direction:column; max-height:calc(100vh - 96px); min-width:0}
+#welDlg [hidden]{display:none !important}
+#welBody > p{margin:8px 0; color:var(--text-2); font-size:12.5px; line-height:1.45}
+#welBody > p.wel-edition{font-size:11px; font-weight:600}
+.wel-routes{display:grid; border:1px solid var(--border); border-radius:var(--radius-2); margin:12px 0; overflow:hidden}
+.wel-route{display:flex; gap:8px; align-items:center; justify-content:space-between; padding:10px 12px; text-align:left; border-radius:0;
+  background:var(--bg); color:var(--text-2); font-size:12px; line-height:1.4}
+.wel-route + .wel-route{border-top:1px solid var(--border)}
+.wel-route strong{display:block; font-size:13px; color:var(--text); margin-bottom:1px}
+.wel-route > span:last-child{color:var(--accent-text); font-size:17px}
+.wel-route:is(:hover,:focus-visible){background:var(--selected); outline-offset:-2px}
+.wel-steps{display:flex; gap:6px; list-style:none; margin:10px 0 2px; padding:0 16px; font-size:11px; color:var(--text-2)}
+.wel-steps li{flex:1; min-width:0; padding-top:5px; border-top:3px solid var(--border); overflow-wrap:anywhere}
+.wel-steps li.on{border-top-color:var(--accent); color:var(--text); font-weight:600}
+.wel-keys, .wel-desktop{margin-top:10px}
+.wel-foot{display:flex; justify-content:flex-end; align-items:center; gap:6px; flex-wrap:wrap; padding:10px 16px; border-top:1px solid var(--border)}
+#welSkipAll{margin-right:auto}
+@media (max-width: 640px){
+  #welWrap{left:8px; right:8px; bottom:8px; width:auto}
+  #welDlg{max-height:min(72vh, calc(100vh - 16px))}
+  .wel-foot .btn{min-height:40px}
+}
+
+/* ---------- toasts ---------- */
+/* item 45: the full width less the gutters (centred inside it): at left:50% the column could only
+   take half the screen, so a longer toast wrapped into a narrow tower on a phone */
+#toasts{position:fixed; z-index:200; bottom:46px; left:16px; right:16px; display:flex; flex-direction:column; gap:7px; align-items:center; pointer-events:none}
+.toast{background:var(--surface-2); border:1px solid var(--border); color:var(--text); padding:8px 16px; border-radius:var(--radius-3);
+  box-shadow:var(--shadow-1); font-size:12.5px; animation:tin .16s ease-out;
+  max-width:min(560px, 100%); overflow-wrap:anywhere; text-align:center}
+@keyframes tin{from{opacity:0; transform:translateY(8px)}to{opacity:1}}
+/* item 45: a toast with an action (a failed load's Retry) takes clicks */
+.toast.act{pointer-events:auto; display:flex; align-items:center; gap:12px; padding:6px 7px 6px 14px; text-align:left}
+.toast-msg{min-width:0}
+.toast-btn{flex:none; padding:4px 12px; font-size:12px; font-weight:600; color:var(--accent-contrast); background:var(--accent)}
+.toast-btn:hover{background:var(--accent-hover)}
+
+/* ---------- item 45: empty states (js/empty-state.js, one look for every list) ---------- */
+.empty-state{display:flex; flex-direction:column; align-items:center; gap:4px; padding:28px 18px; text-align:center; color:var(--text-2);
+  transition:opacity .14s ease-out}
+@starting-style{ .empty-state{opacity:0} }
+.empty-state[hidden]{display:none}
+.empty-state .es-ic{color:var(--text-3); margin-bottom:4px}
+.empty-state .es-ic svg{display:block}
+.empty-state p{margin:0}
+.empty-state .es-title{font-size:13px; font-weight:600; color:var(--text); overflow-wrap:anywhere}
+.empty-state .es-text{font-size:12px; max-width:320px; overflow-wrap:anywhere}
+.empty-state .es-act{margin-top:10px}
+.empty-state .es-act[hidden]{display:none}
+.empty-state.compact{padding:16px}
+.empty-state.compact .es-ic{display:none}
+
+/* ---------- item 45: menus, popovers and tab changes appear with a short fade (120-160 ms; none
+   with prefers-reduced-motion, below). Entry only: closing is immediate, so nothing hidden can
+   still be clicked. ---------- */
+.menu{transition:opacity .14s ease-out, transform .14s ease-out}
+@starting-style{ .menu.open{opacity:0; transform:translateY(-4px)} }
+#modalWrap{transition:opacity .15s ease-out}
+#modal{transition:transform .15s ease-out}
+@starting-style{ #modalWrap.open{opacity:0} #modalWrap.open #modal{transform:translateY(-6px) scale(.985)} }
+#setWrap, #deskWrap{transition:opacity .15s ease-out}
+#setDlg, #deskDlg{transition:transform .15s ease-out}
+@starting-style{ #setWrap, #deskWrap{opacity:0} #setDlg, #deskDlg{transform:translateY(6px)} }
+.side-tab{transition:opacity .14s ease-out}
+@starting-style{ .side-tab{opacity:0} }
+.rail-tab{transition:background-color .12s ease-out, color .12s ease-out}
+
+@media (prefers-reduced-motion: reduce){
+  /* item 45: no motion anywhere: every animation runs once and at once (an endless one, the skeleton's
+     pulse or the spinner, stays still instead of flickering), every transition is instant. A delay
+     is not motion: the ✕'s click delay below is kept. */
+  *, *::before, *::after{animation-duration:.01ms !important; animation-iteration-count:1 !important;
+    transition-duration:.01ms !important; scroll-behavior:auto !important}
+  /* the loading bar holds still: a steady line under the top bar */
+  #loadBar i{animation:none; width:100%; opacity:.7}
+  /* item 44: its slides and fades are instant too */
+  .drawer, .wgrip, .wacts, .pane-split::before, #sideGrip::after, #sideToggle svg, .wsec-chev, .wsec-acts{transition:none}
+  /* no fade, but the row's actions still take clicks only after the same short wait (fix round 1) */
+  .wrow:hover .wacts, .wrow:focus-visible .wacts, .wrow:focus-within .wacts{transition:pointer-events 0s .12s; transition-behavior:allow-discrete} }
+/* item 46: the tablet and phone layouts are at the end of this file */
+
+/* ---------- bottom drawer (item 44, js/drawer.js): slides up over the chart to a dragged height ---------- */
+.drawer{position:absolute; left:0; right:0; bottom:0; z-index:25; display:flex; flex-direction:column; min-height:120px;
+  height:min(var(--drawer-h, 45%), calc(100% - 48px)); background:var(--surface-1); border-top:1px solid var(--border-strong);
+  box-shadow:var(--shadow-2); transform:translateY(100%); transition:transform .16s ease-out}
+.drawer.open{transform:none}
+.drawer[hidden]{display:none}
+.drawer-grip{position:absolute; left:0; right:0; top:-4px; height:8px; cursor:row-resize; touch-action:none; z-index:1}
+.drawer-grip::after{content:""; position:absolute; left:50%; top:4px; width:40px; height:3px; margin-left:-20px; border-radius:2px; background:var(--border-strong)}
+.drawer-grip:hover::after, .drawer.resizing .drawer-grip::after, .drawer-grip:focus-visible::after{background:var(--accent)}
+.drawer-grip:focus-visible{outline-offset:-2px}
+.drawer.resizing, .drawer.resizing *{cursor:row-resize !important; user-select:none}
+.drawer-head{display:flex; align-items:center; gap:8px; padding:8px 8px 6px 14px; border-bottom:1px solid var(--border)}
+.drawer-head h2{flex:1; margin:0; font-size:13px; font-weight:700; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.drawer-body{flex:1; min-height:0; overflow:auto}
+/* ---------- item 32: the watchlist as a table or a heatmap (js/watch-table.js, in the drawer) ---------- */
+#wlBreadth{display:flex; flex:none; align-items:center; position:relative; gap:10px; min-height:44px; border-radius:0;
+  padding:5px 12px 12px; font-size:11.5px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--text-2);
+  background:var(--surface-1); border-bottom:1px solid var(--border)}
+#wlBreadth:hover, #wlBreadth[aria-expanded="true"]{background:var(--hover)}
+#wlBreadth:focus-visible{outline-offset:-2px}
+.scr-title{margin-right:auto; color:var(--text)}
+.scr-up{color:var(--up-text)} .scr-down{color:var(--down-text)}
+.scr-open{font-size:16px; color:var(--accent-text); line-height:1}
+.scr-trend{position:absolute; left:12px; right:12px; bottom:8px; height:4px; border-radius:4px; overflow:hidden; background:var(--border-strong)}
+.scr-gain,.scr-loss{height:100%; position:absolute; top:0}
+.scr-gain{left:0; background:var(--up)} .scr-loss{right:0; background:var(--down)}
+@container wl (max-width:250px){#wlBreadth{gap:6px; padding-inline:8px}}
+.drawer[data-drawer="wltable"] .drawer-body{display:flex; flex-direction:column; overflow:auto; container-type:size}
+.scr-tools{flex:none; max-height:66%; overflow:auto; scrollbar-width:thin; border-bottom:1px solid var(--border)}
+.wt-bar,.scr-info,.scr-fields,.scr-actions,.scr-range{display:flex; align-items:center; gap:6px}
+.wt-bar,.scr-info{flex-wrap:wrap; gap:6px 12px; padding:8px 12px}
+.scr-info{padding-top:0}
+.scr-range{flex-basis:100%}
+.scr-actions{margin-left:auto}
+.scr-count{font-size:11.5px; color:var(--text-2); margin-right:5px}
+.scr-fields{flex:1 1 340px; min-width:0}
+.scr-btn,.scr-field{min-height:30px; background:var(--bg); border:1px solid var(--border-strong); border-radius:var(--radius-2);
+  color:var(--text); min-width:0; padding:4px 8px; font:inherit; font-size:12px}
+.scr-field::placeholder{color:var(--text-2); opacity:1}
+.scr-search{flex:1 1 10em; max-width:240px}
+.scr-field:is(select){cursor:pointer; max-width:155px}
+/* Native WebKit popups can force a 23 px select on touch screens. */
+select.scr-field,select.dx-column{
+  appearance:none; -webkit-appearance:none; cursor:pointer; padding-right:22px;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-repeat:no-repeat; background-size:4px 4px; background-position:right 12px center,right 8px center}
+.scr-range input{width:92px}
+.scr-btn{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; max-width:45%}
+.scr-fields .scr-btn{flex:none}
+.scr-btn:is(:hover,:focus-visible):enabled{background:var(--hover); border-color:var(--accent)}
+.scr-btn:disabled{cursor:default; color:var(--text-2)}
+.scr-clear{background:none; border-color:transparent; color:var(--accent-text)}
+.scr-tools [hidden],.scr-empty[hidden]{display:none}
+.scr-btn.active,.scr-btn[aria-expanded="true"],.scr-csv:enabled{background:var(--selected); color:var(--accent-text); border-color:transparent}
+.scr-empty{display:grid; place-items:center; padding:14px; flex:1; min-height:0; overflow:auto; color:var(--text-2); text-align:center}
+.wt tbody tr.selected th,.wt tbody tr.selected td{background:var(--selected)}
+.wt tbody tr.selected th{box-shadow:inset 3px 0 var(--accent)}
+.wt-heat .wt-tile.selected,.wt-heat.treemap .wt-tile.selected{box-shadow:inset 0 0 0 2px var(--accent)}
+@container (max-width:760px){
+  .scr-fields{flex-basis:100%}
+  .scr-search{max-width:none}
+  .scr-field:is(select){max-width:38%}
+  .wt-bar,.scr-info{padding-inline:8px; gap:6px}
+  .scr-actions{gap:4px}
+  .scr-btn{padding-inline:6px}
+  .scr-count{font-size:11px; margin:0}
+}
+@container (max-width:425px){
+  .scr-actions{flex:1 1 auto; justify-content:flex-end}
+  .scr-fields .scr-btn{max-width:32%}
+  .scr-actions .scr-count{margin-right:auto}
+  .scr-fields .scr-field{width:34%}
+  .scr-range .scr-field{flex:1; width:0}
+  .scr-range select.scr-field{flex:1.5}
+}
+@media (pointer:coarse){
+  .scr-field,.scr-btn{min-height:40px; min-width:40px}
+  .scr-field{font-size:16px}
+}
+.wt-seg{display:inline-flex; border:1px solid var(--border-strong); border-radius:var(--radius-2); overflow:hidden}
+.wt-seg[hidden]{display:none}
+.wt-b{padding:3px 9px; font-size:11.5px; font-weight:600; color:var(--text-2); white-space:nowrap}
+.wt-b + .wt-b{border-left:1px solid var(--border-strong)}
+.wt-b:hover{color:var(--text); background:var(--hover)}
+.wt-b[aria-pressed="true"]{color:var(--accent-text); background:var(--selected)}
+.wt-note{flex:1 1 220px; min-width:0; font-size:11px; color:var(--text-2)}
+.wt-scroll{flex:1; min-height:0; overflow:auto; scrollbar-width:thin}
+.wt-scroll[hidden]{display:none}
+table.wt{border-collapse:separate; border-spacing:0; width:100%; font-size:12px; font-variant-numeric:tabular-nums; white-space:nowrap}
+.wt th, .wt td{padding:0 8px; height:28px; border-bottom:1px solid var(--border); text-align:right}
+.wt thead th{position:sticky; top:0; z-index:2; height:26px; background:var(--surface-1); font-size:10.5px; font-weight:600; color:var(--text-2)}
+.wt th:first-child, .wt td:first-child{text-align:left; position:sticky; left:0; background:var(--surface-1); z-index:1}
+.wt thead th:first-child{z-index:3}
+.wt tbody tr:hover th, .wt tbody tr:hover td{background:var(--hover)}
+.wt-sort{font:inherit; color:inherit; padding:2px 3px; border-radius:3px; white-space:nowrap; min-width:24px; min-height:24px}
+.wt-sort:hover{color:var(--text); background:var(--hover)}
+.wt th[aria-sort] .wt-sort{color:var(--text)}
+.wt th[aria-sort="ascending"] .wt-sort::after{content:" ▲"; font-size:8px; vertical-align:1px}
+.wt th[aria-sort="descending"] .wt-sort::after{content:" ▼"; font-size:8px; vertical-align:1px}
+.wt-symc{max-width:220px}
+.wt-open{font:inherit; font-weight:700; color:var(--text); padding:2px 3px; margin-left:-3px; border-radius:3px; min-height:24px; min-width:24px}
+.wt-open:hover{background:var(--hover); color:var(--accent-text)}
+.wt-name{margin-left:6px; font-size:11px; color:var(--text-2); display:inline-block; max-width:150px; overflow:hidden; text-overflow:ellipsis; vertical-align:middle}
+.wt td.up{color:var(--up-text)} .wt td.down{color:var(--down-text)}
+.wt-heat{flex:1; min-height:0; overflow:auto; padding:8px; display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); grid-auto-rows:minmax(54px, 1fr); gap:5px; align-content:start}
+.wt-heat[hidden]{display:none}
+.wt-heat.treemap{display:block; position:relative; overflow:hidden; padding:0; margin:8px}
+.wt-tile{display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:1px; min-width:0; padding:4px 8px; border-radius:var(--radius-2);
+  background:var(--surface-2); color:var(--text); text-align:left; overflow:hidden}
+.wt-heat.treemap .wt-tile{position:absolute; border-radius:0; box-shadow:inset 0 0 0 1px var(--surface-1)}
+.wt-tile:hover{box-shadow:inset 0 0 0 2px var(--border-strong)}
+/* fix round 1: fixed line heights (watch-table-model.js TILE_TYPE decides what fits); the symbol never
+   shrinks away and the figure is never cut: a tile without room for it drops it (.symonly) */
+.wt-tile{line-height:15px}
+.wt-ts{flex:none; font-size:12px; font-weight:700; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.wt-tc{flex:none; font-size:12px; font-weight:600; white-space:nowrap}
+.wt-tile.small{padding:2px 4px; line-height:12px}
+.wt-tile.small .wt-ts, .wt-tile.small .wt-tc{font-size:10px}
+.wt-tile.one{flex-direction:row; align-items:center; justify-content:flex-start; gap:4px}
+.wt-tile.one .wt-ts{flex:0 1 auto; min-width:0}
+.wt-tile.symonly .wt-tc{display:none}
+/* the sector tiles' tints (item 22), the signed figure always written: --text on them is checked 4.5:1 */
+.wt-tile[data-dir="up"][data-level="1"]{background:color-mix(in srgb, var(--up) 12%, var(--surface-1))}
+.wt-tile[data-dir="up"][data-level="2"]{background:color-mix(in srgb, var(--up) 22%, var(--surface-1))}
+.wt-tile[data-dir="up"][data-level="3"]{background:color-mix(in srgb, var(--up) 32%, var(--surface-1))}
+.wt-tile[data-dir="down"][data-level="1"]{background:color-mix(in srgb, var(--down) 12%, var(--surface-1))}
+.wt-tile[data-dir="down"][data-level="2"]{background:color-mix(in srgb, var(--down) 22%, var(--surface-1))}
+.wt-tile[data-dir="down"][data-level="3"]{background:color-mix(in srgb, var(--down) 32%, var(--surface-1))}
+
+/* ---------- opened as file:// (shown by js/file-guard.js only) ---------- */
+#fileNotice{position:fixed; inset:0; z-index:300; display:flex; flex-direction:column; gap:10px; align-items:center; justify-content:center;
+  text-align:center; padding:0 24px; background:var(--bg); color:var(--text); font-size:14px}
+#fileNotice b{font-size:17px}
+#fileNotice span{max-width:520px; color:var(--text-2)}
+#fileNotice code{color:var(--text); background:var(--surface-2); padding:1px 6px; border-radius:var(--radius-1)}
+
+/* ---------- item 40: key caps, the command palette (js/palette.js), the help overlay (js/help-overlay.js),
+   the note while a letter key waits (js/shortcuts.js) ---------- */
+kbd{display:inline-block; min-width:20px; padding:1px 6px; border:1px solid var(--border-strong); border-radius:var(--radius-1); background:var(--surface-2);
+  color:var(--text); font:inherit; font-size:11px; line-height:16px; text-align:center; white-space:nowrap}
+.kcaps{display:inline-flex; align-items:center; gap:3px; flex:none; white-space:nowrap}
+.kplus{font-size:11px; color:var(--text-2)}
+.pal-wrap{position:fixed; inset:0; z-index:100; display:flex; align-items:flex-start; justify-content:center; background:var(--scrim);
+  padding:9vh 16px 16px; transition:opacity .15s ease-out}
+.pal-wrap[hidden], .hlp-wrap[hidden]{display:none}
+.pal-dlg{width:min(620px, 100%); max-height:72vh; display:flex; flex-direction:column; overflow:hidden; background:var(--surface-1);
+  border:1px solid var(--border); border-radius:var(--radius-4); box-shadow:var(--shadow-2); transition:transform .15s ease-out}
+@starting-style{ .pal-wrap{opacity:0} .pal-dlg{transform:translateY(-6px)} }
+.pal-head{display:flex; align-items:center; gap:10px; padding:11px 16px; border-bottom:1px solid var(--border)}
+#palInput{flex:1; min-width:0; background:none; border:none; font-size:15px; border-radius:var(--radius-1)}
+#palInput::placeholder{color:var(--text-2)}
+#palInput:focus-visible{outline-offset:2px}
+.pal-hint{font-size:10.5px; color:var(--text-2); white-space:nowrap}
+.pal-list{overflow-y:auto; padding:4px 6px 6px; scrollbar-width:thin; min-height:0}
+.pal-list[hidden]{display:none}
+.pal-h{padding:8px 10px 3px; font-size:10.5px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; color:var(--text-2)}
+.pal-row{display:flex; align-items:center; gap:8px; min-height:32px; padding:4px 10px; border-radius:var(--radius-2); cursor:pointer}
+.pal-row:hover, .pal-row.sel{background:var(--hover)}
+.pal-row.sel{box-shadow:inset 2px 0 0 var(--accent)}
+.pal-tick{width:14px; flex:none; color:var(--accent-text); font-weight:700}
+.pal-label, .pal-name{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.pal-name{color:var(--text-2)}
+.pal-sym{font-weight:700; min-width:86px}
+.pal-group{flex:none; max-width:38%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11px; color:var(--text-2)}
+.pal-row .rtype{font-size:10px; font-weight:700; letter-spacing:.4px; padding:2px 7px; border-radius:var(--radius-1); background:var(--surface-2); color:var(--text-2)}
+.pal-note{margin:0; padding:8px 16px 10px; font-size:12px; color:var(--text-2); overflow-wrap:anywhere}
+.pal-note[hidden]{display:none}
+.hlp-wrap{position:fixed; inset:0; z-index:130; display:flex; align-items:flex-start; justify-content:center; background:var(--scrim);
+  padding:5vh 16px 16px; transition:opacity .15s ease-out}
+.hlp-dlg{width:min(920px, 100%); max-height:90vh; display:flex; flex-direction:column; overflow:hidden; background:var(--surface-1);
+  border:1px solid var(--border); border-radius:var(--radius-4); box-shadow:var(--shadow-2); transition:transform .15s ease-out}
+@starting-style{ .hlp-wrap{opacity:0} .hlp-dlg{transform:translateY(6px)} }
+.hlp-body{overflow-y:auto; min-height:0; padding:4px 18px 14px; scrollbar-width:thin}
+.hlp-cols{columns:340px 2; column-gap:30px}
+.hlp-body:focus-visible{outline-offset:calc(-1 * var(--focus-width))}
+.hlp-t{width:100%; border-collapse:collapse; margin:0 0 4px; break-inside:avoid; font-size:12.5px}
+.hlp-t caption{text-align:left; font-size:10.5px; font-weight:700; letter-spacing:.4px; text-transform:uppercase; color:var(--text-2); padding:12px 0 3px}
+.hlp-t th, .hlp-t td{padding:4px 0; border-top:1px solid var(--border); vertical-align:top; text-align:left; font-weight:400}
+.hlp-t th{width:42%; padding-right:10px}
+.hlp-t th > * + *{margin-left:4px}
+.hlp-t td{overflow-wrap:anywhere}
+.hlp-g{color:var(--text)}
+.hlp-note{margin:10px 0 0; font-size:11.5px; color:var(--text-2); break-inside:avoid}
+#keyHint{position:fixed; z-index:210; left:50%; bottom:52px; transform:translateX(-50%); display:flex; align-items:center; gap:8px; max-width:calc(100vw - 32px);
+  padding:6px 12px; border:1px solid var(--border-strong); border-radius:var(--radius-3); background:var(--surface-2); color:var(--text); font-size:12px;
+  box-shadow:var(--shadow-1); pointer-events:none}
+#keyHint[hidden]{display:none}
+/* the palette's button: in the More panel always; in the full bar only where it fits (CL=F's is the tightest) */
+#topbar #palBtn{display:none}
+@media (min-width: 1400px) and (not (pointer: coarse)){ #topbar #palBtn{display:flex} }
+
+/* =====================================================================================
+   Item 46: mobile and tablet layout, accessibility
+   Breakpoints (js/responsive.js, the same numbers): >= 1,100 px the full layout above;
+   700-1,099 px the sidebar opens over the chart with a scrim (its rail stays); below 900 px the
+   compact top bar (symbol, interval dropdown, quote, More); below 700 px one column with the
+   phone's bottom tab bar, each tab a full-screen view over the chart. Under pointer: coarse
+   every control is at least 40 px. js/layout.js moves the More panel's controls (data-more).
+   ===================================================================================== */
+
+/* ---- skip links: off screen until focused (the first Tab stops of the page) ---- */
+.skip-link{position:fixed; left:8px; top:6px; z-index:500; padding:9px 14px; border-radius:var(--radius-2); background:var(--accent);
+  color:var(--accent-contrast); font-weight:600; text-decoration:none; box-shadow:var(--shadow-2); transform:translateY(-200%)}
+.skip-link:focus{transform:none}
+:is(#chartCol,.cell):focus-visible{outline-offset:calc(-1 * var(--focus-width))}
+:is(#chartCol,.cell):focus:not(:focus-visible){outline:none}
+
+/* ---- labels that only the More panel shows (the buttons are icon-only in the bars) ---- */
+#tbTools .tb-lbl, #tbApp .tb-lbl, #tools .tool-lbl{display:none}
+.menu .mi .mi-ic{display:inline-flex; flex:none}
+.menu .mi .mi-ic svg{display:block}
+
+/* ---- the custom tooltip (js/tooltip.js), shown on hover and on keyboard focus ---- */
+#tip{position:fixed; z-index:400; left:0; top:0; max-width:min(320px, calc(100vw - 16px)); padding:5px 9px; border-radius:var(--radius-2);
+  background:var(--surface-2); color:var(--text); border:1px solid var(--border-strong); box-shadow:var(--shadow-1);
+  font-size:12px; line-height:1.4; font-weight:400; white-space:pre-line; overflow-wrap:anywhere; transition:opacity .12s ease-out}
+#tip[hidden]{display:none}
+@starting-style{ #tip{opacity:0} }
+/* item 16: the event markers' tooltip (js/chart-events.js), inside the main pane beside the pointer;
+   placed by a transform, never in the way of the pointer (no pointer events) */
+.ev-tip{position:absolute; left:0; top:0; z-index:15; pointer-events:none; max-width:min(340px, calc(100% - 16px));
+  padding:5px 9px; border-radius:var(--radius-2); background:var(--surface-2); color:var(--text);
+  border:1px solid var(--border-strong); box-shadow:var(--shadow-1); font-size:12px; line-height:1.4;
+  font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+.ev-tip[hidden]{display:none}
+.ev-tip .ev-l + .ev-l{margin-top:4px; padding-top:4px; border-top:1px solid var(--border)}
+.ev-tip .ev-l .m{display:block}
+.ev-tip .ev-l .s{display:block; color:var(--text-2); font-size:11.5px}
+.ev-tip{white-space:pre-line}                /* item 34: a pinned note's line breaks */
+
+/* ---- pieces of the narrow layouts, hidden in the full one ---- */
+#moreBtn{display:none}
+#bottom .sc-btn.rg-more{display:none}
+#tabBar{display:none}
+#moreSheet[hidden]{display:none}
+#sideScrim{position:fixed; inset:0; z-index:29; background:var(--scrim)}
+#sideScrim[hidden]{display:none}
+html[data-more] #tbChart, html[data-more] #tbTools, html[data-more] #tbApp{display:none}
+
+/* ---- the More panel (#moreSheet): a panel under its button (700-899 px), the phone's More view ---- */
+#moreSheet{position:fixed; z-index:55; top:50px; right:8px; width:min(380px, calc(100vw - 16px)); max-height:calc(100dvh - 60px);
+  display:flex; flex-direction:column; background:var(--surface-1); border:1px solid var(--border); border-radius:var(--radius-4);
+  box-shadow:var(--shadow-2); overflow:hidden; transition:opacity .14s ease-out}
+@starting-style{ #moreSheet{opacity:0} }
+.more-head{flex:none; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 6px 6px 16px; border-bottom:1px solid var(--border)}
+.more-head h2{margin:0; font-size:14px; font-weight:700}
+#moreGroups{overflow:auto; padding:2px 0 12px; overscroll-behavior:contain}
+.more-group{padding:8px 14px 2px}
+.more-group[hidden]{display:none}
+.more-group h3{margin:4px 0 8px; font-size:10.5px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--text-2)}
+.more-items{display:flex; flex-wrap:wrap; gap:6px}
+#moreSheet .tb-btn, #moreSheet .tool, #moreSheet .sc-btn{width:auto; min-width:0; height:auto; min-height:36px; padding:6px 12px; gap:8px;
+  justify-content:flex-start; border:1px solid var(--border); background:var(--surface-2); color:var(--text); border-radius:var(--radius-2);
+  font-size:12.5px; font-weight:600}
+#moreSheet .tb-btn:hover, #moreSheet .tool:hover, #moreSheet .sc-btn:hover{background:var(--hover)}
+#moreSheet .tb-btn.on, #moreSheet .tool.on, #moreSheet .sc-btn.on, #moreSheet .tb-btn[aria-expanded="true"], #moreSheet #watchBtn[aria-pressed="true"]{
+  background:var(--selected); color:var(--accent-text); border-color:var(--accent)}
+#moreSheet .sc-btn.dis{opacity:1; color:var(--text-2)}
+#moreSheet .tb-lbl, #moreSheet .tool-lbl{display:inline; position:static; width:auto; height:auto; overflow:visible; clip:auto}
+#moreSheet .sc-btn .sc-lbl{display:inline}
+#moreSheet .sc-seg{height:auto; padding:2px; gap:2px}
+#moreSheet .sc-seg .sc-btn{border:none; min-height:32px; min-width:36px; justify-content:center}
+#moreSheet .sym-badge, #moreSheet .tool-sep{display:none}
+
+/* ---- the phone's bottom tab bar ---- */
+#tabBar{grid-area:tabs; align-items:stretch; background:var(--surface-1); border-top:1px solid var(--border);
+  padding-bottom:env(safe-area-inset-bottom, 0px); position:relative; z-index:40}
+/* item 21: 2 px side padding (was 4): with News a stock has seven buttons at 375 px (53.6 px each),
+   and "Financials" (48 px of text) still fits; "Performance" (64 px) was clipped before it */
+.tabbar-btn{flex:1 1 0; min-width:0; min-height:56px; padding:6px 2px 4px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:3px; color:var(--text-2); font-size:11px; font-weight:600; border-radius:0; position:relative}
+.tabbar-btn:hover{color:var(--text)}
+.tabbar-btn[aria-current="page"]{color:var(--accent-text)}
+.tabbar-btn[aria-current="page"]::before{content:""; position:absolute; top:0; left:28%; right:28%; height:2px; border-radius:1px; background:var(--accent)}
+.tabbar-btn:focus-visible{outline-offset:calc(-1 * var(--focus-width) - 1px)}
+.tabbar-ic svg{display:block}
+.tabbar-lbl{max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.tabbar-badge{position:absolute; top:4px; left:calc(50% + 6px); min-width:15px; height:15px; padding:0 4px; border-radius:8px; font-size:9.5px; line-height:15px;
+  text-align:center; background:var(--accent); color:var(--accent-contrast)}
+
+/* ---- the chart under a finger: a long press shows the crosshair (the library's own tracking),
+   never the browser's text selection or callout ---- */
+:is(#paneMain,[data-h="paneMain"]), .pane{-webkit-touch-callout:none; -webkit-user-select:none; user-select:none}
+/* item 44's deferred piece: a pane label's value keeps a width, so its buttons do not move under the
+   pointer while the value under the crosshair changes length ("—" during a warm-up) */
+.pane-label b[data-ind]{display:inline-block; min-width:6.5ch; flex:none}
+/* fix round 1: flex:none keeps a value at least as wide as its text (min-width alone replaced the
+   flex item's own minimum, so on a phone "-4761.803" shrank under the next value's dot); the name
+   is what gives way, on one line: its parameters go on a phone, then it is cut with an ellipsis */
+.pane-label .pl-name{flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+
+/* ---- the watchlist where nothing can hover (a finger): the chosen row shows its handle and ✕ ---- */
+@media (hover: none){
+  .wrow.active .wacts{opacity:1; pointer-events:auto}
+  .wrow.active .wgrip{opacity:1}
+  .wsec-acts{opacity:1; pointer-events:auto}     /* item 32: a section's add / rename / remove */
+}
+
+/* ---- tablet (and phone): the sidebar's panel opens over the chart, beside its rail ---- */
+@media (max-width: 1099.98px){
+  #sidePanel{position:absolute; right:100%; top:0; bottom:0; width:min(var(--side-w), calc(100vw - 56px)); box-shadow:var(--shadow-2)}
+}
+
+/* ---- the compact top bar (below 900 px; with a finger below 1,240 px, where the full bar's 40 px
+   controls need up to 1,185 px even as icons: responsive.js COMPACT_QUERY, the same rule as layoutMode) ---- */
+@media (max-width: 899.98px), (max-width: 1239.98px) and (pointer: coarse){
+  #moreBtn{display:flex; width:36px; padding:0; justify-content:center; flex:none}
+  #ivWrap{display:none}
+  .tb-group.seg{padding:1px}
+  #ivMore{padding:0 9px; color:var(--text); font-weight:700; gap:6px; min-width:44px; justify-content:center}
+  #ivMore[aria-expanded="true"]{background:var(--selected); color:var(--accent-text)}
+  .tb-sep{display:none}
+  #topbar{gap:6px}
+  #quoteBox{flex:0 1 auto; min-width:0; overflow:hidden}
+  #clock{display:none}
+}
+
+/* ---- the phone (below 700 px): one column, the bottom tab bar, full-screen views ---- */
+@media (max-width: 699.98px){
+  .wt-name{display:none}       /* item 32: the table's symbol column holds the symbol only on a phone */
+  #app{grid-template-rows:46px auto minmax(0, 1fr) 40px auto; grid-template-columns:minmax(0, 1fr);
+       grid-template-areas:"top" "strip" "chart" "bottom" "tabs"}
+  #tools{display:none}
+  /* item 39 part 2: a phone shows the layout's active chart only (the layout menu's "Active chart" list switches). The
+     others lie under it at the same size, unseen (visibility, not display: a chart sized 0 would lose its window and
+     ask for all its history) */
+  #cells[data-layout]{grid-template-columns:minmax(0, 1fr); grid-template-rows:minmax(0, 1fr); grid-template-areas:"a"}
+  #cells[data-layout] > .cell{grid-area:a}
+  #cells[data-layout]:not([data-layout="1"]) > .cell:not(.is-active){visibility:hidden; pointer-events:none; z-index:0}
+  #cells[data-layout]:not([data-layout="1"]) > .cell.is-active{z-index:1}
+  #cells > .cell.is-active::after{display:none}
+  .logo{display:none}
+  #topbar{padding:0 4px 0 6px; gap:4px; overflow:hidden}
+  #symBtn{max-width:42vw; padding:0 8px}
+  #symBtnTxt .sym-pre{display:none}                                /* item 25: the legend's title keeps it */
+  #qPrice{font-size:15px}
+  #qChg .abs{display:none}             /* the percent alone: "(+0.44%)" */
+  /* item 12 fix round 1: the extended-hours line fits the narrower quote block (171 px for AAPL at
+     375, where "After hours 343.50 +0.94 (+0.27%) 16:09" needs 206): the badge's word and the
+     percent alone, as the change above it; a longer price ends in an ellipsis, never a cut glyph */
+  .q-ext{display:block; overflow:hidden; text-overflow:ellipsis}
+  .q-ext > * + *{margin-left:5px}
+  .q-ext .lbl-l, .q-ext .abs{display:none}
+  .q-ext .lbl-s{display:inline}
+  #qState{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; padding:0}
+  /* the legend's title: the symbol and its detail (the company name is in the watchlist and the
+     symbol button's tooltip), so the chevron stays on the first line */
+  :is(#legendTop,[data-h="legendTop"]) .sym + .mut{display:none}
+  /* a pane label's name without its parameters ("MACD", not "MACD 12 26 9"): with 40 px buttons
+     the values and controls need the width (fix round 1) */
+  .pane-label .pl-args{display:none}
+  /* final audit A5: five 40 px controls (eye, gear, fold, maximise, ✕) left MACD's name as "MA…" at 375 px: a label
+     with a gear shows its "more" here, a menu of its settings and its fold (js/legend.js paneMore), and those two give way */
+  .pane-label .lg-acts.has-more > .lg-btn[data-act="plmore"]{display:inline-flex}
+  .pane-label .lg-acts.has-more > .lg-btn:is([data-act="gear"], [data-act="fold"]){display:none}
+  /* the sidebar is the full-screen view of its tab (the chart stays laid out under it); item 12:
+     it covers the key-stats strip too (rows 2-4: strip, chart, status bar) */
+  #side{grid-area:2 / 1 / 5 / 2; z-index:30; min-width:0}
+  #side.collapsed{display:none}
+  #sideRail, #sideGrip{display:none}
+  #sidePanel{position:static; flex:1; width:auto; border-left:none; box-shadow:none}
+  #sideScrim{display:none}
+  #watchBtn{display:none}
+  /* the status bar: the range dropdown and the feed pill (the display controls are in More) */
+  #rgWrap{display:none}
+  #bottom .sc-btn.rg-more{display:inline-flex}
+  #bottom{gap:8px; padding:0 8px}
+  #bottom .right{gap:6px; padding-left:0}
+  #bottom .sc-sep{display:none}
+  #srcPill{max-width:46vw; overflow:hidden}
+  #srcTxt{overflow:hidden; text-overflow:ellipsis}
+  #tabBar{display:flex}
+  #moreSheet{top:46px; right:0; left:0; bottom:calc(57px + env(safe-area-inset-bottom, 0px)); width:auto; max-height:none;
+    border:none; border-radius:0; box-shadow:none; z-index:35}
+  #toasts{bottom:calc(106px + env(safe-area-inset-bottom, 0px))}
+  /* item 52 fix round 1: the first-run welcome (its panel, or its sheet under 640 px) 8 px above the
+     tab bar (57 px and the safe area, as the More view's bottom), so the bar stays usable while it is
+     open (was: covered until it was closed); its height leaves the top bar (46 px) uncovered */
+  #welWrap{bottom:calc(65px + env(safe-area-inset-bottom, 0px))}
+  #welDlg{max-height:min(72vh, calc(100vh - 120px - env(safe-area-inset-bottom, 0px)))}
+}
+
+/* ---- a finger: every control at least 40 x 40 px (WCAG 2.5.8 asks 24; the plan 40) ---- */
+@media (pointer: coarse){
+  /* item 28: the Portfolio tab's eye, sort buttons, rows, edit / delete, the dialog's fields */
+  .pfo-eye, .pfo-ib{min-width:40px; min-height:40px}
+  /* item 30: the Alerts tab's symbol buttons, the dialog's checkbox, a fired alert's ✕; a row's bell
+     stays off under a finger (its menu has "Add alert…"; a fourth 40 px button would cover the name) */
+  .al-sym{min-height:40px; min-width:40px; display:inline-flex; align-items:center}
+  .al-check{min-height:40px}
+  .al-hist .al-clear{min-height:40px; min-width:40px}   /* fix round 1: beats the 24 px rule's specificity */
+  .toast-x{width:40px; height:40px}
+  #watch[data-bell] .wrow .wbell{display:none}
+  .pfo-open, .pfo-pos .wt-sort, .pfo-acct-sel{min-height:40px}
+  .pfo-dadd, .pfo-dall, .pfo-drm{min-height:40px; min-width:40px}      /* item 29 (fix round 2: Remove) */
+  .pfo-pos .wt-sort{min-width:40px}
+  .pfo-in{height:40px}
+  .pfo-tx{align-items:center}
+  #app{grid-template-rows:48px auto minmax(0, 1fr) 44px}
+  /* item 12: the strip keeps its 30 px row; its Details button would be under 40 px, and the rail
+     (or the phone's tab bar) has the Details tab, so a finger uses that */
+  #ksMore{display:none}
+  .dt-more{min-height:40px; min-width:40px}
+  .dt-link{display:inline-flex; align-items:center; min-height:40px}
+  .pf-wbtn, .pf-bench{min-height:40px; min-width:40px}     /* item 14: the risk window and the benchmark */
+  .dt-options .op-check, .dt-options .dt-more{min-height:40px}   /* item 24 */
+  .mc-open{min-height:40px; min-width:40px}                        /* item 25 */
+  .nw-chip{height:auto; min-height:40px; min-width:40px}   /* item 21: the related-ticker chips */
+  .nw-title{min-height:40px}                                /* item 21: a one- or two-line headline link */
+  /* item 22: the market strip's chips (the name over the price and change), its editor, the Markets tab */
+  #mktStrip{height:41px}
+  .ms-chip{height:40px; min-width:40px; flex-direction:column; align-items:flex-start; justify-content:center; gap:1px; line-height:14px}
+  .ms-n{font-size:10.5px}
+  #msEdit{width:40px}
+  .ms-ebtn{width:40px; height:40px}
+  .ms-eadd .btn{min-height:40px}
+  .mk-open, .mk-tile{min-height:40px}
+  /* item 33: the Calendar tab's chips, rows and bells */
+  .cal-chips .pf-wbtn{height:40px}
+  .cal-open{min-height:40px}
+  .cal-row{grid-template-columns:minmax(0, 1fr) 40px}
+  .cal-bell{width:40px; height:40px}
+  /* item 35: the position calculator's pairs, small buttons and boxes */
+  .rk-seg .pf-wbtn, .rk-b{min-height:40px; min-width:40px}
+  .pfo-in.rk-mult, .pfo-in.rk-from{height:40px}
+  /* item 34: the Notes tab's symbol buttons, "Show more" and the tall boxes (a textarea keeps its own height) */
+  .nt-symb{min-height:40px; min-width:40px; display:inline-flex; align-items:center}
+  .nt-more{min-height:40px}
+  textarea.nt-ta{min-height:64px}
+  .mk-row{grid-template-columns:minmax(0, 1fr) auto 60px 40px}
+  .mk-add{width:40px; height:40px}
+  .tb-btn, #symBtn, .iv-btn, .rg-btn, .sc-btn, #srcPill, .wl-hbtn, .rail-tab, .rail-btn, .dlg-x, .tool, .btn, .toast-btn, #feedRetry,
+  .set-tab, .lg-btn, .lg-more, #moreSheet .tb-btn, #moreSheet .tool, #moreSheet .sc-btn{min-height:40px; min-width:40px}
+  .tb-group.seg, .sc-seg{height:auto}
+  .sc-seg .sc-btn{min-width:40px}      /* the log / % pair's own 24 px minimum is more specific than .sc-btn's */
+  .sc-btn.sc-ic{min-width:40px}        /* final audit A5b: so is item 38's fit / scale buttons' 26 px (26 x 40 at 1,240-1,440 px) */
+  #moreSheet .sc-seg .sc-btn{min-height:40px; min-width:44px}
+  .menu .mi, .res, .pal-row{min-height:44px}
+  #palInput{min-height:40px}                               /* item 40 */
+  .pal-hint{display:none}
+  .set-opt span{min-height:40px}
+  /* a switch: 48 x 28 px drawn, 48 x 40 px to touch (its input covers the whole label) */
+  .set-switch{width:48px; height:40px; align-items:center}
+  .set-switch .track{height:28px}
+  .set-switch .track::after{width:22px; height:22px}
+  /* a checkbox with its words (Include keys, Also add it to the Start menu): the label is the target */
+  .set-chk{min-height:40px}
+  #searchInput{min-height:40px}
+  .set-switch input:checked + .track::after{transform:translateX(20px)}
+  .set-sel, .set-num, .set-text, .key-form input{min-height:40px}
+  .lg-btn{width:40px; height:40px}
+  :is(#indLegend,[data-h="indLegend"]) .row, .pane-label{min-height:40px}
+  .wrow{height:48px}
+  #watch[data-density="compact"] .wrow{height:44px}
+  .wrow .wx{width:40px; height:40px}
+  /* item 32: the row's ⋯, the sort buttons (the header grows to hold them), the list picker, the
+     sort bar's link, the add row, the section headers and their buttons, the table and heatmap */
+  .wrow .wmore{width:40px; height:40px}
+  #watchCols{height:40px}
+  #watchScroll{scroll-padding-top:40px}
+  .wsort{min-height:40px; min-width:40px}
+  .wl-list{height:40px}
+  .wl-name-in{height:40px}
+  .wl-custom{height:40px; border-radius:20px}
+  .wl-fbar-btn{height:40px; padding:0 12px}
+  .wadd-row{min-height:44px}
+  .wsec-h{height:40px; top:40px}
+  .wsec-acts button{width:40px; height:40px}
+  #watch[data-sections] .wrow{scroll-margin-top:40px}
+  .wt-b, .wt-sort, .wt-open{min-height:40px; min-width:40px}
+  .wt th, .wt td{height:44px}
+  #sideRail{width:48px}
+  #sideGrip{width:20px; left:-10px}
+  #sideGrip::after{left:9px}
+  /* item 41 part 2: the separators are the library's (its own 9 px drag zone); the app's take no pointer. Item 41 fix
+     round 1: under a finger the zone is 24 px again, as item 46's 4 px splitter's touch area was: 13 px over the pane above
+     the line, the line, 10 px of the pane below, so it ends where that pane's label starts (top:10px below; the labels are
+     over the chart anyway). Its look stays the library's 9 px band (the padding is not painted). The library writes the
+     zone's top in its style attribute, hence !important; a fixed separator has none (above). */
+  .cd-stack td[colspan="3"]:not([data-cd-fixed]) > div[style*="absolute"]{top:-13px !important; box-sizing:content-box; padding:9px 0 6px;
+    background-clip:content-box}
+  /* fix round 1: the touch areas never cover a pane label's 40 px buttons: an open pane's label
+     starts below its splitter's area; a folded pane is 40 px tall (panes.js foldedHeight), its label
+     lies over the next splitter's area and its own splitter (it cannot be dragged) has none */
+  .pane-label{top:10px}
+  .pane.sub.folded > .pane-label{z-index:14}
+  .drawer-grip{height:24px; top:-12px}
+  .drawer-grip::after{top:10px}
+  #moreBtn{width:44px}
+}
+/* item 18: twelve range buttons (2Y, 3Y, Max): narrower below 1,280 px, and a dropdown where they do not fit beside
+   the status controls (responsive.js rangeMenu): a mouse below 1,024 px (measured: 957 of 1,024 px with AAPL's
+   "CLOSED · as of" pill), a finger's 40 px buttons below 1,240 px (was 900 px with nine) */
+@media (max-width: 1279.98px){
+  .rg-btn{padding:0 5px}
+}
+/* final audit A5: at least 24 px wide (WCAG 2.5.8): with 5 px sides "1Y" was 22 px and "1D" 23 at 1,024 px (auditPage).
+   Fix round 1: with a mouse only: under a finger the 40 px minimum above stands (this rule, as specific and later, had
+   made the buttons shown from 1,240 px 24 px wide up to 1,279) */
+@media (max-width: 1279.98px) and (not (pointer: coarse)){
+  .rg-btn{min-width:24px}
+}
+@media (max-width: 1023.98px){
+  #rgWrap{display:none}
+  #bottom .sc-btn.rg-more{display:inline-flex}
+}
+@media (max-width: 1239.98px) and (pointer: coarse){
+  #rgWrap{display:none}
+  #bottom .sc-btn.rg-more{display:inline-flex}
+}
+@media (max-width: 699.98px) and (pointer: coarse){
+  #app{grid-template-rows:48px auto minmax(0, 1fr) 44px auto}
+  #moreSheet{top:48px}
+}
+
+/* ---------------- item 18: the start of available data, go to a date ---------------- */
+/* a small note at the main pane's bottom left while the first bar is in view (js/history.js), over the chart and
+   under the legend's controls, right of the corner mark (final audit A9: was the library's logo); it takes no pointer (the chart keeps
+   panning under it) */
+.hist-note{position:absolute; left:52px; bottom:34px; z-index:6; max-width:calc(100% - 140px); padding:3px 8px;
+  border-radius:var(--radius-1); background:var(--legend-bg); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+  color:var(--text-2); font-size:11px;
+  line-height:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none}
+.hist-note[hidden]{display:none}
+.goto-dlg{width:min(320px, calc(100vw - 32px))}
+.goto-form .pfo-in[type="date"]{min-width:0}
+
+/* ---------------- item 36: the Indicators dialog, an indicator's settings, the templates menu ----------------
+   Both dialogs use the portfolio dialog's frame (.pfo-wrap, .pfo-dlg, .pfo-field, .pfo-in). The settings dialog sits
+   at the right on a wide window with a lighter scrim, so the chart it previews stays in view. */
+.ind-dlg{width:min(460px, 100%)}
+.ind-body{display:flex; flex-direction:column; gap:6px; padding-top:10px}
+.ind-q{height:34px; font-size:13.5px}
+.ind-status{margin:0; min-height:1em; font-size:11.5px; color:var(--text-2)}
+.ind-sec{margin:4px 0 2px}
+.ind-h{margin:6px 0 2px; font-size:10.5px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--text-2)}
+.ind-row{display:flex; align-items:center; gap:2px; min-width:0}
+.ind-name{flex:1 1 auto; display:flex; align-items:center; gap:8px; min-width:0; min-height:32px; padding:5px 8px; border-radius:var(--radius-2);
+  text-align:left; color:var(--text); font-size:13px}
+.ind-name:hover{background:var(--hover)}
+.ind-name[aria-disabled="true"]{color:var(--text-3)}
+.ind-name .ind-lbl{flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ind-name .ind-short{flex:none; font-size:11px; font-weight:700; color:var(--text-2)}
+.ind-name .ind-count{flex:none; margin-left:auto; font-size:11px; color:var(--accent-text); font-variant-numeric:tabular-nums}
+.ind-name .ind-gear{flex:none; margin-left:auto; color:var(--text-2); display:inline-flex}
+.ind-name .swatch{width:10px; height:10px; border-radius:2px; flex:none; background:var(--ind, var(--text-2))}
+.ind-ib{flex:none; display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:var(--radius-2); color:var(--text-2)}
+.ind-ib:hover{background:var(--hover); color:var(--text)}
+.ind-fav svg{fill:none; stroke:currentColor; stroke-width:1.6}
+.ind-fav[aria-pressed="true"]{color:var(--warn, #f7a600)}
+.ind-fav[aria-pressed="true"] svg{fill:currentColor}
+.ind-none{margin:4px 8px; font-size:12px; color:var(--text-2)}
+.ind-tog .ind-box{flex:none; width:14px; height:14px; border:1.5px solid var(--border-strong); border-radius:3px; position:relative}
+.ind-tog[aria-checked="true"] .ind-box{background:var(--accent); border-color:var(--accent)}
+.ind-tog[aria-checked="true"] .ind-box::after{content:""; position:absolute; left:3.5px; top:0.5px; width:4px; height:8px;
+  border:solid var(--accent-contrast); border-width:0 2px 2px 0; transform:rotate(45deg)}
+.ind-tog .swatch:not([data-ind]){display:none}
+.is-wrap{z-index:96; justify-content:flex-end; background:color-mix(in srgb, var(--scrim) 45%, transparent)}   /* over the Indicators dialog */
+.is-dlg{width:min(380px, 100%)}
+.is-group{border:0; margin:0 0 12px; padding:0; min-width:0}
+.is-leg{padding:0; margin:0 0 6px; font-size:10.5px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--text-2)}
+.is-grid{grid-template-columns:repeat(2, minmax(0, 1fr))}
+.is-colors{display:flex; flex-direction:column; gap:5px; margin:0 0 10px}
+.is-sw{display:flex; flex-wrap:wrap; gap:5px}
+.is-chip{width:24px; height:24px; border-radius:var(--radius-1); background:var(--chip); border:2px solid transparent; box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.is-chip.theme{background:linear-gradient(135deg, var(--chip) 0 50%, transparent 50%); border-color:var(--border-strong)}
+.is-chip[aria-checked="true"]{border-color:var(--text); box-shadow:inset 0 0 0 2px var(--surface-1)}
+.is-custom{width:40px; height:26px; padding:0 2px; border:1px solid var(--border-strong); border-radius:var(--radius-1); background:var(--surface-2); cursor:pointer}
+.is-custom.on{outline:2px solid var(--text); outline-offset:1px}
+.is-tf{display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12.5px}
+.is-check{display:inline-flex; align-items:center; gap:4px}
+.is-acts{flex-wrap:wrap}
+.is-acts .is-defaults{margin-left:auto}
+#tplMenu{min-width:240px}
+/* item 39 part 2: the layout menu (js/cells.js) has the templates menu's rows: a saved layout's ✕, the name box */
+#layoutMenu{min-width:250px}
+:is(#tplMenu, #layoutMenu) .mi-row{display:flex; align-items:center; gap:2px}
+:is(#tplMenu, #layoutMenu) .mi-row .mi{flex:1 1 auto; min-width:0}
+:is(#tplMenu, #layoutMenu) .mi-x{flex:none; width:26px; height:26px; border-radius:var(--radius-2); color:var(--text-2); font-size:11px}
+:is(#tplMenu, #layoutMenu) .mi-x:hover{background:var(--hover); color:var(--text)}
+:is(#tplMenu, #layoutMenu) .mi-name{padding:4px 8px 6px}
+@media (max-width: 699.98px){
+  /* a phone: both dialogs fill the screen (the chart under the settings stays the one drawn when it closes) */
+  .ind-wrap, .is-wrap{padding:0; align-items:stretch; justify-content:stretch}
+  .ind-dlg, .is-dlg{width:100%; max-height:none; height:100%; border-radius:0; border:0}
+}
+@media (pointer: coarse){
+  .ind-name{min-height:44px}
+  .ind-ib{width:44px; height:44px}
+  /* final audit A5b: the colour chips and the "Show on" rows at the plan's 40 px (were 36 x 36 and 19 px tall); the dialog's
+     body scrolls inside (on a phone, at 1,024 x 600), its buttons at its end */
+  .is-chip{width:40px; height:40px}
+  .is-check{min-height:40px}
+  .is-custom{width:48px; height:40px}
+  :is(#tplMenu, #layoutMenu) .mi-x{width:44px; height:44px}
+}
+
+/* ---------- item 37 (part 1): the drawing engine's controls (js/drawings.js, js/draw-ui.js) ---------- */
+/* the pointer over a drawing, and while one is dragged: a price line up and down, a trend line or a box moved, a handle */
+:is(#paneMain,[data-h="paneMain"]).draw-ns, :is(#paneMain,[data-h="paneMain"]).draw-ns *{cursor:ns-resize !important}
+:is(#paneMain,[data-h="paneMain"]).draw-move, :is(#paneMain,[data-h="paneMain"]).draw-move *{cursor:move !important}
+:is(#paneMain,[data-h="paneMain"]).draw-pt, :is(#paneMain,[data-h="paneMain"]).draw-pt *{cursor:pointer !important}
+:is(#paneMain,[data-h="paneMain"]).draw-moving, :is(#paneMain,[data-h="paneMain"]).draw-moving *{cursor:grabbing !important}
+/* the floating toolbar of the selected drawing: the plot's top right (draw-ui.js sets `right` clear of the price axis);
+   on a phone at the plot's bottom, centred */
+.draw-bar{position:absolute; z-index:14; display:flex; align-items:center; gap:1px; padding:3px; background:var(--surface-1);
+  border:1px solid var(--border); border-radius:var(--radius-3); box-shadow:var(--shadow-1); pointer-events:auto}
+.draw-bar[hidden]{display:none}
+.draw-bar.db-bottom{transform:translateX(-50%)}
+.db-btn{width:30px; height:28px; display:inline-flex; align-items:center; justify-content:center; gap:3px; border-radius:var(--radius-2); color:var(--text-2)}
+.db-btn[hidden]{display:none}
+.db-btn:hover{background:var(--hover); color:var(--text)}
+.db-btn.on, .db-btn[aria-expanded="true"]{background:var(--selected); color:var(--accent-text)}
+.db-btn svg{display:block}
+.db-sw{width:16px; height:16px; border-radius:50%; border:2px solid var(--surface-1); box-shadow:0 0 0 1px var(--border-strong)}
+.db-tf{width:auto; min-width:30px; padding:0 6px}
+.db-tft{font-size:11.5px; font-weight:700; font-variant-numeric:tabular-nums}
+.db-del:hover{color:var(--danger)}
+.menu .mi.mi-sep{border-top:1px solid var(--border); border-radius:0 0 var(--radius-2) var(--radius-2); margin-top:3px}
+/* the object list (the Drawings tab) */
+.dw-tab .dt-head{gap:8px}
+.dw-all{padding:4px 10px; font-size:12px}
+.dw-all[hidden]{display:none}
+.dw-confirm{display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 8px; padding:8px 9px; border:1px solid var(--border-strong);
+  border-radius:var(--radius-2); background:var(--surface-2); font-size:12px}
+.dw-confirm[hidden]{display:none}
+.dw-confirm-t{flex:1 1 100%; margin:0 0 2px; color:var(--text)}
+.dw-confirm .btn{padding:4px 10px; font-size:12px}
+.dw-list{list-style:none; margin:0; padding:0}
+.dw-row{display:flex; align-items:center; gap:6px; padding:3px 0; border-bottom:1px solid var(--border); font-size:12px}
+.dw-row:hover{background:var(--hover)}
+.dw-row.sel{background:var(--selected)}
+.dw-row.off .dw-t, .dw-row.away .dw-t{color:var(--text-2)}
+.dw-ic{flex:none; display:inline-flex; color:var(--draw); padding-left:2px}
+.dw-name{flex:1 1 auto; min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:1px; padding:3px 4px; text-align:left; border-radius:var(--radius-1)}
+.dw-t{color:var(--text); font-weight:600; font-variant-numeric:tabular-nums; overflow-wrap:anywhere}
+.dw-sub{font-size:11px; color:var(--text-2); font-variant-numeric:tabular-nums}
+.dw-eye[aria-pressed="true"], .dw-lock[aria-pressed="true"]{color:var(--accent-text)}
+.dw-del:hover{color:var(--danger)}
+.dw-empty .empty-state{margin:4px 0}
+@media (pointer: coarse){
+  .db-btn{width:40px; height:40px}
+  .db-tf{min-width:40px}
+  .dw-name{min-height:40px}
+  .dw-confirm .btn, .dw-all{min-height:40px}
+}
+
+/* ---------- item 37 (part 2): the grouped rail, the new tools' controls (js/draw-rail.js, js/draw-ui.js) ---------- */
+/* a group: its tool's button and, in its corner, the button of its fly-out (the whole group in #chartMenu) */
+.tool-group{position:relative; flex:none; display:flex; justify-content:center; width:40px}
+.tool-fly{position:absolute; right:0; bottom:0; width:13px; height:13px; display:flex; align-items:flex-end; justify-content:flex-end;
+  padding:0 2px 2px 0; border-radius:var(--radius-1); color:var(--text-3)}
+.tool-fly:hover, .tool-fly:focus-visible{color:var(--text); background:var(--hover)}
+.tool-fly[aria-expanded="true"]{color:var(--accent-text)}
+.tool-fly svg{display:block}
+/* The owner's choice (2026-11-30, after final audit A5b): on the rail a click or tap on the corner opens the group's fly-out,
+   as on TradingView. The corner stays 13 px (18 px under a finger): no layout of the 44 px rail has room for it and its
+   group's button both at 24 / 40 px (the 15 targets from Cursor to Position size would need 360 px of height where they
+   have 304), so it is below WCAG 2.5.8's size, by choice; the group's button, which meets it, opens the same fly-out by a
+   right click or long press (ArrowRight / ArrowDown, Enter on the corner), and the corners carry data-target-exception,
+   which js/a11y-check.js auditPage reports as accepted rather than as a finding. (A5b had made the corner pass the
+   pointer through to the button, `#tools .tool-fly{pointer-events:none}`: removed.)
+   A5b fix round 1: with a mouse the corner (at the 40 px group's right edge) overhangs the 32 px button by 4 px, so the
+   bare group around the button was nobody's (no tool armed, the browser's own menu on a right click). The group's whole
+   box is its button's: a transparent ::after on the group (the button is not positioned), hit-tested as the button and
+   drawn as nothing, under the corner in the paint order, so the corner itself stays the corner's. Under a finger the 40 px
+   button fills the group. Not in the More view, where the groups are out of #tools. */
+#tools .tool-group > .tool::after{content:""; position:absolute; inset:0}
+/* the phone's More view: the group's two buttons side by side, each with its words */
+#moreSheet .tool-group{display:contents}
+#moreSheet .tool-fly{position:static; width:auto; height:auto; min-height:36px; padding:6px 12px; gap:8px; align-items:center; justify-content:flex-start;
+  border:1px solid var(--border); background:var(--surface-2); color:var(--text); border-radius:var(--radius-2); font-size:12.5px; font-weight:600}
+#moreSheet .tool-fly svg{display:none}
+#moreSheet .tool-fly .tool-lbl{display:inline}
+/* a vertical line dragged sideways */
+:is(#paneMain,[data-h="paneMain"]).draw-ew, :is(#paneMain,[data-h="paneMain"]).draw-ew *{cursor:ew-resize !important}
+/* a text label's editor, at the label in the main pane */
+.dt-edit{position:absolute; z-index:15; width:226px; padding:5px; background:var(--surface-1); border:1px solid var(--border-strong);
+  border-radius:var(--radius-2); box-shadow:var(--shadow-1)}
+.dt-edit[hidden]{display:none}
+.dt-ta{display:block; width:100%; min-height:42px; resize:vertical; padding:4px 6px; font:inherit; font-size:13px; color:var(--text);
+  background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-1)}
+.dt-hint{margin:4px 2px 0; font-size:10.5px; color:var(--text-2)}
+/* the object list's notes pinned to bars (item 34) */
+.dw-pins-h{margin:12px 0 4px; font-size:10.5px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; color:var(--text-2)}
+.dw-pins-h[hidden]{display:none}
+@media (pointer: coarse){
+  .tool-fly{width:18px; height:18px}
+  #moreSheet .tool-fly{min-height:40px; min-width:40px}
+}
+
+/* Data explorer — a pinned snapshot and an index of saved series. */
+#dataBtn{border:1px solid var(--border); min-width:28px; justify-content:center; margin-left:5px}
+#dataBtn[aria-expanded="true"]{color:var(--accent-text); background:var(--selected); border-color:transparent}
+@media(min-width:700px) and (max-width:1160px){#dataBtn span{display:none}}
+@media(min-width:1024px) and (max-width:1119.98px),
+       (pointer:coarse) and (min-width:1240px) and (max-width:1319.98px){
+  #clock{display:none}
+}
+@media(max-width:360px){#dataBtn{margin-left:0} #dataBtn span{display:none}}
+@media(pointer:coarse){#dataBtn{min-width:40px; min-height:40px}}
+.drawer[data-drawer="explorer"] .drawer-body{display:flex; flex-direction:column; overflow:auto; container-type:size; font-size:12px}
+.dx-top{flex:none; max-height:56%; overflow:auto; scrollbar-width:thin; padding:8px 12px; border-bottom:1px solid var(--border)}
+.dx-work{min-height:0; flex:1; overflow:auto; scrollbar-width:thin; background:var(--bg); outline-offset:-2px}
+.dx-line{display:flex; align-items:center; gap:6px; min-width:0}
+.dx-controls{margin-top:6px; flex-wrap:wrap}
+.dx-btn,.dx-field{font:inherit; font-weight:600; min-width:0; min-height:28px; padding:3px 9px; color:var(--text-2);
+  border:1px solid var(--border); border-radius:var(--radius-2); background:var(--surface-1); white-space:nowrap}
+.dx-btn{flex:none}
+.dx-btn:hover:enabled{border-color:var(--border-strong); background:var(--hover); color:var(--text)}
+.dx-btn[aria-pressed="true"], .dx-btn.primary:enabled{background:var(--selected); border-color:transparent; color:var(--accent-text)}
+.dx-btn:disabled{opacity:.55; cursor:default}
+.dx-field{font-weight:500; background:var(--bg); color:var(--text); padding-inline:6px; border-color:var(--border-strong)}
+.dx-field[type="date"]{font-variant-numeric:tabular-nums; width:136px}
+.dx-line[hidden]{display:none}
+.dx-btn[hidden],.dx-column[hidden],.dx-point[hidden]{display:none}
+.dx-source,.dx-hint,.dx-count,.dx-stats{font-size:11.5px; color:var(--text-2)}
+.dx-source{flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:2px 4px}
+.dx-work > .dx-source{display:block; padding:12px 14px 0; white-space:normal}
+.dx-find{width:min(100%, 240px)}
+.dx-actions,.dx-stats{margin-left:auto}
+.dx-stats{gap:14px; flex-wrap:wrap; row-gap:2px}
+.dx-stats strong{color:var(--text); font-weight:650}
+.dx-stats strong.up{color:var(--up-text)} .dx-stats strong.down{color:var(--down-text)}
+.dx-empty{min-height:100%; padding:12px; display:grid; place-items:center; text-align:center; color:var(--text-2)}
+.dx-library{display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr)); gap:8px; padding:12px}
+.dx-record{display:grid; grid-template-columns:1fr auto; gap:3px 8px; text-align:left; align-items:center; padding:11px 12px}
+.dx-record strong{color:var(--text); overflow:hidden; text-overflow:ellipsis; font-size:13px}
+.dx-record .num{grid-column:1 / -1; font-size:11px; font-weight:400}
+.dx-footer{padding:5px 12px; border-top:1px solid var(--border); flex-wrap:wrap}
+.dx-hint{margin-right:auto}
+.dx-footer .dx-btn:nth-last-child(3){margin-left:auto}
+.dx-footer .dx-btn:is(:last-child,:nth-last-child(3)){font-size:18px; line-height:1; min-width:30px}
+.dx-count{min-width:88px; text-align:center}
+.dx-table{width:100%; border-spacing:0; white-space:nowrap; text-align:right}
+.dx-table :is(th,td){padding:5px 12px; border-bottom:1px solid var(--border)}
+.dx-table th{white-space:nowrap; background:var(--surface-1); position:sticky; font-weight:600}
+.dx-table thead th{top:0; z-index:2; font-size:11px; text-transform:uppercase; color:var(--text-2); letter-spacing:.35px}
+.dx-table th:first-child{left:0; text-align:left; border-right:1px solid var(--border)}
+.dx-table thead th:first-child{z-index:3}
+.dx-table tr:hover :is(td,th){background:var(--hover)}
+.dx-null{color:var(--text-2)}
+.dx-drop{margin:12px; min-height:calc(100% - 24px); padding:12px; background:var(--surface-1);
+  border:1px dashed var(--border-strong); border-radius:var(--radius-2); display:flex; flex-direction:column;
+  justify-content:center; align-items:center; text-align:center; gap:8px; color:var(--text-2); line-height:1.45}
+.dx-drop.over{background:var(--selected); border-color:var(--accent)}
+.dx-drop strong{color:var(--text); font-size:14px}
+.dx-drop input{max-width:100%; padding:4px}
+.dx-drop input::file-selector-button{padding:6px 10px; color:var(--accent-text); background:var(--selected);
+  border-radius:var(--radius-1); border:none; font-weight:600; margin-right:8px; cursor:pointer}
+.dx-file-status{color:var(--down-text)}
+.dx-primary{overflow:hidden; text-overflow:ellipsis; max-width:9em}
+.dx-column{width:auto; max-width:35%; color:var(--text); text-transform:capitalize; flex:1 1 120px}
+.dx-column:not([hidden]) ~ .dx-count{margin-left:auto}
+.dx-plot{display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto 1fr auto; gap:6px 10px;
+  height:100%; min-height:132px; padding:6px 12px; font-size:11.5px; color:var(--text-2); user-select:none}
+.dx-readout,.dx-axis-dates{justify-content:space-between; grid-column:1/-1}
+.dx-readout strong{font-size:13px; color:var(--text); overflow:hidden; text-overflow:ellipsis}
+.dx-canvas{position:relative; margin-inline:4px; background:linear-gradient(to top,var(--border) 1px,transparent 1px) 0 0 / 100% 25%;
+  border-top:1px solid var(--border)}
+.dx-canvas svg,.dx-slider{position:absolute; inset:0; margin:0; width:100%; height:100%}
+.dx-canvas svg{overflow:visible; fill:none; stroke:var(--accent-text); stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round}
+.dx-axis{display:flex; flex-direction:column; justify-content:space-between; text-align:right; font-size:10.5px}
+.dx-cursor{position:absolute; inset-block:0; border-left:1px dashed var(--text-2)}
+.dx-point{position:absolute; width:9px; height:9px; background:var(--accent-text); border:2px solid var(--bg);
+  border-radius:50%; transform:translate(-55%,-50%)}
+.dx-slider{opacity:0; cursor:crosshair}
+.dx-canvas:focus-within{outline:2px solid var(--accent); outline-offset:2px}
+@container (max-width:840px){
+  .dx-stats{margin-left:0; gap:9px}
+  .dx-line:first-child{flex-wrap:wrap}
+  .dx-top .dx-source{flex:1 1 100%; order:3; padding:0}
+}
+@container (max-width:600px){
+  .dx-top,.dx-footer{padding:5px 8px}
+  .dx-btn{padding-inline:6px; font-size:11px}
+  .dx-line{gap:4px}
+  .dx-hint{display:none}
+  .dx-dates{order:3; flex:1 1 100%}
+  .dx-dates input{flex:1; width:0}
+  .dx-stats{gap:6px; font-size:11px}
+  .dx-table :is(th,td){padding:5px 8px}
+  .dx-table th:first-child{font-size:11px}
+  .dx-column{max-width:none}
+  .dx-plot{font-size:10.5px; padding-inline:8px}
+}
+@container (max-width:375px){
+  .dx-footer .dx-btn{padding-inline:4px}
+  .dx-count{min-width:0; font-size:10.5px}
+  .dx-actions{margin-left:0}
+  .dx-top .dx-source{flex:1 1 110px}
+}
+@media(pointer:coarse){
+  .dx-btn,.dx-field,.dx-footer .dx-btn:is(:last-child,:nth-last-child(3)){min-height:40px; min-width:40px}
+  .dx-drop input::file-selector-button{min-height:40px}
+  .dx-field{font-size:16px}
+}
+/* Keep controls and results reachable even in a manually collapsed drawer.
+   Short drawers scroll as a whole instead of shrinking their tables to zero. */
+@container (max-height:240px){
+  .dx-top,.scr-tools{max-height:none}
+  .dx-work,.scr-empty,.wt-heat,.wt-scroll{min-height:160px}
+}

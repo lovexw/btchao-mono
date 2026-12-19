@@ -36,6 +36,14 @@ NGINX_CONF_DIR = os.environ.get(
 )
 OPENRESTY_CONTAINER = os.environ.get("BTCHAO_OPENRESTY", "1Panel-openresty-fokI")
 API_COMPOSE = os.path.join(APP_DIR, "deploy", "api", "docker-compose.yml")
+# chart.btchao.com 的 ChartDesk 行情 API（/api/、/yahoo/ 反代到 127.0.0.1:8802）
+CHART_API_COMPOSE = os.path.join(APP_DIR, "deploy", "chart-api", "docker-compose.yml")
+CHART_API_SOURCES = (
+    "sites/chart/server/",
+    "sites/chart/start-server.py",
+    "sites/chart/edition.txt",
+    "deploy/chart-api/",
+)
 # 统一 404 模板：站点自己没有 404.html 时注入，避免露出 openresty 默认错误页
 NOT_FOUND_TPL = os.path.join(APP_DIR, "deploy", "nginx", "404.html")
 
@@ -246,7 +254,7 @@ def render_nginx(cfg):
         b.append("    # 不存在的路径给统一 404 页，不露 openresty 默认错误页")
         b.append("    error_page 404 /404.html;")
         b.append("    location = /404.html { internal; }")
-        if site.get("api"):
+        if site.get("api") is True:
             b.append("")
             b.append("    # 顶替原来的 Cloudflare Pages Functions（deploy/api）")
             b.append("    location ^~ /api/ {")
@@ -259,6 +267,28 @@ def render_nginx(cfg):
             b.append("        proxy_connect_timeout 10s;")
             b.append("        proxy_read_timeout 20s;")
             b.append("    }")
+        elif isinstance(site.get("api"), dict):
+            # 独立端口的自托管 API（如 chart 的 ChartDesk server）：只反代白名单前缀，
+            # 屏蔽用户数据/密钥/关机等私有路由；Host 改写为 127.0.0.1:<port> 以通过服务端同源守卫。
+            api = site["api"]
+            port = int(api.get("port", cfg["api_port"]))
+            for prefix in api.get("block", []):
+                b.append("")
+                b.append("    location ^~ %s { return 404; }" % prefix)
+            for prefix in api.get("paths", ["/api/"]):
+                b.append("")
+                b.append("    location ^~ %s {" % prefix)
+                b.append("        proxy_pass http://127.0.0.1:%d;" % port)
+                b.append("        proxy_http_version 1.1;")
+                b.append("        proxy_set_header Host 127.0.0.1:%d;" % port)
+                # 浏览器同源 GET 一般不带 Origin；即使带了也不让服务端的 Origin 守卫误判（跨站仍由 Sec-Fetch-Site 拦）
+                b.append('        proxy_set_header Origin "";')
+                b.append("        proxy_set_header X-Real-IP $remote_addr;")
+                b.append("        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;")
+                b.append("        proxy_connect_timeout 10s;")
+                b.append("        proxy_read_timeout 40s;")
+                b.append("        proxy_buffering off;")
+                b.append("    }")
         b.append("")
         b.append("    location = /favicon.ico { access_log off; log_not_found off; }")
         b.append("}")
@@ -303,6 +333,22 @@ def reload_nginx(conf_path=None):
         raise RuntimeError("nginx -t 失败，详见上面的输出")
     run(["docker", "exec", OPENRESTY_CONTAINER, "nginx", "-s", "reload"], capture=True)
     log("OpenResty 已重载")
+
+
+def ensure_chart_api(changed, dry):
+    """chart 站有改动时确保 ChartDesk API 容器在跑；服务端代码变动才重建。"""
+    if not os.path.exists(CHART_API_COMPOSE):
+        log("未找到 %s，跳过 chart API" % CHART_API_COMPOSE)
+        return
+    recreate = changed is None or any(p.startswith(CHART_API_SOURCES) for p in (changed or []))
+    if dry:
+        log("[dry-run] 将%s chart API 容器（127.0.0.1:8802）" % ("重建" if recreate else "确保运行"))
+        return
+    cmd = ["docker", "compose", "-f", CHART_API_COMPOSE, "up", "-d"]
+    if recreate:
+        cmd.append("--force-recreate")
+    run(cmd, capture=False)
+    log("chart API 容器已就绪（127.0.0.1:8802）")
 
 
 def restart_api(dry):
@@ -379,9 +425,13 @@ def main():
     # API 镜像里打包了 deploy/api 与 sites/draw/functions/_lib 的共用查询层，
     # 这两处有改动才需要重建；开奖数据是挂载进容器实时读的，不用重启。
     api_sources = ("deploy/api/", "sites/draw/functions/_lib/")
-    if any(s.get("api") for s in targets) and not args.dry_run:
+    if any(s.get("api") is True for s in targets) and not args.dry_run:
         if changed is None or any(p.startswith(api_sources) for p in (changed or [])):
             restart_api(args.dry_run)
+
+    # chart 站（ChartDesk）的 Python API：容器首次启动/代码变动时重建，其余时候确保在跑
+    if any(s["id"] == "chart" for s in targets):
+        ensure_chart_api(changed, args.dry_run)
 
     if not args.dry_run:
         write_state(new_sha, published)

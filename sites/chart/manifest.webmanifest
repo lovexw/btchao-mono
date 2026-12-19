@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "ChartDesk 看盘台 · btchao.com",
+  "short_name": "看盘台",
+  "description": "btchao.com 在线看盘台：K 线图表、技术指标、划线工具与自选提醒，免注册免安装。",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#131722",
+  "theme_color": "#1e222d",
+  "categories": ["finance"],
+  "icons": [
+    { "src": "icons/chartdesk.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/chartdesk-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/chartdesk-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

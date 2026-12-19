@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChartDesk: server not running</title>
+<!-- inline icon: the browser would otherwise ask the stopped server for /favicon.ico. Final audit LOGO: the owner's
+     logo, icons/chartdesk.svg percent-encoded byte for byte (tests/desktop_test.py decodes it and compares) -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22 role=%22img%22 aria-label=%22ChartDesk%22%3E%0A  %3Cdefs%3E%0A    %3ClinearGradient id=%22cdBg%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%0A      %3Cstop offset=%220%22 stop-color=%22%2322252b%22/%3E%0A      %3Cstop offset=%220.55%22 stop-color=%22%230d0f12%22/%3E%0A      %3Cstop offset=%221%22 stop-color=%22%23050607%22/%3E%0A    %3C/linearGradient%3E%0A    %3ClinearGradient id=%22cdRim%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%0A      %3Cstop offset=%220%22 stop-color=%22%23d9dce1%22/%3E%0A      %3Cstop offset=%220.5%22 stop-color=%22%236b7079%22/%3E%0A      %3Cstop offset=%221%22 stop-color=%22%232c2f35%22/%3E%0A    %3C/linearGradient%3E%0A    %3ClinearGradient id=%22cdF1%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%0A      %3Cstop offset=%220%22 stop-color=%22%23ffffff%22/%3E%0A      %3Cstop offset=%221%22 stop-color=%22%23e2e4e8%22/%3E%0A    %3C/linearGradient%3E%0A    %3ClinearGradient id=%22cdF2%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%220%22%3E%0A      %3Cstop offset=%220%22 stop-color=%22%23f6f7f9%22/%3E%0A      %3Cstop offset=%221%22 stop-color=%22%23d6d9de%22/%3E%0A    %3C/linearGradient%3E%0A    %3ClinearGradient id=%22cdF3%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%0A      %3Cstop offset=%220%22 stop-color=%22%23dcdee3%22/%3E%0A      %3Cstop offset=%221%22 stop-color=%22%23a9adb5%22/%3E%0A    %3C/linearGradient%3E%0A    %3ClinearGradient id=%22cdF4%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%0A      %3Cstop offset=%220%22 stop-color=%22%23c4c7ce%22/%3E%0A      %3Cstop offset=%221%22 stop-color=%22%237d828b%22/%3E%0A    %3C/linearGradient%3E%0A    %3ClinearGradient id=%22cdCandle%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%220%22%3E%0A      %3Cstop offset=%220%22 stop-color=%22%23ffffff%22/%3E%0A      %3Cstop offset=%220.6%22 stop-color=%22%23eef0f3%22/%3E%0A      %3Cstop offset=%221%22 stop-color=%22%23c3c7ce%22/%3E%0A    %3C/linearGradient%3E%0A  %3C/defs%3E%0A  %3C!-- the tile: dark, lit from the top left, with a thin silver rim --%3E%0A  %3Crect x=%224%22 y=%224%22 width=%2292%22 height=%2292%22 rx=%2220%22 fill=%22url(%23cdBg)%22 stroke=%22url(%23cdRim)%22 stroke-width=%221.2%22/%3E%0A  %3Crect x=%226.5%22 y=%226.5%22 width=%2287%22 height=%2287%22 rx=%2217.5%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-opacity=%220.06%22 stroke-width=%221%22/%3E%0A  %3C!-- the C: a hexagon frame open on the right, each side its own facet (a bevelled, metallic look) --%3E%0A  %3Cpolygon points=%2278.58,33.5 50,17 50,28.55 68.58,39.28%22 fill=%22url(%23cdF3)%22/%3E%0A  %3Cpolygon points=%2250,17 21.42,33.5 31.42,39.28 50,28.55%22 fill=%22url(%23cdF1)%22/%3E%0A  %3Cpolygon points=%2221.42,33.5 21.42,66.5 31.42,60.72 31.42,39.28%22 fill=%22url(%23cdF2)%22/%3E%0A  %3Cpolygon points=%2221.42,66.5 50,83 50,71.45 31.42,60.72%22 fill=%22url(%23cdF1)%22/%3E%0A  %3Cpolygon points=%2250,83 78.58,66.5 68.58,60.72 50,71.45%22 fill=%22url(%23cdF4)%22/%3E%0A  %3C!-- three rising candles --%3E%0A  %3Cg fill=%22url(%23cdCandle)%22%3E%0A    %3Crect x=%2242.0%22 y=%2246%22 width=%221%22 height=%2219%22 fill=%22%23c9ccd2%22/%3E%0A    %3Crect x=%2239.4%22 y=%2250%22 width=%226.2%22 height=%2212%22 rx=%220.7%22/%3E%0A    %3Crect x=%2251.0%22 y=%2240%22 width=%221%22 height=%2222%22 fill=%22%23c9ccd2%22/%3E%0A    %3Crect x=%2248.4%22 y=%2244%22 width=%226.2%22 height=%2213.5%22 rx=%220.7%22/%3E%0A    %3Crect x=%2260.0%22 y=%2236%22 width=%221%22 height=%2222%22 fill=%22%23c9ccd2%22/%3E%0A    %3Crect x=%2257.4%22 y=%2239.5%22 width=%226.2%22 height=%2212.5%22 rx=%220.7%22/%3E%0A  %3C/g%3E%0A%3C/svg%3E%0A">
+<!-- Item 53. sw.js caches this one page and shows it for a navigation inside ChartDesk when the
+     local server cannot be reached (an installed app window would otherwise show the browser's
+     raw connection error). It must work with nothing else reachable: no external file, styles
+     inline, one inline script allowed by its hash (server/offline.py builds this page's CSP from
+     the file). After editing it, update OFFLINE_REV in sw.js (tests/desktop_test.py says to). -->
+<style>
+  /* Item 42: a copy of the css/tokens.css values this page uses (it cannot load that file: the
+     server is down when it shows). tests/tokens.test.js checks the copy against tokens.css. */
+  :root, [data-theme="dark"]{ color-scheme:dark; --bg:#131722; --surface-1:#1e222d; --border:#2a2e39; --text:#d1d4dc; --text-2:#9da1ac;
+    --accent:#2962ff; --accent-hover:#1e4bd8; --accent-contrast:#ffffff; --focus:#7ba1ff }
+  [data-theme="light"]{ color-scheme:light; --bg:#ffffff; --surface-1:#f8f8f6; --border:#e1e0db; --text:#17181c; --text-2:#55585f;
+    --accent:#2962ff; --accent-hover:#1e53e5; --accent-contrast:#ffffff; --focus:#2962ff }
+  [data-theme="midnight"]{ color-scheme:dark; --bg:#000000; --surface-1:#0a0b0d; --border:#1c1e23; --text:#e1e3e8; --text-2:#a1a5ae;
+    --accent:#2962ff; --accent-hover:#1e4bd8; --accent-contrast:#ffffff; --focus:#7ba1ff }
+  [data-theme="gold"]{ color-scheme:dark; --bg:#0c0d10; --surface-1:#15171c; --border:#23262d; --text:#e9e6dc; --text-2:#9aa0ab;
+    --accent:#f6b21a; --accent-hover:#ffcf45; --accent-contrast:#241a00; --focus:#ffcf45 }
+  :root, [data-theme]{ --radius-1:4px; --radius-2:6px; --radius-4:12px; --focus-width:2px; --focus-offset:2px }
+  *{box-sizing:border-box}
+  html,body{height:100%; margin:0}
+  body{background:var(--bg); color:var(--text); font:14px/1.5 -apple-system,"Segoe UI",system-ui,Roboto,Helvetica,Arial,sans-serif;
+    display:flex; align-items:center; justify-content:center; padding:24px 16px}
+  main{width:min(520px, 100%); background:var(--surface-1); border:1px solid var(--border); border-radius:var(--radius-4); padding:22px 22px 18px}
+  .head{display:flex; align-items:center; gap:10px; margin-bottom:6px}
+  h1{font-size:17px; margin:0}
+  p{margin:8px 0; color:var(--text-2)}
+  p b, code{color:var(--text)}
+  code{background:var(--bg); padding:1px 5px; border-radius:var(--radius-1); overflow-wrap:anywhere}
+  .acts{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:14px}
+  .btn{display:inline-block; padding:7px 18px; border-radius:var(--radius-2); background:var(--accent); color:var(--accent-contrast); font-weight:600; text-decoration:none; border:0; font:inherit; cursor:pointer}
+  .btn:hover{background:var(--accent-hover)}
+  :focus-visible{outline:var(--focus-width) solid var(--focus); outline-offset:var(--focus-offset)}
+  #state{font-size:12.5px; color:var(--text-2); font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<main>
+  <div class="head">
+    <!-- final audit LOGO: the owner's logo (icons/chartdesk.svg inline: nothing to load while the server is down;
+         its gradient ids are this page's only ones) -->
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="26" height="26" aria-hidden="true"><defs><linearGradient id="cdBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22252b"/><stop offset="0.55" stop-color="#0d0f12"/><stop offset="1" stop-color="#050607"/></linearGradient><linearGradient id="cdRim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dce1"/><stop offset="0.5" stop-color="#6b7079"/><stop offset="1" stop-color="#2c2f35"/></linearGradient><linearGradient id="cdF1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e2e4e8"/></linearGradient><linearGradient id="cdF2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f6f7f9"/><stop offset="1" stop-color="#d6d9de"/></linearGradient><linearGradient id="cdF3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcdee3"/><stop offset="1" stop-color="#a9adb5"/></linearGradient><linearGradient id="cdF4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c4c7ce"/><stop offset="1" stop-color="#7d828b"/></linearGradient><linearGradient id="cdCandle" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#eef0f3"/><stop offset="1" stop-color="#c3c7ce"/></linearGradient></defs><rect x="4" y="4" width="92" height="92" rx="20" fill="url(#cdBg)" stroke="url(#cdRim)" stroke-width="1.2"/><rect x="6.5" y="6.5" width="87" height="87" rx="17.5" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1"/><polygon points="78.58,33.5 50,17 50,28.55 68.58,39.28" fill="url(#cdF3)"/><polygon points="50,17 21.42,33.5 31.42,39.28 50,28.55" fill="url(#cdF1)"/><polygon points="21.42,33.5 21.42,66.5 31.42,60.72 31.42,39.28" fill="url(#cdF2)"/><polygon points="21.42,66.5 50,83 50,71.45 31.42,60.72" fill="url(#cdF1)"/><polygon points="50,83 78.58,66.5 68.58,60.72 50,71.45" fill="url(#cdF4)"/><g fill="url(#cdCandle)"><rect x="42.0" y="46" width="1" height="19" fill="#c9ccd2"/><rect x="39.4" y="50" width="6.2" height="12" rx="0.7"/><rect x="51.0" y="40" width="1" height="22" fill="#c9ccd2"/><rect x="48.4" y="44" width="6.2" height="13.5" rx="0.7"/><rect x="60.0" y="36" width="1" height="22" fill="#c9ccd2"/><rect x="57.4" y="39.5" width="6.2" height="12.5" rx="0.7"/></g></svg>
+    <h1>ChartDesk's local server isn't running</h1>
+  </div>
+  <p>ChartDesk gets its charts from a small server on this computer, and it is not answering.</p>
+  <p id="how">Open ChartDesk from its <b>desktop shortcut</b>, or start it from the ChartDesk folder: double-click <code>Start ChartDesk (Windows).vbs</code>.</p>
+  <p>This window reconnects by itself as soon as the server is back.</p>
+  <div class="acts">
+    <!-- a plain link to this same address: Retry works even without script -->
+    <a class="btn" id="retry" href="">Retry</a>
+    <span id="state" role="status"></span>
+  </div>
+</main>
+<script>
+(function(){
+  var EVERY = 5000, timer = null, busy = false;
+  var state = document.getElementById("state"), retry = document.getElementById("retry");
+  // the saved theme (item 42: four of them); none saved yet: the system's light/dark, as the app's first run
+  var theme = null;
+  try{
+    var d = JSON.parse(localStorage.getItem("cd.userdata") || "null");
+    if(d && d.settings) theme = d.settings.theme;
+  }catch(e){}
+  if(theme == null && window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) theme = "light";
+  if(/^(light|midnight|gold)$/.test(theme || "")) document.documentElement.setAttribute("data-theme", theme);
+  var ua = navigator.userAgent || "";
+  if(/Mac OS X|Macintosh/.test(ua) || /Linux|X11|CrOS/.test(ua) && !/Windows/.test(ua)){
+    document.getElementById("how").innerHTML = "Open ChartDesk from its <b>desktop shortcut</b> (on a Mac, <b>ChartDesk</b> in Applications), or start it from the ChartDesk folder: on a Mac, in Terminal, type <code>sh </code> and drag <code>Start ChartDesk (Mac).command</code> into the window; on Linux, run <code>sh start.sh</code> there.";
+  }
+  function clock(){ return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }); }
+  function schedule(){
+    clearTimeout(timer);
+    if(document.visibilityState === "visible") timer = setTimeout(check, EVERY);
+  }
+  function check(){
+    if(busy) return;
+    busy = true;
+    state.textContent = "Checking…";
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var t = setTimeout(function(){ if(ctrl) ctrl.abort(); }, 4000);
+    fetch("/api/health", { cache: "no-store", signal: ctrl ? ctrl.signal : undefined }).then(function(r){
+      clearTimeout(t);
+      if(!r.ok) throw new Error("HTTP " + r.status);
+      state.textContent = "The server is back. Opening ChartDesk…";
+      // shown in place of a page (the usual case): load that page again; opened at its own
+      // address: go to the app, or a running server would serve this page again and again
+      if(location.pathname === "/offline.html") location.replace("/"); else location.reload();
+    }).catch(function(){
+      clearTimeout(t);
+      busy = false;
+      state.textContent = "Still not running (checked " + clock() + "). Trying again every few seconds.";
+      schedule();
+    });
+  }
+  retry.addEventListener("click", function(e){ e.preventDefault(); check(); });
+  document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") check(); else clearTimeout(timer); });
+  schedule();
+})();
+</script>
+</body>
+</html>

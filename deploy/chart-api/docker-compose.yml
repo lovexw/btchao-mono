@@ -1,0 +1,27 @@
+# chart.btchao.com 的行情 API：ChartDesk 自带的 Python 标准库服务（Yahoo / FRED 代理与缓存）
+# 只监听宿主机回环 127.0.0.1:8802，由 1Panel OpenResty 反代（见 sync.py 生成的 btchao-sites.conf）。
+# 前台静态文件由 nginx 直接发 sites/chart；用户数据 / 密钥 / 关机等私有路由在 nginx 层屏蔽，
+# 公共访问者只走 /api/*（除屏蔽列表）与 /yahoo/*，个人自选/画线保存在各自浏览器 localStorage。
+services:
+  chart-api:
+    image: python:3.12-alpine
+    container_name: btchao-chart-api
+    restart: unless-stopped
+    # 服务端只绑定 127.0.0.1；host 网络让它的回环端口直接落到宿主机上
+    network_mode: host
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    environment:
+      - TZ=Asia/Shanghai
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+    working_dir: /app
+    volumes:
+      - ../../sites/chart:/app:ro
+    command: ["python3", "/app/start-server.py", "--port", "8802", "--userdata", "/tmp/chartdesk-userdata"]
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"

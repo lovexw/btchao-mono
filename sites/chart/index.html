@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://s.yimg.com https://tc.xiaowuleyi.com; font-src 'self'; connect-src 'self' wss://ws-feed.exchange.coinbase.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>ChartDesk 看盘台 · 行情图表与划线工具 · btchao.com</title>
+<meta name="description" content="btchao.com 在线看盘台：K 线图表、29 种技术指标、18 种划线工具、四图联动、自选与提醒。默认比特币行情，数据来自 Yahoo Finance、Coinbase 与 FRED，免注册免安装。">
+<!-- item 11: install as an app (own window, taskbar icon). The favicon is icons/chartdesk.svg;
+     tools/make_icons.py renders the PNG/ICO sizes from it. theme-color follows the theme (toolbar.js).
+     Final audit LOGO: that file is the owner's logo, and every logo on this page is it, through <img> (the top bar,
+     the two cards' heads, each chart's corner mark: js/chart.js makeMark), so its gradient ids stay inside the image. -->
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<!-- the dark theme's --surface-1, for the first paint only: toolbar.js followThemeColor keeps it on the token -->
+<meta name="theme-color" content="#1e222d">
+<!-- item 42: every colour is a token in css/tokens.css (one block per theme); app.css uses them -->
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+<!-- btchao.com 集成层：统一页脚弹层与状态栏入口 -->
+<link rel="stylesheet" href="css/btchao.css">
+</head>
+<body>
+<!-- item 46: skip links, the first Tab stops (shown on focus); js/layout.js shows the view they jump into -->
+<a class="skip-link" id="skipChart" href="#chartCol">Skip to the chart</a>
+<a class="skip-link" id="skipWatch" href="#watch">Skip to the watchlist</a>
+<div id="app">
+
+  <!-- ======= top toolbar (item 43: groups) =======
+       [logo] | [symbol + exchange and type badges] | [interval segmented control + "…"] |
+       [chart type · indicators · (item 20: + Compare) · (item 36: templates)] |
+       [(item 30: alerts) · chart image · (item 39: layout)] — spacer — [quote block] |
+       [desktop app · settings · theme · fullscreen · watchlist]
+       Later items append their buttons into #tbChart / #tbTools (the slots are marked); no button
+       exists before its feature does. -->
+  <!-- item 46: below 900 px the compact bar: symbol, the interval as a dropdown, the quote and "More"
+       (#moreBtn; js/layout.js moves the chart and app groups into #moreSheet, and back) -->
+  <div id="topbar" role="banner">
+    <span class="logo" role="img" aria-label="ChartDesk">
+      <img src="icons/chartdesk.svg" width="20" height="20" alt="">
+      <span class="logo-txt">ChartDesk</span>
+    </span>
+    <span class="tb-sep"></span>
+    <div class="tb-group">
+      <!-- item 46: named by its three texts (aria-labelledby joins them with spaces: "AAPL NasdaqGS Stock", not "NasdaqGSStock") -->
+      <button id="symBtn" class="tb-btn" type="button" data-tip="Change symbol: click, or just start typing" aria-haspopup="dialog" aria-labelledby="symBtnTxt symExch symType">
+        <svg class="mag" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span id="symBtnTxt">SPY</span>
+        <!-- item 43: filled by quote.js renderSymbolBadges from the chart meta -->
+        <span id="symExch" class="sym-badge exch" hidden></span> <span id="symType" class="sym-badge type" hidden></span>
+      </button>
+    </div>
+    <span class="tb-sep"></span>
+    <div class="tb-group seg" role="group" aria-label="Interval">
+      <span id="ivWrap"></span>
+      <button id="ivMore" class="iv-btn iv-more" type="button" data-tip="More intervals" aria-label="More intervals" aria-haspopup="menu" aria-expanded="false" aria-controls="ivMenu"><span id="ivMoreTxt">…</span>
+        <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </div>
+    <span class="tb-sep"></span>
+    <div class="tb-group" id="tbChart">
+      <button id="typeBtn" class="tb-btn" type="button" data-tip="Chart type" aria-haspopup="menu" aria-expanded="false" aria-controls="typeMenu"><span id="typeIco" aria-hidden="true"></span><span id="typeTxt" class="tb-lbl">Candles</span>
+        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <!-- item 36: opens the Indicators dialog (search, groups, favourites; js/ind-dialog.js) -->
+      <button id="indBtn" class="tb-btn" type="button" data-tip="Indicators: add, search, favourites" data-cmd="indicators.menu" aria-haspopup="dialog" aria-expanded="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 17c3-1 4-7 7-7s3.5 5 6 5 4-9 5-11"/></svg>
+        <span class="tb-lbl">Indicators</span>
+      </button>
+      <!-- item 20: "+ Compare" (icon-only in the bar; its label shows in the More panel) -->
+      <button id="cmpBtn" class="tb-btn" type="button" data-tip="Compare: add symbols as percent lines, ratio, relative strength" aria-label="Compare" aria-haspopup="menu" aria-expanded="false" aria-controls="cmpMenu">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 18l5-6 4 3 5-6"/><path d="M2 13l5 2 4-3 3 1" opacity=".55"/><path d="M19 2v7M15.5 5.5h7"/></svg>
+        <span class="tb-lbl">Compare</span>
+      </button>
+      <!-- item 36: indicator templates (Trend, Momentum, Clean and the user's; icon-only in the bar, its label in the More panel) -->
+      <button id="tplBtn" class="tb-btn" type="button" data-tip="Indicator templates: apply a set, or save the chart's" aria-label="Indicator templates" aria-haspopup="menu" aria-expanded="false" aria-controls="tplMenu">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 13l2.5 2.5L16 12"/></svg>
+        <span class="tb-lbl">Templates</span>
+      </button>
+    </div>
+    <span class="tb-sep"></span>
+    <div class="tb-group" id="tbTools">
+      <!-- item 30: a new alert on the chart symbol (icon-only in the bar; its label shows in the More panel) -->
+      <button id="alertBtn" class="tb-btn" type="button" data-tip="Add an alert on this symbol: a price level, the day's change, an indicator, volume" aria-label="Add alert" aria-haspopup="dialog" data-cmd="alert.new">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span class="tb-lbl">Add alert</span>
+      </button>
+      <button id="shotBtn" class="tb-btn" type="button" data-tip="Chart image and data: save or copy the image, export CSV" data-cmd="image.save" data-cmd-note="save the image" aria-label="Chart image and data" aria-haspopup="menu" aria-expanded="false" aria-controls="shotMenu">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span class="tb-lbl">Chart image</span>
+      </button>
+      <!-- item 39 part 2: the chart layout (1 to 4 charts, sync, saved layouts: js/cells.js); its icon is the layout's shape -->
+      <button id="layoutBtn" class="tb-btn" type="button" data-tip="Chart layout: 1 to 4 charts, sync, saved layouts" data-cmd="layout.menu" aria-label="Chart layout" aria-haspopup="menu" aria-expanded="false" aria-controls="layoutMenu">
+        <svg id="layoutIco" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/></svg>
+        <span class="tb-lbl">Layout</span>
+      </button>
+    </div>
+    <span class="tb-spacer"></span>
+    <!-- item 43: price, change pill, session badge; the extended-hours line (item 12) under them;
+         "as of" in the tooltip (quote.js) -->
+    <div id="quoteBox">
+      <div class="q-main">
+        <span id="qPrice" class="num">—</span>
+        <span id="qChg" class="num chg-pill none"></span>
+        <span id="qState" class="sess closed"><span class="dot"></span><span id="qStateTxt">—</span></span>
+      </div>
+      <div id="qExt" class="q-ext" hidden></div>
+    </div>
+    <span class="tb-sep"></span>
+    <div class="tb-group" id="tbApp">
+      <!-- item 53: hidden in the desktop app itself (installed window, or the launcher's ?app=1 window) -->
+      <button id="desktopBtn" class="tb-btn" type="button" data-tip="Get the desktop app: a desktop shortcut, or install from the browser" aria-label="Get the desktop app" aria-haspopup="dialog">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M12 6.5v6m0 0-2.6-2.6M12 12.5l2.6-2.6"/></svg>
+        <span class="tb-lbl">Get the desktop app</span>
+      </button>
+      <button id="setBtn" class="tb-btn" type="button" data-tip="Settings: appearance, chart, data, backup, keys" aria-label="Settings" aria-haspopup="dialog">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        <span class="tb-lbl">Settings</span>
+      </button>
+      <!-- item 42: theme and up/down colours (a small keyboard-operable menu; item 47's settings dialog will hold them too) -->
+      <button id="themeBtn" class="tb-btn" type="button" data-tip="Theme and up/down colours" data-cmd="theme.next" data-cmd-note="next theme" aria-label="Theme and colours" aria-haspopup="menu" aria-expanded="false" aria-controls="themeMenu">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/></svg>
+        <span class="tb-lbl">Theme and colours</span>
+      </button>
+      <button id="fsBtn" class="tb-btn" type="button" data-tip="Fullscreen" data-cmd="fullscreen" aria-label="Fullscreen" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        <span class="tb-lbl">Fullscreen</span>
+      </button>
+      <!-- item 44: opens / closes the sidebar's panel (its icon rail stays) -->
+      <button id="watchBtn" class="tb-btn" type="button" data-tip="Show or hide the sidebar" data-cmd="sidebar.toggle" aria-label="Sidebar" aria-pressed="true" aria-controls="sidePanel">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>
+        <span class="tb-lbl">Sidebar</span>
+      </button>
+      <!-- item 40: the command palette for a finger (Ctrl+K on a keyboard); last, so a full bar shows it where it fits -->
+      <button id="palBtn" class="tb-btn" type="button" data-tip="Command palette: every action, indicators, watchlists, symbols" aria-label="Commands" aria-haspopup="dialog" data-cmd="palette.open">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 7 4 4-4 4"/><path d="M11 17h9"/></svg>
+        <span class="tb-lbl">Commands</span>
+      </button>
+    </div>
+    <!-- item 46: the compact bar's "More" (below 900 px): opens #moreSheet -->
+    <button id="moreBtn" class="tb-btn" type="button" aria-label="More" aria-haspopup="dialog" aria-expanded="false" aria-controls="moreSheet" data-tip="More: chart type, indicators, chart image, theme, settings">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
+    </button>
+  </div>
+
+  <!-- item 22: the grid's "strip" row holds the market strip and item 12's key-stats strip -->
+  <div id="strips">
+  <!-- ======= market strip (item 22): one slim row of market symbols (name, last, day change), built
+       by js/market-strip.js; a chip opens that chart; the list is in Settings > Market strip ======= -->
+  <div id="mktStrip" role="region" aria-label="Market overview">
+    <div id="msChips" role="toolbar" aria-label="Market symbols"></div>
+    <button id="msEdit" type="button" aria-label="Edit the market strip" data-tip="Edit the market strip (Settings > Market strip)">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg>
+    </button>
+  </div>
+  <!-- ======= key-stats strip (item 12): one 30 px row under the top bar, built by js/keystats.js.
+       The chips that apply to the instrument, as many as fit (the row wraps and its second line is
+       clipped); all of them and more are in the sidebar's Details tab, which the button opens. ======= -->
+  <div id="keyStats" role="region" aria-label="Key statistics">
+    <div id="ksChips"></div>
+    <button id="ksMore" type="button" aria-label="All key statistics: open the Details tab" data-tip="All key statistics: the Details tab" aria-controls="sidePanel">
+      <span class="ks-more-lbl">Details</span>
+      <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+  </div>
+  </div>
+
+  <!-- ======= left tool rail ======= -->
+  <!-- item 46: every tool named (aria-label) and the chosen one pressed (aria-pressed, drawings.js
+       setTool); on a phone these buttons move into the More panel with their labels shown.
+       Item 37 part 2: the tools in groups (js/draw-rail.js): a group's button arms its tool used last (its icon, name and
+       key follow it); the small button in its corner opens the group's fly-out (#chartMenu), clicked, tapped or with Enter
+       (the owner's choice after final audit A5b: a 13 px corner as on TradingView, data-target-exception; the group's
+       button opens it too, by a right click or long press). Then the magnet and stay in drawing mode switches, and the
+       history and object list. -->
+  <div id="tools" role="region" aria-label="Drawing tools">
+    <button class="tool on" type="button" data-tool="cross" aria-label="Cursor" aria-pressed="true" data-tip="Cursor">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v7m0 4v7M3 12h7m4 0h7"/></svg>
+      <span class="tool-lbl">Cursor</span>
+    </button>
+    <div class="tool-group" data-group="lines">
+      <button class="tool" type="button" data-tool="trend" data-cmd="tool.trend.key" aria-label="Trend line" aria-pressed="false" data-tip="Trend line (two clicks on the chart)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="m6.6 17.4 10.8-10.8"/></svg>
+        <span class="tool-lbl">Trend line</span>
+      </button>
+      <button class="tool-fly" type="button" data-target-exception="the owner&#39;s choice: TradingView&#39;s corner; the group&#39;s button opens the same fly-out by a right click or long press" aria-haspopup="menu" aria-expanded="false" aria-controls="chartMenu" data-menubtn aria-label="More line tools" data-tip="Line tools: trend line, ray, extended line, horizontal ray, vertical line">
+        <svg width="7" height="7" viewBox="0 0 7 7" aria-hidden="true"><path d="M7 0v7H0z" fill="currentColor"/></svg>
+        <span class="tool-lbl">Lines…</span>
+      </button>
+    </div>
+    <button class="tool" type="button" data-tool="hline" data-cmd="tool.hline.key" aria-label="Horizontal price line" aria-pressed="false" data-tip="Horizontal price line (one click on the chart)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12h18"/><circle cx="12" cy="12" r="2.4" fill="var(--surface-1)"/></svg>
+      <span class="tool-lbl">Price line</span>
+    </button>
+    <div class="tool-group" data-group="fib">
+      <button class="tool" type="button" data-tool="fib" data-cmd="tool.fib.key" aria-label="Fibonacci retracement" aria-pressed="false" data-tip="Fibonacci retracement: click the move's start, then its end">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 4h18M3 9.5h18M3 13.5h18M3 20h18"/><path d="M6 20 18 4" stroke-dasharray="2 3"/></svg>
+        <span class="tool-lbl">Fibonacci</span>
+      </button>
+      <button class="tool-fly" type="button" data-target-exception="the owner&#39;s choice: TradingView&#39;s corner; the group&#39;s button opens the same fly-out by a right click or long press" aria-haspopup="menu" aria-expanded="false" aria-controls="chartMenu" data-menubtn aria-label="Fibonacci and channel tools" data-tip="Fibonacci retracement, parallel channel">
+        <svg width="7" height="7" viewBox="0 0 7 7" aria-hidden="true"><path d="M7 0v7H0z" fill="currentColor"/></svg>
+        <span class="tool-lbl">Fibonacci, channel…</span>
+      </button>
+    </div>
+    <div class="tool-group" data-group="shapes">
+      <button class="tool" type="button" data-tool="rect" data-cmd="tool.rect.key" aria-label="Rectangle" aria-pressed="false" data-tip="Rectangle: two clicks, at opposite corners">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="1"/></svg>
+        <span class="tool-lbl">Rectangle</span>
+      </button>
+      <button class="tool-fly" type="button" data-target-exception="the owner&#39;s choice: TradingView&#39;s corner; the group&#39;s button opens the same fly-out by a right click or long press" aria-haspopup="menu" aria-expanded="false" aria-controls="chartMenu" data-menubtn aria-label="Shape tools" data-tip="Shapes: rectangle, arrow">
+        <svg width="7" height="7" viewBox="0 0 7 7" aria-hidden="true"><path d="M7 0v7H0z" fill="currentColor"/></svg>
+        <span class="tool-lbl">Shapes…</span>
+      </button>
+    </div>
+    <!-- item 34's text note (js/notes.js) is in the text group's fly-out -->
+    <div class="tool-group" data-group="text">
+      <button class="tool" type="button" data-tool="text" aria-label="Text" aria-pressed="false" data-tip="Text label: one click, then type (Enter: done)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg>
+        <span class="tool-lbl">Text</span>
+      </button>
+      <button class="tool-fly" type="button" data-target-exception="the owner&#39;s choice: TradingView&#39;s corner; the group&#39;s button opens the same fly-out by a right click or long press" aria-haspopup="menu" aria-expanded="false" aria-controls="chartMenu" data-menubtn aria-label="Text tools" data-tip="Text label, text note">
+        <svg width="7" height="7" viewBox="0 0 7 7" aria-hidden="true"><path d="M7 0v7H0z" fill="currentColor"/></svg>
+        <span class="tool-lbl">Text, note…</span>
+      </button>
+    </div>
+    <!-- item 36 part 2's anchored VWAP (js/avwap-tool.js) is in the measure group's fly-out -->
+    <div class="tool-group" data-group="measure">
+      <button class="tool" type="button" data-tool="measure" aria-label="Measure" aria-pressed="false" data-tip="Measure: price change, %, bars and days between two clicks (or Shift+drag, no tool)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M8 16 16 8M11 8h5v5"/></svg>
+        <span class="tool-lbl">Measure</span>
+      </button>
+      <button class="tool-fly" type="button" data-target-exception="the owner&#39;s choice: TradingView&#39;s corner; the group&#39;s button opens the same fly-out by a right click or long press" aria-haspopup="menu" aria-expanded="false" aria-controls="chartMenu" data-menubtn aria-label="Measure tools and anchored VWAP" data-tip="Measure, price range, date range, anchored VWAP">
+        <svg width="7" height="7" viewBox="0 0 7 7" aria-hidden="true"><path d="M7 0v7H0z" fill="currentColor"/></svg>
+        <span class="tool-lbl">Ranges, VWAP…</span>
+      </button>
+    </div>
+    <!-- item 35: a position drawn with its reward and risk (js/position-tool.js) -->
+    <div class="tool-group" data-group="pos">
+      <button class="tool" type="button" data-tool="long" aria-label="Long position" aria-pressed="false" data-tip="Long position (click the entry, then drag its stop and target)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="11" rx="1.5"/><path d="M3 14v5.5A1.5 1.5 0 0 0 4.5 21h15a1.5 1.5 0 0 0 1.5-1.5V14"/><path d="M12 11.5v-5m-2.4 2.3L12 6.4l2.4 2.4"/></svg>
+        <span class="tool-lbl">Long position</span>
+      </button>
+      <button class="tool-fly" type="button" data-target-exception="the owner&#39;s choice: TradingView&#39;s corner; the group&#39;s button opens the same fly-out by a right click or long press" aria-haspopup="menu" aria-expanded="false" aria-controls="chartMenu" data-menubtn aria-label="Position tools" data-tip="Long position, short position">
+        <svg width="7" height="7" viewBox="0 0 7 7" aria-hidden="true"><path d="M7 0v7H0z" fill="currentColor"/></svg>
+        <span class="tool-lbl">Long, short…</span>
+      </button>
+    </div>
+    <!-- item 35: the position-size and risk calculator (js/risk.js) -->
+    <button class="tool" type="button" id="riskBtn" aria-label="Position size calculator" aria-haspopup="dialog" data-cmd="risk.open" data-tip="Position size: shares to buy from your account, the risk, the entry and the stop">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M8 7h8"/><path d="M8 12h.01M12 12h.01M16 12h.01M8 16.5h.01M12 16.5h.01M16 16.5h.01"/></svg>
+      <span class="tool-lbl">Position size</span>
+    </button>
+    <span class="tool-sep" aria-hidden="true"></span>
+    <!-- item 37 part 2: the magnet (points snap to the bar's open, high, low or close; Ctrl inverts it) and stay in drawing mode -->
+    <button class="tool tool-sw" type="button" id="drawMagnet" aria-label="Magnet" aria-pressed="false" data-tip="Magnet: a drawing's points snap to the open, high, low or close of the bar (hold Ctrl for the other way)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3z"/><path d="M6 7h4M14 7h4"/></svg>
+      <span class="tool-lbl">Magnet</span>
+    </button>
+    <button class="tool tool-sw" type="button" id="drawStay" aria-label="Stay in drawing mode" aria-pressed="false" data-tip="Stay in drawing mode: the tool stays chosen, to draw several in a row (Escape puts it down)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/><path d="M12 14v7"/></svg>
+      <span class="tool-lbl">Stay in drawing mode</span>
+    </button>
+    <span class="tool-sep" aria-hidden="true"></span>
+    <!-- item 37: Undo / Redo walk the drawings' history (Ctrl+Z, Ctrl+Y); the object list is the Drawings tab (js/draw-ui.js) -->
+    <button class="tool" type="button" id="undoDraw" aria-label="Undo drawing change" data-cmd="draw.undo" data-tip="Undo the last drawing change">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 1 1 0 12h-3"/></svg>
+      <span class="tool-lbl">Undo</span>
+    </button>
+    <button class="tool" type="button" id="redoDraw" aria-label="Redo drawing change" data-cmd="draw.redo" data-tip="Redo the drawing change undone">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 1 0 0 12h3"/></svg>
+      <span class="tool-lbl">Redo</span>
+    </button>
+    <button class="tool" type="button" id="drawList" aria-label="Drawings on this symbol" data-tip="Object list: every drawing on this symbol, with show / hide, lock and delete">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="17" r="1.8"/><circle cx="11" cy="9" r="1.8"/><path d="m6.3 15.7 3.4-5.4"/><path d="M15 7h6M15 12h6M15 17h6"/></svg>
+      <span class="tool-lbl">Object list</span>
+    </button>
+    <button class="tool" type="button" id="clearDraw" aria-label="Clear all drawings for this symbol" data-tip="Clear all drawings for this symbol (every timeframe)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></svg>
+      <span class="tool-lbl">Clear all drawings</span>
+    </button>
+  </div>
+
+  <!-- ======= chart area (item 39 part 2): the stale banner over the layout's cells; #cells holds 1 to 4 charts in the
+       layout's grid (data-layout), the page's own chart (#chartCol) first; js/cells.js makes the others (.cell) ======= -->
+  <div id="chartArea">
+  <div id="feedBanner" hidden><span class="dot"></span><span id="feedBannerTxt"></span><button id="feedRetry" type="button">Retry</button></div>
+  <div id="cells" data-layout="1">
+  <!-- ======= chart stack ======= -->
+  <!-- item 46: the main landmark; the skip link's target (focusable by script only) -->
+  <div id="chartCol" role="main" aria-label="Chart" tabindex="-1" class="cell" data-cell="main">
+    <!-- item 45: the 2 px indeterminate bar under the top bar while new bars load (js/load-ui.js); item 39 part 2: it,
+         #loadBox and #errBox go with the active cell (js/cells.js) -->
+    <div id="loadBar" hidden aria-hidden="true"><i></i></div>
+    <div id="paneMain" class="pane">
+      <!-- item 45: the skeleton until the first bars ever (grey candles, grid lines, axis labels);
+           shown from the first paint, before any script has run; js/load-ui.js hides it -->
+      <div id="chartSkel" aria-hidden="true">
+        <svg class="sk-plot" viewBox="0 0 400 200" preserveAspectRatio="none">
+          <path class="sk-grid" d="M0 40H400M0 80H400M0 120H400M0 160H400M80 0V200M160 0V200M240 0V200M320 0V200"/>
+          <path class="sk-wick" d="M5.9 105.9V119.9M17.6 102.5V127.1M29.4 108.1V129.8M41.2 121.2V141.0M52.9 132.7V153.7M64.7 138.0V156.3M76.5 131.3V162.3M88.2 139.9V160.1M100.0 135.9V152.1M111.8 142.6V159.3M123.5 146.4V174.0M135.3 152.7V179.7M147.1 157.5V174.4M158.8 157.1V173.0M170.6 161.4V180.9M182.4 164.9V177.2M194.1 161.7V175.4M205.9 160.1V176.2M217.6 160.8V176.6M229.4 159.4V172.8M241.2 151.7V171.6M252.9 141.2V163.1M264.7 140.4V152.4M276.5 135.0V153.8M288.2 137.8V150.7M300.0 124.5V152.1M311.8 116.1V141.7M323.5 99.4V130.8M335.3 96.9V111.3M347.1 93.7V109.4M358.8 93.4V109.6M370.6 79.8V110.5M382.4 83.6V101.1M394.1 79.1V95.3"/>
+          <path class="sk-body" d="M2.6 111.5h6.6v2.5h-6.6zM14.4 111.5h6.6v7.8h-6.6zM26.1 119.3h6.6v6.8h-6.6zM37.9 126.1h6.6v10.1h-6.6zM49.6 136.2h6.6v11.0h-6.6zM61.4 141.6h6.6v5.6h-6.6zM73.2 141.6h6.6v11.0h-6.6zM84.9 148.5h6.6v4.1h-6.6zM96.7 147.0h6.6v2.5h-6.6zM108.5 147.0h6.6v9.1h-6.6zM120.2 156.1h6.6v7.2h-6.6zM132.0 163.2h6.6v6.8h-6.6zM143.8 163.5h6.6v6.5h-6.6zM155.5 163.5h6.6v3.8h-6.6zM167.3 167.3h6.6v2.7h-6.6zM179.1 169.7h6.6v2.5h-6.6zM190.8 168.5h6.6v2.5h-6.6zM202.6 168.5h6.6v2.5h-6.6zM214.4 169.1h6.6v2.5h-6.6zM226.1 164.5h6.6v4.5h-6.6zM237.9 159.4h6.6v5.1h-6.6zM249.6 148.3h6.6v11.1h-6.6zM261.4 145.3h6.6v3.0h-6.6zM273.2 143.4h6.6v2.5h-6.6zM284.9 143.0h6.6v2.5h-6.6zM296.7 133.1h6.6v9.9h-6.6zM308.5 120.8h6.6v12.3h-6.6zM320.2 105.0h6.6v15.8h-6.6zM332.0 103.8h6.6v2.5h-6.6zM343.8 99.0h6.6v4.8h-6.6zM355.5 99.0h6.6v2.5h-6.6zM367.3 90.6h6.6v10.6h-6.6zM379.1 88.2h6.6v2.5h-6.6zM390.8 84.1h6.6v4.1h-6.6z"/>
+        </svg>
+        <div class="sk-yaxis"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="sk-xaxis"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="sk-legend"><i></i><i></i></div>
+      </div>
+      <!-- item 43: each line on its own translucent backing (.lg-line); controls built by legend.js -->
+      <div id="legend">
+        <div id="legendTop" class="lg-line"></div>
+        <div id="legendOHLC" class="lg-line"></div>
+        <div id="legendPos" class="lg-line off"></div><!-- item 28: the chart symbol's position and P/L (js/portfolio.js) -->
+        <div id="cmpLegend"></div><!-- item 20: one row per compare symbol (js/compare.js) -->
+        <div id="indLegend"></div>
+        <button id="legendMore" class="lg-line lg-more off" type="button" data-act="more" aria-controls="indLegend"></button>
+      </div>
+      <canvas id="drawCanvas"></canvas>
+      <!-- item 18: "Start of available data" (or "Loading earlier bars…") while the first bar is in view (js/history.js) -->
+      <div id="histNote" class="hist-note" hidden></div>
+      <!-- item 39 part 2: a load that found nothing while another layout cell is the active one (js/cells.js) -->
+      <div id="cellMsg" class="cell-msg" hidden></div>
+    </div>
+    <!-- item 43: the labels have the legend's backing, hover controls (eye, ✕) and maximise (legend.js).
+         Item 44: js/panes.js puts a splitter above each sub-pane (data-pane = its key for heights and
+         folds); a 24 px fold shows the label only -->
+    <!-- item 36: the indicator sub-panes (RSI, MACD ..., one per instance, any number) are made here, in stacking
+         order, by js/chart-instance.js columnPanes: <div class="pane sub" data-pane="<id>" id="pane-<id>"> with its label -->
+    <!-- item 20: relative strength (the chart symbol / the benchmark, rebased to 100 at the first bar in view) -->
+    <div id="paneRS" class="pane sub" data-pane="rs" hidden><div class="pane-label" id="rsLabel"></div></div>
+    <!-- item 45: over the chart while new bars load: transparent (the chart is never dimmed), the
+         spinner shows only once the load has taken 400 ms -->
+    <div id="loadBox"><div class="spinner" role="status" aria-label="Loading the chart"></div></div>
+    <!-- item 45: the full-pane message, only when there is nothing to show at all (js/load-ui.js);
+         the "server isn't running" one says what offline.html says -->
+    <div id="errBox" role="region" aria-labelledby="errTitle">
+      <div class="err-card">
+        <div class="err-head">
+          <img src="icons/chartdesk.svg" width="26" height="26" alt="">
+          <h2 id="errTitle">Couldn't load the chart</h2>
+        </div>
+        <p class="why" id="errWhy"></p>
+        <p class="why" id="errHow" hidden></p>
+        <p class="why" id="errNote" hidden></p>
+        <div class="err-acts">
+          <button id="errSearch" class="btn" type="button" hidden>Change symbol</button>
+          <button id="retryBtn" class="btn primary" type="button">Retry</button>
+          <span id="errState" role="status"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div><!-- #cells -->
+  </div><!-- #chartArea -->
+
+  <!-- ======= sidebar (item 44): the panel (tab panels + footer), resizable from its left edge, and
+       the icon rail on its right edge. js/sidebar.js builds the rail's tabs from registerSidebarTab
+       (only tabs whose feature exists); the watchlist is the first tab. ======= -->
+  <!-- item 46: below 1,100 px the panel opens over the chart with this scrim (a click closes it; js/sidebar.js) -->
+  <div id="sideScrim" hidden></div>
+  <aside id="side" aria-label="Sidebar">
+    <div id="sidePanel">
+      <div id="sideGrip" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize the sidebar"
+           aria-controls="sidePanel" data-tip="Drag to resize the sidebar; double-click (or Enter) to reset; arrow keys move it"></div>
+      <div id="sideTabs">
+        <section id="watch" class="side-tab" role="tabpanel" data-density="comfortable" data-change="text">
+          <!-- item 32: the list picker (its name; a menu to switch, create, rename, duplicate, delete),
+               the table / heatmap view, + and the list options. js/watchlists.js -->
+          <div id="watchHead">
+            <button id="wlListBtn" class="wl-list" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="wlListMenu"
+                    data-tip="Choose a watchlist; new, rename, duplicate, delete"><span class="sr-only">Watchlist: </span><span id="wlListName" class="t">Watchlist</span><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+            <input id="wlNameInput" class="wl-name-in" type="text" maxlength="40" autocomplete="off" spellcheck="false" aria-label="List name" hidden>
+            <span class="wl-sp"></span>
+            <!-- item 32: shown while the list is sorted (what by, in its name and tooltip): back to the order made by hand.
+                 In the header row, so the column header never moves under the pointer when a sort starts -->
+            <button id="watchCustom" class="wl-custom" type="button" hidden><span id="watchSortTxt" class="sr-only"></span><span aria-hidden="true">Custom order</span></button>
+            <button id="wlTableBtn" class="wl-hbtn" type="button" aria-label="Table and heatmap" aria-expanded="false"
+                    data-tip="Screen the watchlist as a table or heatmap">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg>
+            </button>
+            <button id="watchAdd" class="wl-hbtn" type="button" data-tip="Add a symbol (or paste several)" aria-label="Add a symbol" aria-haspopup="dialog">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+            <button id="wlOptBtn" class="wl-hbtn" type="button" data-tip="List options: rows, change, fourth column, flags, sections" aria-label="List options"
+                    aria-haspopup="menu" aria-expanded="false" aria-controls="wlOptMenu">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+            </button>
+          </div>
+          <button id="wlBreadth" type="button" aria-label="Watchlist screener" aria-expanded="false"></button>
+          <!-- item 32: the inline confirm for deleting a list (no window.confirm anywhere) -->
+          <div id="wlConfirm" role="group" aria-labelledby="wlConfirmTxt" hidden>
+            <span id="wlConfirmTxt"></span>
+            <span class="wl-confirm-acts"><button id="wlConfirmYes" class="btn danger" type="button">Delete</button><button id="wlConfirmNo" class="btn" type="button">Cancel</button></span>
+          </div>
+          <!-- item 32 fix round 1: shown while the flag filter is on (any list, flat or with sections): which
+               flag, and Show all. Under the header row, so the list's name keeps its room beside "Custom order" -->
+          <div id="watchFilterBar" class="wl-fbar" hidden><span class="wl-swatch" aria-hidden="true"></span><span class="wl-fbar-t" role="status"></span><button id="watchFilter" class="wl-fbar-btn" type="button">Show all</button></div>
+          <!-- item 44: the column header (the rows use the same grid). Item 32: its cells are sort
+               buttons (a toolbar: one Tab stop, Left / Right), with the chosen fourth column. It sits
+               in the rows' scroller, sticky at its top, so a scrollbar narrows both alike. -->
+          <div id="watchScroll">
+            <div id="watchCols" role="toolbar" aria-label="Sort the watchlist"><span class="c-sym"><button class="wsort" type="button" data-key="sym" tabindex="0">Symbol</button><span class="c-4sep" aria-hidden="true">·</span><button class="wsort c-4" type="button" data-key="" tabindex="-1" aria-label="Sort by the fourth column" hidden></button></span><span class="c-spark"></span><span class="c-q"><button class="wsort" type="button" data-key="last" tabindex="-1">Last</button><span class="c-qsep" aria-hidden="true">·</span><button class="wsort" type="button" data-key="chg" tabindex="-1">Chg %</button></span></div>
+            <!-- item 46: a listbox (item 50's roving Tab stop; the chart's symbol is the selected option).
+                 Item 32: a list with sections holds one group per section (its header, then its rows) -->
+            <div id="watchRows" role="listbox" aria-label="Watchlist" aria-describedby="watchHelp"></div>
+          </div>
+          <!-- item 32: the add row at the end of the list (Enter opens the search to add) -->
+          <button id="watchAddRow" class="wadd-row" type="button" aria-haspopup="dialog"><span aria-hidden="true">+</span> Add symbol</button>
+          <p id="watchHelp" class="sr-only">Up and Down arrows open each symbol, Home and End the first and last, Space the next one. Delete removes one, Alt with Up or Down moves it, Shift F10 or the menu key opens its menu.</p>
+        </section>
+      </div>
+      <!-- item 43: the data-source statement, and the chart library's text credit with its link (final audit A9:
+           the library's attribution: no chart shows its TradingView logo; each chart's corner has the ChartDesk mark) -->
+      <div id="sideFoot">
+        <div>Data: Yahoo Finance · free feed, some exchanges delayed. Not affiliated with TradingView.</div>
+        <div class="credit">Charts: <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView Lightweight Charts™</a></div>
+      </div>
+    </div>
+    <nav id="sideRail" aria-label="Sidebar tabs">
+      <div id="sideTablist" role="tablist" aria-orientation="vertical" aria-label="Sidebar"></div>
+      <span class="rail-sp"></span>
+      <button id="sideToggle" class="rail-btn" type="button" data-cmd="sidebar.toggle" aria-controls="sidePanel" aria-expanded="true" aria-label="Collapse the sidebar" data-tip="Collapse the sidebar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </nav>
+  </aside>
+
+  <!-- ======= status bar (item 43): ranges | time zone · scale · TR / EXT · clock · feed pill ======= -->
+  <div id="bottom" role="region" aria-label="Range and status">
+    <span id="rgWrap" role="group" aria-label="Range"></span>
+    <!-- slot: item 18 appends 2Y, 3Y and Max to the range row -->
+    <!-- item 46: the ranges as a dropdown on a phone (and below 900 px with a finger: 40 px buttons do not fit) -->
+    <button id="rgMore" class="sc-btn rg-more" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="rgMenu" aria-label="Range" data-tip="Range">
+      <span id="rgMoreTxt">Range</span>
+      <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>
+    </button>
+    <button id="dataBtn" class="sc-btn" type="button" aria-expanded="false" aria-label="Data explorer" data-tip="Browse chart values and saved history, or export a date range">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/></svg>
+      <span>Data</span>
+    </button>
+    <span class="right">
+      <button id="tzBtn" class="sc-btn tz-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="tzMenu" data-tip="Time zone of the time axis, crosshair and legend">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span id="tzTxt">Exchange</span>
+      </button>
+      <span class="sc-sep" aria-hidden="true"></span>
+      <!-- item 38: the price scale's mode, one segmented control (js/scale.js); fit; the scale's menu (also a right click on the axis) -->
+      <span id="scaleSeg" class="seg sc-seg" role="group" aria-label="Price scale">
+        <button id="autoBtn" class="sc-btn on" type="button" data-tip="Auto: prices, evenly spaced (again: fit the bars in view)" aria-pressed="true">Auto</button>
+        <button id="logBtn" class="sc-btn" type="button" data-cmd="scale.log" data-tip="Logarithmic price scale" aria-label="Log (logarithmic price scale)" aria-pressed="false">Log</button>
+        <button id="pctBtn" class="sc-btn" type="button" data-tip="Percent price scale (from the first bar in view)" aria-label="% (percent price scale)" aria-pressed="false">%</button>
+        <button id="idxBtn" class="sc-btn" type="button" data-tip="Indexed to 100 (the first bar in view is 100)" aria-label="100 (price scale indexed to 100)" aria-pressed="false">100</button>
+      </span>
+      <button id="fitBtn" class="sc-btn sc-ic" type="button" aria-label="Fit visible data" data-tip="Fit the price scale to the bars in view (or double-click the scale)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h16M4 21h16M12 7v10"/><path d="m9 9.5 3-3 3 3M9 14.5l3 3 3-3"/></svg>
+        <span class="sc-lbl">Fit visible data</span>
+      </button>
+      <button id="scaleBtn" class="sc-btn sc-ic" type="button" aria-label="Price scale options" aria-haspopup="menu" aria-expanded="false" aria-controls="scaleMenu" data-tip="Price scale: invert, lock, price lines, countdown (or right-click the scale)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M18 6h2M4 12h2M11 12h9M4 18h10M19 18h1"/><circle cx="15.5" cy="6" r="2"/><circle cx="8.5" cy="12" r="2"/><circle cx="16.5" cy="18" r="2"/></svg>
+        <span class="sc-lbl">Price scale options</span>
+      </button>
+      <!-- item 17: total return (dividends reinvested), D/W/M only; painted by toolbar.js renderTrBtn -->
+      <button id="trBtn" class="sc-btn" type="button" data-tip="Total return: show prices with dividends reinvested (D, W, M)" aria-label="TR (total return)" aria-pressed="false">TR</button>
+      <!-- item 19: extended hours (pre-market and after hours, shaded), intraday only; painted by toolbar.js renderExtBtn -->
+      <button id="extBtn" class="sc-btn" type="button" data-tip="Extended hours: show pre-market and after-hours bars, shaded (stocks and ETFs)" aria-label="EXT (extended hours)" aria-pressed="false">EXT</button>
+      <span class="sc-sep" aria-hidden="true"></span>
+      <button id="btcBtn" class="sc-btn btc-link" type="button" data-tip="btchao.com · 关于看盘台与赞助"><span class="btc-glyph" aria-hidden="true">₿</span><span class="btc-word">btchao</span></button>
+      <span class="sc-sep" aria-hidden="true"></span>
+      <span id="clock" class="num"></span>
+      <!-- item 47: a button: a click refreshes now (the way to update while polling is Manual) -->
+      <button id="srcPill" type="button"><span class="dot" aria-hidden="true"></span><span id="srcTxt">connecting…</span></button>
+    </span>
+  </div>
+
+  <!-- item 46: the "More" panel: below 900 px the top bar's chart and app groups are moved in here by
+       js/layout.js (on a phone also the drawing tools and the display controls), each group under
+       its heading; on a phone it is the tab bar's full-screen More view, otherwise a panel under
+       the More button -->
+  <div id="moreSheet" role="dialog" aria-labelledby="moreTitle" hidden>
+    <div class="more-head"><h2 id="moreTitle">More</h2><button id="moreClose" class="dlg-x" type="button" aria-label="Close More">✕</button></div>
+    <!-- item 22 (item 46's tab bar overflow): on a phone, the sidebar tabs the bottom tab bar has no room for -->
+    <div id="moreViews" hidden></div>
+    <div id="moreGroups"></div>
+  </div>
+  <!-- item 46: the phone's bottom tab bar: Chart, the sidebar's tabs, More (js/layout.js) -->
+  <nav id="tabBar" aria-label="Views" hidden></nav>
+</div>
+
+<!-- menus -->
+<!-- item 46: every menu is role="menu" with the arrow-key, Home / End, type-ahead and Escape model (toolbar.js) -->
+<div class="menu" id="typeMenu" role="menu" aria-label="Chart type"></div>
+<div class="menu" id="tplMenu" role="menu" aria-label="Indicator templates"></div><!-- item 36: toolbar.js buildTemplateMenu -->
+
+<div class="menu" id="cmpMenu" role="menu" aria-label="Compare"></div>
+<div class="menu" id="layoutMenu" role="menu" aria-label="Chart layout"></div><!-- item 39 part 2: js/cells.js buildLayoutMenu -->
+
+<!-- item 42: built by toolbar.js buildThemeMenu() -->
+<div class="menu" id="themeMenu" role="menu" aria-label="Theme and colours"></div>
+<!-- item 43: built by toolbar.js radioMenu() (the interval overflow, the display time zone) -->
+<div class="menu" id="ivMenu" role="menu" aria-label="More intervals"></div>
+<div class="menu" id="tzMenu" role="menu" aria-label="Time zone"></div>
+<!-- item 44: the watchlist's list options (density, change style), built by toolbar.js initWatchOptionsMenu -->
+<div class="menu" id="wlOptMenu" role="menu" aria-label="List options"></div>
+<!-- item 32: the watchlists (switch, new, rename, duplicate, delete) and a row's menu (js/watchlists.js) -->
+<div class="menu" id="wlListMenu" role="menu" aria-label="Watchlists"></div>
+<div class="menu" id="wlRowMenu" role="menu" aria-label="Symbol"></div>
+<!-- item 30: the chart's right-click menu (js/chart-menu.js; item 37 adds its entries) -->
+<div class="menu" id="chartMenu" role="menu" aria-label="Chart"></div>
+<!-- item 38: the price scale's menu (a right click on the price axis, or its status bar button), built by js/scale.js -->
+<div class="menu" id="scaleMenu" role="menu" aria-label="Price scale"></div>
+<!-- item 46: the range dropdown (a phone; a finger below 900 px), built by toolbar.js initRangeMenu -->
+<div class="menu" id="rgMenu" role="menu" aria-label="Range"></div>
+<div class="menu" id="shotMenu" role="menu" aria-label="Chart image and data">
+  <div role="group" aria-labelledby="shotImgH"><div class="mh" id="shotImgH">Image</div>
+  <button class="mi" id="shotSave" type="button" role="menuitem" tabindex="-1">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+    <span class="lbl">Save image (PNG)</span>
+  </button>
+  <button class="mi" id="shotCopy" type="button" role="menuitem" tabindex="-1">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+    <span class="lbl">Copy image</span>
+  </button>
+  <!-- item 39 part 2: with more than one chart on screen, the two above take the active chart; this one every chart, in
+       the layout's arrangement (js/cells.js) -->
+  <button class="mi" id="shotLayout" type="button" role="menuitem" tabindex="-1" hidden>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
+    <span class="lbl">Save image of the whole layout (PNG)</span>
+  </button>
+  </div>
+  <!-- item 27: the bars (and every indicator shown) as a table: js/export.js -->
+  <div role="group" aria-labelledby="shotDataH"><div class="mh" id="shotDataH">Data</div>
+  <button class="mi" id="shotData" type="button" role="menuitem" tabindex="-1">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/></svg>
+    <span class="lbl">Data explorer<span class="hint">Inspect values, filter dates and browse saved history</span></span>
+  </button>
+  <button class="mi" id="csvView" type="button" role="menuitem" tabindex="-1">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"/></svg>
+    <span class="lbl">Export CSV: bars in view<span class="hint">Date, OHLC, adjusted close, volume and the indicators shown</span></span>
+  </button>
+  <button class="mi" id="csvAll" type="button" role="menuitem" tabindex="-1">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v16H4zM4 10h16M4 15h16M10 4v16"/></svg>
+    <span class="lbl">Export CSV: all loaded bars<span class="hint">Every bar loaded, earlier history included</span></span>
+  </button>
+  <button class="mi" id="tsvView" type="button" role="menuitem" tabindex="-1">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+    <span class="lbl">Copy as TSV: bars in view<span class="hint">To paste into a spreadsheet</span></span>
+  </button>
+  <button class="mi" id="tsvAll" type="button" role="menuitem" tabindex="-1">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+    <span class="lbl">Copy as TSV: all loaded bars</span>
+  </button>
+  </div>
+</div>
+
+<!-- search modal. Item 46: a modal dialog (the page behind it inert, js/modal.js); the input is a
+     combobox over the results listbox (search.js), focus goes back to the opener on close -->
+<div id="modalWrap">
+  <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle" class="sr-only">Change symbol</h2>
+    <div id="modalHead">
+      <svg class="mag" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="searchInput" placeholder="Search symbol — AAPL, BTC-USD, ^GSPC, GC=F, EURUSD=X…" autocomplete="off" spellcheck="false"
+             role="combobox" aria-label="Symbol or company name" aria-autocomplete="list" aria-expanded="false" aria-controls="results">
+      <span id="modalHint" aria-hidden="true">↵ select · esc close</span>
+    </div>
+    <div id="searchLocal" hidden></div>
+    <div id="results" role="listbox" aria-label="Matching symbols"></div>
+    <!-- item 45: the shared empty state (js/empty-state.js), with what Enter does then -->
+    <div id="resEmpty"></div>
+  </div>
+</div>
+
+<!-- settings dialog (item 47): the sections on the left (a tablist; a strip on a phone), the chosen one
+     on the right. js/settings.js builds both from its registry (registerSettingsSection / registerSetting:
+     Appearance, Chart, Data, Data & backup, Keys & connections, About; later items add theirs). -->
+<div id="setWrap" hidden>
+  <div id="setDlg" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="dlg-head"><h2 id="setTitle">Settings</h2><button id="setClose" class="dlg-x" type="button" aria-label="Close settings">✕</button></div>
+    <div class="set-layout">
+      <div id="setNav" role="tablist" aria-orientation="vertical" aria-label="Settings sections"></div>
+      <div id="setPanels"></div>
+    </div>
+  </div>
+</div>
+
+<!-- "Get the desktop app" (item 53): built by js/desktop.js renderDesktopChoices() -->
+<div id="deskWrap" hidden>
+  <div id="deskDlg" role="dialog" aria-modal="true" aria-labelledby="deskTitle">
+    <div class="dlg-head"><h2 id="deskTitle">Get the desktop app</h2><button id="deskClose" class="dlg-x" type="button" aria-label="Close">✕</button></div>
+    <div class="dlg-body" id="deskBody"></div>
+  </div>
+</div>
+
+<!-- final audit STOP: "Stop ChartDesk" (js/stop.js): the question (Settings > About, the command palette), then at once
+     the "server isn't running" guidance (#errBox's / offline.html's card) with how to start ChartDesk again here -->
+<div id="stopWrap" hidden>
+  <div id="stopDlg" class="err-card" role="alertdialog" aria-modal="true" aria-labelledby="stopTitle" aria-describedby="stopWhy">
+    <div class="err-head">
+      <img src="icons/chartdesk.svg" width="26" height="26" alt="">
+      <h2 id="stopTitle">Stop ChartDesk?</h2>
+    </div>
+    <div id="stopWhy"></div>
+    <p class="why" id="stopHow"></p>
+    <p class="why" id="stopNote" hidden></p>
+    <p class="why stop-err" id="stopErr" role="alert" hidden></p>
+    <div class="err-acts">
+      <button id="stopGo" class="btn danger primary" type="button">Stop ChartDesk</button>
+      <button id="stopCancel" class="btn" type="button">Cancel</button>
+      <button id="stopRetry" class="btn primary" type="button" hidden>Retry</button>
+      <span id="stopState" role="status"></span>
+    </div>
+  </div>
+</div>
+
+<!-- item 52: the first-run welcome (js/welcome.js): three steps in a corner panel; never modal, never blocks the app.
+     Fix round 1: under every layer the app opens (css/app.css), and inert with the page while a modal layer is open (js/modal.js) -->
+<div id="welWrap" hidden>
+  <div id="welDlg" role="dialog" aria-modal="false" aria-labelledby="welTitle">
+    <div class="dlg-head"><h2 id="welTitle">Welcome to ChartDesk</h2><button id="welClose" class="dlg-x" type="button" aria-label="Close the welcome">✕</button></div>
+    <ol id="welSteps" class="wel-steps" aria-label="Welcome steps"></ol>
+    <div class="dlg-body" id="welBody"></div>
+    <div class="wel-foot" id="welFoot"></div>
+  </div>
+</div>
+
+<!-- item 45: a polite live region, so a toast (a failed load with its Retry, a saved file) is read out -->
+<div id="toasts" aria-live="polite"></div>
+<!-- feed state changes for screen readers (item 7); the pill and banner tick every second, so they are not live regions.
+     Item 46: the app's one polite live region (js/announce.js): feed changes, chart views landing, the full-pane message -->
+<div id="feedAnnounce" class="sr-only" role="status"></div>
+<!-- item 46: the custom tooltip (js/tooltip.js: data-tip, on hover and on keyboard focus) -->
+<div id="tip" role="tooltip" hidden></div>
+
+<!-- btchao.com 统一页脚弹层（footer.js 渲染进 #btc-footer） -->
+<div id="btcWrap" hidden>
+  <div id="btcDlg" role="dialog" aria-modal="true" aria-labelledby="btcTitle">
+    <div class="dlg-head"><h2 id="btcTitle">ChartDesk 看盘台 · btchao.com</h2><button id="btcClose" class="dlg-x" type="button" aria-label="关闭">✕</button></div>
+    <div class="btc-dlg-body">
+      <p class="btc-intro"><strong>btchao.com 在线看盘台。</strong>免注册、免安装。自选、画线、组合与笔记只保存在当前浏览器；行情来自 Yahoo Finance、Coinbase 与 FRED，部分交易所延迟 15 分钟，仅供学习研究，不构成投资建议。</p>
+      <div id="btc-footer"></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/file-guard.js"></script>
+<script src="vendor/lightweight-charts-5.3.0.standalone.production.js"></script>
+<script type="module" src="js/main.js"></script>
+<script src="btc-shared/footer.js?v=2" defer
+  data-name="ChartDesk 看盘台"
+  data-desc="btchao.com 在线行情图表与划线工具"
+  data-repo="lovexw/btchao-mono"
+  data-meta="行情 Yahoo Finance · Coinbase · FRED ｜ 图表 TradingView Lightweight Charts™ ｜ 开源 AGPL-3.0 · 由 btchao.com 部署"></script>
+<script src="js/btchao.js" defer></script>
+</body>
+</html>

@@ -23,6 +23,7 @@
 | `sites/draw` | [lottery.btchao.com](https://lottery.btchao.com) | BTC 区块开奖平台（哈希末尾往前取 6 个数字，迁自 btc-draw 仓库；子域名 lottery 为登记例外）。**开放查询 API**，接口文档见 [sites/draw/API.md](sites/draw/API.md) |
 | `sites/qday` | [qday.btchao.com](https://qday.btchao.com) | 比特币金丝雀 · 量子威胁看板（链上 P2PK 金丝雀 / ECDLP 论文预警 / 量子电路成本 / 公钥暴露）。数据由 `scripts/qday/collect.py` 定时采集 |
 | `sites/depth` | [depth.btchao.com](https://depth.btchao.com) | BTC 现货挂单深度：首屏盘口速览（强弱指数 / 最大买卖墙）+ Binance·Coinbase 小时挂单热图 + 多所盘口快照（Binance/OKX/Kraken/Bitget 等，`update-depth.yml` 每小时采集）。代码与图表来自 [nisen0808-web/btc-spot-depth](https://github.com/nisen0808-web/btc-spot-depth)（@PhyrexNi），存档数据 Glassnode 小时加权 |
+| `sites/chart` | [chart.btchao.com](https://chart.btchao.com) | ChartDesk 看盘台：在线 K 线图表 + 29 种指标 + 18 种划线工具 + 四图联动；默认 BTC-USD，数据 Yahoo/FRED/Coinbase。融合自 [0xh0ll0w/ChartDesk](https://github.com/0xh0ll0w/ChartDesk)（AGPL-3.0），Python API 跑在 `deploy/chart-api` 容器 |
 | `workers/orderflow` | [btcgo.btchao.com](https://btcgo.btchao.com) | BTC 实时订单流（Worker，二期） |
 | `shared/` | assets 站 | 全站统一风格资产（tokens.css / footer.js） |
 

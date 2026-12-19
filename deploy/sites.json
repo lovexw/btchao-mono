@@ -112,6 +112,17 @@
       "domain": "depth.btchao.com",
       "src": "sites/depth",
       "out": "sites/depth"
+    },
+    {
+      "id": "chart",
+      "domain": "chart.btchao.com",
+      "src": "sites/chart",
+      "out": "sites/chart",
+      "api": {
+        "port": 8802,
+        "paths": ["/api/", "/yahoo/"],
+        "block": ["/api/userdata", "/api/keys", "/api/desktop-shortcut", "/api/shutdown", "/api/access"]
+      }
     }
   ]
 }

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="ChartDesk">
+  <defs>
+    <linearGradient id="cdBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22252b"/>
+      <stop offset="0.55" stop-color="#0d0f12"/>
+      <stop offset="1" stop-color="#050607"/>
+    </linearGradient>
+    <linearGradient id="cdRim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9dce1"/>
+      <stop offset="0.5" stop-color="#6b7079"/>
+      <stop offset="1" stop-color="#2c2f35"/>
+    </linearGradient>
+    <linearGradient id="cdF1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e2e4e8"/>
+    </linearGradient>
+    <linearGradient id="cdF2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f6f7f9"/>
+      <stop offset="1" stop-color="#d6d9de"/>
+    </linearGradient>
+    <linearGradient id="cdF3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#dcdee3"/>
+      <stop offset="1" stop-color="#a9adb5"/>
+    </linearGradient>
+    <linearGradient id="cdF4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c4c7ce"/>
+      <stop offset="1" stop-color="#7d828b"/>
+    </linearGradient>
+    <linearGradient id="cdCandle" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.6" stop-color="#eef0f3"/>
+      <stop offset="1" stop-color="#c3c7ce"/>
+    </linearGradient>
+  </defs>
+  <!-- the tile: dark, lit from the top left, with a thin silver rim -->
+  <rect x="4" y="4" width="92" height="92" rx="20" fill="url(#cdBg)" stroke="url(#cdRim)" stroke-width="1.2"/>
+  <rect x="6.5" y="6.5" width="87" height="87" rx="17.5" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1"/>
+  <!-- the C: a hexagon frame open on the right, each side its own facet (a bevelled, metallic look) -->
+  <polygon points="78.58,33.5 50,17 50,28.55 68.58,39.28" fill="url(#cdF3)"/>
+  <polygon points="50,17 21.42,33.5 31.42,39.28 50,28.55" fill="url(#cdF1)"/>
+  <polygon points="21.42,33.5 21.42,66.5 31.42,60.72 31.42,39.28" fill="url(#cdF2)"/>
+  <polygon points="21.42,66.5 50,83 50,71.45 31.42,60.72" fill="url(#cdF1)"/>
+  <polygon points="50,83 78.58,66.5 68.58,60.72 50,71.45" fill="url(#cdF4)"/>
+  <!-- three rising candles -->
+  <g fill="url(#cdCandle)">
+    <rect x="42.0" y="46" width="1" height="19" fill="#c9ccd2"/>
+    <rect x="39.4" y="50" width="6.2" height="12" rx="0.7"/>
+    <rect x="51.0" y="40" width="1" height="22" fill="#c9ccd2"/>
+    <rect x="48.4" y="44" width="6.2" height="13.5" rx="0.7"/>
+    <rect x="60.0" y="36" width="1" height="22" fill="#c9ccd2"/>
+    <rect x="57.4" y="39.5" width="6.2" height="12.5" rx="0.7"/>
+  </g>
+</svg>

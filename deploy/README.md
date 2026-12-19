@@ -82,7 +82,8 @@ systemctl list-timers btchao-sites-sync.timer              # 看下次触发
 | ahr999 | ahr.btchao.com | 发布 `public/` |
 | ma | ma.btchao.com | Vite 构建 → `dist/` |
 | wiki | wiki.btchao.com | VitePress 构建 → `docs/.vitepress/dist/` |
-| draw | lottery.btchao.com | 静态 + `/api/` 反代 |
+| draw | lottery.btchao.com | 静态 + `/api/` 反代到 8801（`deploy/api`） |
+| chart | chart.btchao.com | 静态 + `/api/` `/yahoo/` 反代到 8802（`deploy/chart-api`，ChartDesk Python 服务；`/api/userdata` 等私有路由 nginx 直接 404） |
 
 ## 6. 从 Pages 切过来的差异（要知道的坑）
 

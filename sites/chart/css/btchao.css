@@ -1,0 +1,23 @@
+/* btchao.com 集成层：状态栏入口 + 统一页脚弹层（颜色全部沿用 tokens.css 变量） */
+.btc-link{gap:3px; font-weight:600; letter-spacing:.2px}
+.btc-link .btc-glyph{color:#f7931a; font-weight:700}
+@media (max-width: 700px){ .btc-link .btc-word{display:none} }
+#btcWrap{position:fixed; inset:0; z-index:120; display:flex; align-items:center; justify-content:center;
+  padding:16px; background:rgba(0,0,0,.55); backdrop-filter:blur(3px)}
+#btcWrap[hidden]{display:none}
+#btcDlg{width:min(980px, 100%); max-height:min(88vh, 88dvh); display:flex; flex-direction:column;
+  background:var(--surface-1); color:var(--text); border:1px solid var(--border); border-radius:var(--radius-4);
+  box-shadow:0 18px 60px rgba(0,0,0,.45); overflow:hidden}
+#btcDlg .dlg-head{flex:none; padding:14px 18px 12px; border-bottom:1px solid var(--border)}
+#btcDlg .dlg-head h2{margin:0; font-size:15px}
+.btc-dlg-body{overflow:auto; padding:0 18px 8px; overscroll-behavior:contain; -webkit-overflow-scrolling:touch}
+.btc-intro{margin:14px 0 0; font-size:12.5px; line-height:1.75; color:var(--text-2)}
+.btc-intro strong{color:var(--text)}
+/* footer.js 自带的 margin-top:48px 在弹层里收紧一点 */
+.btc-dlg-body .btcft{margin-top:22px}
+.btc-dlg-body .btcft .btcft-in{padding-left:0; padding-right:0}
+@media (max-width: 600px){
+  #btcWrap{padding:8px; align-items:flex-end}
+  #btcDlg{max-height:92dvh; border-radius:var(--radius-4) var(--radius-4) 10px 10px}
+  .btc-dlg-body{padding:0 14px 8px}
+}
