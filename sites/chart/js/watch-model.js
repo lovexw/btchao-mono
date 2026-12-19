@@ -32,12 +32,12 @@ const pctText = v => (v >= 0 ? "+" : "") + v.toFixed(2) + "%";
 export const SPARK_W = 58, SPARK_H = 26;
 /** Item 44: the row densities and change styles (settings.density, settings.changeStyle). */
 export const DENSITIES = [
-  { id: "comfortable", label: "Comfortable", hint: "Two lines with the name, 40 px" },
-  { id: "compact", label: "Compact", hint: "One line, 30 px" },
+  { id: "comfortable", label: "宽松", hint: "两行含名称，40 像素" },
+  { id: "compact", label: "紧凑", hint: "单行，30 像素" },
 ];
 export const CHANGE_STYLES = [
-  { id: "text", label: "Coloured text" },
-  { id: "pill", label: "Tinted pill" },
+  { id: "text", label: "彩色文字" },
+  { id: "pill", label: "底色标签" },
 ];
 export const normDensity = v => v === "compact" ? "compact" : "comfortable";
 export const normChangeStyle = v => v === "pill" ? "pill" : "text";
@@ -98,7 +98,7 @@ export function rowExt(info){
   if(pct == null && fin(info.change) && info.price - info.change) pct = info.change / (info.price - info.change) * 100;
   if(pct == null) return null;
   const pre = info.session === "pre";
-  return { label: pre ? "Pre" : "AH", long: pre ? "Pre-market" : "After hours", value: pctText(pct), cls: pct >= 0 ? "up" : "down" };
+  return { label: pre ? "盘前" : "盘后", long: pre ? "盘前" : "盘后", value: pctText(pct), cls: pct >= 0 ? "up" : "down" };
 }
 /** A row's figures from a v7 quote: the regular price and change (the quote's own day change), its
     precision, Yahoo's time of the price, the name, the extended-hours move and the delay
@@ -124,31 +124,31 @@ export function fourthCell(id, q, price = null, opts = {}){
   switch(id){
     case "vol": {
       const v = q?.regularMarketVolume;
-      return fin(v) && v > 0 ? { v, text: fmtBig(v), sr: `, volume ${fmtBig(v)}`, cls: "", label: "Vol" } : none("Vol");
+      return fin(v) && v > 0 ? { v, text: fmtBig(v), sr: `，成交量 ${fmtBig(v)}`, cls: "", label: "成交量" } : none("成交量");
     }
     case "rvol": {
       const v = q?.regularMarketVolume, avg = q?.averageDailyVolume3Month;
       const r = fin(v) && v > 0 && fin(avg) && avg > 0 ? v / avg : null;
-      return r != null ? { v: r, text: fmtRatio(r, 1), sr: `, relative volume ${fmtRatio(r, 1)}`, cls: "", label: "RVol" } : none("RVol");
+      return r != null ? { v: r, text: fmtRatio(r, 1), sr: `，相对成交量 ${fmtRatio(r, 1)}`, cls: "", label: "RVol" } : none("RVol");
     }
     case "ext": {
       // `opts.ext`: the row's own move (rowExt), when the caller has it (the watchlist: its rules for
       // an old quote's move apply); else from the quote
       const x = opts && "ext" in opts ? opts.ext : q ? rowExt(extInfo(q)) : null;
       const n = x ? Number(x.value.replace("%", "")) : null;
-      return x && fin(n) ? { v: n, text: x.value, sr: `, ${x.long} ${x.value}`, cls: x.cls, label: x.label } : none("Ext");
+      return x && fin(n) ? { v: n, text: x.value, sr: `, ${x.long} ${x.value}`, cls: x.cls, label: x.label } : none("延长");
     }
     case "w52": {
       const lo = q?.fiftyTwoWeekLow, hi = q?.fiftyTwoWeekHigh;
-      if(!(fin(lo) && fin(hi) && hi > lo && fin(p))) return none("52W");
+      if(!(fin(lo) && fin(hi) && hi > lo && fin(p))) return none("52周");
       const pos = Math.min(1, Math.max(0, (p - lo) / (hi - lo)));
-      return { v: pos, text: Math.round(pos * 100) + "%", sr: `, ${Math.round(pos * 100)}% of its 52-week range`, cls: "", label: "52W" };
+      return { v: pos, text: Math.round(pos * 100) + "%", sr: `, ${Math.round(pos * 100)}% 的 52 周区间`, cls: "", label: "52周" };
     }
     case "mcap": {
       // as the Details tab: the quote's market cap at the row's price
       const m = q?.marketCap, qp = q?.regularMarketPrice;
       const v = fin(m) && m > 0 ? (fin(p) && fin(qp) && qp > 0 ? m * p / qp : m) : null;
-      return v != null ? { v, text: fmtBig(v), sr: `, market cap ${fmtBig(v)}`, cls: "", label: "Cap" } : none("Cap");
+      return v != null ? { v, text: fmtBig(v), sr: `，市值 ${fmtBig(v)}`, cls: "", label: "市值" } : none("市值");
     }
     default: return null;
   }
@@ -245,18 +245,18 @@ export function rowTip(sym, d, q, timeText = () => ""){
   if(q){
     const prec = fin(d?.prec) ? d.prec : pricePrec(q.regularMarketPrice, q.priceHint);
     const lo = q.regularMarketDayLow, hi = q.regularMarketDayHigh;
-    if(fin(lo) && fin(hi) && hi >= lo) lines.push(`Day range ${fmtPrice(lo, prec)} – ${fmtPrice(hi, prec)}`);
+    if(fin(lo) && fin(hi) && hi >= lo) lines.push(`当日区间 ${fmtPrice(lo, prec)} – ${fmtPrice(hi, prec)}`);
     const v = q.regularMarketVolume, avg = q.averageDailyVolume3Month;
     if(fin(v) && v > 0){
       const crypto = String(q.quoteType || "").toUpperCase() === "CRYPTOCURRENCY";
-      lines.push(`${crypto ? "Volume (24 h)" : "Volume"} ${fmtBig(v)}` + (fin(avg) && avg > 0 ? ` · ${fmtRatio(v / avg, 2)} the 3-month average` : ""));
+      lines.push(`${crypto ? "成交量（24 小时）" : "成交量"} ${fmtBig(v)}` + (fin(avg) && avg > 0 ? ` · ${fmtRatio(v / avg, 2)} 3 个月均值` : ""));
     }
     const l = extLine(extInfo(q), timeText);
     if(l) lines.push([l.label, l.price, l.chg, l.time].filter(Boolean).join(" "));
     const dm = delayMinutes(q);
-    if(dm > 0) lines.push(`Delayed ${dm} min${q.quoteSourceName ? ` (${q.quoteSourceName})` : ""}`);
-  } else if(d && fin(d.delay) && d.delay > 0) lines.push(`Delayed ${d.delay} min`);   // fix round 1: the clock the row still shows
-  if(d && d.src === "spark") lines.push("Price: last 5-minute close (quotes unavailable)");
+    if(dm > 0) lines.push(`延迟 ${dm} 分钟${q.quoteSourceName ? ` (${q.quoteSourceName})` : ""}`);
+  } else if(d && fin(d.delay) && d.delay > 0) lines.push(`延迟 ${d.delay} 分钟`);   // fix round 1: the clock the row still shows
+  if(d && d.src === "spark") lines.push("价格：最近 5 分钟线收盘（报价不可用）");
   return lines.join("\n");
 }
 

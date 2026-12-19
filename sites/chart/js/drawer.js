@@ -37,13 +37,13 @@ function build(){
   el = document.createElement("section");
   el.id = "drawer"; el.className = "drawer"; el.hidden = true;
   el.setAttribute("role", "region"); el.setAttribute("aria-labelledby", "drawerTitle");
-  el.innerHTML = `<div class="drawer-grip" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Resize the drawer"></div>
-    <div class="drawer-head"><h2 id="drawerTitle"></h2><button class="dlg-x drawer-x" type="button" aria-label="Close the drawer" data-tip="Close (Esc)">✕</button></div>
+  el.innerHTML = `<div class="drawer-grip" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="调整抽屉高度"></div>
+    <div class="drawer-head"><h2 id="drawerTitle"></h2><button class="dlg-x drawer-x" type="button" aria-label="关闭抽屉" data-tip="关闭（Esc）">✕</button></div>
     <div class="drawer-body"></div>`;
   host.append(el);
   const grip = el.querySelector(".drawer-grip");
   grip.setAttribute("aria-valuemin", String(DRAWER.min));
-  setTip(grip, "Drag to resize; double-click (or Enter) for the default height; arrow keys move it");
+  setTip(grip, "拖动调整高度；双击（或回车）恢复默认高度；方向键微调");
   el.querySelector(".drawer-x").addEventListener("click", () => closeDrawer());
   el.addEventListener("keydown", e => { if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); closeDrawer(); } });
   grip.addEventListener("pointerdown", e => {

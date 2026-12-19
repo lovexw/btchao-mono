@@ -69,7 +69,7 @@ function el(tag, attrs = {}, ...kids){
 }
 const fmtTime = ms => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 const fmtWhen = isoText => { const d = new Date(isoText); return isNaN(d) ? "" : d.toLocaleString([], { dateStyle: "medium", timeStyle: "short" }); };
-const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+const plural = (n, one) => `${n} ${one}`;
 
 /* ---------------- the registry: what the dialog shows ---------------- */
 const registry = createSettingsRegistry();
@@ -141,7 +141,7 @@ function build(){
     nav.append(tab);
     const restore = registry.hasDefaults(sec.id)
       ? el("button", { type: "button", class: "btn set-restore", "aria-describedby": "setH-" + sec.id,
-          onclick: () => restoreSection(sec.id) }, "Restore defaults") : null;
+          onclick: () => restoreSection(sec.id) }, "恢复默认") : null;
     const panel = el("section", { class: "set-panel", role: "tabpanel", id: panelId, "aria-labelledby": tabId, "data-sec": sec.id, hidden: true },
       el("div", { class: "set-head" }, el("h3", { id: "setH-" + sec.id }, sec.label), restore));
     if(sec.intro) panel.append(el("p", { class: "set-note set-intro" }, sec.intro));
@@ -150,7 +150,7 @@ function build(){
     if(typeof sec.render === "function"){
       const box = el("div", { class: "set-custom" });
       panel.append(box);
-      try{ sec.render(box); }catch(e){ console.error(e); box.append(el("p", { class: "set-err" }, "This section could not be shown.")); }
+      try{ sec.render(box); }catch(e){ console.error(e); box.append(el("p", { class: "set-err" }, "无法显示该分区。")); }
     }
     host.append(panel);
     views.set(sec.id, { tab, panel, syncs, restore });
@@ -190,7 +190,7 @@ function syncAll(){ for(const v of views.values()) for(const s of v.syncs){ try{
 function restoreSection(id){
   const sec = registry.section(id), changed = registry.restore(id);
   syncAll();
-  toast(changed.length ? `${sec.label}: defaults restored` : `${sec.label}: already at the defaults`);
+  toast(changed.length ? `${sec.label}：已恢复默认值` : `${sec.label}：已是默认值`);
 }
 
 /* Tab and Shift+Tab stay in the dialog. A radio group is one stop (its checked radio), a disabled
@@ -329,93 +329,93 @@ const hintOf = (list, id) => list.find(x => x.id === id)?.hint || "";
     drives the rows' get / set and "Restore defaults" through the registry without a dialog). */
 export function registerBuiltIns(){
   /* Appearance */
-  registerSettingsSection({ id: "appearance", label: "Appearance", order: 10 });
+  registerSettingsSection({ id: "appearance", label: "外观", order: 10 });
   const A = (id, order, spec) => registerSetting({ section: "appearance", id, order, ...spec });
-  A("theme", 10, { label: "Theme", kind: "choice", hint: () => hintOf(THEMES, normTheme(state.theme)),
+  A("theme", 10, { label: "主题", kind: "choice", hint: () => hintOf(THEMES, normTheme(state.theme)),
     options: THEMES.map(t => ({ ...t, swatch: "theme" })), get: () => normTheme(state.theme), set: setTheme,
     defaultValue: () => systemTheme() });       // a first run's rule: the system's light or dark
-  A("scheme", 20, { label: "Up / down colours", kind: "choice", hint: () => hintOf(SCHEMES, normScheme(state.scheme)),
+  A("scheme", 20, { label: "涨跌颜色", kind: "choice", hint: () => hintOf(SCHEMES, normScheme(state.scheme)),
     options: SCHEMES.map(s => ({ ...s, swatch: "scheme" })), get: () => normScheme(state.scheme), set: setScheme, defaultValue: DEFAULT_SCHEME });
-  A("density", 30, { label: "Watchlist rows", kind: "choice", hint: () => hintOf(DENSITIES, normDensity(state.density)),
+  A("density", 30, { label: "自选行", kind: "choice", hint: () => hintOf(DENSITIES, normDensity(state.density)),
     options: DENSITIES, get: () => normDensity(state.density), set: setDensity, defaultValue: "comfortable" });
-  A("changeStyle", 40, { label: "Watchlist change", kind: "choice", options: CHANGE_STYLES,
+  A("changeStyle", 40, { label: "自选涨跌", kind: "choice", options: CHANGE_STYLES,
     get: () => normChangeStyle(state.changeStyle), set: setChangeStyle, defaultValue: "text" });
-  A("watermark", 50, { label: "Watermark", kind: "choice", hint: "The symbol drawn faintly behind the bars (and in the chart image)",
+  A("watermark", 50, { label: "水印", kind: "choice", hint: "在K线后方淡淡显示标的代码（图表图片同）",
     options: WATERMARKS, get: () => pref("watermark"), set: v => setPref("watermark", v), defaultValue: PREF_DEFAULTS.watermark });
-  A("grid", 60, { label: "Grid lines", kind: "choice", options: GRIDS, get: () => pref("grid"), set: v => setPref("grid", v),
+  A("grid", 60, { label: "网格线", kind: "choice", options: GRIDS, get: () => pref("grid"), set: v => setPref("grid", v),
     defaultValue: PREF_DEFAULTS.grid });
-  A("candleWicks", 70, { label: "Candle wicks", kind: "toggle", hint: "The high-low line of each candle",
+  A("candleWicks", 70, { label: "K线影线", kind: "toggle", hint: "每根K线的最高最低线（影线）",
     get: () => pref("candleWicks"), set: v => setPref("candleWicks", v), defaultValue: PREF_DEFAULTS.candleWicks });
-  A("candleBorders", 80, { label: "Candle borders", kind: "toggle",
-    hint: () => normScheme(state.scheme) === "mono" ? "Always drawn with Monochrome: its up candles are hollow" : "An outline in the candle's colour",
+  A("candleBorders", 80, { label: "K线边框", kind: "toggle",
+    hint: () => normScheme(state.scheme) === "mono" ? "单色主题下始终如此：上涨K线为空心" : "以K线颜色的描边",
     get: () => pref("candleBorders"), set: v => setPref("candleBorders", v), defaultValue: PREF_DEFAULTS.candleBorders });
-  A("thousands", 90, { label: "Thousands separators", kind: "toggle",
-    hint: () => pref("thousands") ? "Prices read 65,178.32 (the price axis never groups digits)" : "Prices read 65178.32",
+  A("thousands", 90, { label: "千位分隔符", kind: "toggle",
+    hint: () => pref("thousands") ? "价格显示为 65,178.32（价格轴从不用千位分隔）" : "价格显示为 65178.32",
     get: () => pref("thousands"), set: v => setPref("thousands", v), defaultValue: PREF_DEFAULTS.thousands });
 
   /* Chart */
-  registerSettingsSection({ id: "chart", label: "Chart", order: 20 });
+  registerSettingsSection({ id: "chart", label: "图表", order: 20 });
   const C = (id, order, spec) => registerSetting({ section: "chart", id, order, ...spec });
   const fromDefault = () => pref("openWith") === "default";
-  C("openWith", 10, { label: "When ChartDesk starts, open", kind: "choice", hint: () => hintOf(OPEN_WITH, pref("openWith")),
+  C("openWith", 10, { label: "启动 ChartDesk 时打开", kind: "choice", hint: () => hintOf(OPEN_WITH, pref("openWith")),
     options: OPEN_WITH, get: () => pref("openWith"), set: v => setPref("openWith", v), defaultValue: PREF_DEFAULTS.openWith });
   // a new interval comes with its own default range, as the interval buttons do (state.js IV_DEFAULT_RANGE)
-  C("defaultInterval", 20, { label: "Default interval", kind: "select", hint: "Used from the next start", enabled: fromDefault,
+  C("defaultInterval", 20, { label: "默认周期", kind: "select", hint: "下次启动时生效", enabled: fromDefault,
     options: intervalChoices, get: () => pref("defaultInterval"),
     set: v => setPrefs({ defaultInterval: v, defaultRange: IV_DEFAULT_RANGE[v] }), defaultValue: PREF_DEFAULTS.defaultInterval });
-  C("defaultRange", 30, { label: "Default range", kind: "select", enabled: fromDefault,
+  C("defaultRange", 30, { label: "默认区间", kind: "select", enabled: fromDefault,
     options: () => rangesFor(pref("defaultInterval")), get: () => pref("defaultRange"), set: v => setPref("defaultRange", v),
     defaultValue: PREF_DEFAULTS.defaultRange });
-  C("timezone", 40, { label: "Time zone", kind: "choice", hint: "Of the time axis, crosshair, legend and clock (also in the status bar)",
+  C("timezone", 40, { label: "时区", kind: "choice", hint: "时间轴、十字光标、图例与时钟使用的时区（状态栏同）",
     options: TZ_MODES, get: () => normTz(state.timezone), set: setTimezone, defaultValue: DEFAULT_TZ });
-  C("rightOffset", 50, { label: "Space right of the last bar", kind: "number", min: LIMITS.rightOffset[0], max: LIMITS.rightOffset[1], unit: "bars",
+  C("rightOffset", 50, { label: "最后一根K线右侧的留白", kind: "number", min: LIMITS.rightOffset[0], max: LIMITS.rightOffset[1], unit: "bars",
     get: () => pref("rightOffset"), set: v => setPref("rightOffset", v), defaultValue: PREF_DEFAULTS.rightOffset });
-  C("crosshair", 60, { label: "Crosshair", kind: "choice", hint: () => hintOf(CROSSHAIRS, pref("crosshair")),
+  C("crosshair", 60, { label: "十字光标", kind: "choice", hint: () => hintOf(CROSSHAIRS, pref("crosshair")),
     options: CROSSHAIRS, get: () => pref("crosshair"), set: v => setPref("crosshair", v), defaultValue: PREF_DEFAULTS.crosshair });
-  C("scaleTop", 70, { label: "Space above the highest price", kind: "number", min: LIMITS.scaleTop[0], max: LIMITS.scaleTop[1], unit: "%",
-    hint: "Of the main pane's height", get: () => pref("scaleTop"), set: v => setPref("scaleTop", v), defaultValue: PREF_DEFAULTS.scaleTop });
-  C("scaleBottom", 80, { label: "Space below the lowest price", kind: "number", min: LIMITS.scaleBottom[0], max: LIMITS.scaleBottom[1], unit: "%",
-    hint: "Of the main pane's height (volume is drawn in its bottom fifth)", get: () => pref("scaleBottom"), set: v => setPref("scaleBottom", v),
+  C("scaleTop", 70, { label: "最高价上方的留白", kind: "number", min: LIMITS.scaleTop[0], max: LIMITS.scaleTop[1], unit: "%",
+    hint: "主图高度的比例", get: () => pref("scaleTop"), set: v => setPref("scaleTop", v), defaultValue: PREF_DEFAULTS.scaleTop });
+  C("scaleBottom", 80, { label: "最低价下方的留白", kind: "number", min: LIMITS.scaleBottom[0], max: LIMITS.scaleBottom[1], unit: "%",
+    hint: "主图高度的比例（成交量画在底部五分之一）", get: () => pref("scaleBottom"), set: v => setPref("scaleBottom", v),
     defaultValue: PREF_DEFAULTS.scaleBottom });
 
   /* Data */
-  registerSettingsSection({ id: "data", label: "Data", order: 30 });
+  registerSettingsSection({ id: "data", label: "数据", order: 30 });
   const D = (id, order, spec) => registerSetting({ section: "data", id, order, ...spec });
-  D("polling", 10, { label: "Updates", kind: "choice", hint: () => hintOf(POLL_MODES, pref("polling")),
+  D("polling", 10, { label: "更新", kind: "choice", hint: () => hintOf(POLL_MODES, pref("polling")),
     options: POLL_MODES, get: () => pref("polling"), set: v => setPref("polling", v), defaultValue: PREF_DEFAULTS.polling });
-  D("refresh", 20, { label: "Refresh now", kind: "action", action: "Refresh now",
-    hint: "Fetch the chart and the watchlist now (the feed pill in the status bar does the same)", run: refreshNow });
+  D("refresh", 20, { label: "立即刷新", kind: "action", action: "立即刷新",
+    hint: "立即获取图表与自选数据（点击状态栏的行情标识效果相同）", run: refreshNow });
   // final audit A3: this PC's clock, said only while it is CLOCK_SAY_MS or more off the data source's (the server
   // measures it against Yahoo's: clock.js); the row is shown or hidden at each sync (an answer can tell it later)
-  D("pcClock", 25, { label: "This computer's clock", kind: "custom",
-    hint: "ChartDesk times the clock, the sessions, the bar countdown and the alerts by the data source's clock instead. Set the computer's time to fix it (Windows: Settings, Time & language, Sync now)",
+  D("pcClock", 25, { label: "本机时钟", kind: "custom",
+    hint: "ChartDesk 的时钟、交易时段、K线倒计时与提醒以数据源的时钟为准。若要修正，请校准电脑时间（Windows：设置 > 时间和语言 > 立即同步）",
     render: ctl => { const out = el("span", { class: "set-readout", id: "setPcClock", role: "status" }, ""); ctl.append(out); return out; },
     sync: out => { if(!out) return; const t = clockOffText(), row = out.parentNode?.parentNode;
-      const say = t ? `${t[0].toUpperCase()}${t.slice(1)} (by the data source's clock)` : "";
+      const say = t ? `${t[0].toUpperCase()}${t.slice(1)}（按数据源时钟）` : "";
       if(out.textContent !== say) out.textContent = say;
       if(row && row.hidden !== !t) row.hidden = !t; } });
-  D("prepost", 30, { label: "Extended hours", kind: "toggle",
-    hint: "Pre-market and after-hours bars on intraday charts of stocks and ETFs (the EXT button)",
+  D("prepost", 30, { label: "盘前盘后", kind: "toggle",
+    hint: "股票与 ETF 的分钟级图表显示盘前盘后K线（状态栏「盘前盘后」按钮）",
     get: () => !!activeChartModel().prepost, set: setExtended, defaultValue: false });
   // item 39 fix round 1: both rows read the active chart's model, the one their set (the toolbar's) changes
-  D("totalReturn", 40, { label: "Total return", kind: "toggle",
-    hint: "Prices with dividends reinvested on D, W and M charts (the TR button)",
+  D("totalReturn", 40, { label: "总回报", kind: "toggle",
+    hint: "日、周、月线显示股息再投资后的价格（状态栏「总回报」按钮）",
     get: () => !!activeChartModel().totalReturn, set: setTotalReturn, defaultValue: false });
   // item 27: the local history cache (IndexedDB): its size, and a way to empty it
-  D("cacheSize", 90, { label: "Cached history", kind: "custom",
-    hint: `Bars kept in this browser, so a chart seen before paints at once, asks only its newest bars, and still shows while the server is stopped (the ${MAX_SYMBOLS} symbols used last)`,
+  D("cacheSize", 90, { label: "已缓存历史", kind: "custom",
+    hint: `K 线缓存在此浏览器中：看过的图表可立即显示、只请求最新的 K 线，服务停止时也能继续显示（保留最近使用的 ${MAX_SYMBOLS} 个标的）`,
     render: ctl => { const out = el("span", { class: "set-readout", id: "setCacheSize", role: "status" }, "…"); ctl.append(out); return out; },
     sync: out => { paintCacheSize(out); } });
-  D("cacheClear", 95, { label: "Clear cached history", kind: "action", action: "Clear",
-    hint: "Delete the cached bars (what is on screen stays; charts load from the network again)", run: clearCachedHistory });
+  D("cacheClear", 95, { label: "清除缓存历史", kind: "action", action: "清除",
+    hint: "删除缓存的K线（屏幕上的内容保留，图表将重新从网络加载）", run: clearCachedHistory });
 
   /* Data & backup, Keys & connections, About */
-  registerSettingsSection({ id: "backup", label: "Data & backup", order: 60,
+  registerSettingsSection({ id: "backup", label: "数据与备份", order: 60,
     render: host => { const data = el("div"), health = el("div", { class: "set-health-box" }); host.append(data, health);
       renderDataSection(data, { heading: false }); renderHealthSection(health); },
     onShow: () => { refreshDataInfo(); loadHealth(); } });
   // btchao 在线版：/api/keys 不开放，隐藏「Keys & connections」分区
-  registerSettingsSection({ id: "about", label: "About", order: 80,
+  registerSettingsSection({ id: "about", label: "关于", order: 80,
     render: host => renderAboutSection(host, { heading: false }), onShow: () => { paintAbout(); loadHealth(); } });
 }
 
@@ -430,7 +430,7 @@ function paintCacheSize(out){
 /** Settings > Data > Clear cached history (and the palette's command): every cached bar deleted, said in a toast. */
 export async function clearCachedHistory(){
   const ok = await clearCache();
-  toast(ok ? "Cached history cleared" : "There is no cached history in this browser", 2600, { id: "cache" });
+  toast(ok ? "缓存历史已清除" : "此浏览器中没有缓存历史", 2600, { id: "cache" });
   cacheAsked = 0;
   paintCacheSize($("#setCacheSize"));
 }
@@ -438,18 +438,18 @@ export async function clearCachedHistory(){
 /* ---------------- Data & backup ---------------- */
 export function renderDataSection(host, { heading = true } = {}){
   fill(host,
-    heading ? el("h3", { id: "setDataH" }, "Data") : null,
-    el("p", { class: "set-note", id: "setWhere" }, "Your watchlist, drawings and settings are saved in a data folder on this computer."),
+    heading ? el("h3", { id: "setDataH" }, "数据") : null,
+    el("p", { class: "set-note", id: "setWhere" }, "自选、画线与设置保存在本机的数据目录中。"),
     el("p", { class: "set-status", id: "setSync", role: "status" }),
-    row("Export backup", "Download everything as one JSON file.",
-        el("label", { class: "set-chk" }, el("input", { type: "checkbox", id: "setExportKeys" }), "Include keys"),
-        el("button", { class: "btn", id: "setExport", type: "button", onclick: doExport }, "Export")),
-    row("Import backup", "Replace your data with a backup file. What is there now is kept as a backup first.",
-        el("button", { class: "btn", id: "setImport", type: "button", onclick: () => $("#setImportFile").click() }, "Import…"),
+    row("导出备份", "将所有数据下载为单个 JSON 文件。",
+        el("label", { class: "set-chk" }, el("input", { type: "checkbox", id: "setExportKeys" }), "包含密钥"),
+        el("button", { class: "btn", id: "setExport", type: "button", onclick: doExport }, "导出")),
+    row("导入备份", "用备份文件替换你的数据。现有数据会先保留一份备份。",
+        el("button", { class: "btn", id: "setImport", type: "button", onclick: () => $("#setImportFile").click() }, "导入…"),
         el("input", { type: "file", id: "setImportFile", accept: ".json,application/json", hidden: true, onchange: onImportFile })),
     el("div", { id: "setImportBox" }),
-    row("Reset", "Start again with the default watchlist and settings. Keys are not touched.",
-        el("button", { class: "btn danger", id: "setReset", type: "button", onclick: askReset }, "Reset…")),
+    row("重置", "以默认自选和设置重新开始。密钥不受影响。",
+        el("button", { class: "btn danger", id: "setReset", type: "button", onclick: askReset }, "重置…")),
     el("div", { id: "setResetBox" }),
   );
   paintStatus(syncStatus());
@@ -459,10 +459,10 @@ function row(title, text, ...actions){
 }
 function paintStatus(s){
   const p = $("#setSync"); if(!p) return;
-  const t = s.state === "saved" ? "All changes are saved." + (s.savedAt ? ` Last saved ${fmtTime(s.savedAt)}.` : "")
-          : s.state === "pending" || s.state === "saving" ? "Saving…"
-          : s.state === "loading" ? "Loading…"
-          : s.error || "Not saved.";
+  const t = s.state === "saved" ? "所有修改已保存。" + (s.savedAt ? ` 上次保存 ${fmtTime(s.savedAt)}.` : "")
+          : s.state === "pending" || s.state === "saving" ? "保存中…"
+          : s.state === "loading" ? "加载中…"
+          : s.error || "未保存。";
   p.textContent = t;
   p.classList.toggle("set-err", ["offline", "local", "error"].includes(s.state));
 }
@@ -472,8 +472,8 @@ async function refreshDataInfo(){
     const r = await storeApi("GET", "/api/userdata/info");
     if(r.status !== 200) return;
     const i = r.data;
-    $("#setWhere")?.replaceChildren("Saved on this computer in ", el("code", {}, i.file),
-      i.backupCount ? ` · ${plural(i.backupCount, "backup")} in ` : "", i.backupCount ? el("code", {}, i.backupDir) : "");
+    $("#setWhere")?.replaceChildren("已保存在本机 ", el("code", {}, i.file),
+      i.backupCount ? ` · ${i.backupCount} 份备份，位于 ` : "", i.backupCount ? el("code", {}, i.backupDir) : "");
   }catch{ /* server not answering: the status line says so */ }
 }
 
@@ -481,9 +481,9 @@ async function refreshDataInfo(){
 let health = null, healthAt = null, healthBusy = false;
 function renderHealthSection(host){
   host.replaceChildren(
-    el("div", { class: "set-row set-health-head" }, el("div", { class: "txt" }, el("b", {}, "Server health"),
-      el("span", { id: "setHealthAt" }, "Not checked yet")),
-      el("button", { class: "btn", id: "setHealthBtn", type: "button", onclick: () => loadHealth(true) }, "Check again")),
+    el("div", { class: "set-row set-health-head" }, el("div", { class: "txt" }, el("b", {}, "服务状态"),
+      el("span", { id: "setHealthAt" }, "尚未检查")),
+      el("button", { class: "btn", id: "setHealthBtn", type: "button", onclick: () => loadHealth(true) }, "重新检查")),
     el("dl", { class: "set-health", id: "setHealth" }));
   paintHealth();
 }
@@ -502,7 +502,7 @@ function paintHealth(){
   const dl = $("#setHealth"); if(!dl) return;
   if(!healthAt){ dl.replaceChildren(); return; }
   dl.replaceChildren(...healthRows(health).flatMap(([k, v, warn]) => [el("dt", {}, k), el("dd", { class: warn ? "warn" : null }, v)]));
-  const at = $("#setHealthAt"); if(at) at.textContent = `Checked ${fmtTime(healthAt)}`;
+  const at = $("#setHealthAt"); if(at) at.textContent = `已检查 ${fmtTime(healthAt)}`;
 }
 
 async function doExport(){
@@ -510,20 +510,20 @@ async function doExport(){
   const b = $("#setExport"); b.disabled = true;
   try{
     const r = await exportBackup(withKeys);
-    toast(`Saved ${r.name}` + (withKeys ? " (it contains your keys: keep it private)" : ""), withKeys ? 6000 : 3500);
+    toast(`已保存 ${r.name}` + (withKeys ? "（含密钥，请勿外传）" : ""), withKeys ? 6000 : 3500);
   }catch(e){ toast(e.message || String(e), 6000); }
   finally{ b.disabled = false; }
 }
 
 /** What a document holds (userdata.js summaryOf), a line each: the Import and Reset questions. */
 const summaryLines = s => [
-  `${plural(s.lists, "watchlist")} with ${plural(s.symbols, "symbol")}`,
-  s.drawings ? `${plural(s.drawings, "drawing")} on ${plural(s.drawingSymbols, "symbol")}` : null,
-  s.transactions ? plural(s.transactions, "portfolio transaction") : null,
-  s.alerts ? plural(s.alerts, "alert") : null,
-  s.notes ? plural(s.notes, "note") : null,
-  s.theses ? plural(s.theses, "thesis", "theses") : null,      // item 34
-  s.layouts ? plural(s.layouts, "layout") : null,
+  `${plural(s.lists, "个自选列表")}，使用 ${plural(s.symbols, "个标的")}`,
+  s.drawings ? `${plural(s.drawings, "条画线")} 在 ${plural(s.drawingSymbols, "个标的")}` : null,
+  s.transactions ? plural(s.transactions, "笔组合交易") : null,
+  s.alerts ? plural(s.alerts, "条提醒") : null,
+  s.notes ? plural(s.notes, "条笔记") : null,
+  s.theses ? plural(s.theses, "条投资逻辑") : null,      // item 34
+  s.layouts ? plural(s.layouts, "个布局") : null,
 ].filter(Boolean);
 async function onImportFile(e){
   const f = e.target.files && e.target.files[0];
@@ -532,29 +532,29 @@ async function onImportFile(e){
   if(!f) return;
   const fail = msg => box.replaceChildren(el("div", { class: "set-confirm", role: "alert" },
     el("p", { class: "set-err" }, msg), el("div", { class: "acts" },
-      el("button", { class: "btn", type: "button", onclick: () => box.replaceChildren() }, "OK"))));
-  if(f.size > IMPORT_MAX_BYTES) return fail("This file is too large to be a ChartDesk backup.");
+      el("button", { class: "btn", type: "button", onclick: () => box.replaceChildren() }, "正常"))));
+  if(f.size > IMPORT_MAX_BYTES) return fail("该文件过大，不是有效的 ChartDesk 备份。");
   let obj;
-  try{ obj = JSON.parse(await f.text()); }catch{ return fail(`${f.name} is not valid JSON, so it is not a ChartDesk backup. Nothing was changed.`); }
+  try{ obj = JSON.parse(await f.text()); }catch{ return fail(`${f.name} 不是有效的 JSON，不是 ChartDesk 备份。未做任何更改。`); }
   const res = checkBackup(obj);
-  if(!res.ok) return fail(res.error + " Nothing was changed.");
+  if(!res.ok) return fail(res.error + " 未做任何更改。");
   const s = res.summary;
-  const lines = [s.updatedAt ? `Saved ${fmtWhen(s.updatedAt)}` : null, ...summaryLines(s)].filter(Boolean);
-  if(!s.drawings) lines.splice(s.updatedAt ? 2 : 1, 0, "No drawings");
+  const lines = [s.updatedAt ? `已保存 ${fmtWhen(s.updatedAt)}` : null, ...summaryLines(s)].filter(Boolean);
+  if(!s.drawings) lines.splice(s.updatedAt ? 2 : 1, 0, "没有画线");
   const keyIds = res.keys ? Object.keys(res.keys) : [];
   const keyNames = keyIds.map(id => keyProviders.find(p => p.id === id)?.name || id);
   const chk = keyIds.length ? el("input", { type: "checkbox", id: "setImportKeys" }) : null;
   box.replaceChildren(el("div", { class: "set-confirm", role: "alertdialog", "aria-labelledby": "setImpQ" },
-    el("b", { id: "setImpQ" }, `Replace all your data with ${f.name}?`),
+    el("b", { id: "setImpQ" }, `用以下文件替换全部数据：${f.name}?`),
     el("ul", {}, lines.map(t => el("li", {}, t))),
-    chk ? el("label", { class: "set-chk" }, chk, `Also restore the keys in this file (${keyNames.join(", ")})`) : null,
-    el("p", {}, "Your current data is kept in the data folder as a backup first."),
+    chk ? el("label", { class: "set-chk" }, chk, `同时恢复文件中的密钥（${keyNames.join(", ")})`) : null,
+    el("p", {}, "当前数据会先备份到数据目录。"),
     el("div", { class: "acts" },
       el("button", { class: "btn primary", id: "setImportGo", type: "button", onclick: async ev => {
         ev.currentTarget.disabled = true;
         await runImport(res, chk && chk.checked ? keyIds : []);
-      } }, "Replace my data"),
-      el("button", { class: "btn", type: "button", onclick: () => box.replaceChildren() }, "Cancel"))));
+      } }, "替换我的数据"),
+      el("button", { class: "btn", type: "button", onclick: () => box.replaceChildren() }, "取消"))));
   $("#setImportGo").focus();
 }
 async function runImport(res, keyIds){
@@ -569,20 +569,20 @@ async function runImport(res, keyIds){
       }catch{ failed.push(id); }
     }
     box.replaceChildren();
-    toast("Backup imported." + keptNote(reply)
-      + (failed.length ? ` These keys were not restored: ${failed.join(", ")}.` : ""), 8000);
+    toast("备份已导入。" + keptNote(reply)
+      + (failed.length ? ` 以下密钥未恢复：${failed.join(", ")}.` : ""), 8000);
     refreshDataInfo();
     if(keyIds.length) loadKeys();
   }catch(e){
     box.replaceChildren(el("div", { class: "set-confirm", role: "alert" }, el("p", { class: "set-err" }, e.message || String(e)),
-      el("div", { class: "acts" }, el("button", { class: "btn", type: "button", onclick: () => box.replaceChildren() }, "OK"))));
+      el("div", { class: "acts" }, el("button", { class: "btn", type: "button", onclick: () => box.replaceChildren() }, "正常"))));
   }
 }
 
 /** " Your previous data was kept as backups/x." (+ the browser copy of unsaved changes, when one was made) */
 function keptNote(reply){
-  return (reply?.backup ? ` Your previous data was kept as backups/${reply.backup}.` : "")
-    + (reply?.unsaved ? ` Changes not yet saved to the data folder were kept as backups/${reply.unsaved}.` : "");
+  return (reply?.backup ? ` 原有数据已备份至 backups/${reply.backup}.` : "")
+    + (reply?.unsaved ? ` 尚未保存到数据文件夹的更改已备份至 backups/${reply.unsaved}.` : "");
 }
 /** What Reset puts in place (item 52 fix round 1): the defaults of this edition: a guest's list is
     the generic seed list, as on a fresh guest start (`info`: the server's /api/health answer). */
@@ -590,13 +590,13 @@ export const resetDoc = (info = health || serverInfo()) => defaultDoc({ guest: i
 function askReset(){
   const box = $("#setResetBox"), unsent = draftCount();
   box.replaceChildren(el("div", { class: "set-confirm", role: "alertdialog", "aria-labelledby": "setResetQ" },
-    el("b", { id: "setResetQ" }, "Reset watchlists, drawings, indicators, settings, the portfolio, alerts and notes to the defaults?"),
+    el("b", { id: "setResetQ" }, "将自选、画线、指标、设置、组合、提醒与笔记全部恢复默认？"),
     // item 34 fix round 1: what there is to lose, as the Import question says what comes; the words typed and
     // not added yet (this browser's only: no backup has them) are dropped too
-    el("p", {}, "This replaces:"),
-    el("ul", {}, [...summaryLines(summaryOf(getDoc())), unsent ? `${plural(unsent, "unfinished note")} (not in the backup)` : null]
+    el("p", {}, "将替换："),
+    el("ul", {}, [...summaryLines(summaryOf(getDoc())), unsent ? `${plural(unsent, "条未完成的笔记")}（不在备份中）` : null]
       .filter(Boolean).map(t => el("li", {}, t))),
-    el("p", {}, "Keys are not touched. Your current data is kept in the data folder as a backup first."),
+    el("p", {}, "密钥不受影响。当前数据会先备份到数据目录。"),
     el("div", { class: "acts" },
       el("button", { class: "btn danger primary", id: "setResetGo", type: "button", onclick: async ev => {
         ev.currentTarget.disabled = true;
@@ -605,26 +605,26 @@ function askReset(){
           const reply = await replaceAll(resetDoc(), "before-reset");
           dropDrafts();                                          // item 34
           box.replaceChildren();
-          toast("Reset to the defaults." + keptNote(reply), 8000);
+          toast("恢复为默认值。" + keptNote(reply), 8000);
           refreshDataInfo();
         }catch(e){ box.replaceChildren(el("p", { class: "set-err", role: "alert" }, e.message || String(e))); }
-      } }, "Reset everything"),
-      el("button", { class: "btn", type: "button", onclick: () => box.replaceChildren() }, "Cancel"))));
+      } }, "重置全部"),
+      el("button", { class: "btn", type: "button", onclick: () => box.replaceChildren() }, "取消"))));
   $("#setResetGo").focus();
 }
 
 /* ---------------- About (item 53's desktop app; item 47's version, sources and credits) ---------------- */
 export function renderAboutSection(host, { heading = true } = {}){
   fill(host,
-    heading ? el("h3", { id: "setAboutH" }, "About") : null,
+    heading ? el("h3", { id: "setAboutH" }, "关于") : null,
     el("p", { class: "set-about-name", id: "setVersion" }, "ChartDesk"),
-    el("p", { class: "set-note" }, "Market data from Yahoo Finance (unofficial, free feed; some exchanges are delayed); the trades of a crypto pair on the chart from Coinbase's public feed (Settings, Data). Not financial advice. ChartDesk is not affiliated with Yahoo, Coinbase or TradingView."),
+    el("p", { class: "set-note" }, "行情来自 Yahoo Finance（非官方免费接口，部分交易所延迟）；图表中加密交易对的逐笔成交来自 Coinbase 公开推送（设置 > 数据）。不构成投资建议。ChartDesk 与 Yahoo、Coinbase、TradingView 均无隶属关系。"),
     el("div", { class: "set-row" }, el("div", { class: "txt" }, el("b", {}, "btchao.com 在线版"),
       el("span", {}, "由 btchao.com 部署并适配，修改后的源码见 ", el("a", { href: "https://github.com/lovexw/btchao-mono/tree/main/sites/chart", target: "_blank", rel: "noopener noreferrer" }, "lovexw/btchao-mono · sites/chart"),
         "。自选、画线、组合、提醒与笔记只保存在当前浏览器（localStorage），不上传服务器；点击状态栏的 ₿ btchao 可回到主站并查看赞助信息。"))),
-    el("div", { class: "set-row" }, el("div", { class: "txt" }, el("b", {}, "Credits"),
-      el("span", {}, "Charts drawn with ", el("a", { href: "https://www.tradingview.com/", target: "_blank", rel: "noopener noreferrer" }, "TradingView Lightweight Charts™"),
-        " 5.3.0, © TradingView, Inc., Apache License 2.0. The server is Python's standard library. ChartDesk is by 0xh0ll0w (", el("a", { href: "https://github.com/0xh0ll0w/ChartDesk", target: "_blank", rel: "noopener noreferrer" }, "github.com/0xh0ll0w/ChartDesk"), ") and free software under the GNU Affero General Public License, version 3 (LICENSE.txt in its folder), with no warranty."))),
+    el("div", { class: "set-row" }, el("div", { class: "txt" }, el("b", {}, "致谢"),
+      el("span", {}, "图表绘制使用 ", el("a", { href: "https://www.tradingview.com/", target: "_blank", rel: "noopener noreferrer" }, "TradingView Lightweight Charts™"),
+        " 5.3.0，© TradingView, Inc.，Apache License 2.0。服务端基于 Python 标准库。ChartDesk 由 0xh0ll0w（", el("a", { href: "https://github.com/0xh0ll0w/ChartDesk", target: "_blank", rel: "noopener noreferrer" }, "github.com/0xh0ll0w/ChartDesk"), "）开发，是采用 GNU Affero 通用公共许可证第 3 版（许可证见其文件夹中的 LICENSE.txt）的自由软件，不作任何担保。"))),
     el("div", { id: "setDesktopRow", hidden: true }));
   paintAbout();
 }
@@ -632,14 +632,14 @@ function paintAbout(){
   const v = $("#setVersion"), host = $("#setDesktopRow");
   if(!v || !host) return;
   const i = health || serverInfo();
-  v.textContent = "ChartDesk" + (i && i.version ? ` · server ${i.version}` : "") + (i && i.edition === "guest" ? " · btchao 在线版" : "");
+  v.textContent = "ChartDesk" + (i && i.version ? ` · 服务端 ${i.version}` : "") + (i && i.edition === "guest" ? " · btchao 在线版" : "");
   if(!desktopOffered().entry){              // a browser-installed window: the browser manages it
-    host.replaceChildren(el("div", { class: "set-row" }, el("div", { class: "txt" }, el("b", {}, "Desktop app"),
-      el("span", {}, "You are using ChartDesk in its own window."))));
+    host.replaceChildren(el("div", { class: "set-row" }, el("div", { class: "txt" }, el("b", {}, "桌面应用"),
+      el("span", {}, "你正在独立窗口中运行 ChartDesk。"))));
     return;
   }
-  const r = row("Desktop app", desktopCopy().about,     // MAC fix round 1: this platform's words (macOS: Applications)
-    el("button", { class: "btn", id: "setDesktop", type: "button", onclick: openDesktopDialog }, "Get the desktop app"));
+  const r = row("桌面应用", desktopCopy().about,     // MAC fix round 1: this platform's words (macOS: Applications)
+    el("button", { class: "btn", id: "setDesktop", type: "button", onclick: openDesktopDialog }, "获取桌面版"));
   r.querySelector(".txt span").id = "setDesktopText";
   host.replaceChildren(r);
 }
@@ -656,15 +656,15 @@ function paintAboutWords(){
 /* ---------------- Keys & connections ---------------- */
 export function renderKeysSection(host, { heading = true } = {}){
   fill(host,
-    heading ? el("h3", { id: "setKeysH" }, "Keys & connections") : null,
-    el("p", { class: "set-note" }, "ChartDesk works without any keys. Keys you add stay in a file on this computer and are only sent to the service they belong to."),
-    el("div", { id: "setKeys", class: "key-list" }, el("p", { class: "set-note" }, "Loading…")));
+    heading ? el("h3", { id: "setKeysH" }, "密钥与连接") : null,
+    el("p", { class: "set-note" }, "ChartDesk 无需任何密钥即可使用。添加的密钥只保存在本机，且只发送给对应服务。"),
+    el("div", { id: "setKeys", class: "key-list" }, el("p", { class: "set-note" }, "加载中…")));
 }
 /** Item 52: the same cards in another element (the first-run welcome's keys step). Every mounted
     list (.key-list) shows the same cards: a change in one repaints the others. */
 export function mountKeyCards(host){
   host.classList.add("key-list");
-  host.replaceChildren(el("p", { class: "set-note" }, "Loading…"));
+  host.replaceChildren(el("p", { class: "set-note" }, "加载中…"));
   return loadKeys();
 }
 /** Item 52: GET /api/keys's providers as last read (alerts.js: is Telegram set?). */
@@ -682,7 +682,7 @@ async function loadKeys(){
     for(const host of hosts) if(host.isConnected) host.replaceChildren(...keyProviders.map(keyCard));
     keysChanged();
   }catch(e){
-    for(const host of hosts) host.replaceChildren(el("p", { class: "set-note set-err" }, "Keys need the ChartDesk server with a data folder: " + (e.message || e)));
+    for(const host of hosts) host.replaceChildren(el("p", { class: "set-note set-err" }, "密钥功能需要带数据目录的 ChartDesk 服务：" + (e.message || e)));
   }
 }
 /** Item 52: read the providers (no cards needed): alerts.js's Telegram row. */
@@ -693,14 +693,14 @@ export async function readKeyProviders(){
   }catch{}
   return keyProviders.slice();
 }
-const STATUS = { unset: ["Not set", ""], ok: ["Connected", "ok"], error: ["Error", "err"], untested: ["Not tested", "warn"] };
+const STATUS = { unset: ["未设置", ""], ok: ["已连接", "ok"], error: ["错误", "err"], untested: ["未测试", "warn"] };
 function keyCard(p){
   const [label, cls] = STATUS[p.status] || STATUS.unset;
   const card = el("div", { class: "key-card", "data-provider": p.id });
   const msg = p.test && p.test.message
-    ? el("p", { class: p.test.ok ? "" : "set-err" }, `Last test${p.test.at ? " " + fmtWhen(p.test.at) : ""}: ${p.test.message}`) : null;
+    ? el("p", { class: p.test.ok ? "" : "set-err" }, `上次测试${p.test.at ? " " + fmtWhen(p.test.at) : ""}: ${p.test.message}`) : null;
   const vals = p.fields.filter(f => f.set).map(f => el("span", { class: "kv" }, `${f.label} ${f.masked}`));
-  const help = /^https:\/\//.test(p.help || "") ? el("a", { href: p.help, target: "_blank", rel: "noopener noreferrer" }, "How to get one") : null;
+  const help = /^https:\/\//.test(p.help || "") ? el("a", { href: p.help, target: "_blank", rel: "noopener noreferrer" }, "如何获取") : null;
   card.append(...[        // (append() would write a null as the text "null")
     el("div", { class: "kh" }, el("b", {}, p.name), el("span", { class: "chip " + cls }, label)),
     el("p", {}, p.unlocks),
@@ -708,9 +708,9 @@ function keyCard(p){
     vals.length ? el("p", { class: "kvs" }, ...vals.flatMap((v, i) => i ? [" · ", v] : [v])) : null,
     msg,
     el("div", { class: "acts" },
-      el("button", { class: "btn", type: "button", onclick: () => showKeyForm(card, p) }, p.configured ? "Change" : "Set"),
-      el("button", { class: "btn", type: "button", disabled: !p.configured, "data-tip": p.testDoes, onclick: ev => testKey(p, ev.currentTarget) }, "Test"),
-      el("button", { class: "btn danger", type: "button", disabled: !p.configured, onclick: () => askRemove(card, p) }, "Remove")),
+      el("button", { class: "btn", type: "button", onclick: () => showKeyForm(card, p) }, p.configured ? "更改" : "设置"),
+      el("button", { class: "btn", type: "button", disabled: !p.configured, "data-tip": p.testDoes, onclick: ev => testKey(p, ev.currentTarget) }, "测试"),
+      el("button", { class: "btn danger", type: "button", disabled: !p.configured, onclick: () => askRemove(card, p) }, "移除")),
     el("div", { class: "key-extra" })].filter(Boolean));
   return card;
 }
@@ -730,13 +730,13 @@ function replaceCard(p, near = null){
 function showKeyForm(card, p){
   const extra = card.querySelector(".key-extra");
   const inputs = p.fields.map(f => el("input", { type: f.secret ? "password" : "text", name: f.id, autocomplete: "off",
-    spellcheck: "false", placeholder: f.set ? `Keep ${f.masked}` : f.hint, "aria-label": f.label }));
+    spellcheck: "false", placeholder: f.set ? `保留 ${f.masked}` : f.hint, "aria-label": f.label }));
   const err = el("p", { class: "set-err", role: "alert" });
   const form = el("form", { class: "key-form", onsubmit: async ev => {
     ev.preventDefault();
     const body = {};
     inputs.forEach((inp, i) => { const v = inp.value.trim(); if(v) body[p.fields[i].id] = v; });
-    if(!Object.keys(body).length){ err.textContent = "Type a value first."; return; }
+    if(!Object.keys(body).length){ err.textContent = "请先输入数值。"; return; }
     const btn = form.querySelector("button[type=submit]"); btn.disabled = true;
     try{
       const r = await storeApi("PUT", "/api/keys/" + encodeURIComponent(p.id), { body: JSON.stringify(body) });
@@ -744,18 +744,18 @@ function showKeyForm(card, p){
       if(r.status !== 200){ err.textContent = r.data?.detail || r.data?.error || "HTTP " + r.status; btn.disabled = false; return; }
       const fresh = replaceCard(r.data, card);
       testKey(r.data, fresh.querySelectorAll(".acts .btn")[1]);   // check it straight away
-    }catch(e2){ err.textContent = "The ChartDesk server is not answering."; btn.disabled = false; }
+    }catch(e2){ err.textContent = "ChartDesk 服务没有响应。"; btn.disabled = false; }
   } },
     ...p.fields.map((f, i) => el("label", {}, `${f.label}${f.set ? " (leave empty to keep it)" : ""}`, inputs[i], el("small", {}, f.hint))),
     err,
     el("div", { class: "acts" },
-      el("button", { class: "btn primary", type: "submit" }, "Save"),
-      el("button", { class: "btn", type: "button", onclick: () => extra.replaceChildren() }, "Cancel")));
+      el("button", { class: "btn primary", type: "submit" }, "保存"),
+      el("button", { class: "btn", type: "button", onclick: () => extra.replaceChildren() }, "取消")));
   extra.replaceChildren(form);
   inputs[0].focus();
 }
 async function testKey(p, btn){
-  if(btn){ btn.disabled = true; btn.textContent = "Testing…"; }
+  if(btn){ btn.disabled = true; btn.textContent = "测试中…"; }
   try{
     const r = await storeApi("POST", "/api/keys/" + encodeURIComponent(p.id) + "/test", { timeout: 15000 });
     if(r.status === 200 && r.data?.provider){
@@ -765,20 +765,20 @@ async function testKey(p, btn){
       return;
     }
     toast(`${p.name}: ${r.data?.detail || "test failed (HTTP " + r.status + ")"}`, 5000);
-  }catch{ toast(`${p.name}: the ChartDesk server is not answering`, 5000); }
-  if(btn){ btn.disabled = false; btn.textContent = "Test"; }
+  }catch{ toast(`${p.name}：ChartDesk 服务无响应`, 5000); }
+  if(btn){ btn.disabled = false; btn.textContent = "测试"; }
 }
 function askRemove(card, p){
   const extra = card.querySelector(".key-extra");
   extra.replaceChildren(el("div", { class: "set-confirm" },
-    el("b", {}, `Remove the ${p.name} key from this computer?`),
+    el("b", {}, `移除 ${p.name} 从这个电脑上移除该密钥？`),
     el("div", { class: "acts" },
       el("button", { class: "btn danger primary", type: "button", onclick: async () => {
         try{
           const r = await storeApi("DELETE", "/api/keys/" + encodeURIComponent(p.id));
-          if(r.status === 200){ replaceCard(r.data.provider); toast(`${p.name} key removed`); }
+          if(r.status === 200){ replaceCard(r.data.provider); toast(`${p.name} 密钥已移除`); }
           else toast(`${p.name}: ${r.data?.detail || "HTTP " + r.status}`, 5000);
-        }catch{ toast("The ChartDesk server is not answering", 5000); }
-      } }, "Remove"),
-      el("button", { class: "btn", type: "button", onclick: () => extra.replaceChildren() }, "Cancel"))));
+        }catch{ toast("ChartDesk 服务没有响应", 5000); }
+      } }, "移除"),
+      el("button", { class: "btn", type: "button", onclick: () => extra.replaceChildren() }, "取消"))));
 }

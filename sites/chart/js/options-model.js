@@ -196,7 +196,7 @@ const ivText = v => v == null ? DASH : fmtPct(v, { digits: v < 0.995 ? 1 : 0 });
 const ratioText = v => v == null ? DASH : v.toFixed(2);
 /** Calendar days from now to an expiration, by the exchange's date. */
 export const daysTo = (e, off, nowMs) => Math.round(e / DAY) - dayNo(nowMs / 1000, off);
-export const inDays = n => n <= 0 ? "today" : n === 1 ? "tomorrow" : `in ${n} days`;
+export const inDays = n => n <= 0 ? "今天" : n === 1 ? "明天" : `in ${n} 天`;
 /** "Nov 27", with the year when it is another one ("Jan 15, 2027"). */
 export function expiryText(e, off, nowMs){
   const other = expiryDay(e).slice(0, 4) !== new Date(nowMs + off * 1000).toISOString().slice(0, 4);
@@ -213,32 +213,32 @@ export const openedSince = (at, open, now) => fin(at) && fin(open) && at < open 
 export function optionsModel({ expiries, off, expiry, chain = null, figures: f = null, now, prec = 2, opened = false, session = null }){
   const P = v => fmtPrice(v, prec);
   const exps = expiries.map(e => {
-    return { id: e, label: fmtDay(e), tip: `Options expiring ${fmtDayKey(expiryDay(e), { year: true })} (${inDays(daysTo(e, off, now))})`, on: e === expiry };
+    return { id: e, label: fmtDay(e), tip: `期权到期 ${fmtDayKey(expiryDay(e), { year: true })} (${inDays(daysTo(e, off, now))})`, on: e === expiry };
   });
-  const when = expiry == null ? "" : `Expiring ${fmtDayKey(expiryDay(expiry), { year: expiryText(expiry, off, now).includes(",") })} (${inDays(daysTo(expiry, off, now))})`;
-  const a = f?.atm || null, at = a ? `the ${strikeText(a.strike)} strike, the nearest to the price ${P(chain.spot)}` : "";
-  const noPrice = "The options nearest the price have no quote and did not trade in the last session";
-  const noOi = "Yahoo reports no open interest right now, or next to none (it is missing outside market hours)";
-  const c = f?.pc || null, wait = f ? null : "Not loaded yet";
+  const when = expiry == null ? "" : `到期 ${fmtDayKey(expiryDay(expiry), { year: expiryText(expiry, off, now).includes(",") })} (${inDays(daysTo(expiry, off, now))})`;
+  const a = f?.atm || null, at = a ? `the ${strikeText(a.strike)} 行权价，最接近现价 ${P(chain.spot)}` : "";
+  const noPrice = "最接近现价的期权没有报价，且上一交易日没有成交";
+  const noOi = "Yahoo 目前未报告持仓量，或几乎为零（非交易时段缺失）";
+  const c = f?.pc || null, wait = f ? null : "尚未加载";
   const rows = [
-    { id: "straddle", label: a ? `Straddle at ${strikeText(a.strike)}` : "ATM straddle", value: px(f?.straddle ?? null),
-      tip: wait || (a ? `Call ${px(a.call)} + put ${px(a.put)} at ${at}. ${a.last ? "Last trades, where there is no bid and ask" : "The middle of bid and ask"}` : noPrice) },
-    { id: "move", label: "Implied move", value: moveText(f?.move), tip: wait || (a ? `What the at-the-money straddle costs, and as a share of the price ${P(chain.spot)}` : noPrice) },
-    { id: "range", label: "Implied range", value: f?.move ? `${P(f.move.lo)} – ${P(f.move.hi)}` : DASH, tip: wait || (a ? `The price ${P(chain.spot)} less and plus the implied move` : noPrice) },
-    { id: "iv", label: "ATM implied vol.", value: f?.iv != null ? ivText(f.iv) + (f.ivEst ? " est." : "") : DASH,
-      tip: wait || (f.iv == null ? "Not known: no live quote at the money" : f.ivEst ? "Yearly, worked out from the straddle (Black-Scholes, no rates or dividends): Yahoo has none of its own now"
-        : "Yearly implied volatility at the money: the mean of the call's and the put's (Yahoo)") },
-    { id: "pcoi", label: "Put/call open interest", value: ratioText(c?.oi ?? null),
-      tip: wait || (!c.oiKnown ? noOi : c.oi == null ? "No open calls in this expiration" : `${countText(c.putOi)} puts ÷ ${countText(c.callOi)} calls open in this expiration`) },
-    { id: "pcvol", label: "Put/call volume", value: ratioText(c?.vol ?? null),
-      tip: wait || (c.vol == null ? "No calls traded in the last session" : `${countText(c.putVol)} puts ÷ ${countText(c.callVol)} calls traded in the latest session`) },
-    { id: "pain", label: "Max pain", value: f?.pain != null ? strikeText(f.pain) : DASH,
-      tip: wait || (f.pain == null ? noOi : "The strike where the options open now would be worth least in total at expiry") },
+    { id: "straddle", label: a ? `跨式组合 @ ${strikeText(a.strike)}` : "平值跨式", value: px(f?.straddle ?? null),
+      tip: wait || (a ? `看涨 ${px(a.call)} + 看跌 ${px(a.put)} @ ${at}. ${a.last ? "Last trades, where there is no bid and ask" : "The middle of bid and ask"}` : noPrice) },
+    { id: "move", label: "隐含波动幅度", value: moveText(f?.move), tip: wait || (a ? `平值跨式组合的成本，占现价 ${P(chain.spot)}` : noPrice) },
+    { id: "range", label: "隐含波动区间", value: f?.move ? `${P(f.move.lo)} – ${P(f.move.hi)}` : DASH, tip: wait || (a ? `现价 ${P(chain.spot)} 减/加隐含波动幅度` : noPrice) },
+    { id: "iv", label: "平值隐含波动率", value: f?.iv != null ? ivText(f.iv) + (f.ivEst ? " 预计" : "") : DASH,
+      tip: wait || (f.iv == null ? "未知：平值处没有实时报价" : f.ivEst ? "年化，由跨式组合推算（Black-Scholes，未计利率与股息）：Yahoo 目前未提供该数据"
+        : "平值处的年化隐含波动率：看涨与看跌期权隐含波动率的均值（Yahoo）") },
+    { id: "pcoi", label: "看跌/看涨持仓量", value: ratioText(c?.oi ?? null),
+      tip: wait || (!c.oiKnown ? noOi : c.oi == null ? "该到期日没有未平仓看涨期权" : `${countText(c.putOi)} 张看跌 ÷ ${countText(c.callOi)} 张看涨未平仓（本到期日）`) },
+    { id: "pcvol", label: "看跌/看涨成交量", value: ratioText(c?.vol ?? null),
+      tip: wait || (c.vol == null ? "上一交易日没有看涨期权成交" : `${countText(c.putVol)} 张看跌 ÷ ${countText(c.callVol)} 张看涨成交（最近时段）`) },
+    { id: "pain", label: "最大痛点", value: f?.pain != null ? strikeText(f.pain) : DASH,
+      tip: wait || (f.pain == null ? noOi : "按当前未平仓量计算，到期时总价值最低的行权价") },
   ];
   // the prices' session in words, unless it is the one trading now
   const shut = chain && (chain.closed || ["pre", "post", "closed"].includes(session)), day = chain?.sessionDay ? ` (${fmtDayKey(chain.sessionDay)})` : "";
-  return { exps, when, rows, closed: !chain ? "" : opened ? `The prices are from before this session opened${day}: Refresh asks for new ones.`
-    : shut ? `Market closed: the prices are from the last session${day}.` : "" };
+  return { exps, when, rows, closed: !chain ? "" : opened ? `价格为本次开盘前的数据${day}：点击刷新获取最新数据。`
+    : shut ? `已收盘：价格为上一时段数据${day}.` : "" };
 }
 /** The chain table of one side ("call" | "put"): {rows: [{strike, atm, cells: [bid, ask, last, IV, OI, volume]}],
     spotAfter: how many rows are below the price}. */
@@ -251,7 +251,7 @@ export function chainTable(chain, f, side){
                               known && c ? countText(c.oi) : DASH, c && c.vol ? countText(c.vol) : DASH] }; }) };
 }
 /** Where the data is from: "Yahoo option chain, fetched Nov 24 22:16 PST. Quotes may be delayed. Information only." */
-export const sourceText = when => `Yahoo option chain${when ? `, fetched ${when}` : ""}. Quotes may be delayed. Information only.`;
+export const sourceText = when => `Yahoo 期权链${when ? `, fetched ${when}` : ""}。报价可能延迟，仅供参考。`;
 
 /* ---------------- asking ---------------- */
 /** May a symbol of this kind be asked at all? */
@@ -286,12 +286,12 @@ export function optionsDue(e, now, { visit = false } = {}){
     the bars move on; one taken after the close is the newest there is until the next open). */
 export function moveBand({ chain, figures, at, now, open = null, stamp = "" }){
   const m = figures?.move;
-  if(!m || chain?.expiry == null) return { why: "Not drawn: no implied move for this expiration." };
-  if(expired(chain.expiry, chain.off, now)) return { why: "Not drawn: these options have expired." };
-  if(openedSince(at, open, now)) return { why: "Not drawn: these prices are from before the session opened. Refresh them." };
+  if(!m || chain?.expiry == null) return { why: "未绘制：该到期日没有隐含波动幅度。" };
+  if(expired(chain.expiry, chain.off, now)) return { why: "未绘制：这些期权已到期。" };
+  if(openedSince(at, open, now)) return { why: "未绘制：这些价格来自开盘前，请刷新。" };
   const aged = !!stamp && !chain.closed && now - at >= AGED_MS;
   return { spot: chain.spot, lo: m.lo, hi: m.hi, day: expiryDay(chain.expiry),
-           text: `Implied ±${fmtPct(m.pct)} by ${expiryText(chain.expiry, chain.off, now)}${aged ? `, as of ${stamp}` : ""}` };
+           text: `隐含波动 ±${fmtPct(m.pct)} 之前${expiryText(chain.expiry, chain.off, now)}${aged ? `, as of ${stamp}` : ""}` };
 }
 /** The parts of a trading day on the bars of chart meta `meta` (its currentTradingPeriod; the pre-market and
     after hours only where the bars have them: an includePrePost answer), in s after the exchange's midnight:

@@ -12,25 +12,25 @@ const fin = v => typeof v === "number" && Number.isFinite(v);
 
 /** The curve's maturities, short to long: [series, label on the axis, in words]. */
 export const CURVE = Object.freeze([
-  ["DGS1MO", "1M", "1 month"], ["DGS3MO", "3M", "3 months"], ["DGS6MO", "6M", "6 months"], ["DGS1", "1Y", "1 year"], ["DGS2", "2Y", "2 years"],
-  ["DGS5", "5Y", "5 years"], ["DGS10", "10Y", "10 years"], ["DGS30", "30Y", "30 years"],
+  ["DGS1MO", "1M", "1 个月"], ["DGS3MO", "3M", "3 个月"], ["DGS6MO", "6M", "6 个月"], ["DGS1", "1Y", "1 年"], ["DGS2", "2Y", "2 年"],
+  ["DGS5", "5Y", "5 年"], ["DGS10", "10Y", "10 年"], ["DGS30", "30Y", "30 年"],
 ].map(Object.freeze));
 /** The curve's three dates: key, the words of its column, whole months back. */
-export const CURVE_DATES = Object.freeze([["now", "Latest", 0], ["m1", "1M ago", 1], ["y1", "1Y ago", 12]].map(Object.freeze));
+export const CURVE_DATES = Object.freeze([["now", "最新", 0], ["m1", "1 个月前", 1], ["y1", "1 年前", 12]].map(Object.freeze));
 /** The charts over time. unit "%" or "pp" (percentage points); digits its decimals; freq how its dates read. */
 export const MACRO_CHARTS = Object.freeze([
-  { id: "spread", series: "T10Y2Y", title: "10Y–2Y spread", unit: "pp", digits: 2, freq: "daily", zero: true, tip: "The 10-year Treasury yield less the 2-year" },
-  { id: "ff", series: "DFF", title: "Fed funds rate", unit: "%", digits: 2, freq: "daily", tip: "The effective federal funds rate" },
-  { id: "cpi", series: "CPIAUCSL", title: "CPI, year over year", unit: "%", digits: 1, freq: "monthly", yoy: true,
-    tip: "The consumer price index (CPI-U, seasonally adjusted) against the same month a year earlier, worked out here from the index" },
-  { id: "unrate", series: "UNRATE", title: "Unemployment rate", unit: "%", digits: 1, freq: "monthly", tip: "Of the civilian labor force, seasonally adjusted" },
+  { id: "spread", series: "T10Y2Y", title: "10Y–2Y 利差", unit: "pp", digits: 2, freq: "daily", zero: true, tip: "10 年期美债收益率减 2 年期" },
+  { id: "ff", series: "DFF", title: "联邦基金利率", unit: "%", digits: 2, freq: "daily", tip: "有效联邦基金利率" },
+  { id: "cpi", series: "CPIAUCSL", title: "CPI，同比", unit: "%", digits: 1, freq: "monthly", yoy: true,
+    tip: "消费者物价指数（CPI-U，季调）相较去年同月的涨幅，由指数在此计算" },
+  { id: "unrate", series: "UNRATE", title: "失业率", unit: "%", digits: 1, freq: "monthly", tip: "占民用劳动力比例，季调" },
 ].map(Object.freeze));
 /** Every series the tab asks for, in the order they are asked. */
 export const MACRO_IDS = Object.freeze([...CURVE.map(x => x[0]), ...MACRO_CHARTS.map(c => c.series)]);
 /** How far back the charts over time go. */
 export const MACRO_RANGES = Object.freeze([
-  { id: "1y", label: "1Y", months: 12, words: "1 year" }, { id: "5y", label: "5Y", months: 60, words: "5 years" },
-  { id: "10y", label: "10Y", months: 120, words: "10 years" }, { id: "max", label: "Max", months: null, words: "everything" },
+  { id: "1y", label: "1Y", months: 12, words: "1 年" }, { id: "5y", label: "5Y", months: 60, words: "5 年" },
+  { id: "10y", label: "10Y", months: 120, words: "10 年" }, { id: "max", label: "最大", months: null, words: "everything" },
 ].map(Object.freeze));
 
 /* ---------------- figures ---------------- */
@@ -115,9 +115,9 @@ const withUnit = (v, c) => fin(v) ? figure(v, c.digits) + (c.unit === "%" ? "%" 
 /** "+0.02 pp" (a change of a rate is in percentage points). */
 export function stepText(d, digits){
   const t = figure(Math.abs(d), digits);
-  return (Number(t) === 0 ? "" : d > 0 ? "+" : "-") + t + " pp";
+  return (Number(t) === 0 ? "" : d > 0 ? "+" : "-") + t + " 个百分点";
 }
-const WHY = { loading: "Loading…", failed: "Not available right now; tries again in a minute.", nodata: "FRED has no such series." };
+const WHY = { loading: "加载中…", failed: "暂时不可用，一分钟后重试。", nodata: "FRED 没有该序列。" };
 /** A series' state for the words: entry = {rows, status: "ok" | "failed" | "nodata" | null}. */
 export const stateOf = e => e?.rows ? "ok" : e?.status === "failed" || e?.status === "nodata" ? e.status : "loading";
 /** What a chart over time shows: {status, value, date, change, changeTip, note, points, aria}. c: one of MACRO_CHARTS;
@@ -127,18 +127,18 @@ export function chartModel(c, e, range){
   const none = { status, value: "", date: "", change: "", changeTip: "", note: WHY[status] || "", points: [], aria: `${c.title}: ${status === "loading" ? "loading" : "no data"}` };
   if(status !== "ok") return none;
   const rows = c.yoy ? yearOverYear(e.rows) : e.rows, { last, prev } = lastTwo(rows);
-  if(!last) return { ...none, status: "nodata", note: "FRED has no values for it." };
+  if(!last) return { ...none, status: "nodata", note: "FRED 没有该序列的数值。" };
   const words = d => obsWords(d, c.freq);
   const cut = cutRange(rows, range), points = chartPoints(cut), vals = cut.filter(r => r.value != null).map(r => r.value);
   const raw = lastValue(e.rows), notes = [];
   // a month that is out, whose month a year earlier is not: no figure for it
-  if(c.yoy && raw && raw.date > last.date) notes.push(`${words(raw.date)} has no year-over-year figure: FRED has no value for ${words(addMonths(raw.date, -12))}.`);
-  if(c.zero && last.value < 0 && Number(last.value.toFixed(c.digits)) !== 0) notes.push("Inverted: the 2-year yields more than the 10-year.");
+  if(c.yoy && raw && raw.date > last.date) notes.push(`${words(raw.date)} 没有同比数据：FRED 缺少 ${words(addMonths(raw.date, -12))}.`);
+  if(c.zero && last.value < 0 && Number(last.value.toFixed(c.digits)) !== 0) notes.push("倒挂：2 年期收益率高于 10 年期。");
   return {
     status, value: withUnit(last.value, c), date: words(last.date),
-    change: prev ? stepText(last.value - prev.value, c.digits) : "", changeTip: prev ? `From ${withUnit(prev.value, c)} (${words(prev.date)})` : "",
+    change: prev ? stepText(last.value - prev.value, c.digits) : "", changeTip: prev ? `自 ${withUnit(prev.value, c)} (${words(prev.date)})` : "",
     note: notes.join(" "), points,
-    aria: `${c.title}: ${withUnit(last.value, c)} (${words(last.date)}); from ${words(points[0].time)}, low ${withUnit(Math.min(...vals), c)}, high ${withUnit(Math.max(...vals), c)}`,
+    aria: `${c.title}: ${withUnit(last.value, c)} (${words(last.date)}); from ${words(points[0].time)}，最低 ${withUnit(Math.min(...vals), c)}，最高 ${withUnit(Math.max(...vals), c)}`,
   };
 }
 /** What the curve shows: {status, date, legend: [{key, label, text}], rows: [{id, label, words, now, m1, y1}] as text,
@@ -149,7 +149,7 @@ export function curveView(entries){
   const states = CURVE.map(([id]) => stateOf(entries.get(id)));
   const missing = CURVE.filter((x, i) => states[i] === "failed" || states[i] === "nodata").map(x => x[1]);
   const waiting = states.includes("loading");
-  if(!m) return { status: waiting ? "loading" : "failed", date: "", legend: [], rows: [], lines: null, labels: [], note: waiting ? WHY.loading : WHY.failed, aria: "Treasury yield curve: no data" };
+  if(!m) return { status: waiting ? "loading" : "failed", date: "", legend: [], rows: [], lines: null, labels: [], note: waiting ? WHY.loading : WHY.failed, aria: "美债收益率曲线：无数据" };
   const words = d => d ? obsWords(d, "daily") : "—";
   const ten = m.points.find(p => p.id === "DGS10"), two = m.points.find(p => p.id === "DGS2");
   return {
@@ -157,8 +157,8 @@ export function curveView(entries){
     legend: CURVE_DATES.map(([key, label]) => ({ key, label, text: words(m.dates[key]) })),
     rows: m.points.map(p => ({ id: p.id, label: p.label, words: p.words, now: figure(p.now), m1: figure(p.m1), y1: figure(p.y1) })),
     lines: Object.fromEntries(CURVE_DATES.map(([key]) => [key, m.points.map(p => p[key])])),
-    note: missing.length ? `No ${missing.join(", ")} yield right now; tries again in a minute.` : "",
-    aria: `Treasury yield curve on ${words(m.date)}: 2 years ${figure(two.now)}%, 10 years ${figure(ten.now)}%, against ${words(m.dates.m1)} and ${words(m.dates.y1)}`,
+    note: missing.length ? `没有 ${missing.join(", ")} 收益率暂无数据，一分钟后再试。` : "",
+    aria: `美国国债收益率曲线，日期 ${words(m.date)}：2 年期 ${figure(two.now)}%，10 年期 ${figure(ten.now)}%，对比 ${words(m.dates.m1)} 与 ${words(m.dates.y1)}`,
   };
 }
 

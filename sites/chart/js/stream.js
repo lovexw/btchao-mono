@@ -169,7 +169,7 @@ function open(p, sym = K(chartSymbol())){
   st.openedAt = st.lastOpenAt = Date.now();
   let ws;
   try{ ws = makeSocket(COINBASE_WS); }
-  catch(e){ fail("the browser refused the connection"); return; }
+  catch(e){ fail("浏览器拒绝了连接"); return; }
   if(!ws){                                                       // no WebSocket here: polled as before, never asked again
     st.unsupported = true; st.status = "off"; st.why = "unsupported"; changed();
     return;
@@ -179,14 +179,14 @@ function open(p, sym = K(chartSymbol())){
   st.status = "connecting"; st.why = "";
   ws.onopen = () => {
     if(st.sock !== ws) return;
-    try{ ws.send(JSON.stringify(subscribeMessage(p))); }catch(e){ fail("could not subscribe"); return; }
+    try{ ws.send(JSON.stringify(subscribeMessage(p))); }catch(e){ fail("无法订阅"); return; }
     // item 39 part 2: the other cells' pairs, each in a message of its own
     for(const x of st.extras.keys()){ try{ ws.send(JSON.stringify(subscribeMessage(x))); }catch(e){ /* the socket's own error ends it */ } }
   };
   ws.onmessage = e => { if(st.sock === ws) onMessage(e?.data); };
-  ws.onerror = () => { if(st.sock === ws) fail("connection error"); };
-  ws.onclose = e => { if(st.sock === ws) fail(`connection closed${e && e.code ? ` (${e.code})` : ""}`); };
-  st.connectTimer = setTimeout(() => { st.connectTimer = null; if(st.sock === ws && !st.subscribed) fail("no answer from Coinbase"); }, CONNECT_MS);
+  ws.onerror = () => { if(st.sock === ws) fail("连接错误"); };
+  ws.onclose = e => { if(st.sock === ws) fail(`连接已关闭${e && e.code ? ` (${e.code})` : ""}`); };
+  st.connectTimer = setTimeout(() => { st.connectTimer = null; if(st.sock === ws && !st.subscribed) fail("Coinbase 无响应"); }, CONNECT_MS);
   armStall();
   changed();
 }
@@ -245,7 +245,7 @@ function fail(why){
 function armStall(){
   clear("stallTimer");
   const ws = st.sock;
-  st.stallTimer = setTimeout(() => { st.stallTimer = null; if(st.sock === ws && ws) fail(`no data for ${Math.round(STALL_MS / 1000)} s`); }, STALL_MS);
+  st.stallTimer = setTimeout(() => { st.stallTimer = null; if(st.sock === ws && ws) fail(`超过 ${Math.round(STALL_MS / 1000)} 秒无数据`); }, STALL_MS);
 }
 
 function onMessage(data){
@@ -269,7 +269,7 @@ function onMessage(data){
       changed();
       return;
     case "error":
-      fail(`Coinbase: ${m.reason || m.message || "error"}`);
+      fail(`Coinbase 错误：${m.reason || m.message || "error"}`);
       return;
     case "tick":
       if(m.product !== st.product){ extraTick(m, now); return; }   // item 39 part 2: another cell's pair
@@ -372,8 +372,8 @@ let started = false;
 export function initStream(){
   if(started) return;
   started = true;
-  registerSetting({ section: "data", id: "cryptoStream", order: 35, label: "Real-time crypto (Coinbase)", kind: "toggle",
-    hint: "Crypto pairs Coinbase lists (BTC-USD, ETH-USD, SOL-USD…) move with every trade from Coinbase's public feed (no key). The volume stays Yahoo Finance's. Off: polled from Yahoo Finance like everything else",
+  registerSetting({ section: "data", id: "cryptoStream", order: 35, label: "加密货币实时推送（Coinbase）", kind: "toggle",
+    hint: "Coinbase 上架的加密交易对（BTC-USD、ETH-USD、SOL-USD…）通过 Coinbase 公开推送逐笔更新（无需密钥），成交量仍来自 Yahoo Finance。关闭时与其他标的一样从 Yahoo Finance 轮询。",
     get: () => prefs().cryptoStream !== false, set: v => setPref("cryptoStream", !!v), defaultValue: PREF_DEFAULTS.cryptoStream });
   if(typeof document !== "undefined" && typeof document.addEventListener === "function")
     document.addEventListener("visibilitychange", () => streamFollow());

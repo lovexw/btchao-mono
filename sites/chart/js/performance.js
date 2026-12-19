@@ -509,9 +509,9 @@ function group(parent, cls, title){
 }
 function mount(panel){
   panel.classList.add("dt-tab", "pf-tab");
-  const head = el("div", "dt-head"); head.append(el("span", "t", "Performance"));
-  const bl = el("label", "pf-bench-l"); bl.append(el("span", null, "vs"));
-  const bench = el("select", "pf-bench"); bench.setAttribute("aria-label", "Benchmark");
+  const head = el("div", "dt-head"); head.append(el("span", "t", "表现"));
+  const bl = el("label", "pf-bench-l"); bl.append(el("span", null, "对比"));
+  const bench = el("select", "pf-bench"); bench.setAttribute("aria-label", "基准");
   bench.addEventListener("change", () => {
     const v = bench.value;
     if(v === "__other"){ syncControls(); openSettings("data"); return; }
@@ -525,11 +525,11 @@ function mount(panel){
   scroll.append(title, note);
 
   // returns table
-  const rg = group(scroll, "pf-returns", "Returns");
+  const rg = group(scroll, "pf-returns", "收益");
   const table = el("table", "pf-table"), cap = el("caption", "sr-only");
   const thead = el("thead"), hr = el("tr"), tbody = el("tbody");
   const thB = el("th", "pf-b");
-  for(const [t, c] of [["Period", "pf-p"], ["Return", null], ["CAGR", "pf-cagr"], [null, "pf-b"], ["Excess", null]]){
+  for(const [t, c] of [["期间", "pf-p"], ["收益", null], ["年化收益（CAGR）", "pf-cagr"], [null, "pf-b"], ["超额收益", null]]){
     const th = t == null ? thB : el("th", c, t);
     th.scope = "col"; hr.append(th);
   }
@@ -546,13 +546,13 @@ function mount(panel){
   rg.sec.append(table);
 
   // risk, with the window choice
-  const kg = group(scroll, "pf-risk", "Risk");
-  const wins = el("div", "pf-win"); wins.setAttribute("role", "group"); wins.setAttribute("aria-label", "Risk window");
+  const kg = group(scroll, "pf-risk", "风险");
+  const wins = el("div", "pf-win"); wins.setAttribute("role", "group"); wins.setAttribute("aria-label", "风险窗口");
   const winBtns = new Map();
   for(const w of RISK_WINDOWS){
     const b = el("button", "pf-wbtn", w.label); b.type = "button"; b.dataset.w = w.id;
     b.setAttribute("aria-pressed", "false");
-    b.setAttribute("aria-label", `Risk window ${w.label}`);
+    b.setAttribute("aria-label", `风险窗口 ${w.label}`);
     b.addEventListener("click", () => setPref("riskWindow", w.id));
     wins.append(b); winBtns.set(w.id, b);
   }
@@ -561,11 +561,11 @@ function mount(panel){
   const rfLine = el("p", "pf-rf");
   kg.sec.append(rfLine);
 
-  const vg = group(scroll, "pf-vs", "Versus");
+  const vg = group(scroll, "pf-vs", "对比基准");
   const vsRows = rowsList(vg.sec, perfModel({}).vs.rows);
-  const tg = group(scroll, "pf-trend", "Trend");
+  const tg = group(scroll, "pf-trend", "趋势");
   const trendRows = rowsList(tg.sec, perfModel({}).trend);
-  const dg = group(scroll, "pf-dd", "Drawdown");
+  const dg = group(scroll, "pf-dd", "回撤");
   const ddHost = el("div", "pf-ddchart"); ddHost.setAttribute("role", "img"); ddHost.hidden = true;
   const ddEmpty = el("p", "pf-rf pf-ddna");
   dg.sec.append(ddHost, ddEmpty);
@@ -589,7 +589,7 @@ function syncControls(){
     dom.benchOpts = sig;
     dom.bench.textContent = "";
     for(const s of list){ const o = el("option", null, s); o.value = s; dom.bench.append(o); }
-    const o = el("option", null, "Other…"); o.value = "__other"; dom.bench.append(o);
+    const o = el("option", null, "其他…"); o.value = "__other"; dom.bench.append(o);
   }
   if(dom.bench.value !== b) dom.bench.value = b;
   for(const [id, btn] of dom.winBtns) setAttr(btn, "aria-pressed", id === w ? "true" : "false");
@@ -637,8 +637,8 @@ function paintDrawdown(model, src){
   const pts = model.drawdown.points;
   const dd = src.metrics?.risk?.maxDrawdown;
   setAttr(dom.ddHost, "aria-label", pts.length
-    ? `Drawdown chart, ${model.windowLabel}: deepest ${pctText(dd ? dd.depth : null, { digits: 1 })}${dd && dd.trough ? " on " + dayText(dd.trough) : ""}`
-    : `Drawdown chart, ${model.windowLabel}: no data`);
+    ? `回撤图，${model.windowLabel}：最深 ${pctText(dd ? dd.depth : null, { digits: 1 })}${dd && dd.trough ? " on " + dayText(dd.trough) : ""}`
+    : `回撤图，${model.windowLabel}：无数据`);
   setText(dom.ddEmpty, model.drawdown.empty);
   const hide = !pts.length;
   const key = pts.length ? `${model.sym}|${model.window}|${pts.length}|${pts[0].time}|${pts[pts.length - 1].time}|${pts[pts.length - 1].value}` : "";
@@ -657,7 +657,7 @@ export function initPerformance(){
   if(started) return;
   started = true;
   tab = registerSidebarTab({
-    id: "performance", label: "Performance", icon: PERF_ICON, order: 20,
+    id: "performance", label: "表现", icon: PERF_ICON, order: 20,
     mount,
     onShow(){ shown = true; ensureSym = null; renderPerformance(); ddChart?.fit(); },
     onHide(){ shown = false; if(settleTimer){ clearTimeout(settleTimer); settleTimer = null; } ensureSym = null; clearWake(); },
@@ -668,12 +668,12 @@ export function initPerformance(){
   if(typeof document !== "undefined" && typeof document.addEventListener === "function")
     document.addEventListener("visibilitychange", () => { if(!pageHidden()) performanceTick(); else clearWake(); });
   // item 47's Settings > Data (the deferred piece: orders 50 and 60)
-  registerSetting({ section: "data", id: "benchmark", order: 50, label: "Benchmark", kind: "text", placeholder: "SPY",
-    hint: "What the Performance and Portfolio tabs compare with (beta, correlation, capture, excess returns; the portfolio's value over time): a Yahoo symbol such as SPY, QQQ, ^GSPC or BTC-USD",
-    validate: v => BENCH_RE.test(v) ? "" : "Not a symbol: letters, digits and ^ . = & - only, at most 20",
+  registerSetting({ section: "data", id: "benchmark", order: 50, label: "基准", kind: "text", placeholder: "SPY",
+    hint: "「表现」与「组合」标签的对比基准（Beta、相关性、捕获率、超额收益，以及组合价值走势）：Yahoo 标的，如 SPY、QQQ、^GSPC 或 BTC-USD",
+    validate: v => BENCH_RE.test(v) ? "" : "不是有效标的：只能包含字母、数字与 ^ . = & -，最多 20 个字符",
     get: () => pref("benchmark"), set: v => setPref("benchmark", v), defaultValue: PREF_DEFAULTS.benchmark });
-  registerSetting({ section: "data", id: "riskFree", order: 60, label: "Risk-free rate", kind: "choice", options: RISK_FREE,
-    hint: () => RISK_FREE.find(o => o.id === pref("riskFree"))?.hint || "The Performance tab's Sharpe and Sortino ratios use it",
+  registerSetting({ section: "data", id: "riskFree", order: 60, label: "无风险利率", kind: "choice", options: RISK_FREE,
+    hint: () => RISK_FREE.find(o => o.id === pref("riskFree"))?.hint || "「表现」标签的夏普与索提诺比率使用该利率",
     get: () => pref("riskFree"), set: v => setPref("riskFree", v), defaultValue: PREF_DEFAULTS.riskFree });
 }
 /** What the tab shows now (tests, the checker). */

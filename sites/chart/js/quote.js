@@ -109,15 +109,15 @@ export function renderMarketState(now = Date.now()){
     it); without one the meta alone is classified. */
 export function marketStatus(m, now = Date.now(), session = null){
   if(!m || !m.instrumentType) return {label:"—", cls:"closed"};
-  if(m.instrumentType==="CRYPTOCURRENCY") return {label:"Open 24/7", cls:"open"};
+  if(m.instrumentType==="CRYPTOCURRENCY") return {label:"7×24 小时交易", cls:"open"};
   // item 25: no market to be open or closed: the date of the latest observation
-  if(m.fred) return {label:`Latest observation: ${lastObs(m.fred)}`, short:lastObs(m.fred), cls:"closed"};
+  if(m.fred) return {label:`最新观测日期：${lastObs(m.fred)}`, short:lastObs(m.fred), cls:"closed"};
   const s = session || classifySession(infoFromMeta(m), sourceNow(now), m.symbol);       // final audit A3: the data source's clock
   switch(s.state){
-    case "regular": return {label:"Market open", cls:"open"};
-    case "pre":     return {label:"Pre-market", cls:"pre"};
-    case "post":    return {label:"After hours", cls:"post"};
-    case "closed":  return {label:"Market closed", cls:"closed"};
+    case "regular": return {label:"交易中", cls:"open"};
+    case "pre":     return {label:"盘前", cls:"pre"};
+    case "post":    return {label:"盘后", cls:"post"};
+    case "closed":  return {label:"已收盘", cls:"closed"};
     default:        return {label:"", cls:"closed"};
   }
 }
@@ -147,7 +147,7 @@ export function renderSymbolBadges(){
   setText(ex, b.exch); setText(ty, b.type);
   if(ex) ex.hidden = !b.exch;
   if(ty) ty.hidden = !b.type;
-  setTitle(btn, (b.title ? b.title + "\n" : "") + "Change symbol: click, or just start typing");
+  setTitle(btn, (b.title ? b.title + "\n" : "") + "更换标的：点击，或直接输入代码");
 }
 /** Item 43: "as of" on hover over the quote block: the last price's time (meta.regularMarketTime)
     in the display time zone. Also called when the zone changes. */
@@ -155,9 +155,9 @@ export function renderAsOf(){
   const box = $("#quoteBox"); if(!box) return;
   const m = state.meta || {};
   // item 13: the time of the price shown (a newer quote's when it gives the price)
-  if(m.fred){ setTitle(box, `${m.fred.title}: latest observation ${lastObs(m.fred)}${m.fred.prevDate ? `, the change is from ${prevObs(m.fred)}` : ""}`); return; }   // item 25: a date, no time of day
+  if(m.fred){ setTitle(box, `${m.fred.title}：最新观测日期 ${lastObs(m.fred)}${m.fred.prevDate ? `，涨跌基于 ${prevObs(m.fred)}` : ""}`); return; }   // item 25: a date, no time of day
   const at = headerFigures()?.at, ts = Number.isFinite(at) ? at : m.regularMarketTime;
-  setTitle(box, Number.isFinite(ts) ? `Last price as of ${asOfText(ts, zoneFor(state.timezone, m))}` : "");
+  setTitle(box, Number.isFinite(ts) ? `最新价截至 ${asOfText(ts, zoneFor(state.timezone, m))}` : "");
 }
 
 /** Item 43 hook for item 12: the extended-hours line under the price.

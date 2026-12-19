@@ -112,7 +112,7 @@ function openSeries(id){
 /** A series' button (its id as the chart takes it). */
 function seriesButton(cls, id, text, what){
   const b = el("button", cls, text); b.type = "button"; b.dataset.series = id;
-  const tip = `Open FRED:${id} on the chart${what ? ` (${what})` : ""}`;
+  const tip = `打开 FRED 序列 ${id}（在图表上）${what ? ` (${what})` : ""}`;
   b.setAttribute("aria-label", tip); setTip(b, tip);
   b.addEventListener("click", () => openSeries(id));
   return b;
@@ -129,34 +129,34 @@ function section(parent, id, title){
 }
 function mount(panel){
   panel.classList.add("dt-tab", "mc-tab");
-  const head = el("div", "dt-head"); head.append(el("span", "t", "Macro"));
-  const wins = el("div", "pf-win mc-win"); wins.setAttribute("role", "group"); wins.setAttribute("aria-label", "How far back the charts over time go");
+  const head = el("div", "dt-head"); head.append(el("span", "t", "宏观"));
+  const wins = el("div", "pf-win mc-win"); wins.setAttribute("role", "group"); wins.setAttribute("aria-label", "走势图的时间跨度");
   const rangeBtns = new Map();
   for(const r of MACRO_RANGES){
     const b = el("button", "pf-wbtn", r.label); b.type = "button"; b.dataset.r = r.id;
-    b.setAttribute("aria-pressed", "false"); setTip(b, r.id === "max" ? "The charts over time: everything FRED has" : `The charts over time: the last ${r.words}`);
+    b.setAttribute("aria-pressed", "false"); setTip(b, r.id === "max" ? "历史走势图：FRED 全部历史" : `历史走势：最近 ${r.words}`);
     b.addEventListener("click", () => setPref("macroRange", r.id));
     wins.append(b); rangeBtns.set(r.id, b);
   }
   head.append(wins);
   const scroll = el("div", "dt-scroll mc-scroll");
-  scroll.setAttribute("role", "region"); scroll.setAttribute("aria-label", "Macro"); scroll.tabIndex = 0;
+  scroll.setAttribute("role", "region"); scroll.setAttribute("aria-label", "宏观"); scroll.tabIndex = 0;
   const emptyHost = el("div", "mc-empty"); emptyHost.hidden = true;
   const body = el("div", "mc-body");
 
   // the yield curve
-  const cv = section(body, "curve", "Treasury yield curve");
+  const cv = section(body, "curve", "美债收益率曲线");
   const legend = el("ul", "mc-legend"), keys = new Map();
   for(const [key] of CURVE_DATES){ const li = el("li"), sw = el("i", "mc-sw"), t = el("span"); sw.dataset.l = key; sw.setAttribute("aria-hidden", "true"); li.append(sw, t); legend.append(li); keys.set(key, t); }
   const curveHost = el("div", "mc-chart mc-curve"); curveHost.setAttribute("role", "img");
-  const table = el("table", "pf-table mc-table"), cap = el("caption", "sr-only", "Treasury yields by maturity, in percent"), thead = el("thead"), hr = el("tr"), tbody = el("tbody");
-  const th0 = el("th", "pf-p", "Maturity"); th0.scope = "col"; hr.append(th0);
+  const table = el("table", "pf-table mc-table"), cap = el("caption", "sr-only", "各期限美债收益率（%）"), thead = el("thead"), hr = el("tr"), tbody = el("tbody");
+  const th0 = el("th", "pf-p", "期限"); th0.scope = "col"; hr.append(th0);
   for(const [key, label] of CURVE_DATES){ const th = el("th"); th.scope = "col"; const sw = el("i", "mc-sw"); sw.dataset.l = key; sw.setAttribute("aria-hidden", "true"); th.append(sw, label); hr.append(th); }
   thead.append(hr);
   const cells = new Map();
   for(const [id, label, words] of CURVE){
     const tr = el("tr"), th = el("th", "pf-p"); th.scope = "row";
-    th.append(seriesButton("mc-open", id, label, `the ${words.replace(/s$/, "").replace(" ", "-")} yield`));
+    th.append(seriesButton("mc-open", id, label, `the ${words.replace(/s$/, "").replace(" ", "-")} 收益率`));
     const tds = CURVE_DATES.map(([key]) => { const td = el("td", "num"); td.dataset.c = key; return td; });
     tr.append(th, ...tds); tbody.append(tr);
     cells.set(id, new Map(CURVE_DATES.map(([key], i) => [key, tds[i]])));
@@ -169,7 +169,7 @@ function mount(panel){
   for(const c of MACRO_CHARTS){
     const s = section(body, c.id, c.title);
     setTip(s.head.firstChild, c.tip);
-    s.head.append(seriesButton("mc-open mc-id", c.series, c.series, c.yoy ? "the index itself" : ""));
+    s.head.append(seriesButton("mc-open mc-id", c.series, c.series, c.yoy ? "指数本身" : ""));
     const host = el("div", "mc-chart"); host.setAttribute("role", "img");
     s.sec.append(s.now, host, s.note);
     charts.set(c.id, { ...s, c, host, chart: null, key: "" });
@@ -177,8 +177,8 @@ function mount(panel){
   const src = el("p", "fn-small mc-src"), link = el("a", "dt-link", "fred.stlouisfed.org");
   link.href = fredPage("").replace(/series\/$/, ""); link.target = "_blank"; link.rel = "noopener noreferrer";
   const checked = el("span");
-  src.append("Source: FRED, Federal Reserve Bank of St. Louis (", link, "). ", checked);
-  const hint = el("p", "fn-small mc-hint", "Any FRED series opens on the chart: type FRED: and its id in the symbol search, for example FRED:GDP.");
+  src.append("来源：FRED，圣路易斯联储（", link, "). ", checked);
+  const hint = el("p", "fn-small mc-hint", "任何 FRED 序列都可以在图表上打开：在标的搜索中输入 FRED: 加序列编号，例如 FRED:GDP。");
   body.append(src, hint);
   scroll.append(emptyHost, body);
   panel.append(head, scroll);
@@ -207,12 +207,12 @@ function render(){
   const times = [...view.values()].map(e => e?.rows ? e.at : null).filter(t => t != null);
   const waiting = MACRO_IDS.some(id => stateOf(view.get(id)) === "loading");
   const sources = [...new Set([...view.values()].map(e => e.source).filter(s => s?.startsWith("FRED ")))];
-  const read = waiting ? "Loading…" : times.length ? `Read ${clockAt(Math.min(...times), Date.now())}. Kept for 6 hours.` : "";
+  const read = waiting ? "加载中…" : times.length ? `读取于 ${clockAt(Math.min(...times), Date.now())}。保留 6 小时。` : "";
   setText(d.checked, [...sources, read].filter(Boolean).join(" · "));
 }
 function paintCurve(d, m){
   const s = d.cv;
-  setText(s.val, m.status === "ok" ? "Percent" : ""); setText(s.date, m.date);
+  setText(s.val, m.status === "ok" ? "百分比" : ""); setText(s.date, m.date);
   setHidden(s.now, !m.date);
   for(const [key, label] of CURVE_DATES){
     const l = m.legend.find(x => x.key === key), t = l ? `${label} · ${l.text}` : "";
@@ -261,7 +261,7 @@ export function initMacro(){
   if(started) return;
   started = true;
   registerSidebarTab({
-    id: "macro", label: "Macro", icon: ICON, order: 90, mount,
+    id: "macro", label: "宏观", icon: ICON, order: 90, mount,
     onShow(){
       shown = true; render(); pump(); eachChart(c => c.fit());
       // item 27: the series kept on disk paint before the network answers (once a session; nothing when none is kept)

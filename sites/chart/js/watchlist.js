@@ -128,7 +128,7 @@ let holdingsOpen = null;
 /** Item 28: what the Holdings list's empty state's button does (js/portfolio.js: its tab). */
 export function setHoldingsAction(fn){ holdingsOpen = typeof fn === "function" ? fn : null; }
 function refuseReadOnly(){
-  toast(`${curList()?.name || "This list"} follows your open positions; change them in the Portfolio tab`, 6000, { id: "watch-readonly" });
+  toast(`${curList()?.name || "This list"} 跟随您的持仓；可在「组合」标签页修改`, 6000, { id: "watch-readonly" });
   return false;
 }
 /** Save an edit of the active list's sections: state.watch follows the list (sections in order). */
@@ -372,20 +372,20 @@ function makeRow(sym){
   for(const [c, k] of cells) c.id = `${key}-${k}`;
   el.setAttribute("aria-labelledby", cells.map(([, k]) => `${key}-${k}`).join(" "));
   const x = el.querySelector(".wx");
-  x.setAttribute("aria-label", `Remove ${sym}`); setTip(x, `Remove ${sym} from the watchlist (or Delete on the row)`);
+  x.setAttribute("aria-label", `移除 ${sym}`); setTip(x, `将 ${sym} 从自选中移除（或在该行按 Delete）`);
   // not a Tab stop (as before, when it was display:none until hover): the rows keep item 50's one
   // roving Tab stop; item 46: Delete on a focused row removes it (with Undo)
   x.tabIndex = -1;
   const more = el.querySelector(".wmore");
-  more.setAttribute("aria-label", `${sym}: more actions`); setTip(more, `Flag, move, compare, copy… (Shift+F10 on the row)`);
+  more.setAttribute("aria-label", `${sym}：更多操作`); setTip(more, `标记、移动、对比、复制…（在该行按 Shift+F10）`);
   more.setAttribute("aria-haspopup", "menu");       // its click opens a menu (main.js's outside-click rule leaves it open)
   more.tabIndex = -1;
   // item 30: the row's bell (the pointer's; the keyboard has "Add alert…" in the row's menu)
   const bell = el.querySelector(".wbell");
-  bell.setAttribute("aria-label", `Add an alert on ${sym}`); setTip(bell, `Add an alert on ${sym} (also in the row's menu)`);
+  bell.setAttribute("aria-label", `为 ${sym} 添加提醒`); setTip(bell, `为 ${sym} 添加提醒（也可在该行菜单中设置）`);
   bell.setAttribute("aria-haspopup", "dialog");
   bell.tabIndex = -1;
-  setTip(el.querySelector(".wgrip"), "Drag to reorder (or Alt+Up / Alt+Down)");
+  setTip(el.querySelector(".wgrip"), "拖动排序（或 Alt+上/下）");
   el.tabIndex = -1;                      // item 50: focusable; markActiveRow makes one row the Tab stop
   sizeCanvas(r, currentDpr());
   watchStats.rowsMade++;
@@ -510,25 +510,25 @@ function secEl(id){
   const head = el.querySelector(".wsec-h"), n = el.querySelector(".wsec-n");
   n.id = nid;
   for(const b of el.querySelectorAll("button")) b.tabIndex = -1;      // the pointer's (the keyboard has the row's menu)
-  setTip(el.querySelector(".wsec-add"), "Add a symbol to this section");
-  setTip(el.querySelector(".wsec-ren"), "Rename the section (or double-click its name)");
-  setTip(el.querySelector(".wsec-x"), "Remove the section (its symbols move to the one above)");
+  setTip(el.querySelector(".wsec-add"), "向该分组添加标的");
+  setTip(el.querySelector(".wsec-ren"), "重命名分组（或双击分组名）");
+  setTip(el.querySelector(".wsec-x"), "删除该分组（其中的标的移到上一分组）");
   x = { id, el, head, n, title: el.querySelector(".wsec-t"), sr: n.querySelector(".sr-only"), count: el.querySelector(".wsec-c"),
         body: el.querySelector(".wsec-b"), empty: el.querySelector(".wsec-empty"), shown: {} };
   secEls.set(id, x);
   return x;
 }
 function paintSection(x, s){
-  const was = x.shown, name = s.name || "Untitled";
+  const was = x.shown, name = s.name || "未命名";
   const total = s.syms.length, n = view.filter ? s.matched.length : total;
   const count = view.filter ? `${n}/${total}` : String(total);
-  const sr = `, ${n} symbol${n === 1 ? "" : "s"}${view.filter ? " flagged " + flagLabel(view.filter).toLowerCase() : ""}${s.collapsed ? ", folded" : ""}`;
-  const empty = s.collapsed || s.shown.length ? "" : total ? `No ${flagLabel(view.filter).toLowerCase()} flags here` : "Empty: drag a symbol here, or use +";
+  const sr = `, ${n} 个标的${n === 1 ? "" : "s"}${view.filter ? " flagged " + flagLabel(view.filter).toLowerCase() : ""}${s.collapsed ? ", folded" : ""}`;
+  const empty = s.collapsed || s.shown.length ? "" : total ? `没有 ${flagLabel(view.filter).toLowerCase()} 标记` : "空：把标的拖到这里，或点 +";
   if(was.name !== name){ x.title.textContent = name; was.name = name; }
   if(was.count !== count){ x.count.textContent = count; was.count = count; }
   if(was.sr !== sr){ x.sr.textContent = sr; was.sr = sr; }
   if(was.collapsed !== s.collapsed){ x.el.classList.toggle("collapsed", s.collapsed); was.collapsed = s.collapsed;
-    setTip(x.head, s.collapsed ? "Click to unfold the section" : "Click to fold the section"); }
+    setTip(x.head, s.collapsed ? "点击展开分组" : "点击折叠分组"); }
   if(was.empty !== empty){ x.empty.textContent = empty; x.empty.hidden = !empty; was.empty = empty; }
 }
 /** The flag stripe and its words on each row (written when they change). */
@@ -537,7 +537,7 @@ function paintFlags(list){
     const f = list ? flagOf(list, r.sym) : null;
     if(r.shown.flag === f) continue;
     if(f) r.el.dataset.flag = f; else if(r.el.dataset) delete r.el.dataset.flag;
-    r.flagSr.textContent = f ? `, flagged ${flagLabel(f).toLowerCase()}` : "";
+    r.flagSr.textContent = f ? `，已标记 ${flagLabel(f).toLowerCase()}` : "";
     r.shown.flag = f;
   }
 }
@@ -554,14 +554,14 @@ function paintCols(){
     const def = FOURTH.find(x => x.id === c4);
     b4.hidden = !def; b4.dataset.key = def ? def.id : ""; b4.textContent = def ? def.label : "";
   }
-  const words = (k, dir) => k === "sym" ? (dir === "asc" ? "A to Z" : "Z to A") : (dir === "asc" ? "low to high" : "high to low");
+  const words = (k, dir) => k === "sym" ? (dir === "asc" ? "A 到 Z" : "Z 到 A") : (dir === "asc" ? "从低到高" : "从高到低");
   for(const b of cols.querySelectorAll(".wsort")){
     const k = b.dataset.key; if(!k) continue;
     const on = !!s && s.key === k;
     b.setAttribute("aria-pressed", on ? "true" : "false");
     if(on) b.dataset.dir = s.dir; else if(b.dataset) delete b.dataset.dir;
-    b.setAttribute("aria-label", `Sort by ${SORT_LABELS[k].toLowerCase()}${on ? `, sorted ${words(k, s.dir)}` : ""}`);
-    setTip(b, on ? `Sorted ${words(k, s.dir)}: click to reverse` : `Sort by ${SORT_LABELS[k].toLowerCase()}`);
+    b.setAttribute("aria-label", `按 ${SORT_LABELS[k].toLowerCase()}${on ? `, sorted ${words(k, s.dir)}` : ""}`);
+    setTip(b, on ? `已排序：${words(k, s.dir)}：点击反向` : `按${SORT_LABELS[k].toLowerCase()}排序`);
   }
   // the toolbar's one Tab stop stays on a shown button
   const btns = [...cols.querySelectorAll(".wsort")].filter(b => !b.hidden);
@@ -573,12 +573,12 @@ let sortShown = null;
 function paintSortBar(){
   const b = $("#watchCustom"); if(!b) return;
   const s = view.sort;
-  const text = s ? `Sorted by ${SORT_LABELS[s.key].toLowerCase()}, ${s.key === "sym" ? (s.dir === "asc" ? "A to Z" : "Z to A") : (s.dir === "asc" ? "low to high" : "high to low")}` : "";
+  const text = s ? `按${SORT_LABELS[s.key].toLowerCase()}排序：${s.key === "sym" ? (s.dir === "asc" ? "A 到 Z" : "Z 到 A") : (s.dir === "asc" ? "从低到高" : "从高到低")}` : "";
   if(sortShown === text) return;
   sortShown = text;
   b.hidden = !s;
   const t = $("#watchSortTxt"); if(t) t.textContent = s ? text + ". " : "";
-  setTip(b, s ? `${text}. Click to go back to your own order (drag and Alt+arrows work there)` : "");
+  setTip(b, s ? `${text}。点击恢复自定义顺序（可在其中拖动或按 Alt+方向键）` : "");
 }
 /** Item 32: is this row shown (not hidden by the flag filter, not in a folded section)? */
 const rowShown = el => !!el && !el.hidden && !(el.closest && el.closest(".wsec.collapsed"));
@@ -635,9 +635,9 @@ function paintFilterChip(){
   if(!f) return;
   const lower = flagLabel(f).toLowerCase();
   const sw = bar.querySelector(".wl-swatch"); if(sw) sw.dataset.flag = f;
-  const t = bar.querySelector(".wl-fbar-t"); if(t) t.textContent = `Only ${lower} flags shown`;
+  const t = bar.querySelector(".wl-fbar-t"); if(t) t.textContent = `仅显示${lower}标记`;
   const b = $("#watchFilter");
-  if(b){ b.setAttribute("aria-label", `Show all symbols (only ${lower} flags are shown)`); setTip(b, "Show every symbol of the list (List options > Show)"); }
+  if(b){ b.setAttribute("aria-label", `显示全部标的（仅显示${lower}标记）`); setTip(b, "显示列表中的全部标的（列表选项 > 显示）"); }
 }
 /** Item 45: while the watchlist feed fails, rows still waiting for their first data stop pulsing
     (nothing is loading; the pill and the banner say why). One attribute, written on a change. */
@@ -749,10 +749,10 @@ export function removeFromWatch(sym, { focusNext = false } = {}){
   batch.items.push(item);
   removed = batch;
   const syms = batch.items.map(x => x.sym);
-  const msg = syms.length === 1 ? `${sym} removed from the watchlist`
-            : syms.length <= 3 ? `${syms.join(", ")} removed from the watchlist`
-            : `${syms.length} symbols removed from the watchlist`;
-  batch.toast = toast(msg, 10000, { id: "watch-remove", action: { label: "Undo", run: () => {
+  const msg = syms.length === 1 ? `${sym} 已从自选移除`
+            : syms.length <= 3 ? `${syms.join("、")} 已从自选移除`
+            : `${syms.length} 个标的已从自选移除`;
+  batch.toast = toast(msg, 10000, { id: "watch-remove", action: { label: "撤销", run: () => {
     if(removed === batch) removed = null;
     if(!undoRemovals(batch.items)) return;
     rows.get(batch.items.find(x => rows.has(x.sym))?.sym)?.el?.focus?.();
@@ -941,7 +941,7 @@ export function stepWatchSymbol(dir, { t0, repeat = false } = {}){
 /* ---- item 32: moving rows, sections ---- */
 /** The rows shown per section, for stepTarget / the drop slots. */
 const shownPerSection = () => shownNow.map(s => ({ id: s.id, syms: s.shown, all: s.syms, collapsed: s.collapsed }));
-const sortedHint = () => `The list is sorted by ${SORT_LABELS[view.sort.key].toLowerCase()}: choose "Custom order" (in the list's header) to move rows by hand.`;
+const sortedHint = () => `列表按 ${SORT_LABELS[view.sort.key].toLowerCase()} 排序：在列表表头选择“自定义顺序”即可手动调整。`;
 /** Alt+ArrowUp / Alt+ArrowDown on `row`: one place up / down among the rows shown, across a
     section's edge into the next section (a folded one unfolds). Not while the list is sorted. */
 function stepRow(row, dir){
@@ -1004,7 +1004,7 @@ export function toggleSection(id, on){
 }
 /** A new section in the active list (a flat list's own section gets a name first); its name box
     opens. Returns its id. */
-export function newSection(name = "New section", { rename = true } = {}){
+export function newSection(name = "新建分组", { rename = true } = {}){
   const list = curList(); if(!list) return null;
   if(readOnly()){ refuseReadOnly(); return null; }      // item 28: Holdings
   const sec = addSection(list, name);
@@ -1017,14 +1017,14 @@ export function deleteSection(id){
   const list = curList(), sec = list ? sectionOf(list, id) : null;
   if(!sec) return false;
   if(readOnly()) return refuseReadOnly();               // item 28: Holdings
-  const before = JSON.parse(JSON.stringify(list.sections)), name = sec.name || "Untitled";
+  const before = JSON.parse(JSON.stringify(list.sections)), name = sec.name || "未命名";
   const i = list.sections.indexOf(sec);
-  if(!removeSection(list, id)){ toast("A list keeps at least one section."); return false; }
+  if(!removeSection(list, id)){ toast("列表至少保留一个分组。"); return false; }
   const into = list.sections[Math.max(0, i - 1)];
   saveList(list); renderWatchRows();
   const listId = list.id;
-  toast(sec.symbols.length ? `Section "${name}" removed; its symbols moved to "${into.name || "the list"}"` : `Section "${name}" removed`, 10000,
-        { id: "watch-section", action: { label: "Undo", run: () => {
+  toast(sec.symbols.length ? `分组“${name}”已移除；其标的已移至“${into.name || "the list"}"` : `分组“${name}”已删除`, 10000,
+        { id: "watch-section", action: { label: "撤销", run: () => {
     const d = getDoc(), l = d?.watchlists.find(w => w.id === listId);
     if(!l) return;
     l.sections = before;
@@ -1043,7 +1043,7 @@ export function startRenameSection(id){
   const listId = list.id;
   const inp = document.createElement("input");
   inp.type = "text"; inp.className = "wsec-in"; inp.value = sec.name; inp.maxLength = 40;
-  inp.setAttribute("aria-label", "Section name"); inp.setAttribute("autocomplete", "off");
+  inp.setAttribute("aria-label", "分组名称"); inp.setAttribute("autocomplete", "off");
   x.n.hidden = true;
   x.head.insertBefore(inp, x.count);
   let done = false;
@@ -1213,7 +1213,7 @@ export function paintWatchRow(sym){
   if(p.delay){
     const m = p.cells.delay;
     r.clk.hidden = !m;
-    r.clkSr.textContent = m ? `, delayed ${m} min` : "";
+    r.clkSr.textContent = m ? `，延迟 ${m} 分钟` : "";
     s.delay = m;
   }
   // item 32: the fourth column's cell (its label shows on a comfortable row's name line; an unknown
@@ -1243,8 +1243,8 @@ export function paintWatchRow(sym){
     data leaves its skeleton and says so. Item 45: with a remove hint: "No data · remove?" in dim
     text (compact rows: "No data" in the change cell), its ✕ shown at rest (not only on hover), and
     a tooltip saying why. Written once (a later poll with still no data writes nothing). */
-export const NO_DATA_NOTE = "No data · remove?";
-const noDataTip = sym => `${sym}: Yahoo Finance has no data for this symbol (mistyped, renamed or delisted?). Remove it with ✕.`;
+export const NO_DATA_NOTE = "无数据 · 移除？";
+const noDataTip = sym => `${sym}：Yahoo Finance 没有该标的数据（代码错误、已改名或已退市？）。点 ✕ 移除。`;
 /* Item 13: a row's tooltip (watch-model.js rowTip: day range, volume, relative volume, the
    extended-hours trade, the delay) is written when the pointer comes onto the row or keyboard
    focus reaches it (initWatchNav), and again at each paint of that one row while it is the one
@@ -1261,7 +1261,7 @@ function tipText(sym){
   const zone = zoneFor(state.timezone, { exchangeTimezoneName: q?.exchangeTimezoneName });
   // item 32: the flag in words (its stripe is not the only sign of it)
   const list = curList(), f = list ? flagOf(list, sym) : null;
-  return rowTip(sym, wlData[sym] || null, q, ts => hhmmText(ts, zone)) + (f ? `\nFlag: ${flagLabel(f)}` : "");
+  return rowTip(sym, wlData[sym] || null, q, ts => hhmmText(ts, zone)) + (f ? `\n标记：${flagLabel(f)}` : "");
 }
 function prepareTip(el){
   tipRow = el || null;

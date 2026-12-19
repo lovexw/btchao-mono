@@ -29,15 +29,15 @@ import { tzOffsetAt } from "./time.js";
 
 /** The four bar charts, in the order shown; `type` is Yahoo's name without the period prefix. */
 export const FIN_SERIES = [
-  { id: "revenue", label: "Revenue", type: "TotalRevenue", unit: "money" },
-  { id: "netIncome", label: "Net income", type: "NetIncome", unit: "money" },
-  { id: "eps", label: "Diluted EPS", type: "DilutedEPS", unit: "eps" },
-  { id: "fcf", label: "Free cash flow", type: "FreeCashFlow", unit: "money" },
+  { id: "revenue", label: "营收", type: "TotalRevenue", unit: "money" },
+  { id: "netIncome", label: "净利润", type: "NetIncome", unit: "money" },
+  { id: "eps", label: "摊薄 EPS", type: "DilutedEPS", unit: "eps" },
+  { id: "fcf", label: "自由现金流", type: "FreeCashFlow", unit: "money" },
 ];
 /** Quarterly / Annual: Yahoo's type prefix and how many points the charts keep (all Yahoo gives). */
 export const FIN_PERIODS = [
-  { id: "quarterly", label: "Quarterly", prefix: "quarterly", keep: 5, word: "quarter" },
-  { id: "annual", label: "Annual", prefix: "annual", keep: 4, word: "year" },
+  { id: "quarterly", label: "季度", prefix: "quarterly", keep: 5, word: "quarter" },
+  { id: "annual", label: "年度", prefix: "annual", keep: 4, word: "year" },
 ];
 export const FIN_PERIOD_IDS = FIN_PERIODS.map(p => p.id);
 export const PE_TYPE = "trailingPeRatio";
@@ -61,15 +61,15 @@ export const SETTLE_MS = 400;
 export const UPGRADES_SHOWN = 5;
 /** The recommendation trend's five counts, best first, with the class their colour comes from. */
 export const REC_KEYS = [
-  { id: "strongBuy", label: "Strong buy", cls: "sb" },
-  { id: "buy", label: "Buy", cls: "b" },
-  { id: "hold", label: "Hold", cls: "h" },
-  { id: "sell", label: "Sell", cls: "s" },
-  { id: "strongSell", label: "Strong sell", cls: "ss" },
+  { id: "strongBuy", label: "强力买入", cls: "sb" },
+  { id: "buy", label: "买入", cls: "b" },
+  { id: "hold", label: "持有", cls: "h" },
+  { id: "sell", label: "卖出", cls: "s" },
+  { id: "strongSell", label: "强力卖出", cls: "ss" },
 ];
-const ACTIONS = { up: "Upgrade", down: "Downgrade", init: "Initiated", main: "Maintained", reit: "Reiterated" };
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const ACTIONS = { up: "上调评级", down: "下调评级", init: "首次覆盖", main: "维持评级", reit: "重申评级" };
+const MONTHS = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
+const MONTHS_LONG = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
 
 const fin = v => typeof v === "number" && Number.isFinite(v);
 const str = v => typeof v === "string" && v.trim() ? v.trim() : null;
@@ -169,7 +169,7 @@ export function barGeometry(values){
   };
 }
 const valueText = (v, unit) => !fin(v) ? DASH : unit === "eps" ? fmtNum(v, 2) : fmtBig(v);
-const growthText = gr => gr.why === "ok" ? pctText(gr.g, { digits: 1, compact: true }) : gr.why === "nm" ? "n/m" : DASH;
+const growthText = gr => gr.why === "ok" ? pctText(gr.g, { digits: 1, compact: true }) : gr.why === "nm" ? "不适用" : DASH;
 const signCls = v => !fin(v) || v === 0 ? "" : v > 0 ? "up" : "down";
 const round4 = v => Math.round(v * 1e4) / 1e4;
 
@@ -184,19 +184,19 @@ export function chartModel(parsed, period, seriesId, fyMonth = fiscalYearEndMont
   const cur = pts.find(x => x.currency)?.currency || "";
   const bars = pts.map((x, i) => {
     const gr = growth[i], g = geo.bars[i] || { top: geo.zero, height: 0, neg: false };
-    const when = period === "annual" ? `Fiscal year ended ${longDay(x.end)}`
-                                     : [fiscalQuarterOf(x.end, fyMonth), `quarter ended ${longDay(x.end)}`].filter(Boolean).join(" · ");
+    const when = period === "annual" ? `财年截至 ${longDay(x.end)}`
+                                     : [fiscalQuarterOf(x.end, fyMonth), `季度截至 ${longDay(x.end)}`].filter(Boolean).join(" · ");
     const full = s.unit === "eps" ? fmtNum(x.value, 2) : fmtPrice(x.value, 0);
-    const vs = gr.why === "ok" ? `${growthText(gr)} year over year (${valueText(gr.prev.value, s.unit)}, ${longDay(gr.prev.end)})`
-             : gr.why === "nm" ? `growth not meaningful: a year earlier was ${valueText(gr.prev.value, s.unit)}`
-             : `no ${p.word} a year earlier in Yahoo's data`;
+    const vs = gr.why === "ok" ? `${growthText(gr)} 同比（${valueText(gr.prev.value, s.unit)}, ${longDay(gr.prev.end)})`
+             : gr.why === "nm" ? `增长不适用：去年同期为 ${valueText(gr.prev.value, s.unit)}`
+             : `no ${p.word}（Yahoo 无去年同期数据）`;
     return { end: x.end, label: periodLabel(x.end, period), value: x.value, valueText: valueText(x.value, s.unit),
              growth: gr.g, growthText: growthText(gr), cls: gr.why === "ok" ? signCls(gr.g) : "na",
              top: round4(g.top), height: round4(g.height), neg: g.neg,
              tip: `${when} · ${s.label} ${full}${cur ? " " + cur : ""} · ${vs}` };
   });
   const last = bars.length ? bars[bars.length - 1] : null;
-  const aria = !bars.length ? `${s.label}, ${p.label.toLowerCase()}: no data`
+  const aria = !bars.length ? `${s.label}, ${p.label.toLowerCase()}：无数据`
     : `${s.label}, ${p.label.toLowerCase()}: ` + bars.map(b => `${b.label} ${b.valueText}${b.growthText !== DASH ? " (" + b.growthText + ")" : ""}`).join(", ");
   return { id: s.id, label: s.label, unit: s.unit, period, bars, zero: round4(geo.zero),
            latest: last ? { valueText: last.valueText, growthText: last.growthText, cls: last.cls } : null, aria };
@@ -230,7 +230,7 @@ export function peModel(parsed){
     last: { ...xy[xy.length - 1], value: last.value, text: fmtNum(last.value, 2), end: last.end },
     median: med, medianText: fmtNum(med, 2), lo, hi, rangeText: `${fmtNum(lo, 2)} – ${fmtNum(hi, 2)}`,
     from: longDay(pts[0].end), to: longDay(last.end), count: pts.length,
-    aria: `Trailing P/E, ${pts.length} points from ${longDay(pts[0].end)} to ${longDay(last.end)}: now ${fmtNum(last.value, 2)}, median ${fmtNum(med, 2)}, range ${fmtNum(lo, 2)} to ${fmtNum(hi, 2)}`,
+    aria: `滚动市盈率，${pts.length} 个点，自 ${longDay(pts[0].end)} 至 ${longDay(last.end)}：现 ${fmtNum(last.value, 2)}，中位数 ${fmtNum(med, 2)}，区间 ${fmtNum(lo, 2)} 至 ${fmtNum(hi, 2)}`,
   };
 }
 
@@ -258,9 +258,9 @@ export function earningsRecord(mods, fyMonth = null, zone = "America/New_York"){
       reported, reportedText: reported ? fmtDay(reported, { zone }) : DASH,
       eps, est, epsText: fin(eps) ? fmtNum(eps, 2) : DASH, estText: fin(est) ? fmtNum(est, 2) : DASH,
       surprise, surpriseText: fin(surprise) ? pctText(surprise / 100, { digits: 1 }) : DASH, cls: signCls(surprise),
-      tip: [fiscal, `quarter ended ${longDay(endDay)}`, reported ? `reported ${fmtDay(reported, { zone, year: true })}` : null,
-            `EPS ${fin(eps) ? fmtNum(eps, 2) : DASH} vs ${fin(est) ? fmtNum(est, 2) : DASH} estimated`,
-            fin(surprise) ? `surprise ${pctText(surprise / 100, { digits: 2 })}` : null].filter(Boolean).join(" · "),
+      tip: [fiscal, `季度截至 ${longDay(endDay)}`, reported ? `实际 ${fmtDay(reported, { zone, year: true })}` : null,
+            `EPS ${fin(eps) ? fmtNum(eps, 2) : DASH} 对 ${fin(est) ? fmtNum(est, 2) : DASH} 预期`,
+            fin(surprise) ? `意外幅度 ${pctText(surprise / 100, { digits: 2 })}` : null].filter(Boolean).join(" · "),
     });
   }
   return rows;
@@ -309,9 +309,9 @@ export function nextReport(earn, mods, zone = "America/New_York", now = Date.now
   if(earn && fin(earn.ts)){
     const d = fmtDay(earn.ts, { zone, year: true });
     const range = fin(earn.end) ? ` – ${fmtDay(earn.end, { zone, year: true })}` : "";
-    const days = fin(earn.days) ? (earn.days <= 0 ? " · today" : earn.days === 1 ? " · tomorrow" : ` · in ${earn.days}d`) : "";
-    lines.push({ id: "date", label: "Next report", value: `${d}${range}${days}${earn.est ? " (est.)" : ""}`,
-                 tip: earn.est ? "The date is Yahoo's estimate; the company has not announced it yet" : "The date the company announced" });
+    const days = fin(earn.days) ? (earn.days <= 0 ? " · 今天" : earn.days === 1 ? " · 明天" : ` · ${earn.days}d`) : "";
+    lines.push({ id: "date", label: "下次财报", value: `${d}${range}${days}${earn.est ? " (est.)" : ""}`,
+                 tip: earn.est ? "该日期为 Yahoo 预估，公司尚未公布" : "公司已公布的日期" });
   }
   const span = (a, l, h, f) => !fin(a) ? null : `${f(a)}${fin(l) && fin(h) ? ` (${f(l)} – ${f(h)})` : ""}`;
   const eps = span(numOf(ce.earningsAverage), numOf(ce.earningsLow), numOf(ce.earningsHigh), v => fmtNum(v, 2));
@@ -319,9 +319,9 @@ export function nextReport(earn, mods, zone = "America/New_York", now = Date.now
   // fix round 2: the next report's estimates with no date for it (NVDA after its report, before
   // Yahoo has a new date): say so, so the lines below read as the next report's
   if((eps || rev) && !lines.length && !upcoming)
-    lines.push({ id: "date", label: "Next report", value: "No date yet", tip: "Yahoo has no date for the next report yet; the estimates below are for it" });
-  if(eps) lines.push({ id: "eps", label: "EPS est.", value: eps, tip: "Analysts' average EPS estimate for the next report (lowest – highest)" });
-  if(rev) lines.push({ id: "rev", label: "Revenue est.", value: rev, tip: "Analysts' average revenue estimate for the next report (lowest – highest)" });
+    lines.push({ id: "date", label: "下次财报", value: "暂无日期", tip: "Yahoo 尚未给出下次财报日期；以下预期针对该次财报" });
+  if(eps) lines.push({ id: "eps", label: "EPS 预期", value: eps, tip: "分析师对下次财报的平均 EPS 预期（最低 – 最高）" });
+  if(rev) lines.push({ id: "rev", label: "营收预期", value: rev, tip: "分析师对下次财报的平均营收预期（最低 – 最高）" });
   return lines.length ? lines : null;
 }
 
@@ -344,7 +344,7 @@ export function recTrend(mods, now = Date.now()){
     const mi = ((m0 - off) % 12 + 12) % 12, yr = y0 - (m0 - off < 0 ? 1 : 0);
     out.push({ period: t.period, off, month: MONTHS[mi], monthLong: `${MONTHS_LONG[mi]} ${yr}`, counts, total,
                shares: Object.fromEntries(REC_KEYS.map(k => [k.id, counts[k.id] / total])),
-               tip: `${MONTHS_LONG[mi]} ${yr}: ` + REC_KEYS.map(k => `${k.label} ${counts[k.id]}`).join(" · ") + ` (${total} analysts)` });
+               tip: `${MONTHS_LONG[mi]} ${yr}: ` + REC_KEYS.map(k => `${k.label} ${counts[k.id]}`).join(" · ") + ` (${total} 位分析师）` });
   }
   return out.sort((a, b) => a.off - b.off).slice(0, 4);
 }
@@ -367,8 +367,8 @@ export function targetModel(fd, price, prec = 2){
            pos: { low: pos(low), mean: pos(mean), median: pos(med), high: pos(high), price: pos(p) },
            lowText: t(low), meanText: t(mean), medianText: t(med), highText: t(high), priceText: t(p),
            upsideText: upside == null ? DASH : pctText(upside, { digits: 1 }), cls: signCls(upside),
-           aria: `Analyst price targets${fin(n) ? " (" + n + " analysts)" : ""}: low ${t(low)}, mean ${t(mean)}${med != null ? ", median " + t(med) : ""}, high ${t(high)}`
-                 + (p ? `; price ${t(p)}, ${upside == null ? "" : pctText(upside, { digits: 1 }) + " to the mean"}` : "") };
+           aria: `分析师目标价${fin(n) ? " (" + n + " analysts)" : ""}：最低 ${t(low)}，均值 ${t(mean)}${med != null ? ", median " + t(med) : ""}, high ${t(high)}`
+                 + (p ? `；现价 ${t(p)}, ${upside == null ? "" : pctText(upside, { digits: 1 }) + " to the mean"}` : "") };
 }
 /** Words for Yahoo's recommendationKey ("strong_buy" -> "Strong buy"). */
 export const recWord = k => { const s = str(k); return !s || s === "none" ? null : (s[0].toUpperCase() + s.slice(1)).replace(/_/g, " "); };
@@ -380,7 +380,7 @@ export function upgradesList(mods, now = Date.now(), zone = "America/New_York", 
   return hist.filter(x => x && fin(numOf(x.epochGradeDate)))
     .sort((a, b) => numOf(b.epochGradeDate) - numOf(a.epochGradeDate)).slice(0, n)
     .map(x => {
-      const ts = numOf(x.epochGradeDate), firm = str(x.firm) || "Unknown firm";
+      const ts = numOf(x.epochGradeDate), firm = str(x.firm) || "未知机构";
       const act = str(x.action), action = ACTIONS[act] || (act ? act[0].toUpperCase() + act.slice(1) : DASH);
       const from = str(x.fromGrade), to = str(x.toGrade);
       const grade = from && to && from !== to ? `${from} → ${to}` : to || from || "";
@@ -390,7 +390,7 @@ export function upgradesList(mods, now = Date.now(), zone = "America/New_York", 
       const year = new Date(ts * 1000).getUTCFullYear() !== thisYear;
       return { ts, date: fmtDay(ts, { zone, year }), firm, action, cls: act === "up" ? "up" : act === "down" ? "down" : "",
                grade, pt,
-               tip: [fmtDay(ts, { zone, year: true }), firm, action, grade, str(x.priceTargetAction) && pt ? `${x.priceTargetAction.trim().toLowerCase()} the price target: ${pt.slice(3)}` : pt].filter(Boolean).join(" · ") };
+               tip: [fmtDay(ts, { zone, year: true }), firm, action, grade, str(x.priceTargetAction) && pt ? `${x.priceTargetAction.trim().toLowerCase()} 目标价：${pt.slice(3)}` : pt].filter(Boolean).join(" · ") };
     });
 }
 
@@ -410,17 +410,17 @@ export function finModel(src){
   // fix round 2: "waiting" = the chart could not load and nothing says what the symbol is (the tab
   // asks nothing until it loads): one note, no "Loading…", no earnings or analyst groups
   const waiting = ts.status === "waiting";
-  if(waiting) notes.push("Waiting for the chart to load.");
-  if(ts.status === "failed") notes.push("Financial statements unavailable right now; tries again in a minute.");
-  if(ts.status === "nodata") notes.push(`Yahoo has no financial statements for ${sym}.`);
+  if(waiting) notes.push("正在等待图表加载。");
+  if(ts.status === "failed") notes.push("财务报表暂时不可用，一分钟后重试。");
+  if(ts.status === "nodata") notes.push(`Yahoo 没有该标的的财务报表：${sym}.`);
   const charts = parsed ? FIN_SERIES.map(x => chartModel(parsed, period, x.id, fyMonth)) : [];
   const currency = parsed ? Object.values(parsed.types).flat().find(p => p.currency)?.currency || null : null;
-  const sub = [period === "annual" ? "Fiscal years, as reported" : "Quarters, as reported", currency,
-               fyMonth ? `year ends ${MONTHS[fyMonth - 1]}` : null].filter(Boolean).join(" · ");
+  const sub = [period === "annual" ? "财年（按公司报告口径）" : "季度（按公司报告口径）", currency,
+               fyMonth ? `财年结束 ${MONTHS[fyMonth - 1]}` : null].filter(Boolean).join(" · ");
   const mods = !waiting && sm.status === "ok" ? sm.mods : null;
   const sumNote = waiting ? ""
-                : sm.status === "failed" ? "Unavailable right now (needs Yahoo's sign-in cookie, which the server could not get)."
-                : sm.status === "pending" ? "Loading…" : "";
+                : sm.status === "failed" ? "暂时不可用（需要 Yahoo 登录 Cookie，服务器未能获取）。"
+                : sm.status === "pending" ? "加载中…" : "";
   const zone = f.zone || "America/New_York";
   const earnRows = mods ? earningsRecord(mods, fyMonth, zone) : [];
   const next = !waiting && (mods || f.earn) ? nextReport(f.earn, mods, zone, fin(s.now) ? s.now : Date.now()) : null;
@@ -428,15 +428,15 @@ export function finModel(src){
   const target = mods ? targetModel(mods.financialData, f.price, f.prec) : null;
   const upgrades = mods ? upgradesList(mods, s.now, zone) : [];
   const rating = f.rating && (f.rating.word || fin(f.rating.score))
-    ? [f.rating.word, fin(f.rating.score) ? `(${f.rating.score.toFixed(2)})` : null].filter(Boolean).join(" ") + (fin(f.rating.n) ? ` · ${f.rating.n} analysts` : "")
+    ? [f.rating.word, fin(f.rating.score) ? `(${f.rating.score.toFixed(2)})` : null].filter(Boolean).join(" ") + (fin(f.rating.n) ? ` · ${f.rating.n} 位分析师` : "")
     : mods && recWord(mods.financialData?.recommendationKey) ? recWord(mods.financialData.recommendationKey) : null;
   return {
     sym, period, status: ts.status, notes, sub,
     title: sym ? (s.name ? `${sym} · ${s.name}` : sym) : "",
-    loading: ts.status === "pending" ? "Loading…" : "",
+    loading: ts.status === "pending" ? "加载中…" : "",
     charts, pe: parsed ? peModel(parsed) : null,
-    earnings: { status: sm.status, note: sumNote || (mods && !earnRows.length ? "Yahoo has no earnings history for it." : ""), rows: earnRows, next },
-    analysts: { status: sm.status, note: sumNote || (mods && !trend.length && !target && !upgrades.length ? "No analyst coverage in Yahoo's data." : ""),
+    earnings: { status: sm.status, note: sumNote || (mods && !earnRows.length ? "Yahoo 没有该标的的财报历史。" : ""), rows: earnRows, next },
+    analysts: { status: sm.status, note: sumNote || (mods && !trend.length && !target && !upgrades.length ? "Yahoo 数据中没有分析师覆盖。" : ""),
                 rating, trend, target, upgrades },
   };
 }

@@ -42,7 +42,7 @@ import { barSeconds } from "./history-model.js";
 /** The public market-data feed (no key). The page's Content-Security-Policy (server/guards.py APP_CSP, connect-src)
     allows this one host besides the app's own. */
 export const COINBASE_WS = "wss://ws-feed.exchange.coinbase.com";
-export const STREAM_NAME = "Coinbase stream";
+export const STREAM_NAME = "Coinbase 推送";
 /** At most one repaint per this many ms (4 a second). */
 export const TICK_MIN_MS = 250;
 /** No message at all (a heartbeat comes every second) for this long: the socket is taken for dead. */
@@ -292,15 +292,15 @@ export function streamLine(info, now){
   switch(info.status){
     case "live": {
       const t = info.lastTick, at = t && fin(t.at) ? t.at : null;
-      return `Coinbase stream: ${p} trades${at != null ? `, last ${clockAt(at, now)} (${fmtAge(now - at)} ago)` : ""}`
-        + ` · prices of the forming bar from Coinbase, volume from Yahoo Finance (polled every ${fmtAge(STREAM_POLL_MS)})`;
+      return `Coinbase 推送：${p} 笔交易${at != null ? `, last ${clockAt(at, now)} (${fmtAge(now - at)} ago)` : ""}`
+        + ` · 当前K线价格来自 Coinbase，成交量来自 Yahoo Finance（轮询间隔 ${fmtAge(STREAM_POLL_MS)})`;
     }
-    case "connecting": return info.subscribed ? `Coinbase stream: ${p} subscribed, waiting for its first trade` : `Coinbase stream: connecting to ${p}…`;
-    case "waiting": return `Coinbase stream: ${info.why || "lost"}; polling Yahoo Finance${fin(info.retryIn) ? `, reconnecting in ${fmtAge(Math.max(0, info.retryIn))}` : ""}`;
-    case "unlisted": return `Coinbase stream: Coinbase does not list ${info.unlisted || p}; polled from Yahoo Finance`;
+    case "connecting": return info.subscribed ? `Coinbase 推送：${p} 已订阅，等待首笔成交` : `Coinbase 推送：正在连接 ${p}…`;
+    case "waiting": return `Coinbase 推送：${info.why || "lost"}；改为轮询 Yahoo Finance${fin(info.retryIn) ? `, reconnecting in ${fmtAge(Math.max(0, info.retryIn))}` : ""}`;
+    case "unlisted": return `Coinbase 推送：Coinbase 未上架 ${info.unlisted || p}；改为从 Yahoo Finance 轮询`;
     case "off":
-      return info.why === "hidden" ? "Coinbase stream: closed while the page is hidden"
-        : info.why === "manual" ? "Coinbase stream: off while polling is manual" : "";
+      return info.why === "hidden" ? "Coinbase 推送：页面隐藏时已断开"
+        : info.why === "manual" ? "Coinbase 推送：手动刷新模式下关闭" : "";
     default: return "";
   }
 }

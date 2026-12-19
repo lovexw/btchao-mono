@@ -54,10 +54,10 @@ export const scaleStats = { ticks: 0, lines: 0 };
 
 /* ---------------- mode, invert, lock ---------------- */
 export const SCALE_MODES = Object.freeze([
-  { id: "auto", label: "Auto", name: "Auto", hint: "Prices, evenly spaced" },
-  { id: "log", label: "Log", name: "Logarithmic", hint: "Equal percentages are equally tall" },
-  { id: "pct", label: "%", name: "Percent", hint: "From the first bar in view" },
-  { id: "idx", label: "100", name: "Indexed to 100", hint: "The first bar in view is 100" },
+  { id: "auto", label: "自动", name: "自动", hint: "价格等距排列" },
+  { id: "log", label: "对数", name: "对数", hint: "相同百分比对应相同高度" },
+  { id: "pct", label: "%", name: "百分比", hint: "以首根可见K线为基准" },
+  { id: "idx", label: "100", name: "指数化到 100", hint: "以首根可见K线为 100" },
 ].map(Object.freeze));
 /** Item 25: the symbol a chart's legend names is a FRED series (moved here from chart.js with the buttons, item 39):
     percent and indexed cannot be chosen on it, it is drawn on the auto (or log) scale while one of them is the choice
@@ -112,7 +112,7 @@ export function setScaleLock(on){
   m.scaleLock = !!on;
   persist("view"); applyScaleMode(inst); syncScaleMenu();
 }
-const LOCK_HINT = () => ["pct", "idx"].includes(scaleModeNow()) ? "On Auto and Log scales" : "Zooming keeps every line's angle";
+const LOCK_HINT = () => ["pct", "idx"].includes(scaleModeNow()) ? "在自动与对数坐标下" : "缩放时保持每条线的角度";
 
 /* ---------------- the optional price lines ---------------- */
 /** The symbol whose bars chart model `m` shows (their meta's; mid-load the previous one's). */
@@ -235,23 +235,23 @@ function menuState(){
   out.invert = { checked: !!am.scaleInvert };
   out.lock = { checked: !!am.scaleLock, hint: LOCK_HINT() };
   for(const s of LINE_SETS) out["line:" + s.id] = { checked: p[s.pref], hint: hints[s.id] };
-  out.countdown = { checked: p.countdown, hint: fredScale() ? "Not for a FRED series" : iv === "1wk" || iv === "1mo" ? "On intraday and daily charts" : "" };
+  out.countdown = { checked: p.countdown, hint: fredScale() ? "不适用于 FRED 序列" : iv === "1wk" || iv === "1mo" ? "在分钟级与日线图上" : "" };
   return out;
 }
 function buildScaleMenu(){
   const m = menuEl();
   m.textContent = "";
-  const g1 = group(m, "scModeH", "Price scale");
+  const g1 = group(m, "scModeH", "价格轴");
   for(const x of SCALE_MODES) g1.append(item("menuitemradio", "mode:" + x.id, x.name, "", () => setScaleMode(x.id)));
-  const g2 = group(m, "scAxisH", "Axis");
-  g2.append(item("menuitemcheckbox", "invert", "Invert scale", "", () => setScaleInvert(!activeModel().scaleInvert)),
-            item("menuitemcheckbox", "lock", "Lock price to bar ratio", "", () => setScaleLock(!activeModel().scaleLock)),
-            item("menuitem", "fit", "Fit visible data", "Or double-click the scale", () => { closeScaleMenu(); fitPriceScale(activeChart()); }));
-  const g3 = group(m, "scLinesH", "Lines");
+  const g2 = group(m, "scAxisH", "价格轴");
+  g2.append(item("menuitemcheckbox", "invert", "反转价格轴", "", () => setScaleInvert(!activeModel().scaleInvert)),
+            item("menuitemcheckbox", "lock", "锁定价距比例", "", () => setScaleLock(!activeModel().scaleLock)),
+            item("menuitem", "fit", "适配可见数据", "或双击价格轴", () => { closeScaleMenu(); fitPriceScale(activeChart()); }));
+  const g3 = group(m, "scLinesH", "价格线");
   for(const s of LINE_SETS) g3.append(item("menuitemcheckbox", "line:" + s.id, s.label, "", () => setPref(s.pref, !pref(s.pref))));
-  const g4 = group(m, "scLabelsH", "Labels");
-  g4.append(item("menuitemcheckbox", "countdown", "Countdown to bar close", "", () => setPref("countdown", !pref("countdown"))));
-  g4.append(item("menuitem", "settings", "Scale settings…", "", () => { closeScaleMenu(); openSettings("chart"); }));
+  const g4 = group(m, "scLabelsH", "标签");
+  g4.append(item("menuitemcheckbox", "countdown", "K线收盘倒计时", "", () => setPref("countdown", !pref("countdown"))));
+  g4.append(item("menuitem", "settings", "价格轴设置…", "", () => { closeScaleMenu(); openSettings("chart"); }));
   syncScaleMenu(true);
 }
 /** Tick what is on now (the menu is open, or being built). */
@@ -300,19 +300,19 @@ export function onPriceAxis(e, inst = activeChart()){
 /* ---------------- settings rows ---------------- */
 function registerScaleSettings(){
   const A = (id, order, spec) => registerSetting({ section: "appearance", id, order, ...spec });
-  A("candleBasis", 84, { label: "Candles and bars are up against", kind: "choice",
+  A("candleBasis", 84, { label: "K线紧贴价格轴", kind: "choice",
     hint: () => CANDLE_BASES.find(b => b.id === pref("candleBasis"))?.hint || "", options: CANDLE_BASES,
     get: () => pref("candleBasis"), set: v => setPref("candleBasis", v), defaultValue: PREF_DEFAULTS.candleBasis });
-  A("candleVolume", 86, { label: "Volume-weighted bodies", kind: "toggle", hint: "A candle's body fades with less volume than its last 20 bars' average",
+  A("candleVolume", 86, { label: "按成交量调节实体", kind: "toggle", hint: "成交量低于近 20 根均量时，K线实体颜色变淡",
     get: () => pref("candleVolume"), set: v => setPref("candleVolume", v), defaultValue: PREF_DEFAULTS.candleVolume });
   const C = (id, order, spec) => registerSetting({ section: "chart", id, order, ...spec });
-  C("scaleMode", 64, { label: "Price scale", kind: "choice", hint: () => SCALE_MODES.find(m => m.id === scaleModeNow())?.hint || "",
+  C("scaleMode", 64, { label: "价格轴", kind: "choice", hint: () => SCALE_MODES.find(m => m.id === scaleModeNow())?.hint || "",
     options: SCALE_MODES.map(m => ({ id: m.id, label: m.name })), get: () => scaleModeNow(), set: setScaleMode, defaultValue: "auto" });
-  C("scaleInvert", 66, { label: "Invert scale", kind: "toggle", hint: "High prices at the bottom", get: () => !!activeModel().scaleInvert, set: setScaleInvert, defaultValue: false });
-  C("scaleLock", 68, { label: "Lock price to bar ratio", kind: "toggle", hint: LOCK_HINT, get: () => !!activeModel().scaleLock, set: setScaleLock, defaultValue: false });
-  C("countdown", 90, { label: "Countdown to bar close", kind: "toggle", hint: "Under the last price, on intraday charts and during the session on daily ones",
+  C("scaleInvert", 66, { label: "反转价格轴", kind: "toggle", hint: "高价在下方", get: () => !!activeModel().scaleInvert, set: setScaleInvert, defaultValue: false });
+  C("scaleLock", 68, { label: "锁定价距比例", kind: "toggle", hint: LOCK_HINT, get: () => !!activeModel().scaleLock, set: setScaleLock, defaultValue: false });
+  C("countdown", 90, { label: "K线收盘倒计时", kind: "toggle", hint: "在最新价下方；分钟级图表显示，日线图在交易时段显示",
     get: () => pref("countdown"), set: v => setPref("countdown", v), defaultValue: PREF_DEFAULTS.countdown });
-  LINE_SETS.forEach((s, i) => C(s.pref, 100 + i, { label: `${s.label}: line`, kind: "toggle", get: () => pref(s.pref), set: v => setPref(s.pref, v), defaultValue: PREF_DEFAULTS[s.pref] }));
+  LINE_SETS.forEach((s, i) => C(s.pref, 100 + i, { label: `${s.label}：价格线`, kind: "toggle", get: () => pref(s.pref), set: v => setPref(s.pref, v), defaultValue: PREF_DEFAULTS[s.pref] }));
 }
 
 /* ---------------- boot ---------------- */

@@ -361,7 +361,7 @@ function labelCells(){
   const list = charts(), n = list.length;
   list.forEach((c, i) => {
     const el = elOf(c); if(!el) return;
-    const t = n > 1 ? cellLabel(i, n, c.model.symbol, IV_WORDS[c.model.interval]) : "Chart";
+    const t = n > 1 ? cellLabel(i, n, c.model.symbol, IV_WORDS[c.model.interval]) : "图表";
     if(el.getAttribute("aria-label") !== t) el.setAttribute("aria-label", t);
   });
 }
@@ -493,11 +493,11 @@ function paintKind(){
   const host = $("#cells"); if(host && host.dataset.layout !== kind) host.dataset.layout = kind;
   const n = charts().length, k = kindOf(kind);
   const ico = $("#layoutIco"); if(ico){ const html = kindIcon(kind).replace(/^<svg[^>]*>|<\/svg>$/g, ""); if(ico.innerHTML !== html) ico.innerHTML = html; }
-  const btn = $("#layoutBtn"); if(btn){ const tip = `Chart layout: ${k.label}${n > 1 ? "; sync, saved layouts" : ", or 2 to 4 charts, saved layouts"}`; setTip(btn, tip); }
+  const btn = $("#layoutBtn"); if(btn){ const tip = `图表布局：${k.label}${n > 1 ? "；联动、已保存的布局" : "，或 2 至 4 张图表、已保存的布局"}`; setTip(btn, tip); }
   // the image menu: with several charts, Save / Copy take the active one; the layout's own entry is shown
   const save = $("#shotSave .lbl"), copy = $("#shotCopy .lbl"), all = $("#shotLayout");
-  if(save) save.textContent = n > 1 ? "Save image of the active chart (PNG)" : "Save image (PNG)";
-  if(copy) copy.textContent = n > 1 ? "Copy image of the active chart" : "Copy image";
+  if(save) save.textContent = n > 1 ? "保存当前图表的图片（PNG）" : "保存图片（PNG）";
+  if(copy) copy.textContent = n > 1 ? "复制当前图表的图片" : "复制图片";
   if(all) all.hidden = n < 2;
   labelCells();
 }
@@ -541,7 +541,7 @@ export function chooseKind(k){
   for(const c of made) loadChart(true, { chart: c });
   persist("layout");
   requestAnimationFrame(() => resizeAllNow());
-  announceSoon("layout", `Layout: ${kindOf(nk).label}.`, 100);
+  announceSoon("layout", `布局：${kindOf(nk).label}.`, 100);
 }
 /** A layout applied as a whole (a saved one, Multi-timeframe, an imported document): `specs` the cells' specs (the
     first one null: the page chart keeps what it shows, already applied), `active` the cell made active. Final audit A5
@@ -623,13 +623,13 @@ export function applySaved(id){
     // with nothing on screen, what that chart was saved as, so a reload brings all four back on one symbol)
     const saved = specNow(act), specs = MULTI_TF.intervals.map(iv => on(spec, iv)), keep = MULTI_TF.intervals.map(iv => on(saved, iv));
     applyLayout({ kind: MULTI_TF.kind, sync: MULTI_TF.sync, specs, keep, active: 0, from: MULTI_TF.id });
-    announceSoon("layout", `Layout ${MULTI_TF.name}: ${act.model.symbol} on weekly, daily, 1-hour and 5-minute bars.`, 100);
+    announceSoon("layout", `布局 ${MULTI_TF.name}: ${act.model.symbol}（周线、日线、1 小时与 5 分钟）。`, 100);
     return true;
   }
   const l = savedList().find(x => x.id === id);
-  if(!l){ toast("That layout is no longer saved", 3000, { id: "layout" }); return false; }
+  if(!l){ toast("该布局已被删除", 3000, { id: "layout" }); return false; }
   applyLayout({ kind: l.kind, sync: l.sync, specs: l.cells, active: 0, from: l.id });
-  announceSoon("layout", `Layout ${l.name}.`, 100);
+  announceSoon("layout", `布局 ${l.name}.`, 100);
   return true;
 }
 /** Fix round 2: chart `c`'s spec `spec` as a layout saved by name keeps it: with a synced choice it could not take, on
@@ -652,7 +652,7 @@ function currentRecord(){
 /** Save the layout on screen as `name` (a name already saved is replaced). -> cells-model.js saveLayout's answer. */
 export function saveCurrentAs(name){
   const d = getDoc();
-  if(!d) return { ok: false, why: "Your data is not loaded yet" };
+  if(!d) return { ok: false, why: "数据尚未加载完成" };
   const r = saveLayout(d.layouts, name, currentRecord());
   if(!r.ok) return r;
   d.layouts = r.list; from = r.layout.id;
@@ -687,7 +687,7 @@ export function setSync(k, on){
   }
   if(k === "crosshair" && !on){ lead = null; for(const c of charts()) clearCross(c); }
   if(k === "drawings") forEachChart(c => { rebuildPriceLines(c); redrawDrawings(c); });
-  announceSoon("sync", `${SYNC_LABELS[k]} sync ${on ? "on" : "off"}.`, 100);
+  announceSoon("sync", `${SYNC_LABELS[k]} 联动 ${on ? "on" : "off"}.`, 100);
 }
 
 /* ---------------- crosshair sync ---------------- */
@@ -818,7 +818,7 @@ let naming = false;
 function buildMenu(){
   const m = $("#layoutMenu"); if(!m) return;
   m.textContent = "";
-  const g1 = menuGroup(m, "lyKindH", "Layout");
+  const g1 = menuGroup(m, "lyKindH", "布局");
   for(const k of LAYOUT_KINDS){
     const b = menuItem("menuitemradio", k.label, { checked: kind === k.id, lead: `<span class="mi-ic" aria-hidden="true">${kindIcon(k.id)}</span>` });
     if(kind === k.id) b.classList.add("on");
@@ -828,7 +828,7 @@ function buildMenu(){
   }
   const list = charts();
   if(list.length > 1){
-    const g2 = menuGroup(m, "lyCellH", "Active chart");
+    const g2 = menuGroup(m, "lyCellH", "当前图表");
     list.forEach((c, i) => {
       const b = menuItem("menuitemradio", `${i + 1}: ${c.model.symbol} · ${ivLabel(c.model.interval)}`, { checked: c === activeChart() });
       b.dataset.cell = c.id;
@@ -837,15 +837,15 @@ function buildMenu(){
       g2.append(b);
     });
   }
-  const g3 = menuGroup(m, "lySyncH", "Sync between charts");
+  const g3 = menuGroup(m, "lySyncH", "图表联动");
   for(const k of SYNC_KEYS){
     const b = menuItem("menuitemcheckbox", SYNC_LABELS[k], { checked: !!sync[k] });
     b.dataset.sync = k;
-    setTip(b, SYNC_TIPS[k] + (list.length < 2 ? " (with 2 or more charts)" : ""));
+    setTip(b, SYNC_TIPS[k] + (list.length < 2 ? "（需 2 张及以上图表）" : ""));
     b.addEventListener("click", e => { e.stopPropagation(); setSync(k, !sync[k]); buildMenu(); m.querySelector(`[data-sync="${k}"]`)?.focus(); });
     g3.append(b);
   }
-  const g4 = menuGroup(m, "lySavedH", "Saved layouts");
+  const g4 = menuGroup(m, "lySavedH", "已保存的布局");
   for(const l of [...BUILT_IN_LAYOUTS, ...savedList()]){
     const b = menuItem("menuitemradio", l.name, { checked: from === l.id });
     b.dataset.layout = l.id;
@@ -855,18 +855,18 @@ function buildMenu(){
     if(!l.builtIn){
       const row = document.createElement("div"); row.className = "mi-row";
       const x = document.createElement("button"); x.type = "button"; x.className = "mi-x"; x.tabIndex = -1;
-      x.setAttribute("aria-label", `Delete the layout ${l.name}`); setTip(x, `Delete the layout ${l.name}`); x.textContent = "✕";
-      const del = () => { deleteSaved(l.id); buildMenu(); toast(`Deleted the layout ${l.name}.`, 3000, { id: "layout" }); m.querySelector(".mi")?.focus(); };
+      x.setAttribute("aria-label", `删除布局 ${l.name}`); setTip(x, `删除布局 ${l.name}`); x.textContent = "✕";
+      const del = () => { deleteSaved(l.id); buildMenu(); toast(`已删除布局 ${l.name}.`, 3000, { id: "layout" }); m.querySelector(".mi")?.focus(); };
       x.addEventListener("click", e => { e.stopPropagation(); del(); });
       b.addEventListener("keydown", e => { if(e.key === "Delete"){ e.preventDefault(); e.stopPropagation(); del(); } });
-      b.setAttribute("aria-description", "Delete removes it");
+      b.setAttribute("aria-description", "删除后移除");
       row.append(b, x); g4.append(row);
     } else g4.append(b);
   }
   if(naming){
     const row = document.createElement("div"); row.className = "mi-name";
     const inp = document.createElement("input"); inp.type = "text"; inp.className = "pfo-in tpl-name"; inp.maxLength = LAYOUT_NAME_MAX;
-    inp.placeholder = "Layout name"; inp.setAttribute("aria-label", "Layout name");
+    inp.placeholder = "布局名称"; inp.setAttribute("aria-label", "布局名称");
     const cur = savedList().find(x => x.id === from); if(cur) inp.value = cur.name;
     const err = document.createElement("p"); err.className = "pfo-err"; err.hidden = true; err.id = "lyErr";
     inp.addEventListener("keydown", e => {
@@ -875,13 +875,13 @@ function buildMenu(){
         const r = saveCurrentAs(inp.value);
         if(!r.ok){ err.textContent = r.why; err.hidden = false; inp.setAttribute("aria-invalid", "true"); inp.setAttribute("aria-describedby", "lyErr"); return; }
         naming = false; closeMenus(); $("#layoutBtn")?.focus();
-        toast(`${r.replaced ? "Replaced" : "Saved"} the layout ${r.layout.name}.`, 3000, { id: "layout" });
+        toast(`${r.replaced ? "Replaced" : "Saved"} 布局 ${r.layout.name}.`, 3000, { id: "layout" });
       } else if(e.key === "Escape"){ e.preventDefault(); naming = false; buildMenu(); [...m.querySelectorAll(".mi")].pop()?.focus(); }
     });
     row.append(inp, err); g4.append(row);
     inp.focus(); inp.select?.();
   } else {
-    const s = menuItem("menuitem", "Save the layout as…");
+    const s = menuItem("menuitem", "将布局保存为…");
     s.dataset.act = "save";
     s.addEventListener("click", e => { e.stopPropagation(); naming = true; buildMenu(); });
     g4.append(s);
@@ -905,9 +905,9 @@ const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(
     arrangement, on one canvas (`shotPlan` its plan), or null with the reason toasted (a cell mid-load, a maximised pane). */
 export function composeLayoutImage({ now = new Date() } = {}){
   const list = charts();
-  for(const [i, c] of list.entries()){ const why = shotBlockedReason(c); if(why){ toast(list.length > 1 ? `Chart ${i + 1}: ${why}` : why); return null; } }
+  for(const [i, c] of list.entries()){ const why = shotBlockedReason(c); if(why){ toast(list.length > 1 ? `图表 ${i + 1}: ${why}` : why); return null; } }
   const imgs = [];
-  for(const c of list){ const cv = composeChartImage({ chart: c, now }); if(!cv){ toast("No chart to capture"); return null; } imgs.push(cv); }
+  for(const c of list){ const cv = composeChartImage({ chart: c, now }); if(!cv){ toast("没有可截取的图表"); return null; } imgs.push(cv); }
   const dpr = window.devicePixelRatio || 1, gap = Math.max(1, Math.round(dpr));
   const plan = layoutImagePlan(kind, imgs.map(cv => ({ w: cv.width, h: cv.height })), gap);
   const out = document.createElement("canvas"); out.width = plan.width; out.height = plan.height;
@@ -925,7 +925,7 @@ export async function saveLayoutImage(){
   try{
     const blob = await new Promise((res, rej) => out.toBlob(b => b ? res(b) : rej(new Error("toBlob failed")), "image/png"));
     downloadBlob(blob, shotFileName(syms, `layout-${kind}`, now));
-  }catch(e){ toast("Couldn't create the image"); }
+  }catch(e){ toast("无法生成图片"); }
   return out;
 }
 
@@ -1017,13 +1017,13 @@ function wireMenu(){
     source: item 39 part 1's Deferred piece; the keys Alt+L, Alt+. and Alt+, are its commands too). */
 export function layoutPaletteItems(){
   return [
-    ...LAYOUT_KINDS.map(k => ({ id: "layout." + k.id, label: `Layout: ${k.label}`, group: "Layouts", keywords: "layout grid charts multi split",
+    ...LAYOUT_KINDS.map(k => ({ id: "layout." + k.id, label: `布局：${k.label}`, group: "布局", keywords: "layout grid charts multi split",
                                 checked: kind === k.id, run: () => chooseKind(k.id) })),
-    ...SYNC_KEYS.map(k => ({ id: "sync." + k, label: `Sync ${SYNC_LABELS[k].toLowerCase()} between charts`, group: "Layouts", keywords: "layout sync link",
+    ...SYNC_KEYS.map(k => ({ id: "sync." + k, label: `联动 ${SYNC_LABELS[k].toLowerCase()}（图表之间）`, group: "布局", keywords: "layout sync link",
                              checked: !!sync[k], run: () => setSync(k, !sync[k]) })),
-    ...[...BUILT_IN_LAYOUTS, ...savedList()].map(l => ({ id: "saved." + l.id, label: `Layout: ${l.name}`, group: "Layouts",
-                             keywords: `saved layout open switch${l.builtIn ? " timeframes weekly daily hourly" : ""}`, checked: from === l.id, run: () => { applySaved(l.id); } })),
-    { id: "layout.save", label: "Save the layout as…", group: "Layouts", keywords: "layout save name", run: () => openLayoutMenu({ naming: true }) },
+    ...[...BUILT_IN_LAYOUTS, ...savedList()].map(l => ({ id: "saved." + l.id, label: `布局：${l.name}`, group: "布局",
+                             keywords: `已保存布局打开开关${l.builtIn ? " timeframes weekly daily hourly" : ""}`, checked: from === l.id, run: () => { applySaved(l.id); } })),
+    { id: "layout.save", label: "将布局保存为…", group: "布局", keywords: "layout save name", run: () => openLayoutMenu({ naming: true }) },
   ];
 }
 /** How many charts the layout shows (commands.js: the commands that need two or more). */

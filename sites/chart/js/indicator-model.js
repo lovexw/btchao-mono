@@ -28,9 +28,9 @@
    own in settings.indTemplates). Favourites: kind ids pinned at the top of the Indicators dialog (settings.indFavs). */
 
 /** The Indicators dialog's groups, in order. */
-export const GROUPS = Object.freeze([["trend", "Trend"], ["momentum", "Momentum"], ["volatility", "Volatility"], ["volume", "Volume"]]);
+export const GROUPS = Object.freeze([["trend", "趋势"], ["momentum", "动量"], ["volatility", "波动率"], ["volume", "成交量"]]);
 /** "Show on" in the settings dialog: interval groups (an instance with tf = a subset is drawn only on those). */
-export const TF_GROUPS = Object.freeze([["min", "Minutes"], ["hour", "Hours"], ["day", "Days"], ["week", "Weeks"], ["month", "Months"]]);
+export const TF_GROUPS = Object.freeze([["min", "分钟"], ["hour", "小时"], ["day", "天"], ["week", "周"], ["month", "个月"]]);
 const TF_IDS = TF_GROUPS.map(g => g[0]);
 /** The interval group of a Yahoo interval ("5m" -> "min", "60m" -> "hour", "1d" -> "day" ...). */
 export function tfOf(interval){
@@ -42,7 +42,7 @@ export function tfOf(interval){
   return "min";
 }
 /** Line styles the settings dialog offers (chart.js maps them to the library's LineStyle). */
-export const STYLES = Object.freeze([["solid", "Solid"], ["dashed", "Dashed"], ["dotted", "Dotted"]]);
+export const STYLES = Object.freeze([["solid", "实线"], ["dashed", "虚线"], ["dotted", "点线"]]);
 export const WIDTHS = Object.freeze([1, 2, 3, 4]);
 /** The colour picker's 12 swatches (TradingView's line colours; a custom colour as well). */
 export const SWATCHES = Object.freeze(["#2962ff", "#00bcd4", "#089981", "#4caf50", "#cddc39", "#ffeb3b",
@@ -85,7 +85,7 @@ export function registerKind(id, def){
   const canvas = def && def.place === "canvas";
   if(!id || !def || (!def.calc && !canvas) || !["overlay", "pane", "canvas"].includes(def.place) || !Array.isArray(def.plots) || (!def.plots.length && !canvas))
     throw new Error("registerKind: an id, a calc, a place and plots are required (" + id + ")");
-  const slots = def.slots && def.slots.length ? def.slots : [{ id: "main", label: "Line" }];
+  const slots = def.slots && def.slots.length ? def.slots : [{ id: "main", label: "线" }];
   KINDS.set(id, Object.freeze({ id, keywords: "", desc: "", needs: "close", tones: ["sma20"], width: 1.6, guides: [], params: [], fills: [], ...def, slots }));
 }
 /** Tests: kind `id` taken out of the library again (one a test registered). */
@@ -94,30 +94,30 @@ export const kindOf = id => KINDS.get(id) || null;
 export const kindIds = () => [...KINDS.keys()];
 export const isKind = id => KINDS.has(id);
 
-registerKind("sma", { name: "Moving average (simple)", short: "SMA", group: "trend", place: "overlay", calc: "sma",
-  keywords: "sma ma moving average simple mean trend", desc: "The mean of the last N closes.",
-  params: [{ key: "n", label: "Length", def: 20, min: 1, max: 1000, step: 1 }],
-  plots: [{ part: "", slot: "main" }], slots: [{ id: "main", label: "Line" }],
+registerKind("sma", { name: "简单移动平均（SMA）", short: "SMA", group: "trend", place: "overlay", calc: "sma",
+  keywords: "sma ma moving average simple mean trend", desc: "最近 N 根收盘价的平均值。",
+  params: [{ key: "n", label: "周期", def: 20, min: 1, max: 1000, step: 1 }],
+  plots: [{ part: "", slot: "main" }], slots: [{ id: "main", label: "线" }],
   tones: ["sma20", "sma50", "sma200", "ema9", "ema21", "vwap", "macdSignal", "rsi"], width: 1.6 });
-registerKind("ema", { name: "Moving average (exponential)", short: "EMA", group: "trend", place: "overlay", calc: "ema",
-  keywords: "ema exponential moving average trend", desc: "Weights recent closes more (2 / (N + 1)), started at the first close.",
-  params: [{ key: "n", label: "Length", def: 9, min: 1, max: 1000, step: 1 }],
-  plots: [{ part: "", slot: "main" }], slots: [{ id: "main", label: "Line" }],
+registerKind("ema", { name: "指数移动平均（EMA）", short: "EMA", group: "trend", place: "overlay", calc: "ema",
+  keywords: "ema exponential moving average trend", desc: "给近期收盘价更高权重（2 / (N + 1)），从首根收盘价起算。",
+  params: [{ key: "n", label: "周期", def: 9, min: 1, max: 1000, step: 1 }],
+  plots: [{ part: "", slot: "main" }], slots: [{ id: "main", label: "线" }],
   tones: ["ema9", "ema21", "sma50", "sma200", "sma20", "vwap", "macdSignal", "rsi"], width: 1.6 });
-registerKind("bb", { name: "Bollinger Bands", short: "BB", group: "volatility", place: "overlay", calc: "bb", band: true,
-  keywords: "bollinger bands bb volatility standard deviation envelope", desc: "A moving average with bands a number of standard deviations above and below.",
-  params: [{ key: "n", label: "Length", def: 20, min: 2, max: 1000, step: 1 }, { key: "mult", label: "Standard deviations", def: 2, min: 0.1, max: 10, step: 0.1 }],
+registerKind("bb", { name: "布林带", short: "BB", group: "volatility", place: "overlay", calc: "bb", band: true,
+  keywords: "bollinger bands bb volatility standard deviation envelope", desc: "移动平均线，上下各加减若干倍标准差形成通道。",
+  params: [{ key: "n", label: "周期", def: 20, min: 2, max: 1000, step: 1 }, { key: "mult", label: "标准差倍数", def: 2, min: 0.1, max: 10, step: 0.1 }],
   plots: [{ part: "up", slot: "main" }, { part: "mid", slot: "mid", style: "dashed" }, { part: "lo", slot: "main" }],
-  slots: [{ id: "main", label: "Bands" }, { id: "mid", label: "Basis", tone: "bb" }], tones: ["bb"], width: 1,
+  slots: [{ id: "main", label: "带宽" }, { id: "mid", label: "中轨", tone: "bb" }], tones: ["bb"], width: 1,
   fills: [{ a: "up", b: "lo", slot: "main" }] });            // item 36 part 2: the shaded band
 /* Item 36 part 2: VWAP's ±1 / ±2 σ bands (the volume-weighted standard deviation, TradingView's). A VWAP saved before
    the bands existed has none (`missing`); one added now has both. Without bands it is the one-line tracker it was. */
-const VWAP_BANDS = Object.freeze([[0, "None", ""], [1, "±1σ", "1"], [2, "±1σ and ±2σ", "2"]]);
-registerKind("vwap", { name: "VWAP (volume-weighted average price)", short: "VWAP", group: "volume", place: "overlay", calc: "vwap",
-  keywords: "vwap volume weighted average price session intraday bands standard deviation", desc: "Intraday only: the session's average price weighted by volume, from the regular open, with ±1 and ±2 standard-deviation bands.",
-  params: [{ key: "bands", label: "Bands", type: "select", options: VWAP_BANDS, def: 2, missing: 0 },
-           { key: "m1", label: "Band 1 (σ)", def: 1, min: 0.1, max: 10, step: 0.1 }, { key: "m2", label: "Band 2 (σ)", def: 2, min: 0.1, max: 10, step: 0.1 }],
-  plots: [{ part: "", slot: "main" }], slots: [{ id: "main", label: "VWAP" }, { id: "band", label: "Bands", tone: "bb" }], tones: ["vwap", "ema21", "sma200"], width: 1.6,
+const VWAP_BANDS = Object.freeze([[0, "无", ""], [1, "±1σ", "1"], [2, "±1σ 与 ±2σ", "2"]]);
+registerKind("vwap", { name: "VWAP（成交量加权均价）", short: "VWAP", group: "volume", place: "overlay", calc: "vwap",
+  keywords: "vwap volume weighted average price session intraday bands standard deviation", desc: "仅日内：从常规开盘起按成交量加权的当日均价，附 ±1、±2 标准差带。",
+  params: [{ key: "bands", label: "带宽", type: "select", options: VWAP_BANDS, def: 2, missing: 0 },
+           { key: "m1", label: "带宽 1（σ）", def: 1, min: 0.1, max: 10, step: 0.1 }, { key: "m2", label: "带宽 2（σ）", def: 2, min: 0.1, max: 10, step: 0.1 }],
+  plots: [{ part: "", slot: "main" }], slots: [{ id: "main", label: "VWAP" }, { id: "band", label: "带宽", tone: "bb" }], tones: ["vwap", "ema21", "sma200"], width: 1.6,
   intradayOnly: true, needs: "hlcv",
   calcFor: p => p.bands ? "vwapb" : "vwap",
   // final audit A6: a future's (and FX's) session by its trade date (indicators.js vwapKeyOf: CL=F from 18:00 New York the
@@ -128,21 +128,21 @@ registerKind("vwap", { name: "VWAP (volume-weighted average price)", short: "VWA
     { part: "lo1", slot: "band", legend: false }, ...(p.bands >= 2 ? [{ part: "lo2", slot: "band", style: "dotted", legend: false }] : [])],
   fillsFor: p => p.bands ? [{ a: "up1", b: "lo1", slot: "band" }] : [],
   args: p => p.bands ? `±${p.m1}σ` + (p.bands >= 2 ? ` ±${p.m2}σ` : "") : "" });
-registerKind("rsi", { name: "Relative strength index", short: "RSI", group: "momentum", place: "pane", calc: "rsi",
-  keywords: "rsi relative strength index momentum oscillator overbought oversold wilder", desc: "Wilder's RSI of the closes, 0-100, with guides at 70, 50 and 30 and the extremes shaded.",
-  params: [{ key: "n", label: "Length", def: 14, min: 2, max: 500, step: 1 }],
+registerKind("rsi", { name: "相对强弱指数（RSI）", short: "RSI", group: "momentum", place: "pane", calc: "rsi",
+  keywords: "rsi relative strength index momentum oscillator overbought oversold wilder", desc: "Wilder 的收盘价 RSI，0–100，参考线 70、50、30，并高亮极端区域。",
+  params: [{ key: "n", label: "周期", def: 14, min: 2, max: 500, step: 1 }],
   plots: [{ part: "", slot: "main", last: true, dec: 2 }], slots: [{ id: "main", label: "RSI" }], tones: ["rsi"], width: 1.6,
   // item 36 part 2: the 50 guide (dotted), the 30-70 band shaded, the line over 70 / under 30 shaded (TradingView's)
   guides: [70, { price: 50, style: "dotted" }, 30], shade: { hi: 70, lo: 30 }, margins: { top: 0.12, bottom: 0.08 } });
 registerKind("macd", { name: "MACD", short: "MACD", group: "momentum", place: "pane", calc: "macd",
-  keywords: "macd moving average convergence divergence momentum histogram signal", desc: "EMA(fast) − EMA(slow) of the closes, its signal line and the histogram between them.",
-  params: [{ key: "f", label: "Fast length", def: 12, min: 1, max: 500, step: 1 }, { key: "s", label: "Slow length", def: 26, min: 1, max: 500, step: 1 },
-           { key: "sig", label: "Signal smoothing", def: 9, min: 1, max: 500, step: 1 }],
+  keywords: "macd moving average convergence divergence momentum histogram signal", desc: "收盘价的 EMA（快）减 EMA（慢），以及信号线和两者之间的柱状图。",
+  params: [{ key: "f", label: "快线周期", def: 12, min: 1, max: 500, step: 1 }, { key: "s", label: "慢线周期", def: 26, min: 1, max: 500, step: 1 },
+           { key: "sig", label: "信号线平滑", def: 9, min: 1, max: 500, step: 1 }],
   plots: [{ part: "hist", type: "hist" }, { part: "line", slot: "main", dec: 3 }, { part: "signal", slot: "signal", dec: 3 }],
-  slots: [{ id: "main", label: "MACD" }, { id: "signal", label: "Signal", tone: "macdSignal" }], tones: ["macd"], width: 1.5 });
+  slots: [{ id: "main", label: "MACD" }, { id: "signal", label: "信号线", tone: "macdSignal" }], tones: ["macd"], width: 1.5 });
 
 /* ---------------- item 36 part 2: the rest of the library ---------------- */
-const LEN = (def, label = "Length", max = 1000, min = 1) => ({ key: "n", label, def, min, max, step: 1 });
+const LEN = (def, label = "周期", max = 1000, min = 1) => ({ key: "n", label, def, min, max, step: 1 });
 const MA_TONES = ["sma20", "sma50", "sma200", "ema9", "ema21", "vwap", "macdSignal", "rsi"];
 const GUIDE = (price, style = "dashed") => ({ price, style });
 /** Interval -> minutes of one bar (null: daily or longer). */
@@ -181,128 +181,128 @@ export function anchorText(t){
   return d.getUTCHours() || d.getUTCMinutes() ? `${iso.slice(0, 10)} ${iso.slice(11, 16)}` : iso.slice(0, 10);
 }
 
-registerKind("wma", { name: "Moving average (weighted)", short: "WMA", group: "trend", place: "overlay", calc: "wma",
-  keywords: "wma weighted moving average linear trend", desc: "The last N closes weighted N, N − 1 … 1: the latest counts most.",
+registerKind("wma", { name: "加权移动平均（WMA）", short: "WMA", group: "trend", place: "overlay", calc: "wma",
+  keywords: "wma weighted moving average linear trend", desc: "最近 N 根收盘价按 N、N−1 … 1 加权，越新权重越大。",
   params: [LEN(9)], plots: [{ part: "", slot: "main" }], tones: MA_TONES, width: 1.6 });
-registerKind("kc", { name: "Keltner Channels", short: "KC", group: "volatility", place: "overlay", calc: "kc", band: true, needs: "hlc",
-  keywords: "keltner channels kc envelope atr bands volatility", desc: "An EMA of the closes with bands a multiple of the average true range above and below.",
-  params: [LEN(20), { key: "mult", label: "Multiplier", def: 2, min: 0.1, max: 10, step: 0.1 }, { key: "atr", label: "ATR length", def: 10, min: 1, max: 500, step: 1 }],
+registerKind("kc", { name: "肯特纳通道", short: "KC", group: "volatility", place: "overlay", calc: "kc", band: true, needs: "hlc",
+  keywords: "keltner channels kc envelope atr bands volatility", desc: "收盘价的 EMA，上下各加减一定倍数的平均真实波幅作为通道。",
+  params: [LEN(20), { key: "mult", label: "倍数", def: 2, min: 0.1, max: 10, step: 0.1 }, { key: "atr", label: "ATR 周期", def: 10, min: 1, max: 500, step: 1 }],
   plots: [{ part: "up", slot: "main" }, { part: "mid", slot: "mid", style: "dashed" }, { part: "lo", slot: "main" }],
-  slots: [{ id: "main", label: "Bands" }, { id: "mid", label: "Basis" }], tones: ["ema9", "sma20", "ema21"], width: 1,
+  slots: [{ id: "main", label: "带宽" }, { id: "mid", label: "中轨" }], tones: ["ema9", "sma20", "ema21"], width: 1,
   fills: [{ a: "up", b: "lo", slot: "main" }] });
-registerKind("dc", { name: "Donchian Channels", short: "DC", group: "volatility", place: "overlay", calc: "dc", band: true, needs: "hlc",
-  keywords: "donchian channels dc breakout highest high lowest low price channel", desc: "The highest high and the lowest low of the last N bars, and the line halfway between.",
+registerKind("dc", { name: "唐奇安通道", short: "DC", group: "volatility", place: "overlay", calc: "dc", band: true, needs: "hlc",
+  keywords: "donchian channels dc breakout highest high lowest low price channel", desc: "最近 N 根K线的最高价与最低价，以及两者的中线。",
   params: [LEN(20)], plots: [{ part: "up", slot: "main" }, { part: "mid", slot: "mid" }, { part: "lo", slot: "main" }],
-  slots: [{ id: "main", label: "Bands" }, { id: "mid", label: "Basis", tone: "macdSignal" }], tones: ["sma20", "ema9"], width: 1,
+  slots: [{ id: "main", label: "带宽" }, { id: "mid", label: "中轨", tone: "macdSignal" }], tones: ["sma20", "ema9"], width: 1,
   fills: [{ a: "up", b: "lo", slot: "main" }] });
-registerKind("ichimoku", { name: "Ichimoku Cloud", short: "Ichimoku", group: "trend", place: "overlay", calc: "ichimoku", needs: "hlc",
-  keywords: "ichimoku cloud kinko hyo tenkan kijun senkou chikou kumo", desc: "Conversion and base lines, the lagging span, and the cloud between leading spans A and B, drawn 26 bars ahead.",
-  params: [{ key: "conv", label: "Conversion line length", def: 9, min: 1, max: 500, step: 1 }, { key: "base", label: "Base line length", def: 26, min: 1, max: 500, step: 1 },
-           { key: "spanB", label: "Leading span B length", def: 52, min: 1, max: 500, step: 1 }, { key: "disp", label: "Displacement", def: 26, min: 1, max: 500, step: 1 }],
+registerKind("ichimoku", { name: "一目云图", short: "一目均衡表", group: "trend", place: "overlay", calc: "ichimoku", needs: "hlc",
+  keywords: "ichimoku cloud kinko hyo tenkan kijun senkou chikou kumo", desc: "转换线与基准线、延迟线，以及先行带 A、B 之间的云带，向右绘制 26 根K线。",
+  params: [{ key: "conv", label: "转换线周期", def: 9, min: 1, max: 500, step: 1 }, { key: "base", label: "基准线周期", def: 26, min: 1, max: 500, step: 1 },
+           { key: "spanB", label: "先行带 B 周期", def: 52, min: 1, max: 500, step: 1 }, { key: "disp", label: "位移", def: 26, min: 1, max: 500, step: 1 }],
   plots: [{ part: "conv", slot: "conv" }, { part: "base", slot: "base" }, { part: "lag", slot: "lag", type: "prim" },
           { part: "a", slot: "a", type: "prim" }, { part: "b", slot: "b", type: "prim" }],
-  slots: [{ id: "conv", label: "Conversion line", tone: "sma20" }, { id: "base", label: "Base line", tone: "down" }, { id: "lag", label: "Lagging span", tone: "up" },
-          { id: "a", label: "Leading span A (cloud up)", tone: "up" }, { id: "b", label: "Leading span B (cloud down)", tone: "down" }],
+  slots: [{ id: "conv", label: "转换线", tone: "sma20" }, { id: "base", label: "基准线", tone: "down" }, { id: "lag", label: "延迟线", tone: "up" },
+          { id: "a", label: "先行带 A（上涨云）", tone: "up" }, { id: "b", label: "先行带 B（下跌云）", tone: "down" }],
   tones: ["sma20"], width: 1, fills: [{ a: "a", b: "b", slot: "a", sign: true }] });
-registerKind("psar", { name: "Parabolic SAR", short: "SAR", group: "trend", place: "overlay", calc: "psar", needs: "hlc",
-  keywords: "parabolic sar stop and reverse wilder trailing stop", desc: "Wilder's stop-and-reverse dots: below the price in an uptrend, above it in a downtrend.",
-  params: [{ key: "start", label: "Start", def: 0.02, min: 0.001, max: 1, step: 0.001 }, { key: "inc", label: "Increment", def: 0.02, min: 0.001, max: 1, step: 0.001 },
-           { key: "max", label: "Maximum", def: 0.2, min: 0.01, max: 1, step: 0.01 }],
-  plots: [{ part: "", slot: "main", dots: true }], slots: [{ id: "main", label: "Dots" }], tones: ["ema9", "sma20", "ema21"], width: 1 });
-registerKind("supertrend", { name: "Supertrend", short: "ST", group: "trend", place: "overlay", calc: "supertrend", needs: "hlc",
-  keywords: "supertrend super trend atr trailing stop", desc: "An ATR band that follows the trend: under the price while it rises, over it while it falls.",
-  params: [{ key: "n", label: "ATR length", def: 10, min: 1, max: 500, step: 1 }, { key: "factor", label: "Factor", def: 3, min: 0.1, max: 20, step: 0.1 }],
+registerKind("psar", { name: "抛物线转向（SAR）", short: "SAR", group: "trend", place: "overlay", calc: "psar", needs: "hlc",
+  keywords: "parabolic sar stop and reverse wilder trailing stop", desc: "Wilder 的转向点：上升趋势时在价格下方，下降趋势时在价格上方。",
+  params: [{ key: "start", label: "开始", def: 0.02, min: 0.001, max: 1, step: 0.001 }, { key: "inc", label: "步长", def: 0.02, min: 0.001, max: 1, step: 0.001 },
+           { key: "max", label: "最大值", def: 0.2, min: 0.01, max: 1, step: 0.01 }],
+  plots: [{ part: "", slot: "main", dots: true }], slots: [{ id: "main", label: "圆点" }], tones: ["ema9", "sma20", "ema21"], width: 1 });
+registerKind("supertrend", { name: "超级趋势", short: "ST", group: "trend", place: "overlay", calc: "supertrend", needs: "hlc",
+  keywords: "supertrend super trend atr trailing stop", desc: "跟随趋势的 ATR 通道：上涨时在价格下方，下跌时在价格上方。",
+  params: [{ key: "n", label: "ATR 周期", def: 10, min: 1, max: 500, step: 1 }, { key: "factor", label: "系数", def: 3, min: 0.1, max: 20, step: 0.1 }],
   plots: [{ part: "up", slot: "up" }, { part: "dn", slot: "dn" }],
-  slots: [{ id: "up", label: "Up trend", tone: "up" }, { id: "dn", label: "Down trend", tone: "down" }], tones: ["up"], width: 1.6 });
-registerKind("avwap", { name: "Anchored VWAP", short: "AVWAP", group: "volume", place: "overlay", calc: "avwap", needs: "hlcv", anchored: true,
-  keywords: "anchored vwap avwap volume weighted average price anchor", desc: "The volume-weighted average price from a bar you click on.",
-  params: [{ key: "t", label: "Anchor", type: "anchor", def: null }],
+  slots: [{ id: "up", label: "上升趋势", tone: "up" }, { id: "dn", label: "下降趋势", tone: "down" }], tones: ["up"], width: 1.6 });
+registerKind("avwap", { name: "锚定 VWAP", short: "AVWAP", group: "volume", place: "overlay", calc: "avwap", needs: "hlcv", anchored: true,
+  keywords: "anchored vwap avwap volume weighted average price anchor", desc: "从你点击的K线开始计算的成交量加权均价。",
+  params: [{ key: "t", label: "锚点", type: "anchor", def: null }],
   plots: [{ part: "", slot: "main" }], tones: ["vwap", "ema21", "sma50", "ema9"], width: 1.6,
   calcParams: (p, ctx) => ({ from: p.t == null || !ctx?.project ? null : ctx.project(p.t) }),
   args: p => anchorText(p.t) });
-registerKind("pdl", { name: "Previous day high, low and close", short: "PD", group: "trend", place: "overlay", calc: "pdl", needs: "hlc", tfs: ["min", "hour", "day"],
-  keywords: "previous day high low close yesterday levels pdh pdl pdc", desc: "Yesterday's high, low and close as lines through today (the regular session's).",
-  params: [], plots: [{ part: "h", slot: "h", step: true, label: "H", tag: "PDH" }, { part: "l", slot: "l", step: true, label: "L", tag: "PDL" },
-                      { part: "c", slot: "c", step: true, style: "dotted", label: "C", tag: "PDC" }],
-  slots: [{ id: "h", label: "High", tone: "up" }, { id: "l", label: "Low", tone: "down" }, { id: "c", label: "Close", tone: "bb" }], tones: ["bb"], width: 1,
+registerKind("pdl", { name: "昨日最高、最低与收盘", short: "昨日", group: "trend", place: "overlay", calc: "pdl", needs: "hlc", tfs: ["min", "hour", "day"],
+  keywords: "previous day high low close yesterday levels pdh pdl pdc", desc: "以昨日最高、最低、收盘价画出的水平线，贯穿今日（取常规交易时段）。",
+  params: [], plots: [{ part: "h", slot: "h", step: true, label: "H", tag: "昨高" }, { part: "l", slot: "l", step: true, label: "L", tag: "昨低" },
+                      { part: "c", slot: "c", step: true, style: "dotted", label: "C", tag: "昨收" }],
+  slots: [{ id: "h", label: "最高价", tone: "up" }, { id: "l", label: "最低价", tone: "down" }, { id: "c", label: "收盘", tone: "bb" }], tones: ["bb"], width: 1,
   periodRef: true,
   // fix round 1: a future's day is its trade date; final audit A6: its levels from the daily bars once the chart has them
   calcParams: (p, ctx) => withRef({ per: "day", rule: ctx?.trade || null }, ctx) });
-registerKind("hl52", { name: "52-week high and low", short: "52W", group: "trend", place: "overlay", calc: "hl52", needs: "hlc", tfs: ["hour", "day", "week", "month"],
-  keywords: "52 week high low year range 52w", desc: "The highest high and lowest low of the last 52 weeks at every bar (where a year of bars is loaded).",
-  params: [], plots: [{ part: "h", slot: "h", step: true, label: "H", tag: "52W H" }, { part: "l", slot: "l", step: true, label: "L", tag: "52W L" }],
-  slots: [{ id: "h", label: "52-week high", tone: "up" }, { id: "l", label: "52-week low", tone: "down" }], tones: ["bb"], width: 1 });
-registerKind("pivots", { name: "Pivot points (classic)", short: "Pivots", group: "trend", place: "overlay", calc: "pivots", needs: "hlc",
-  keywords: "pivot points classic support resistance floor levels r1 s1", desc: "The pivot and three support and resistance levels from the prior day, week or month's high, low and close.",
-  params: [{ key: "per", label: "From the prior", type: "select", def: "auto",
-             options: [["auto", "Auto (by interval)", "Auto"], ["day", "Day", "D"], ["week", "Week", "W"], ["month", "Month", "M"], ["year", "Year", "Y"]] }],
+registerKind("hl52", { name: "52 周最高与最低", short: "52周", group: "trend", place: "overlay", calc: "hl52", needs: "hlc", tfs: ["hour", "day", "week", "month"],
+  keywords: "52 week high low year range 52w", desc: "每根K线处最近 52 周的最高价与最低价（需已加载一年K线）。",
+  params: [], plots: [{ part: "h", slot: "h", step: true, label: "H", tag: "52周高" }, { part: "l", slot: "l", step: true, label: "L", tag: "52周低" }],
+  slots: [{ id: "h", label: "52 周最高", tone: "up" }, { id: "l", label: "52 周最低", tone: "down" }], tones: ["bb"], width: 1 });
+registerKind("pivots", { name: "枢轴点（经典）", short: "枢轴点", group: "trend", place: "overlay", calc: "pivots", needs: "hlc",
+  keywords: "pivot points classic support resistance floor levels r1 s1", desc: "以上一日、周或月的最高、最低与收盘价计算枢轴点及三档支撑、阻力位。",
+  params: [{ key: "per", label: "基于前一期", type: "select", def: "auto",
+             options: [["auto", "自动（按周期）", "自动"], ["day", "日", "D"], ["week", "周", "W"], ["month", "月", "M"], ["year", "年", "Y"]] }],
   // fix round 1: R2, R3, S2 and S3 are drawn where they fall but take no part in the price scale's auto-fit (yearly levels
   // on W / M stretched AAPL's axis from -236 to 826 around candles of 243-361); P, R1 and S1 keep it, as before
   plots: [{ part: "r3", slot: "r", step: true, label: "R3", scale: false }, { part: "r2", slot: "r", step: true, label: "R2", scale: false }, { part: "r1", slot: "r", step: true, label: "R1" },
           { part: "p", slot: "p", step: true, label: "P" },
           { part: "s1", slot: "s", step: true, label: "S1" }, { part: "s2", slot: "s", step: true, label: "S2", scale: false }, { part: "s3", slot: "s", step: true, label: "S3", scale: false }],
-  slots: [{ id: "p", label: "Pivot", tone: "sma50" }, { id: "r", label: "Resistance", tone: "down" }, { id: "s", label: "Support", tone: "up" }], tones: ["sma50"], width: 1,
+  slots: [{ id: "p", label: "枢轴点", tone: "sma50" }, { id: "r", label: "阻力位", tone: "down" }, { id: "s", label: "支撑位", tone: "up" }], tones: ["sma50"], width: 1,
   periodRef: true,
   calcParams: (p, ctx) => withRef({ per: p.per === "auto" ? autoPivotPeriod(ctx?.interval) : p.per, rule: ctx?.trade || null }, ctx) });
 
-registerKind("stoch", { name: "Stochastic", short: "Stoch", group: "momentum", place: "pane", calc: "stoch", needs: "hlc",
-  keywords: "stochastic oscillator stoch %k %d momentum overbought oversold", desc: "Where the close is in the range of the last N bars, 0-100 (%K), and its average (%D).",
-  params: [{ key: "k", label: "%K length", def: 14, min: 1, max: 500, step: 1 }, { key: "smooth", label: "%K smoothing", def: 1, min: 1, max: 50, step: 1 },
-           { key: "d", label: "%D smoothing", def: 3, min: 1, max: 50, step: 1 }],
+registerKind("stoch", { name: "随机指标（KDJ）", short: "随机指标", group: "momentum", place: "pane", calc: "stoch", needs: "hlc",
+  keywords: "stochastic oscillator stoch %k %d momentum overbought oversold", desc: "收盘价在最近 N 根K线区间中的位置，0–100（%K）及其均值（%D）。",
+  params: [{ key: "k", label: "%K 周期", def: 14, min: 1, max: 500, step: 1 }, { key: "smooth", label: "%K 平滑", def: 1, min: 1, max: 50, step: 1 },
+           { key: "d", label: "%D 平滑", def: 3, min: 1, max: 50, step: 1 }],
   plots: [{ part: "k", slot: "k", dec: 2, last: true }, { part: "d", slot: "d", dec: 2 }],
   slots: [{ id: "k", label: "%K", tone: "sma20" }, { id: "d", label: "%D", tone: "macdSignal" }], tones: ["sma20"], width: 1.5,
   guides: [80, GUIDE(50, "dotted"), 20], shade: { hi: 80, lo: 20 }, margins: { top: 0.1, bottom: 0.08 } });
-registerKind("srsi", { name: "Stochastic RSI", short: "Stoch RSI", group: "momentum", place: "pane", calc: "srsi",
-  keywords: "stochastic rsi stoch rsi srsi momentum oscillator", desc: "The stochastic of the RSI: where the RSI is in its own range, smoothed (%K) and averaged (%D).",
-  params: [{ key: "k", label: "%K smoothing", def: 3, min: 1, max: 50, step: 1 }, { key: "d", label: "%D smoothing", def: 3, min: 1, max: 50, step: 1 },
-           { key: "rsi", label: "RSI length", def: 14, min: 2, max: 500, step: 1 }, { key: "stoch", label: "Stochastic length", def: 14, min: 1, max: 500, step: 1 }],
+registerKind("srsi", { name: "随机 RSI", short: "随机 RSI", group: "momentum", place: "pane", calc: "srsi",
+  keywords: "stochastic rsi stoch rsi srsi momentum oscillator", desc: "RSI 在自身区间内所处位置的随机指标：平滑得 %K，再取均值得 %D。",
+  params: [{ key: "k", label: "%K 平滑", def: 3, min: 1, max: 50, step: 1 }, { key: "d", label: "%D 平滑", def: 3, min: 1, max: 50, step: 1 },
+           { key: "rsi", label: "RSI 周期", def: 14, min: 2, max: 500, step: 1 }, { key: "stoch", label: "随机指标周期", def: 14, min: 1, max: 500, step: 1 }],
   plots: [{ part: "k", slot: "k", dec: 2, last: true }, { part: "d", slot: "d", dec: 2 }],
   slots: [{ id: "k", label: "%K", tone: "sma20" }, { id: "d", label: "%D", tone: "macdSignal" }], tones: ["sma20"], width: 1.5,
   guides: [80, GUIDE(50, "dotted"), 20], shade: { hi: 80, lo: 20 }, margins: { top: 0.1, bottom: 0.08 } });
-registerKind("atr", { name: "Average true range", short: "ATR", group: "volatility", place: "pane", calc: "atr", needs: "hlc",
-  keywords: "atr average true range volatility wilder", desc: "Wilder's average of the true range (the bar's range, with a gap from the close before).",
-  params: [LEN(14, "Length", 500)], plots: [{ part: "", slot: "main", fmt: "price", last: true }], tones: ["sma200", "rsi"], width: 1.5 });
-registerKind("adx", { name: "ADX and directional movement (±DI)", short: "ADX", group: "trend", place: "pane", calc: "adx", needs: "hlc",
-  keywords: "adx dmi directional movement index +di -di trend strength wilder", desc: "Wilder's +DI and −DI and the ADX, the strength of the trend whichever way it goes.",
-  params: [{ key: "di", label: "DI length", def: 14, min: 1, max: 500, step: 1 }, { key: "adx", label: "ADX smoothing", def: 14, min: 1, max: 500, step: 1 }],
+registerKind("atr", { name: "平均真实波幅（ATR）", short: "ATR", group: "volatility", place: "pane", calc: "atr", needs: "hlc",
+  keywords: "atr average true range volatility wilder", desc: "Wilder 的真实波幅均值（K线振幅，并考虑与前一收盘价的跳空）。",
+  params: [LEN(14, "周期", 500)], plots: [{ part: "", slot: "main", fmt: "price", last: true }], tones: ["sma200", "rsi"], width: 1.5 });
+registerKind("adx", { name: "ADX 与动向指标（±DI）", short: "ADX", group: "trend", place: "pane", calc: "adx", needs: "hlc",
+  keywords: "adx dmi directional movement index +di -di trend strength wilder", desc: "Wilder 的 +DI、−DI 与 ADX，衡量趋势强弱（不分方向）。",
+  params: [{ key: "di", label: "DI 周期", def: 14, min: 1, max: 500, step: 1 }, { key: "adx", label: "ADX 平滑", def: 14, min: 1, max: 500, step: 1 }],
   plots: [{ part: "adx", slot: "adx", dec: 2, last: true }, { part: "plus", slot: "plus", dec: 2 }, { part: "minus", slot: "minus", dec: 2 }],
   slots: [{ id: "adx", label: "ADX", tone: "sma200" }, { id: "plus", label: "+DI", tone: "sma20" }, { id: "minus", label: "−DI", tone: "macdSignal" }],
   tones: ["sma200"], width: 1.5, margins: { top: 0.1, bottom: 0.08 } });
-registerKind("obv", { name: "On-balance volume", short: "OBV", group: "volume", place: "pane", calc: "obv", needs: "hlcv",
-  keywords: "obv on balance volume accumulation", desc: "The running total of volume, added on an up close and taken away on a down close (from the first bar loaded).",
+registerKind("obv", { name: "能量潮（OBV）", short: "OBV", group: "volume", place: "pane", calc: "obv", needs: "hlcv",
+  keywords: "obv on balance volume accumulation", desc: "成交量的累计值：收涨累加、收跌减去（从加载的首根K线起）。",
   params: [], plots: [{ part: "", slot: "main", fmt: "vol", last: true }], tones: ["sma20", "ema9"], width: 1.5 });
-registerKind("cci", { name: "Commodity channel index", short: "CCI", group: "momentum", place: "pane", calc: "cci", needs: "hlc",
-  keywords: "cci commodity channel index momentum oscillator", desc: "How far the typical price is from its average, in units of its mean deviation (±100 guides).",
-  params: [LEN(20, "Length", 500, 2)], plots: [{ part: "", slot: "main", dec: 2, last: true }], tones: ["sma20", "ema9"], width: 1.5,
+registerKind("cci", { name: "顺势指标（CCI）", short: "CCI", group: "momentum", place: "pane", calc: "cci", needs: "hlc",
+  keywords: "cci commodity channel index momentum oscillator", desc: "典型价格偏离其均值的程度，以平均偏差为单位（±100 为参考线）。",
+  params: [LEN(20, "周期", 500, 2)], plots: [{ part: "", slot: "main", dec: 2, last: true }], tones: ["sma20", "ema9"], width: 1.5,
   guides: [100, GUIDE(0, "dotted"), -100], shade: { hi: 100, lo: -100 }, margins: { top: 0.1, bottom: 0.1 } });
-registerKind("wpr", { name: "Williams %R", short: "%R", group: "momentum", place: "pane", calc: "wpr", needs: "hlc",
-  keywords: "williams %r percent r wpr momentum oscillator overbought oversold", desc: "Where the close is below the highest high of the last N bars, 0 to −100.",
-  params: [LEN(14, "Length", 500)], plots: [{ part: "", slot: "main", dec: 2, last: true }], tones: ["rsi", "sma20"], width: 1.5,
+registerKind("wpr", { name: "威廉指标 %R", short: "%R", group: "momentum", place: "pane", calc: "wpr", needs: "hlc",
+  keywords: "williams %r percent r wpr momentum oscillator overbought oversold", desc: "收盘价低于最近 N 根最高价的幅度，0 到 −100。",
+  params: [LEN(14, "周期", 500)], plots: [{ part: "", slot: "main", dec: 2, last: true }], tones: ["rsi", "sma20"], width: 1.5,
   guides: [-20, GUIDE(-50, "dotted"), -80], shade: { hi: -20, lo: -80 }, margins: { top: 0.1, bottom: 0.08 } });
-registerKind("mfi", { name: "Money flow index", short: "MFI", group: "volume", place: "pane", calc: "mfi", needs: "hlcv",
-  keywords: "mfi money flow index volume oscillator", desc: "A volume-weighted RSI of the typical price, 0-100, with guides at 80 and 20.",
-  params: [LEN(14, "Length", 500)], plots: [{ part: "", slot: "main", dec: 2, last: true }], tones: ["rsi", "sma20"], width: 1.5,
+registerKind("mfi", { name: "资金流量指数（MFI）", short: "MFI", group: "volume", place: "pane", calc: "mfi", needs: "hlcv",
+  keywords: "mfi money flow index volume oscillator", desc: "典型价格的成交量加权 RSI，0–100，参考线 80 与 20。",
+  params: [LEN(14, "周期", 500)], plots: [{ part: "", slot: "main", dec: 2, last: true }], tones: ["rsi", "sma20"], width: 1.5,
   guides: [80, GUIDE(50, "dotted"), 20], shade: { hi: 80, lo: 20 }, margins: { top: 0.1, bottom: 0.08 } });
-registerKind("roc", { name: "Rate of change", short: "ROC", group: "momentum", place: "pane", calc: "roc",
-  keywords: "roc rate of change momentum percent", desc: "The percent change of the close over the last N bars.",
-  params: [LEN(9, "Length", 500)], plots: [{ part: "", slot: "main", dec: 2, last: true }], tones: ["sma20", "ema9"], width: 1.5, guides: [GUIDE(0, "dotted")] });
-registerKind("volma", { name: "Volume with average", short: "Vol", group: "volume", place: "pane", calc: "volma", needs: "hlcv",
-  keywords: "volume pane moving average relative volume rvol", desc: "Each bar's volume in its own pane, coloured by its direction, solid where it is a multiple of its average or more, with that average.",
-  params: [{ key: "n", label: "Average length", def: 20, min: 1, max: 500, step: 1 }, { key: "hi", label: "High volume (× average)", def: 2, min: 1, max: 10, step: 0.1 }],
+registerKind("roc", { name: "变动率（ROC）", short: "ROC", group: "momentum", place: "pane", calc: "roc",
+  keywords: "roc rate of change momentum percent", desc: "收盘价相对 N 根K线前的百分比变化。",
+  params: [LEN(9, "周期", 500)], plots: [{ part: "", slot: "main", dec: 2, last: true }], tones: ["sma20", "ema9"], width: 1.5, guides: [GUIDE(0, "dotted")] });
+registerKind("volma", { name: "成交量与均量", short: "成交量", group: "volume", place: "pane", calc: "volma", needs: "hlcv",
+  keywords: "volume pane moving average relative volume rvol", desc: "每根K线的成交量画在独立副图，按涨跌着色；达到均量倍数以上的用实心表示，并画出该均量线。",
+  params: [{ key: "n", label: "均线周期", def: 20, min: 1, max: 500, step: 1 }, { key: "hi", label: "放量倍数（× 均量）", def: 2, min: 1, max: 10, step: 0.1 }],
   plots: [{ part: "vol", type: "hist", paint: "volume", fmt: "vol", legend: true }, { part: "ma", slot: "main", fmt: "vol", last: true }],
-  slots: [{ id: "main", label: "Average" }], tones: ["sma20", "sma50"], width: 1.5, margins: { top: 0.1, bottom: 0 } });
-registerKind("hv", { name: "Rolling volatility", short: "Vol %", group: "volatility", place: "pane", calc: "hv",
-  keywords: "rolling volatility historical volatility hv standard deviation annualised", desc: "The annualised standard deviation of the last N log returns, in percent.",
-  params: [LEN(20, "Length", 500, 2)], plots: [{ part: "", slot: "main", dec: 2, last: true }], tones: ["sma20", "ema9"], width: 1.5,
+  slots: [{ id: "main", label: "均线" }], tones: ["sma20", "sma50"], width: 1.5, margins: { top: 0.1, bottom: 0 } });
+registerKind("hv", { name: "滚动波动率", short: "成交量 %", group: "volatility", place: "pane", calc: "hv",
+  keywords: "rolling volatility historical volatility hv standard deviation annualised", desc: "最近 N 个对数收益率的年化标准差（百分比）。",
+  params: [LEN(20, "周期", 500, 2)], plots: [{ part: "", slot: "main", dec: 2, last: true }], tones: ["sma20", "ema9"], width: 1.5,
   calcParams: (p, ctx) => ({ n: p.n, ann: annualFactor(ctx?.interval, ctx?.meta) }) });
-registerKind("dd", { name: "Drawdown from peak", short: "DD", group: "volatility", place: "pane", calc: "dd",
-  keywords: "drawdown from peak max drawdown underwater", desc: "How far the close is below the highest close so far (since the first bar loaded), in percent.",
+registerKind("dd", { name: "峰值回撤", short: "DD", group: "volatility", place: "pane", calc: "dd",
+  keywords: "drawdown from peak max drawdown underwater", desc: "收盘价低于迄今最高收盘价（从加载的首根K线起）的百分比。",
   params: [], plots: [{ part: "", slot: "main", dec: 2, last: true }], tones: ["down", "sma200"], width: 1.5, guides: [GUIDE(0, "dotted")], margins: { top: 0.08, bottom: 0.08 } });
-registerKind("vp", { name: "Volume profile (visible range)", short: "VP", group: "volume", place: "canvas", calc: null, needs: "hlcv",
-  keywords: "volume profile vpvr visible range point of control poc value area", desc: "The volume traded at each price of the bars in view, at the right edge, with its point of control and value area.",
-  params: [{ key: "rows", label: "Rows", def: 24, min: 24, max: 48, step: 1 }, { key: "va", label: "Value area (%)", def: 70, min: 50, max: 95, step: 1 },
-           { key: "width", label: "Width (% of the chart)", def: 25, min: 10, max: 60, step: 1 }],
-  plots: [], slots: [{ id: "main", label: "Volume", tone: "bb" }, { id: "va", label: "Value area", tone: "sma20" }, { id: "poc", label: "Point of control", tone: "sma50" }],
+registerKind("vp", { name: "成交量分布（可见区间）", short: "VP", group: "volume", place: "canvas", calc: null, needs: "hlcv",
+  keywords: "volume profile vpvr visible range point of control poc value area", desc: "在右侧按价位统计可见K线的成交量分布，并标出最大成交量价位与价值区间。",
+  params: [{ key: "行", label: "行数", def: 24, min: 24, max: 48, step: 1 }, { key: "va", label: "价值区间占比（%）", def: 70, min: 50, max: 95, step: 1 },
+           { key: "width", label: "宽度（占图表 %）", def: 25, min: 10, max: 60, step: 1 }],
+  plots: [], slots: [{ id: "main", label: "成交量", tone: "bb" }, { id: "va", label: "价值区间", tone: "sma20" }, { id: "poc", label: "最大成交量价位（POC）", tone: "sma50" }],
   tones: ["bb"], width: 1, args: p => `${p.rows} ${p.va}%` });
 
 /** The ids the document's toggles had before item 36, as instances (their old kind and parameters, their own token). */
@@ -343,7 +343,7 @@ export function defaultParams(kind){
 export function paramError(spec, raw){
   if(spec.type === "select" || spec.type === "anchor") return null;          // chosen, never typed
   const s = String(raw ?? "").trim(), v = Number(s), whole = !(spec.step < 1);
-  const msg = whole ? `Enter a whole number from ${spec.min} to ${spec.max}` : `Enter a number from ${spec.min} to ${spec.max}, in steps of ${spec.step}`;
+  const msg = whole ? `请输入 ${spec.min} 至 ${spec.max} 之间的整数` : `请输入 ${spec.min} 至 ${spec.max} 之间的数值，步长为 ${spec.step}`;
   if(s === "" || !Number.isFinite(v) || v < spec.min || v > spec.max) return msg;
   return Math.abs(clampParam(spec, v) - v) > 1e-9 ? msg : null;
 }
@@ -385,7 +385,7 @@ export function calcParamsOf(inst, ctx){ const k = kindOf(inst?.kind); if(!k) re
 export const legendPlots = inst => plotsOf(inst).filter(p => p.legend !== false && ((p.type || "line") !== "hist" || p.legend === true));
 /** Its name in the legend and the dialogs: "SMA 20", "BB 20 2", "VWAP", "RSI 14", "MACD 12 26 9". */
 export function instName(inst){
-  const k = kindOf(inst?.kind); if(!k) return String(inst?.kind || "Indicator");
+  const k = kindOf(inst?.kind); if(!k) return String(inst?.kind || "指标");
   const a = argsText(inst);
   return a ? `${k.short} ${a}` : k.short;
 }
@@ -448,7 +448,7 @@ export function shownOn(inst, interval, intraday = tfOf(interval) === "min" || t
 export function fredWhy(kind, fredOff = {}){
   const k = kindOf(kind); if(!k) return "";
   if(fredOff[kind]) return fredOff[kind];
-  return k.needs === "close" ? "" : `${k.short} needs a high, a low${k.needs === "hlcv" ? " and volume" : ""}: a FRED series has one value per date`;
+  return k.needs === "close" ? "" : `${k.short} 需要最高价、最低价${k.needs === "hlcv" ? "和成交量" : ""}：FRED 序列每个日期只有一个数值`;
 }
 /** The next free instance id ("i<n>"), past every id in `list` and every key in `taken` (pane heights, folds). */
 export function nextId(list, taken = []){
@@ -521,11 +521,11 @@ export const isInstanceEntry = x => isObj(x) && !TOGGLE_IDS.includes(x.id) && is
 /* ---------------- templates ---------------- */
 /** The shipped templates: {id, name, vol (the volume toggle), items: [{kind, params}]}. */
 export const BUILT_IN_TEMPLATES = Object.freeze([
-  { id: "trend", name: "Trend", vol: true, builtIn: true,
+  { id: "trend", name: "趋势", vol: true, builtIn: true,
     items: [{ kind: "ema", params: { n: 21 } }, { kind: "sma", params: { n: 50 } }, { kind: "sma", params: { n: 200 } }] },
-  { id: "momentum", name: "Momentum", vol: false, builtIn: true,
+  { id: "momentum", name: "动量", vol: false, builtIn: true,
     items: [{ kind: "ema", params: { n: 9 } }, { kind: "ema", params: { n: 21 } }, { kind: "rsi", params: { n: 14 } }, { kind: "macd", params: { f: 12, s: 26, sig: 9 } }] },
-  { id: "clean", name: "Clean", vol: true, builtIn: true, items: [] },
+  { id: "clean", name: "精简", vol: true, builtIn: true, items: [] },
 ]);
 export const TEMPLATE_NAME_MAX = 40, TEMPLATES_MAX = 50;
 const cleanName = s => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, TEMPLATE_NAME_MAX);
@@ -602,7 +602,7 @@ export function dialogGroups(query, favs = []){
   const f = normFavs(favs), all = kindIds().map(kindOf).filter(k => kindMatches(k, query));
   const out = [];
   const fav = f.map(kindOf).filter(k => k && all.includes(k));
-  if(fav.length) out.push({ id: "fav", label: "Favourites", kinds: fav });
+  if(fav.length) out.push({ id: "fav", label: "收藏", kinds: fav });
   for(const [id, label] of GROUPS){ const ks = all.filter(k => k.group === id); if(ks.length) out.push({ id, label, kinds: ks }); }
   return out;
 }

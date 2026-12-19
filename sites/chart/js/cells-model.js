@@ -15,11 +15,11 @@
 /** The arrangements: id, number of cells, menu label and its words for a screen reader. The CSS grid of each is
     app.css #cells[data-layout=...]. */
 export const LAYOUT_KINDS = Object.freeze([
-  { id: "1",  cells: 1, label: "1 chart",                        short: "1 chart" },
-  { id: "2h", cells: 2, label: "2 charts side by side",          short: "2 side by side" },
-  { id: "2v", cells: 2, label: "2 charts stacked",               short: "2 stacked" },
-  { id: "3",  cells: 3, label: "3 charts: one large, two small", short: "3: one large" },
-  { id: "4",  cells: 4, label: "4 charts in a grid",             short: "4 grid" },
+  { id: "1",  cells: 1, label: "1 张图",                        short: "1 张图" },
+  { id: "2h", cells: 2, label: "2 张图并排",          short: "左右并排" },
+  { id: "2v", cells: 2, label: "2 张图上下",               short: "上下排列" },
+  { id: "3",  cells: 3, label: "3 张图：一大两小", short: "一大两小" },
+  { id: "4",  cells: 4, label: "4 张图田字格",             short: "四宫格" },
 ]);
 export const MAX_CELLS = 4;
 /** The cells' instance ids, in order: the page's own chart first (chart-instance.js "main"). */
@@ -33,13 +33,13 @@ export const cellCount = k => kindOf(k).cells;
     every cell; time: the same dates in view (a pan or zoom of one moves the others); drawings: a drawing is seen in
     every cell of its symbol (off: only in the cell it was drawn in, while the layout has more than one cell). */
 export const SYNC_KEYS = Object.freeze(["symbol", "interval", "crosshair", "time", "drawings"]);
-export const SYNC_LABELS = Object.freeze({ symbol: "Symbol", interval: "Interval", crosshair: "Crosshair", time: "Time range", drawings: "Drawings" });
+export const SYNC_LABELS = Object.freeze({ symbol: "标的", interval: "周期", crosshair: "十字光标", time: "时间区间", drawings: "画线" });
 export const SYNC_TIPS = Object.freeze({
-  symbol: "A symbol chosen in one chart (watchlist, search, keys) shows in every chart",
-  interval: "An interval chosen in one chart shows in every chart",
-  crosshair: "The crosshair moves in every chart, at the same time",
-  time: "A pan or zoom in one chart shows the same dates in the others",
-  drawings: "A drawing shows in every chart of its symbol (off: only in the chart it was drawn on)",
+  symbol: "在一张图切换标的（自选、搜索、输入代码），其他图同步",
+  interval: "在一张图切换周期，其他图同步",
+  crosshair: "十字光标在所有图表中同步移动",
+  time: "在一张图平移或缩放，其他图同步显示同一日期区间",
+  drawings: "画线在所有同标的图表中显示（关闭则仅在绘制它的图表显示）",
 });
 /* A new layout syncs the crosshair and shares the drawings (as one chart always has: drawings belong to the symbol) */
 export const SYNC_DEFAULTS = Object.freeze({ symbol: false, interval: false, crosshair: true, time: false, drawings: true });
@@ -104,10 +104,10 @@ export const LAYOUT_NAME_MAX = 40;
 export const SAVED_MAX = 30;
 /** The shipped layout: the same symbol on weekly, daily, 1-hour and 5-minute bars, symbol sync on. Its cells are the
     active chart's symbol and indicators at each interval (the range each interval opens with). */
-export const MULTI_TF = Object.freeze({ id: "builtin:mtf", name: "Multi-timeframe", builtIn: true, kind: "4",
+export const MULTI_TF = Object.freeze({ id: "builtin:mtf", name: "多周期", builtIn: true, kind: "4",
   sync: Object.freeze({ symbol: true, interval: false, crosshair: true, time: false, drawings: true }),
   intervals: Object.freeze(["1wk", "1d", "60m", "5m"]),
-  hint: "The same symbol on W, D, 1h and 5m" });
+  hint: "同一标的分别显示周、日、1小时和5分钟" });
 export const BUILT_IN_LAYOUTS = Object.freeze([MULTI_TF]);
 /** A layout's name: trimmed, inner spaces collapsed, at most LAYOUT_NAME_MAX characters ("" when there is none). */
 export const cleanName = s => typeof s === "string" ? s.replace(/\s+/g, " ").trim().slice(0, LAYOUT_NAME_MAX) : "";
@@ -142,12 +142,12 @@ export function nextLayoutId(list){
     replaced, keeping its id. -> {ok: false, why} | {ok: true, list (new, in menu order), layout, replaced}. */
 export function saveLayout(list, name, rec){
   const nm = cleanName(name);
-  if(!nm) return { ok: false, why: "Give the layout a name" };
-  if(BUILT_IN_LAYOUTS.some(b => nameKey(b.name) === nameKey(nm))) return { ok: false, why: `"${nm}" is the name of a built-in layout` };
+  if(!nm) return { ok: false, why: "给布局起个名字" };
+  if(BUILT_IN_LAYOUTS.some(b => nameKey(b.name) === nameKey(nm))) return { ok: false, why: `"${nm}”是内置布局名称，请换一个` };
   const cur = cleanSavedLayouts(list), old = cur.find(x => nameKey(x.name) === nameKey(nm));
-  if(!old && cur.length >= SAVED_MAX) return { ok: false, why: `Up to ${SAVED_MAX} layouts can be saved: delete one first` };
+  if(!old && cur.length >= SAVED_MAX) return { ok: false, why: `最多 ${SAVED_MAX} 个布局可保存：请先删除一个` };
   const layout = cleanSavedLayout({ id: old ? old.id : nextLayoutId(cur), name: nm, kind: rec?.kind, sync: rec?.sync, cells: rec?.cells });
-  if(!layout) return { ok: false, why: "There is no chart to save" };
+  if(!layout) return { ok: false, why: "没有可保存的图表" };
   const next = cur.filter(x => x !== old);
   next.push(layout);
   return { ok: true, list: next.sort(layoutOrder), layout, replaced: !!old };
@@ -288,5 +288,5 @@ export function layoutImagePlan(kind, sizes, gap = 0){
 /** A cell's name for a screen reader and its tooltip: "Chart 2 of 4: AAPL, 1 hour". */
 export function cellLabel(index, count, symbol, intervalWords){
   const what = [symbol, intervalWords].filter(Boolean).join(", ");
-  return `Chart ${index + 1} of ${count}${what ? ": " + what : ""}`;
+  return `图表 ${index + 1} 的 ${count}${what ? ": " + what : ""}`;
 }

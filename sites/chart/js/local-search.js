@@ -27,6 +27,6 @@ export function localSymbols(text, watch, names, entries = [], limit = 30){
   return [...all.values()].filter(r=>rank(r)<4).sort((a,b)=>rank(a)-rank(b))
     .slice(0,limit).map(r=>({
       symbol:r.symbol, shortname:r.shortname, local:true,
-      typeDisp:r.watched ? (r.saved ? "Watchlist + saved" : "Watchlist") : "Saved"
+      typeDisp:r.watched ? (r.saved ? "自选 + 已保存" : "自选") : "已保存"
     }));
 }

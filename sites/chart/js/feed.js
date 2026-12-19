@@ -110,9 +110,9 @@ function chartPlanFor(m, now){
 /** Item 25: what the pill says of a FRED series on the chart (null: another symbol's bars). */
 function datedFor(){
   const m = am(), f = m.meta && String(m.meta.symbol) === m.symbol ? m.meta.fred : null;
-  const origin = f?.source?.startsWith("FRED ") ? f.source : "FRED series";
-  return f ? { chart: { text: `FRED · ${lastObs(f)}`, line: `${origin}, latest observation ${lastObs(f)}, kept 6 hours`,
-                        say: `The chart shows a FRED series up to ${lastObs(f)}.` } } : {};
+  const origin = f?.source?.startsWith("FRED ") ? f.source : "FRED 序列";
+  return f ? { chart: { text: `FRED · ${lastObs(f)}`, line: `${origin}，最新观测 ${lastObs(f)}，保留 6 小时`,
+                        say: `图表显示 FRED 序列至 ${lastObs(f)}。` } } : {};
 }
 /* The watchlist's members, their sessions and cadences now: watchlist.js watchPlanNow (market.js
    watchPlan; item 47: each cadence scaled by the polling choice; "manual" is handled by dueAt).
@@ -307,34 +307,34 @@ function beat(){
 }
 
 const NOTE_FMT = { weekday: "short", hour: "numeric", minute: "2-digit" };
-const every = ms => `polled every ${fmtAge(ms)}`;
-const SESSION_WORDS = { regular: "in session", pre: "pre-market", post: "after hours", unknown: "session unknown" };
+const every = ms => `每 ${fmtAge(ms)} 轮询`;
+const SESSION_WORDS = { regular: "交易中", pre: "pre-market", post: "盘后", unknown: "交易状态未知" };
 /** Tooltip notes: the chart's session and cadence, the watchlist's members in session. */
 function notesFor(cp, wp){
   if(cp.manual){                         // item 47
-    const st = cp.fred ? "FRED series" : SESSION_WORDS[cp.session.state] || (cp.session.state === "closed" ? "market closed" : cp.session.state);
-    return { chart: `${st} · not polled (manual)`, watch: `${wp.open} of ${wp.total} in session · not polled (manual)${priceNote()}` };
+    const st = cp.fred ? "FRED 序列" : SESSION_WORDS[cp.session.state] || (cp.session.state === "closed" ? "已收盘" : cp.session.state);
+    return { chart: `${st} · 已暂停轮询（手动）`, watch: `${wp.open}/${wp.total} 个市场交易中 · 已暂停轮询（手动）${priceNote()}` };
   }
   let chart;
-  if(cp.fred) chart = "not polled";      // item 25
+  if(cp.fred) chart = "未轮询";      // item 25
   // (final audit A3: the session book hands its times out on this PC's clock; the open is said by the data source's)
-  else if(cp.closed) chart = cp.session.until != null ? `opens ${new Date(cp.session.until + clockOffset()).toLocaleString("en-US", NOTE_FMT)}` : "next open unknown";
+  else if(cp.closed) chart = cp.session.until != null ? `开盘 ${new Date(cp.session.until + clockOffset()).toLocaleString("en-US", NOTE_FMT)}` : "下次开盘时间未知";
   else if(cp.session.state === "closed"){
     // fix round 2: the 5-min window for the official close; a CLOSED line already says "market closed"
-    const what = cp.period > CHART_MS.extended ? "checking for the official close" : "final bars";
+    const what = cp.period > CHART_MS.extended ? "正在核对官方收盘价" : "最终K线";
     chart = `${cp.closedCurrent ? "" : "market closed, "}${what} · ${every(cp.period)}`;
   }
-  else if(cp.streamed) chart = `streamed from Coinbase · Yahoo Finance ${every(cp.period)}`;   // item 26
+  else if(cp.streamed) chart = `Coinbase 逐笔推送 · Yahoo Finance ${every(cp.period)}`;   // item 26
   else chart = `${SESSION_WORDS[cp.session.state] || cp.session.state} · ${every(cp.period)}`;
-  const watch = (!wp.open ? `no market in session · ${every(wp.period)}`
-    : `${wp.open} of ${wp.total} in session · ${every(wp.period)}${wp.open < wp.total ? ", closed markets every 5m" : ""}`)
+  const watch = (!wp.open ? `休市中 · ${every(wp.period)}`
+    : `${wp.open} 的 ${wp.total} 个市场交易中 · ${every(wp.period)}${wp.open < wp.total ? ", closed markets every 5m" : ""}`)
     + extrasNote() + priceNote();
   return { chart, watch };
 }
 /** Item 22: how many of those symbols the market strip and the Markets tab added to the call. */
-const extrasNote = () => { const n = extraQuoteSymbols().length; return n ? ` · ${n} market strip / Markets tab symbol${n === 1 ? "" : "s"} in the same call` : ""; };
+const extrasNote = () => { const n = extraQuoteSymbols().length; return n ? ` · ${n} 个行情条/行情页标的${n === 1 ? "" : "s"} 同时获取` : ""; };
 /** Item 13: where the watchlist's prices come from, when it is not the quote feed. */
-const priceNote = () => watchPriceSource() === "spark" ? " · quotes unavailable (no Yahoo crumb): prices are the last 5-minute sparkline closes" : "";
+const priceNote = () => watchPriceSource() === "spark" ? " · 报价不可用（缺少 Yahoo crumb）：价格取自最近 5 分钟线的收盘价" : "";
 
 let bannerShown = false;
 let bannerStream = null;       // the stream the banner names; kept while it still qualifies (item 7 fix round 2)
@@ -373,7 +373,7 @@ export function render(now = Date.now(), cp = chartPlan(now), wp = watchPlanNow(
   pill.dataset.state = v.kind;
   setText($("#srcTxt"), v.text);
   // item 47: the pill is a button: a click refreshes now (the way to update while polling is manual)
-  setTip(pill, v.title + "\nClick to refresh now");    // item 46: the custom tooltip (also on keyboard focus)
+  setTip(pill, v.title + "\n点击立即刷新");    // item 46: the custom tooltip (also on keyboard focus)
 
   const b = $("#feedBanner");
   const show = !!v.banner;

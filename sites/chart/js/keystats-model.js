@@ -90,7 +90,7 @@ export function sessionOfMarketState(ms){
     case "PRE": return "pre";
     case "REGULAR": return "regular";
     case "POST": return "post";
-    case "POSTPOST": case "PREPRE": case "CLOSED": return "closed";
+    case "POSTPOST": case "PREPRE": case "已收盘": return "closed";
     default: return null;
   }
 }
@@ -299,8 +299,8 @@ export function rangePos(lo, hi, at){
   return Math.min(1, Math.max(0, (at - lo) / (hi - lo)));
 }
 /** Days until a date: "69d", "today", "tomorrow". */
-export const daysText = d => !fin(d) ? "" : d <= 0 ? "today" : d === 1 ? "tomorrow" : `${d}d`;
-const daysLong = d => d <= 0 ? "today" : d === 1 ? "tomorrow" : `${d}`;
+export const daysText = d => !fin(d) ? "" : d <= 0 ? "今天" : d === 1 ? "明天" : `${d} 天`;
+const daysLong = d => d <= 0 ? "今天" : d === 1 ? "明天" : `${d}`;
 
 /** The chips of the strip: [{id, label, parts: [{t: "v"|"s"|"bar"|"tag", text?, cls?, pos?}], tip}].
     src as keyFigures, plus quoteStatus / summaryStatus ("ok" | "pending" | "failed" | "none"). */
@@ -327,72 +327,72 @@ function range(id, label, lo, hi, f, P, what){
   if(!fin(lo) || !fin(hi)) return null;
   const pos = rangePos(lo, hi, f.price);
   return { id, label, parts: [{ t: "v", text: P(lo) }, { t: "bar", pos }, { t: "v", text: P(hi) }],
-           tip: `${what} ${P(lo)} – ${P(hi)}` + (fin(f.price) ? ` · last ${P(f.price)}` : "") };
+           tip: `${what} ${P(lo)} – ${P(hi)}` + (fin(f.price) ? ` · 最新 ${P(f.price)}` : "") };
 }
 const one = (id, label, text, tip) => ({ id, label, parts: [{ t: "v", text }], tip });
 function chip(id, f, P){
   switch(id){
-    case "open": return one("open", "Open", P(f.open), "Today's open");
-    case "day": return range("day", "Day", f.dayLo, f.dayHi, f, P, "Day's range");
-    case "w52": return range("w52", "52W", f.w52Lo, f.w52Hi, f, P, "52-week range");
+    case "open": return one("open", "开盘价", P(f.open), "今日开盘");
+    case "day": return range("day", "当日", f.dayLo, f.dayHi, f, P, "当日区间");
+    case "w52": return range("w52", "52周", f.w52Lo, f.w52Hi, f, P, "52 周区间");
     case "vol": {
       if(!fin(f.vol) || f.vol <= 0) return null;
       const parts = [{ t: "v", text: fmtBig(f.vol) }];
       if(fin(f.relVol)) parts.push({ t: "s", text: fmtRatio(f.relVol), cls: rvolClass(f.relVol) });
-      const tip = `${f.kind === "crypto" ? "Volume (24 h)" : "Volume"} ${fmtInt(f.vol)}` +
-        (fin(f.relVol) ? ` · ${fmtRatio(f.relVol, 2)} the 3-month average daily volume (${fmtInt(f.avgVol)})` : "");
-      return { id, label: f.kind === "crypto" ? "Vol 24h" : "Vol", parts, tip };
+      const tip = `${f.kind === "crypto" ? "成交量（24 小时）" : "成交量"} ${fmtInt(f.vol)}` +
+        (fin(f.relVol) ? ` · 为 3 个月日均成交量（${fmtInt(f.avgVol)}）的 ${fmtRatio(f.relVol, 2)} 倍` : "");
+      return { id, label: f.kind === "crypto" ? "24 小时成交量" : "成交量", parts, tip };
     }
-    case "mcap": return one(id, "Mkt cap", fmtBig(f.mcap), "Market capitalisation");
+    case "mcap": return one(id, "市值", fmtBig(f.mcap), "市值");
     case "pe": {
       const parts = [{ t: "v", text: fin(f.pe) && f.pe > 0 ? fmtNum(f.pe) : DASH }];
       if(f.kind === "equity") parts.push({ t: "s", text: "fwd " + (fin(f.fpe) && f.fpe > 0 ? fmtNum(f.fpe) : DASH) });
-      return { id, label: "P/E", parts, tip: f.kind === "equity" ? "Price / earnings: trailing 12 months, and forward (next year's estimate)" : "Price / earnings (trailing 12 months)" };
+      return { id, label: "P/E", parts, tip: f.kind === "equity" ? "市盈率：过去 12 个月及预期（明年的预估）" : "市盈率（过去 12 个月）" };
     }
-    case "eps": return one(id, "EPS", fmtNum(f.eps), "Earnings per share, trailing 12 months");
+    case "eps": return one(id, "EPS", fmtNum(f.eps), "每股收益（过去 12 个月）");
     case "div": {
       const parts = [{ t: "v", text: fmtPct(f.divYield) }];
       // fix round 2: no "ex Apr 27" (1995) on a non-payer's 0.00%
       if(fin(f.divYield) && f.divPays && f.exDivRecent) parts.push({ t: "s", text: "ex " + fmtDay(f.exDiv) });
-      const tip = !fin(f.divYield) ? "No dividend" :
-        `Forward dividend ${fmtNum(f.divRate)} (${fmtPct(f.divYield)})` +
-        (fin(f.exDiv) ? ` · ${f.exDivPast ? "last" : "next"} ex-dividend date ${fmtDay(f.exDiv, { year: true })}` : "") +
-        (fin(f.divPay) ? ` · paid ${fmtDay(f.divPay, { year: true })}` : "");
-      return { id, label: "Div", parts, tip };
+      const tip = !fin(f.divYield) ? "无股息" :
+        `远期股息 ${fmtNum(f.divRate)} (${fmtPct(f.divYield)})` +
+        (fin(f.exDiv) ? ` · ${f.exDivPast ? "last" : "next"} 除息日 ${fmtDay(f.exDiv, { year: true })}` : "") +
+        (fin(f.divPay) ? ` · 支付日 ${fmtDay(f.divPay, { year: true })}` : "");
+      return { id, label: "股息", parts, tip };
     }
-    case "yield": return one(id, "Yield", fmtPct(f.fundYield), "Distribution yield (trailing 12 months)");
-    case "assets": return one(id, "Net assets", fmtBig(f.netAssets), "The fund's net assets");
-    case "expense": return one(id, "Exp. ratio", fmtPct(f.expense), "Expense ratio (net)");
-    case "beta": return one(id, "Beta", fmtNum(f.beta), f.kind === "equity" ? "Beta (5 years, monthly)" : "Beta (3 years)");
+    case "yield": return one(id, "收益率", fmtPct(f.fundYield), "分配率（过去 12 个月）");
+    case "assets": return one(id, "净资产", fmtBig(f.netAssets), "基金净资产");
+    case "expense": return one(id, "费率", fmtPct(f.expense), "管理费率（净）");
+    case "beta": return one(id, "Beta", fmtNum(f.beta), f.kind === "equity" ? "Beta（5 年，月度）" : "Beta（3 年）");
     case "earn": {
-      if(!f.earn) return one(id, "Earnings", DASH, "Next earnings date: not announced");
+      if(!f.earn) return one(id, "财报", DASH, "下次财报日期：尚未公布");
       const e = f.earn, parts = [{ t: "v", text: fmtDay(e.ts, { zone: f.zone }) }, { t: "s", text: daysText(e.days) }];
-      if(e.est) parts.push({ t: "tag", text: "est." });
+      if(e.est) parts.push({ t: "tag", text: "预计" });
       const span = e.end ? ` – ${fmtDay(e.end, { zone: f.zone, year: true })}` : "";
-      return { id, label: "Earnings", parts,
-               tip: `Next earnings ${fmtDay(e.ts, { zone: f.zone, year: true })}${span}${e.est ? " (estimated date)" : ""}` };
+      return { id, label: "财报", parts,
+               tip: `下次财报 ${fmtDay(e.ts, { zone: f.zone, year: true })}${span}${e.est ? " (estimated date)" : ""}` };
     }
     case "analyst": {
       const r = f.rating, t = f.target;
-      if(!r && !t) return one(id, "Analysts", DASH, "No analyst coverage");
+      if(!r && !t) return one(id, "分析师", DASH, "无分析师覆盖");
       const parts = [];
       if(r) parts.push({ t: "v", text: r.word || DASH }, ...(fin(r.score) ? [{ t: "s", text: r.score.toFixed(1) }] : []));
       if(t){ parts.push({ t: "v", text: P(t.mean) });
              if(fin(t.upside)){ const s = fmtPct(t.upside, { digits: 1, sign: true });
                parts.push({ t: "s", text: s, cls: s === "0.0%" ? "" : t.upside > 0 ? "up" : "down" }); } }
       const tip = [r ? `${fin(r.n) ? r.n + " analysts" : "Analysts"}: ${r.word || DASH}${fin(r.score) ? ` (${r.score.toFixed(1)} on a 1 to 5 scale, 1 = strong buy)` : ""}` : "",
-                   t ? `mean price target ${P(t.mean)}${fin(t.lo) && fin(t.hi) ? ` (low ${P(t.lo)}, high ${P(t.hi)})` : ""}${fin(t.upside) ? `, ${fmtPct(t.upside, { digits: 1, sign: true })} from the last price` : ""}` : ""]
+                   t ? `平均目标价 ${P(t.mean)}${fin(t.lo) && fin(t.hi) ? ` (low ${P(t.lo)}, high ${P(t.hi)})` : ""}${fin(t.upside) ? `, ${fmtPct(t.upside, { digits: 1, sign: true })} from the last price` : ""}` : ""]
         .filter(Boolean).join(" · ");
-      return { id, label: "Analysts", parts, tip };
+      return { id, label: "分析师", parts, tip };
     }
-    case "supply": return one(id, "Circ. supply", fmtBig(f.circ), "Circulating supply");
-    case "maxsupply": return one(id, "Max supply", fmtBig(f.maxSupply), "Maximum supply");
-    case "oi": return one(id, "Open int.", fmtBig(f.oi), "Open interest (contracts)");
-    case "fredDate": return f.fred ? one(id, "Latest", lastObs(f.fred), "The date of the latest observation") : null;      // item 25
-    case "fredPrev": return f.fred?.prevDate ? { id, label: "Before", parts: [{ t: "v", text: P(f.prevClose) }, { t: "s", text: prevObs(f.fred) }], tip: "The observation before the latest" } : null;
-    case "fredUnits": return f.fred ? one(id, "Units", f.fred.units || "see FRED", f.fred.units ? "The units of the values" : "FRED's page of the series has its units") : null;
-    case "fredFreq": return f.fred?.freq ? one(id, "Published", f.fred.freq, "How often there is an observation") : null;
-    case "expiry": return one(id, "Expires", fmtDay(f.expiry), fin(f.expiry) ? `Contract expires ${fmtDay(f.expiry, { year: true })}` : "Contract expiry");
+    case "supply": return one(id, "流通供应量", fmtBig(f.circ), "流通供应量");
+    case "maxsupply": return one(id, "最大供应量", fmtBig(f.maxSupply), "最大供应量");
+    case "oi": return one(id, "持仓量", fmtBig(f.oi), "未平仓合约数（张）");
+    case "fredDate": return f.fred ? one(id, "最新", lastObs(f.fred), "最新观测的日期") : null;      // item 25
+    case "fredPrev": return f.fred?.prevDate ? { id, label: "盘前", parts: [{ t: "v", text: P(f.prevClose) }, { t: "s", text: prevObs(f.fred) }], tip: "上一次观测值" } : null;
+    case "fredUnits": return f.fred ? one(id, "单位", f.fred.units || "见 FRED", f.fred.units ? "数值单位" : "FRED 对应序列的页面有单位说明") : null;
+    case "fredFreq": return f.fred?.freq ? one(id, "公布时间", f.fred.freq, "观测频率") : null;
+    case "expiry": return one(id, "到期日", fmtDay(f.expiry), fin(f.expiry) ? `合约到期日 ${fmtDay(f.expiry, { year: true })}` : "合约到期");
     default: return null;
   }
 }
@@ -411,102 +411,102 @@ export function detailsModel(src){
   const sFailed = sWanted && src.summaryStatus === "failed";
   const pending = src.quoteStatus === "pending" || (sWanted && src.summaryStatus === "pending");
   const unavailable = qFailed && (sFailed || !sWanted);
-  const note = unavailable || sFailed || (qFailed && src.summaryStatus !== "ok") ? "Fundamentals unavailable right now"
-             : pending ? "Loading…" : "";
+  const note = unavailable || sFailed || (qFailed && src.summaryStatus !== "ok") ? "基本面数据暂时不可用"
+             : pending ? "加载中…" : "";
   const hasVol = fin(f.vol) && f.vol > 0;
   const crypto = f.kind === "crypto";
   const trading = [
-    ROW("prev", "Previous close", P(f.prevClose)),
-    ROW("open", "Open", P(f.open)),
-    ROW("day", "Day's range", R(f.dayLo, f.dayHi)),
-    ROW("w52", "52-week range", R(f.w52Lo, f.w52Hi)),
+    ROW("prev", "昨收", P(f.prevClose)),
+    ROW("open", "开盘价", P(f.open)),
+    ROW("day", "当日区间", R(f.dayLo, f.dayHi)),
+    ROW("w52", "52 周区间", R(f.w52Lo, f.w52Hi)),
     ...(hasVol || fin(f.avgVol) && f.avgVol > 0 ? [
-      ROW("vol", crypto ? "Volume (24 h)" : "Volume", fmtInt(f.vol)),
-      ROW("avgvol", "Avg. volume (3 months)", fmtInt(f.avgVol)),
-      ROW("rvol", "Relative volume", fmtRatio(f.relVol, 2), "Volume today / the 3-month average daily volume"),
+      ROW("vol", crypto ? "成交量（24 小时）" : "成交量", fmtInt(f.vol)),
+      ROW("avgvol", "平均成交量（3 个月）", fmtInt(f.avgVol)),
+      ROW("rvol", "相对成交量", fmtRatio(f.relVol, 2), "今日成交量 / 3 个月日均成交量"),
     ] : []),
-    ROW("avg50", "50-day average", P(f.avg50)),
-    ROW("avg200", "200-day average", P(f.avg200)),
-    ROW("w52chg", "52-week change", fmtPct(f.w52Chg, { sign: true })),
+    ROW("avg50", "50 日均线", P(f.avg50)),
+    ROW("avg200", "200 日均线", P(f.avg200)),
+    ROW("w52chg", "52 周涨跌", fmtPct(f.w52Chg, { sign: true })),
   ];
-  if(f.kind === "equity") trading.push(ROW("beta", "Beta (5Y monthly)", fmtNum(f.beta)));
-  if(crypto) trading.push(ROW("ath", "All-time high", P(f.ath)), ROW("atl", "All-time low", P(f.atl)));
+  if(f.kind === "equity") trading.push(ROW("beta", "Beta（5 年，月度）", fmtNum(f.beta)));
+  if(crypto) trading.push(ROW("ath", "历史最高", P(f.ath)), ROW("atl", "历史最低", P(f.atl)));
   if(unavailable){
     // without the crumb: what the chart meta has
-    const rows = [ROW("day", "Day's range", R(f.dayLo, f.dayHi)), ROW("w52", "52-week range", R(f.w52Lo, f.w52Hi))];
-    if(hasVol) rows.push(ROW("vol", crypto ? "Volume (24 h)" : "Volume", fmtInt(f.vol)));
-    return { kind: f.kind, title: f.name || src.sym || "", sub: subLine(src.sym, f), note, groups: [{ id: "trading", title: "Trading", rows }], profile: null };
+    const rows = [ROW("day", "当日区间", R(f.dayLo, f.dayHi)), ROW("w52", "52 周区间", R(f.w52Lo, f.w52Hi))];
+    if(hasVol) rows.push(ROW("vol", crypto ? "成交量（24 小时）" : "成交量", fmtInt(f.vol)));
+    return { kind: f.kind, title: f.name || src.sym || "", sub: subLine(src.sym, f), note, groups: [{ id: "trading", title: "交易中", rows }], profile: null };
   }
-  const groups = [{ id: "trading", title: "Trading", rows: trading }];
+  const groups = [{ id: "trading", title: "交易中", rows: trading }];
   const g = (id, title, rows) => groups.push({ id, title, rows });
   if(f.kind === "equity"){
     const e = f.earn, r = f.rating, t = f.target;
-    g("earnings", "Earnings and analysts", [
-      ROW("eps", "EPS (TTM)", fmtNum(f.eps)),
-      ROW("epsfwd", "EPS (forward)", fmtNum(f.epsFwd)),
-      ROW("earn", "Next earnings", e ? `${fmtDay(e.ts, { zone: f.zone, year: true })}${e.est ? " (est.)" : ""}` : DASH,
-          e && e.end ? `Expected between ${fmtDay(e.ts, { zone: f.zone, year: true })} and ${fmtDay(e.end, { zone: f.zone, year: true })}` : ""),
-      ROW("earndays", "Days to earnings", e ? daysLong(e.days) : DASH),
-      ROW("rating", "Analyst rating", r ? [r.word, fin(r.score) ? r.score.toFixed(1) : null, fin(r.n) ? `${r.n} analysts` : null].filter(Boolean).join(" · ") : DASH,
-          "Yahoo's average rating: 1 = strong buy, 5 = strong sell"),
-      ROW("target", "Price target (mean)", t ? P(t.mean) : DASH),
-      ROW("trange", "Price target range", t ? R(t.lo, t.hi) : DASH),
-      ROW("upside", "Upside to target", t ? fmtPct(t.upside, { digits: 1, sign: true }) : DASH),
+    g("earnings", "财报与分析师", [
+      ROW("eps", "EPS（TTM）", fmtNum(f.eps)),
+      ROW("epsfwd", "EPS（预期）", fmtNum(f.epsFwd)),
+      ROW("earn", "下次财报", e ? `${fmtDay(e.ts, { zone: f.zone, year: true })}${e.est ? " (est.)" : ""}` : DASH,
+          e && e.end ? `预计日期在 ${fmtDay(e.ts, { zone: f.zone, year: true })} 与 ${fmtDay(e.end, { zone: f.zone, year: true })}` : ""),
+      ROW("earndays", "距下次财报", e ? daysLong(e.days) : DASH),
+      ROW("rating", "分析师评级", r ? [r.word, fin(r.score) ? r.score.toFixed(1) : null, fin(r.n) ? `${r.n} 位分析师` : null].filter(Boolean).join(" · ") : DASH,
+          "Yahoo 平均评级：1 = 强力买入，5 = 强力卖出"),
+      ROW("target", "目标价（均值）", t ? P(t.mean) : DASH),
+      ROW("trange", "目标价区间", t ? R(t.lo, t.hi) : DASH),
+      ROW("upside", "距目标价涨幅", t ? fmtPct(t.upside, { digits: 1, sign: true }) : DASH),
     ]);
-    g("valuation", "Valuation", [
-      ROW("mcap", "Market cap", fmtBig(f.mcap)), ROW("ev", "Enterprise value", fmtBig(f.ev)),
-      ROW("pe", "P/E (TTM)", fmtNum(f.pe)), ROW("fpe", "Forward P/E", fmtNum(f.fpe)),
-      ROW("peg", "PEG", fmtNum(f.peg)), ROW("ps", "P/S (TTM)", fmtNum(f.ps)),
+    g("valuation", "估值", [
+      ROW("mcap", "市值", fmtBig(f.mcap)), ROW("ev", "企业价值", fmtBig(f.ev)),
+      ROW("pe", "市盈率（TTM）", fmtNum(f.pe)), ROW("fpe", "预期市盈率", fmtNum(f.fpe)),
+      ROW("peg", "PEG", fmtNum(f.peg)), ROW("ps", "市销率（TTM）", fmtNum(f.ps)),
       ROW("pb", "P/B", fmtNum(f.pb)), ROW("evebitda", "EV/EBITDA", fmtNum(f.evEbitda)),
     ]);
-    g("profit", "Profitability", [
-      ROW("gross", "Gross margin", fmtPct(f.grossMargin)), ROW("opm", "Operating margin", fmtPct(f.opMargin)),
-      ROW("pm", "Profit margin", fmtPct(f.profitMargin)), ROW("roe", "Return on equity", fmtPct(f.roe)),
-      ROW("roa", "Return on assets", fmtPct(f.roa)),
+    g("profit", "盈利能力", [
+      ROW("gross", "毛利率", fmtPct(f.grossMargin)), ROW("opm", "营业利润率", fmtPct(f.opMargin)),
+      ROW("pm", "净利率", fmtPct(f.profitMargin)), ROW("roe", "净资产收益率", fmtPct(f.roe)),
+      ROW("roa", "总资产收益率", fmtPct(f.roa)),
     ]);
-    g("growth", "Growth", [
-      ROW("revg", "Revenue growth (YoY)", fmtPct(f.revGrowth, { sign: true }), "Latest quarter against the same quarter a year earlier"),
-      ROW("earng", "Earnings growth (YoY)", fmtPct(f.earnGrowth, { sign: true }), "Latest quarter against the same quarter a year earlier"),
+    g("growth", "增长", [
+      ROW("revg", "营收增长（同比）", fmtPct(f.revGrowth, { sign: true }), "最新季度对比去年同季"),
+      ROW("earng", "盈利增长（同比）", fmtPct(f.earnGrowth, { sign: true }), "最新季度对比去年同季"),
     ]);
-    g("balance", "Balance sheet", [
-      ROW("cash", "Total cash", fmtBig(f.cash)), ROW("debt", "Total debt", fmtBig(f.debt)),
-      ROW("de", "Debt / equity", fmtPct(f.debtEquity)), ROW("cr", "Current ratio", fmtNum(f.currentRatio)),
+    g("balance", "资产负债表", [
+      ROW("cash", "现金总额", fmtBig(f.cash)), ROW("debt", "总负债", fmtBig(f.debt)),
+      ROW("de", "负债权益比", fmtPct(f.debtEquity)), ROW("cr", "流动比率", fmtNum(f.currentRatio)),
     ]);
-    g("dividend", "Dividend", [
-      ROW("rate", "Forward rate", fmtNum(f.divRate)), ROW("yield", "Yield", fmtPct(f.divYield)),
-      ROW("payout", "Payout ratio", fmtPct(f.payout)), ROW("y5", "5-year average yield", fmtPct(f.yield5y)),
-      ROW("exdiv", f.exDivPast ? "Last ex-dividend date" : "Ex-dividend date", fmtDay(f.exDiv, { year: true })),
+    g("dividend", "股息", [
+      ROW("rate", "预期股息率", fmtNum(f.divRate)), ROW("yield", "收益率", fmtPct(f.divYield)),
+      ROW("payout", "派息率", fmtPct(f.payout)), ROW("y5", "5 年平均收益率", fmtPct(f.yield5y)),
+      ROW("exdiv", f.exDivPast ? "最近除息日" : "除息日", fmtDay(f.exDiv, { year: true })),
     ]);
-    g("owners", "Ownership and short interest", [
-      ROW("inst", "Institutions", fmtPct(f.instPct)), ROW("ins", "Insiders", fmtPct(f.insiderPct)),
-      ROW("sf", "Short % of float", fmtPct(f.shortFloat)), ROW("sr", "Short ratio", fmtNum(f.shortRatio), "Days to cover: shares short / average daily volume"),
+    g("owners", "持股与做空", [
+      ROW("inst", "机构持股", fmtPct(f.instPct)), ROW("ins", "内部人持股", fmtPct(f.insiderPct)),
+      ROW("sf", "做空占流通股比", fmtPct(f.shortFloat)), ROW("sr", "空头回补天数", fmtNum(f.shortRatio), "回补天数：空头股数 / 日均成交量"),
     ]);
-    g("profile", "Profile", [
-      ROW("sector", "Sector", f.sector || DASH), ROW("industry", "Industry", f.industry || DASH),
-      ROW("emp", "Employees", fmtInt(f.employees)),
+    g("profile", "公司简介", [
+      ROW("sector", "板块", f.sector || DASH), ROW("industry", "行业", f.industry || DASH),
+      ROW("emp", "员工数", fmtInt(f.employees)),
     ]);
   } else if(f.kind === "etf" || f.kind === "fund"){
-    g("fund", "Fund", [
-      ROW("assets", "Net assets", fmtBig(f.netAssets)), ROW("nav", "NAV", P(f.nav)),
-      ROW("expense", "Expense ratio (net)", fmtPct(f.expense)), ROW("yield", "Yield", fmtPct(f.fundYield)),
-      ROW("pe", "P/E (TTM)", fmtNum(f.pe)), ROW("beta", "Beta (3Y)", fmtNum(f.beta)),
-      ROW("category", "Category", f.category || DASH), ROW("family", "Fund family", f.family || DASH),
-      ROW("inception", "Inception date", fmtDay(f.inception, { year: true })),
-      ROW("ytd", "YTD total return", fmtPct(f.ytd, { sign: true }), "Year to date, distributions reinvested"),
+    g("fund", "基金", [
+      ROW("assets", "净资产", fmtBig(f.netAssets)), ROW("nav", "净值（NAV）", P(f.nav)),
+      ROW("expense", "管理费率（净）", fmtPct(f.expense)), ROW("yield", "收益率", fmtPct(f.fundYield)),
+      ROW("pe", "市盈率（TTM）", fmtNum(f.pe)), ROW("beta", "Beta（3 年）", fmtNum(f.beta)),
+      ROW("category", "类别", f.category || DASH), ROW("family", "基金公司", f.family || DASH),
+      ROW("inception", "成立日期", fmtDay(f.inception, { year: true })),
+      ROW("ytd", "年初至今总回报", fmtPct(f.ytd, { sign: true }), "年初至今（分配再投资）"),
       ROW("r3", "3-year average return", fmtPct(f.ret3y, { sign: true })), ROW("r5", "5-year average return", fmtPct(f.ret5y, { sign: true })),
     ]);
-    g("profile", "Profile", []);
+    g("profile", "公司简介", []);
   } else if(crypto){
-    g("supply", "Supply", [
-      ROW("mcap", "Market cap", fmtBig(f.mcap)), ROW("fdv", "Fully diluted value", fmtBig(f.fdv)),
-      ROW("circ", "Circulating supply", fmtBig(f.circ)), ROW("max", "Max supply", fmtBig(f.maxSupply)),
-      ROW("total", "Total supply", fmtBig(f.totalSupply)),
+    g("supply", "供应量", [
+      ROW("mcap", "市值", fmtBig(f.mcap)), ROW("fdv", "完全稀释市值", fmtBig(f.fdv)),
+      ROW("circ", "流通供应量", fmtBig(f.circ)), ROW("max", "最大供应量", fmtBig(f.maxSupply)),
+      ROW("total", "总供应量", fmtBig(f.totalSupply)),
     ]);
-    g("profile", "Profile", f.started ? [ROW("started", "Started", isoDay(f.started))] : []);
+    g("profile", "公司简介", f.started ? [ROW("started", "开始", isoDay(f.started))] : []);
   } else if(f.kind === "future"){
-    g("contract", "Contract", [
-      ROW("oi", "Open interest", fmtInt(f.oi)), ROW("expiry", "Expiry", fmtDay(f.expiry, { year: true })),
-      ROW("under", "Contract", f.underlying || DASH),
+    g("contract", "合约", [
+      ROW("oi", "未平仓量", fmtInt(f.oi)), ROW("expiry", "到期日", fmtDay(f.expiry, { year: true })),
+      ROW("under", "合约", f.underlying || DASH),
     ]);
   }
   const prof = groups.find(x => x.id === "profile");
@@ -518,18 +518,18 @@ export function detailsModel(src){
 function fredDetails(src, f){
   const m = src.meta, s = m?.fred || null, P = v => fmtPrice(v, f.prec);
   // (fix round 1: stuck: its load failed, the full pane says why: nothing will come, so no "Loading…")
-  if(!s) return { kind: "fred", title: src.sym || "", sub: "FRED", note: src.stuck ? "Not available right now" : "Loading…", groups: [], profile: null };
+  if(!s) return { kind: "fred", title: src.sym || "", sub: "FRED", note: src.stuck ? "暂时不可用" : "加载中…", groups: [], profile: null };
   return { kind: "fred", title: s.title, sub: [src.sym, s.units].filter(Boolean).join(" · "), note: "",
     groups: [
-      { id: "series", title: "Series", rows: [
-        ROW("last", "Latest value", P(f.price)), ROW("date", "Latest observation", lastObs(s)),
-        ROW("prev", "Value before", s.prevDate ? P(f.prevClose) : DASH, s.prevDate ? prevObs(s) : ""),
-        ROW("chg", "Change", s.prevDate ? fredChange(m, m.regularMarketChange, m.regularMarketChangePercent, f.prec) : DASH),
-        ROW("units", "Units", s.units || "see FRED"), ROW("freq", "Published", s.freq || DASH), ROW("first", "Since", dayWords(s.first)),
+      { id: "series", title: "序列", rows: [
+        ROW("last", "最新值", P(f.price)), ROW("date", "最新观测", lastObs(s)),
+        ROW("prev", "前值", s.prevDate ? P(f.prevClose) : DASH, s.prevDate ? prevObs(s) : ""),
+        ROW("chg", "涨跌", s.prevDate ? fredChange(m, m.regularMarketChange, m.regularMarketChangePercent, f.prec) : DASH),
+        ROW("units", "单位", s.units || "见 FRED"), ROW("freq", "公布时间", s.freq || DASH), ROW("first", "自", dayWords(s.first)),
       ] },
-      { id: "profile", title: "Source", rows: [ROW("src", "Source", "FRED, St. Louis Fed")] },
+      { id: "profile", title: "来源", rows: [ROW("src", "来源", "FRED，圣路易斯联储")] },
     ],
-    profile: { description: "Federal Reserve Economic Data (FRED) comes from the Federal Reserve Bank of St. Louis. ChartDesk uses public CSV or your optional API key and caches the series for six hours. Dates without a value have no bar. Weekly and monthly bars show the last value in the period.",
+    profile: { description: "美联储经济数据（FRED）来自圣路易斯联储。ChartDesk 使用公开 CSV 或可选的 API 密钥，并将序列缓存 6 小时。没有数值的日期不画K线；周线与月线取该周期内的最后一个值。",
                website: fredPage(s.id), websiteText: `fred.stlouisfed.org/series/${s.id}` } };
 }
 /** The line under the name: symbol · exchange · currency (the exchange as the symbol button's

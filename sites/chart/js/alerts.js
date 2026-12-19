@@ -167,10 +167,10 @@ const chartSym = (m = am()) => K(m.meta?.symbol || viewOnScreen(m).symbol || m.s
 const drawingsOf = sym => { const d = getDoc(); const l = d && d.drawings ? d.drawings[K(sym)] : null; return Array.isArray(l) ? l : []; };
 const drawingOf = (sym, id) => drawingsOf(sym).find(d => d && d.id === id) || null;
 const lineName = sym => id => { const d = drawingOf(sym, id); return lineWords(d, precOf(sym), factorNow(sym, d)); };   // final audit A1: a ray at the level measured
-const LINE_TYPE_WORDS = { trend: "Trend line", ray: "Ray", extended: "Extended line" };
+const LINE_TYPE_WORDS = { trend: "趋势线", ray: "射线", extended: "延长线" };
 /** The alert dialog's option for line `d` of symbol `sym` (final audit A1: a horizontal ray at the level measured). */
-const lineLabel = (sym, d) => d.type === "hline" ? `Price line at ${fmtPrice(d.price, precOf(sym, d.price))}`
-  : d.type === "hray" ? `Horizontal ray at ${fmtPrice(rayLevel(d, factorNow(sym, d)), precOf(sym, d.price))} from ${dateStr(d.t)}`
+const lineLabel = (sym, d) => d.type === "hline" ? `价格线 ${fmtPrice(d.price, precOf(sym, d.price))}`
+  : d.type === "hray" ? `水平射线 ${fmtPrice(rayLevel(d, factorNow(sym, d)), precOf(sym, d.price))}（起点 ${dateStr(d.t)}）`
   : `${LINE_TYPE_WORDS[d.type]} ${dateStr(d.t1)} → ${dateStr(d.t2)}`;
 
 /* ---------------- one evaluating tab (Web Locks) ---------------- */
@@ -530,9 +530,9 @@ export const backgroundCheckerKnown = () => !isGuest(serverInfo()) && !!knownChe
 /** Where the alerts are checked, in one sentence (a checker that ran within a day is named). */
 function checkedWords(){
   const ck = isGuest(serverInfo()) ? null : knownChecker(cover.checker, Date.now());   // item 52: no checker in the guest edition
-  return ck ? "Alerts are checked while ChartDesk is open in a browser tab, and by the background alert checker while it is closed (its last run: "
-              + new Date(ck.lastRun).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + ")."
-            : "Alerts are checked only while ChartDesk is open in a browser tab.";
+  return ck ? "在 ChartDesk 打开于浏览器标签页时检查提醒；关闭后由后台提醒检查器负责（上次运行："
+              + new Date(ck.lastRun).toLocaleString("zh-CN", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + ")."
+            : "仅在 ChartDesk 打开于浏览器标签页时检查提醒。";
 }
 
 /* ---------------- evaluation ---------------- */
@@ -622,7 +622,7 @@ function deliver(entries, { local }){
   for(const e of entries){
     alertStats.delivered++;
     showFiredToast(e);
-    announce(`Alert: ${e.text}`);
+    announce(`提醒：${e.text}`);
     if(local){ beep(); notify(e); }
     flashTitle(e.text);
   }
@@ -642,11 +642,11 @@ async function sendTelegram(entries, { test = false } = {}){
   let why;
   try{
     const r = await storeApi("POST", TG_ROUTE, { body: JSON.stringify({ text }), timeout: 15000 });
-    if(r.status === 200 && r.data?.ok === true){ alertStats.telegramSent++; if(test) toast("Telegram: the test alert was sent", 4000, { id: "alert-telegram" }); return true; }
+    if(r.status === 200 && r.data?.ok === true){ alertStats.telegramSent++; if(test) toast("Telegram：测试提醒已发送", 4000, { id: "alert-telegram" }); return true; }
     why = r.data?.detail || r.data?.error || "HTTP " + r.status;
-  }catch{ why = "the ChartDesk server is not answering"; }
+  }catch{ why = "ChartDesk 服务没有响应"; }
   alertStats.telegramFailed++;
-  toast(`Telegram: ${test ? "the test alert" : "the alert"} was not sent (${why})`, 7000, { id: "alert-telegram" });
+  toast(`Telegram：${test ? "测试提醒" : "提醒"}未发送（${why}）`, 7000, { id: "alert-telegram" });
   return false;
 }
 const tgProvider = () => knownKeyProviders().find(p => p.id === "telegram") || null;
@@ -659,8 +659,8 @@ function showFiredToast(e){
   }
   const sym = e.symbol;
   toast(`${BELL} ${e.text} · ${timeWords(e.at)}${e.note ? ` · ${e.note}` : ""}`, 0, {
-    sticky: true, cls: "al-toast", silent: true, id: "alert-" + e.alertId + "-" + e.at, dismissLabel: "Dismiss this alert",
-    action: { label: "Open chart", run: () => { if(K(am().symbol) !== K(sym)) setSymbol(sym); showChartView(); } },
+    sticky: true, cls: "al-toast", silent: true, id: "alert-" + e.alertId + "-" + e.at, dismissLabel: "忽略此提醒",
+    action: { label: "打开图表", run: () => { if(K(am().symbol) !== K(sym)) setSymbol(sym); showChartView(); } },
   });
 }
 /* the desktop notification (permission is asked only from a click: askNotifyPermission) */
@@ -668,7 +668,7 @@ const notifyOk = () => typeof Notification === "function" && Notification.permis
 function notify(e){
   if(!pref("alertNotify") || !notifyOk()) return;
   try{
-    const n = new Notification(`ChartDesk alert: ${e.symbol}`, { body: e.text + (e.note ? `\n${e.note}` : ""), tag: "cd-alert-" + e.alertId + "-" + e.at,
+    const n = new Notification(`ChartDesk 提醒：${e.symbol}`, { body: e.text + (e.note ? `\n${e.note}` : ""), tag: "cd-alert-" + e.alertId + "-" + e.at,
                                                                 icon: "icons/chartdesk-192.png" });
     n.onclick = () => { try{ window.focus(); }catch{} if(K(am().symbol) !== K(e.symbol)) setSymbol(e.symbol); showChartView(); n.close(); };
     alertStats.notified++;
@@ -683,10 +683,10 @@ export function askNotifyPermission(){
   }catch{}
 }
 function permissionWords(){
-  if(typeof Notification !== "function") return "This browser has no desktop notifications.";
-  if(Notification.permission === "granted") return "Allowed in this browser.";
-  if(Notification.permission === "denied") return "Blocked in this browser's site settings for this address (the padlock or site icon left of the address).";
-  return "Not allowed yet: the browser asks when you create an alert, or with the button.";
+  if(typeof Notification !== "function") return "此浏览器不支持桌面通知。";
+  if(Notification.permission === "granted") return "已在此浏览器中允许。";
+  if(Notification.permission === "denied") return "此地址的浏览器站点设置已屏蔽通知（在地址栏左侧的锁或站点图标里修改）。";
+  return "尚未允许：创建提醒时浏览器会询问，也可点按钮授权。";
 }
 /* the beep: two short sine tones made by WebAudio; the context is started by the first click or key
    press after load (browsers keep audio off until then) */
@@ -756,9 +756,9 @@ function stopFlash(){
 export function testAlert(){
   askNotifyPermission();
   unlockAudio();
-  const e = { at: Date.now(), alertId: "test", symbol: chartSym() || "TEST", kind: "price", text: `Test alert for ${chartSym() || "ChartDesk"}: this is how an alert arrives`, note: "" };
+  const e = { at: Date.now(), alertId: "test", symbol: chartSym() || "测试", kind: "price", text: `测试提醒：${chartSym() || "ChartDesk"}：提醒到达时是这样`, note: "" };
   showFiredToast(e);
-  announce(`Alert: ${e.text}`);
+  announce(`提醒：${e.text}`);
   beep();
   setTimeout(() => { notify(e); flashTitle(e.text); }, 3000);
   sendTelegram([e], { test: true });                     // item 52: when "Also send to Telegram" is on
@@ -902,11 +902,11 @@ function lastPrice(sym){
 /** Fix round 1: Yahoo answered the quote call with nothing for `sym` (the watchlist's mark, as its
     rows and the strip's chips say "no data") and no price is held: an alert on it could never fire. */
 const symbolUnknown = sym => { const k = K(sym); return !!k && watchNoData(k) && !fin(lastPrice(k)); };
-const noDataWords = sym => `Yahoo Finance has no data for ${K(sym)} (mistyped, renamed or delisted?).`;
+const noDataWords = sym => `Yahoo Finance 没有数据：${K(sym)}（代码错误、已改名或已退市？）。`;
 /** Store a new alert (normalised, with its starting state). -> its id. The caller tells the user. */
 function addAlert(spec){
   const d = getDoc(); if(!d) return null;
-  if(docAlerts().length >= ALERT_MAX){ toast(`At most ${ALERT_MAX} alerts; delete some first.`, 5000); return null; }
+  if(docAlerts().length >= ALERT_MAX){ toast(`最多 ${ALERT_MAX} 个提醒上限；请先删除一些。`, 5000); return null; }
   const now = Date.now();
   const a = normAlert({ ...spec, id: newAlertId(docAlerts().map(x => x.id), now), createdAt: now, updatedAt: now, fireCount: 0, lastFiredAt: null });
   Object.assign(a, startState(a, now));
@@ -935,7 +935,7 @@ function setEnabled(id, on){
   const now = Date.now();
   if(on && isReminder(raw) && raw.params?.day && dayReached(raw.kind, raw.params.day, clockAt(now))){
     // item 33: it would only fire again at once
-    toast("That reminder's day has come: edit it to choose a later one.", 6000, { id: "al-reminder", action: { label: "Edit", run: () => { const r = rawAlert(id); if(r) openAlertDialog({ alert: normAlert(r) }); } } });
+    toast("该提醒的日期已到：请修改为更晚的日期。", 6000, { id: "al-reminder", action: { label: "编辑", run: () => { const r = rawAlert(id); if(r) openAlertDialog({ alert: normAlert(r) }); } } });
     paint();
     return;
   }
@@ -952,7 +952,7 @@ function deleteAlert(id){
   saveDoc();
   afterChange();
   const a = normAlert(gone);
-  toast(`Alert deleted: ${a.symbol} ${lcFirst(condText(a, { prec: precOf(a.symbol) }))}`, 10000, { id: "al-delete", action: { label: "Undo", run: () => {
+  toast(`已删除提醒：${a.symbol} ${lcFirst(condText(a, { prec: precOf(a.symbol) }))}`, 10000, { id: "al-delete", action: { label: "撤销", run: () => {
     const dd = getDoc(); if(!dd || rawAlert(gone.id)) return;
     dd.alerts = [...docAlerts(), gone].sort(alertOrder);
     saveDoc(); afterChange();
@@ -971,7 +971,7 @@ export function alertsChartClick(inst, p){
   return true;
 }
 /** Why a chart symbol has no alerts (item 25: a FRED series has no live quote). */
-const noAlertWhy = sym => /^FRED:/.test(sym) ? "Alerts need a live quote: not for a FRED series" : "Alerts work on one symbol, not a ratio";
+const noAlertWhy = sym => /^FRED:/.test(sym) ? "提醒需要实时报价：不适用于 FRED 序列" : "提醒仅支持单个标的，不适用于比值";
 function quickAt(sym, price){
   if(!sym || !ALERT_SYMBOL_RE.test(sym)){ toast(noAlertWhy(sym) + "."); return null; }
   askNotifyPermission(); unlockAudio();                 // from this click
@@ -981,7 +981,7 @@ function quickAt(sym, price){
   if(!id) return null;
   const a = normAlert(rawAlert(id));
   const words = `${a.symbol} ${lcFirst(condText(a, { prec: precOf(sym) }))}`;
-  toast(`Alert created: ${words}`, 6000, { id: "al-quick", action: { label: "Edit", run: () => openAlertDialog({ alert: a }) } });
+  toast(`已创建提醒：${words}`, 6000, { id: "al-quick", action: { label: "编辑", run: () => openAlertDialog({ alert: a }) } });
   return id;
 }
 
@@ -1083,7 +1083,7 @@ function finishDrag(inst, d){
   updateAlert(d.id, { value: d.price, params: { ...(raw.params || {}), dir } });
   const a = normAlert(rawAlert(d.id));
   const words = `${a.symbol} ${lcFirst(condText(a, { prec: precOf(a.symbol) }))}`;
-  toast(`Alert moved: ${words}`, 8000, { id: "al-move", action: { label: "Undo", run: () => { if(rawAlert(d.id)) updateAlert(d.id, before); } } });
+  toast(`已移动提醒：${words}`, 8000, { id: "al-move", action: { label: "撤销", run: () => { if(rawAlert(d.id)) updateAlert(d.id, before); } } });
 }
 
 /* ---------------- the dialog ---------------- */
@@ -1096,7 +1096,7 @@ function buildDialog(){
   dlg.setAttribute("role", "dialog"); dlg.setAttribute("aria-modal", "true"); dlg.setAttribute("aria-labelledby", "alTitle");
   const head = el("div", "dlg-head");
   titleEl = el("h2", null, ""); titleEl.id = "alTitle";
-  const x = el("button", "dlg-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Close"); setTip(x, "Close (Esc)");
+  const x = el("button", "dlg-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "关闭"); setTip(x, "关闭（Esc）");
   x.addEventListener("click", () => closeAlertDialog());
   head.append(titleEl, x);
   body = el("div", "dlg-body pfo-body");
@@ -1155,7 +1155,7 @@ export function openAlertDialog({ symbol = null, kind = "price", level = null, a
   buildDialog();
   if(wrap.hidden) opener = document.activeElement;
   const edit = !!alert && !!rawAlert(alert.id);
-  titleEl.textContent = edit ? "Edit alert" : "New alert";
+  titleEl.textContent = edit ? "编辑提醒" : "新建提醒";
   body.textContent = "";
   // (item 25: a FRED series has no alerts: the symbol is for the user to type, whichever button was pressed)
   const want = K(symbol || chartSym()), sym0 = edit ? K(alert.symbol) : /^FRED:/.test(want) ? "" : want;
@@ -1176,38 +1176,38 @@ export function openAlertDialog({ symbol = null, kind = "price", level = null, a
   const form = el("form", "pfo-form al-form"); form.noValidate = true;
   const grid = el("div", "pfo-grid");
   const sym = textIn(); sym.value = sym0; sym.maxLength = 20; sym.placeholder = "BTC-USD"; sym.classList.add("al-symin");
-  const fSym = field(grid, { id: "symbol", label: "Symbol", input: sym });
+  const fSym = field(grid, { id: "symbol", label: "标的", input: sym });
   const kindSel = selectIn(KIND_IDS.map(k => [k, ALERT_RULES.kinds[k].label])); kindSel.value = a0.kind;
-  const fKind = field(grid, { id: "kind", label: "Condition", input: kindSel });
+  const fKind = field(grid, { id: "kind", label: "条件", input: kindSel });
   const dirSel = el("select", "pfo-in");
-  const fDir = field(grid, { id: "dir", label: "Direction", input: dirSel });
+  const fDir = field(grid, { id: "dir", label: "方向", input: dirSel });
   const val = textIn("decimal");
-  const fVal = field(grid, { id: "value", label: "Level", input: val });
+  const fVal = field(grid, { id: "value", label: "价位", input: val });
   const maSel = selectIn(ALERT_RULES.kinds.ma.params.type.choices.map(c => [c, MA_LABELS[c]]));
-  const fMa = field(grid, { id: "type", label: "Average", input: maSel });
+  const fMa = field(grid, { id: "type", label: "均线", input: maSel });
   const nIn = textIn("numeric");
-  const fN = field(grid, { id: "n", label: "Period (days)", input: nIn });
+  const fN = field(grid, { id: "n", label: "周期（天）", input: nIn });
   const lineSel = el("select", "pfo-in");
-  const fLine = field(grid, { id: "drawing", label: "Drawn line", input: lineSel, hint: "A horizontal or trend line drawn on this symbol's chart (a trend line is followed beyond its ends)" });
+  const fLine = field(grid, { id: "drawing", label: "所画线", input: lineSel, hint: "在该标的图表上画出的水平线或趋势线（趋势线会沿两端延长追踪）" });
   const dayIn = el("input", "pfo-in"); dayIn.type = "date"; dayIn.min = clockAt().today;       // item 33
-  const fDay = field(grid, { id: "day", label: "Day", input: dayIn,
-    hint: `At ${clockWords(ALERT_RULES.kinds.date.fromMin)} on that day by this computer's clock, or when ChartDesk is next opened` });
+  const fDay = field(grid, { id: "day", label: "当日", input: dayIn,
+    hint: `At ${clockWords(ALERT_RULES.kinds.date.fromMin)}（按本机时钟）当天生效，或下次打开 ChartDesk 时` });
   const repSel = selectIn(REPEATS.map(r => [r.id, r.label])); repSel.value = a0.repeat;
-  const fRep = field(grid, { id: "repeat", label: "How often", input: repSel });
+  const fRep = field(grid, { id: "repeat", label: "触发频率", input: repSel });
   const cd = textIn("numeric"); cd.value = String(a0.cooldownMin);
-  const fCd = field(grid, { id: "cooldownMin", label: "Cooldown (minutes)", input: cd, hint: `After a firing it waits this long, 0 to ${COOLDOWN_MAX}` });
+  const fCd = field(grid, { id: "cooldownMin", label: "冷却（分钟）", input: cd, hint: `触发后等待这么久，0 到 ${COOLDOWN_MAX}` });
   const immRow = el("label", "al-check");
   const imm = el("input"); imm.type = "checkbox"; imm.checked = a0.immediate && !ALERT_RULES.kinds[a0.kind].immediate;   // a reminder's is its kind's, not a choice another kind would inherit
-  immRow.append(imm, el("span", null, "Fire immediately if already true"));
+  immRow.append(imm, el("span", null, "条件已成立则立即触发"));
   const note = el("textarea", "pfo-in"); note.rows = 2; note.maxLength = NOTE_MAX; note.value = a0.note;
-  const fNote = field(grid, { id: "note", label: "Note (optional)", input: note });
+  const fNote = field(grid, { id: "note", label: "备注（可选）", input: note });
   const preview = el("p", "pfo-sum al-preview");
   const repHint = el("p", "pfo-hint al-rephint");
   const acts = el("div", "pfo-acts");
-  const save = el("button", "btn primary", edit ? "Save changes" : "Create alert"); save.type = "submit";
-  const cancel = el("button", "btn", "Cancel"); cancel.type = "button"; cancel.addEventListener("click", () => closeAlertDialog());
+  const save = el("button", "btn primary", edit ? "保存修改" : "创建提醒"); save.type = "submit";
+  const cancel = el("button", "btn", "取消"); cancel.type = "button"; cancel.addEventListener("click", () => closeAlertDialog());
   acts.append(save, cancel);
-  const foot = el("p", "pfo-hint al-foot", checkedWords() + " Prices are the regular session's.");
+  const foot = el("p", "pfo-hint al-foot", checkedWords() + " 价格为常规交易时段数据。");
   form.append(grid, immRow, repHint, preview, acts, foot);
   body.append(form);
   sym.addEventListener("input", () => { const u = sym.value.toUpperCase(); if(u !== sym.value){ const p = sym.selectionStart; sym.value = u; try{ sym.setSelectionRange(p, p); }catch{} } });
@@ -1220,12 +1220,12 @@ export function openAlertDialog({ symbol = null, kind = "price", level = null, a
     fDir.row.hidden = r.dirs.length < 2;
     fVal.row.hidden = !r.value;
     if(r.value){
-      fVal.lab.textContent = r.value.unit === "price" ? "Level" : r.value.unit === "%" ? `${r.value.label} (%)` : r.value.unit === "×" ? `${r.value.label} (×)` : r.value.label;
+      fVal.lab.textContent = r.value.unit === "price" ? "价位" : r.value.unit === "%" ? `${r.value.label} (%)` : r.value.unit === "×" ? `${r.value.label} (×)` : r.value.label;
       val.value = keep && fin(keep.value) ? numStr(keep.value) : numStr(r.value.def);
     }
     fMa.row.hidden = kindId !== "ma"; fN.row.hidden = !r.params.n;
     if(r.params.type) maSel.value = keep?.params?.type || r.params.type.def;
-    if(r.params.n){ nIn.value = String(keep?.params?.n ?? r.params.n.def); fN.lab.textContent = kindId === "rsi" ? "RSI period (days)" : "Period (days)"; }
+    if(r.params.n){ nIn.value = String(keep?.params?.n ?? r.params.n.def); fN.lab.textContent = kindId === "rsi" ? "RSI 周期（天）" : "周期（天）"; }
     fLine.row.hidden = kindId !== "line";
     if(kindId === "line") fillLines(keep?.params?.drawing);
     // item 33: tomorrow until one is chosen. Fix round 2: another Condition and back keeps the day the
@@ -1237,7 +1237,7 @@ export function openAlertDialog({ symbol = null, kind = "price", level = null, a
     lineSel.textContent = "";
     // item 37 part 2: every line kind (ALERT_LINE_TYPES)
     const s = K(sym.value), list = drawingsOf(s).filter(d => d && ALERT_LINE_TYPES.includes(d.type));
-    if(!list.length){ const o = el("option", null, `No lines on ${s || "this symbol"} yet`); o.value = ""; lineSel.append(o); }
+    if(!list.length){ const o = el("option", null, `暂无画线：${s || "this symbol"} 尚无`); o.value = ""; lineSel.append(o); }
     for(const d of list){ const o = el("option", null, lineLabel(s, d)); o.value = d.id; lineSel.append(o); }
     lineSel.value = keepId && list.some(d => d.id === keepId) ? keepId : list[0]?.id || "";
   };
@@ -1248,7 +1248,7 @@ export function openAlertDialog({ symbol = null, kind = "price", level = null, a
     for(const o of lineSel.children){ const d = o.value ? drawingOf(s, o.value) : null; if(d){ const w = lineLabel(s, d); if(o.textContent !== w) o.textContent = w; } }
   };
   fill(a0.kind, a0);
-  const paintFoot = () => setText(foot, checkedWords() + (repeatsOf(kindSel.value).length < 2 ? "" : " Prices are the regular session's."));
+  const paintFoot = () => setText(foot, checkedWords() + (repeatsOf(kindSel.value).length < 2 ? "" : " 价格为常规交易时段数据。"));
   const paintRepeat = () => {
     const once = repeatsOf(kindSel.value).length < 2;    // item 33: a reminder fires once
     fRep.row.hidden = once;
@@ -1290,32 +1290,32 @@ export function openAlertDialog({ symbol = null, kind = "price", level = null, a
     if(unknown){ showErr(fSym, noDataWords(s.symbol)); ndShown = true; preview.textContent = ""; return; }
     if(ndShown){ showErr(fSym, ""); ndShown = false; }
     if(!errs.symbol && kindSel.value === "price" && !levelEdited && val.value.trim() === "" && !fin(lastPrice(s.symbol))){
-      preview.textContent = `No price for ${s.symbol} yet; it is asked now.`; return;
+      preview.textContent = `暂无价格：${s.symbol} 已请求报价。`; return;
     }
     if(errs.symbol || errs.value || errs.n || errs.drawing || errs.day){ preview.textContent = ""; return; }
     const n = normAlert(s), inp = inputsFor(n), m = measure(n, inp);
     if(n.kind === "date"){
-      preview.textContent = `${fmtDayKey(n.params.day, { year: true })} at ${clockWords(ALERT_RULES.kinds.date.fromMin)} (${nowWords(n, m)})`
+      preview.textContent = `${fmtDayKey(n.params.day, { year: true })} @ ${clockWords(ALERT_RULES.kinds.date.fromMin)} (${nowWords(n, m)})`
         + (n.params.event && n.params.eventDay ? ` · ${EVENT_WORDS[n.params.event].noun} ${fmtDayKey(n.params.eventDay)}${n.params.est ? " (est.)" : ""}` : "") + ".";
       return;
     }
     const P = v => fmtPrice(v, inp.prec);
     let t = "";
-    if(!fin(inp.price)) t = `No price for ${n.symbol} yet; it is asked now.`;
-    else if(!m.ok) t = `Now ${P(inp.price)} · ${m.why}.`;
-    else if(n.kind === "price"){ const dp = distancePct(n, inp.price); t = `Now ${P(inp.price)} · the level is ${Math.abs(dp).toFixed(2)}% ${dp >= 0 ? "above" : "below"}.`; }
-    else if(n.kind === "change") t = `Day change now ${(m.input >= 0 ? "+" : "") + m.input.toFixed(2)}%.`;
-    else if(n.kind === "ma") t = `Now ${P(inp.price)} · ${MA_LABELS[n.params.type]} ${n.params.n} ${P(m.ref)} (${m.zone}).`;
-    else if(n.kind === "rsi") t = `RSI ${n.params.n} now ${m.input.toFixed(1)}.`;
-    else if(n.kind === "hilo") t = `Now ${P(inp.price)} · 52-week ${n.params.dir === "low" ? "low" : "high"} before today ${P(m.ref)}.`;
-    else if(n.kind === "volume") t = `Volume now ${m.ratio.toFixed(2)}× its 3-month average.`;
+    if(!fin(inp.price)) t = `暂无价格：${n.symbol} 已请求报价。`;
+    else if(!m.ok) t = `现价 ${P(inp.price)} · ${m.why}.`;
+    else if(n.kind === "price"){ const dp = distancePct(n, inp.price); t = `现价 ${P(inp.price)} · 关键价位在现价${dp >= 0 ? "上方" : "下方"} ${Math.abs(dp).toFixed(2)}%。`; }
+    else if(n.kind === "change") t = `当前当日涨跌 ${(m.input >= 0 ? "+" : "") + m.input.toFixed(2)}%.`;
+    else if(n.kind === "ma") t = `现价 ${P(inp.price)} · ${MA_LABELS[n.params.type]} ${n.params.n} ${P(m.ref)} (${m.zone}).`;
+    else if(n.kind === "rsi") t = `RSI ${n.params.n} 现为 ${m.input.toFixed(1)}.`;
+    else if(n.kind === "hilo") t = `现价 ${P(inp.price)} · 52 周 ${n.params.dir === "low" ? "low" : "high"} 高于今日 ${P(m.ref)}.`;
+    else if(n.kind === "volume") t = `当前成交量 ${m.ratio.toFixed(2)} 倍于 3 个月均值。`;
     else if(n.kind === "line"){                          // item 37 fix round 2: and which line (as drawn: its bars, scale, prices)
       const how = lineAsDrawn(drawingOf(K(n.symbol), n.params.drawing));
-      t = `Now ${P(inp.price)} · the line ${P(m.ref)}${how ? ` ${how}` : ""} (${m.dist.toFixed(2)}% away).`;
+      t = `现价 ${P(inp.price)} · 所画线 ${P(m.ref)}${how ? ` ${how}` : ""} (${m.dist.toFixed(2)}%。`;
     }
     if(m.ok && (n.immediate ? false : m.zone && (n.kind === "price" || n.kind === "rsi" || n.kind === "ma") && n.params.dir !== "either" && m.zone === n.params.dir))
-      t += " Already on that side: it fires on the next crossing (or tick “Fire immediately”).";
-    else if(m.ok && !n.immediate && m.zone === "in") t += " Already true: it fires the next time it becomes true (or tick “Fire immediately”).";
+      t += "当前已在该侧：下次穿越时触发（或勾选“立即触发”）。";
+    else if(m.ok && !n.immediate && m.zone === "in") t += "条件当前已成立：下次成立时触发（或勾选“立即触发”）。";
     preview.textContent = t;
   };
   kindSel.addEventListener("change", () => { levelEdited = false; levelFor = null; fill(kindSel.value, null); paintRepeat(); paintPreview(); quoteSymbolsChanged(); });
@@ -1342,7 +1342,7 @@ export function openAlertDialog({ symbol = null, kind = "price", level = null, a
     const spec = { ...s, value: s.value, params: s.params };
     if(edit) updateAlert(alert.id, spec); else addAlert(spec);
     closeAlertDialog();
-    toast(edit ? "Alert saved" : `Alert created: ${s.symbol} ${lcFirst(condText(normAlert(s), { prec: precOf(s.symbol), lineName: lineName(s.symbol) }))}`);
+    toast(edit ? "提醒已保存" : `已创建提醒：${s.symbol} ${lcFirst(condText(normAlert(s), { prec: precOf(s.symbol), lineName: lineName(s.symbol) }))}`);
   });
   wrap.hidden = false;
   modalOpened(wrap);
@@ -1368,34 +1368,34 @@ function paintSoon(){
 }
 function mount(panel){
   panel.classList.add("dt-tab", "al-tab");
-  const head = el("div", "dt-head"); head.append(el("span", "t", "Alerts"));
-  const add = el("button", "btn al-add", "New alert"); add.type = "button"; add.setAttribute("aria-haspopup", "dialog");
-  setTip(add, "A price level, the day's change, a moving average, RSI, a 52-week high or low, volume, a drawn line, or a reminder on a date");
+  const head = el("div", "dt-head"); head.append(el("span", "t", "提醒"));
+  const add = el("button", "btn al-add", "新建提醒"); add.type = "button"; add.setAttribute("aria-haspopup", "dialog");
+  setTip(add, "价格、当日涨跌、均线、RSI、52 周新高或新低、成交量、所画线，或指定日期的提醒");
   add.addEventListener("click", () => openAlertDialog({ symbol: chartSym() }));
   head.append(add);
   const scroll = el("div", "dt-scroll al-scroll");
-  scroll.setAttribute("role", "region"); scroll.setAttribute("aria-label", "Alerts"); scroll.tabIndex = 0;
+  scroll.setAttribute("role", "region"); scroll.setAttribute("aria-label", "提醒"); scroll.tabIndex = 0;
   const note = el("p", "dt-note al-where");
   const perm = el("p", "dt-note al-perm"); perm.hidden = true;
-  const permTxt = el("span"), permBtn = el("button", "btn al-permbtn", "Allow notifications"); permBtn.type = "button";
+  const permTxt = el("span"), permBtn = el("button", "btn al-permbtn", "允许通知"); permBtn.type = "button";
   permBtn.addEventListener("click", () => askNotifyPermission());
   perm.append(permTxt, permBtn);
   const act = el("section", "dt-group al-active"); act.setAttribute("aria-labelledby", "alActH");
-  const actH = el("h3", null, "Active"); actH.id = "alActH";
+  const actH = el("h3", null, "生效中"); actH.id = "alActH";
   const list = el("ul", "al-list"); list.setAttribute("aria-labelledby", "alActH");
   const emptyHost = el("div", "al-empty");
   act.append(actH, list, emptyHost);
   const his = el("section", "dt-group al-hist"); his.setAttribute("aria-labelledby", "alHisH");
-  const hh = el("div", "pf-gh"), hisH = el("h3", null, "History"); hisH.id = "alHisH";
-  const clear = el("button", "dt-more al-clear", "Clear"); clear.type = "button"; setTip(clear, "Clear the history of fired alerts");
+  const hh = el("div", "pf-gh"), hisH = el("h3", null, "历史"); hisH.id = "alHisH";
+  const clear = el("button", "dt-more al-clear", "清除"); clear.type = "button"; setTip(clear, "清空已触发提醒的历史");
   clear.addEventListener("click", () => {
     const d = getDoc(); if(!d || !d.alertLog?.length) return;
     const kept = d.alertLog; d.alertLog = []; saveDoc(); paint();
-    toast("Alert history cleared", 8000, { id: "al-clear", action: { label: "Undo", run: () => { const dd = getDoc(); if(dd){ dd.alertLog = appendLog(kept, dd.alertLog || []); saveDoc(); paint(); } } } });
+    toast("提醒历史已清空", 8000, { id: "al-clear", action: { label: "撤销", run: () => { const dd = getDoc(); if(dd){ dd.alertLog = appendLog(kept, dd.alertLog || []); saveDoc(); paint(); } } } });
   });
   hh.append(hisH, clear);
   const log = el("ol", "al-log"); log.setAttribute("aria-labelledby", "alHisH");
-  const logNone = el("p", "fn-small al-lognone", "No alert has fired yet.");
+  const logNone = el("p", "fn-small al-lognone", "还没有提醒触发过。");
   his.append(hh, log, logNone);
   scroll.append(note, perm, act, his);
   panel.append(head, scroll);
@@ -1446,13 +1446,13 @@ function paint(){
   if(isTabShown("alerts")) askChecker();
   const manual = pref("polling") === "manual";
   setText(dom.note, checkedWords()
-    + (leader ? " This tab checks them." : " Another ChartDesk tab checks them and plays the sound.")
-    + (manual ? " Polling is Manual (Settings > Data): they are checked only when prices are fetched." : ""));
+    + (leader ? " 此标签页负责检查。" : " 另一个 ChartDesk 标签页负责检查并播放声音。")
+    + (manual ? " 检查方式为“手动”（设置 > 数据）：仅在获取价格时检查。" : ""));
   // the notification permission
   const showPerm = typeof Notification === "function" && pref("alertNotify") && Notification.permission !== "granted" && list.length > 0;
   if(dom.perm.hidden !== !showPerm) dom.perm.hidden = !showPerm;
   if(showPerm){
-    setText(dom.permTxt, Notification.permission === "denied" ? "Desktop notifications are blocked for this address in the browser's site settings. " : "Desktop notifications are not allowed yet. ");
+    setText(dom.permTxt, Notification.permission === "denied" ? "浏览器站点设置已屏蔽此地址的桌面通知。" : "尚未允许桌面通知。");
     dom.permBtn.hidden = Notification.permission !== "default";
   }
   // the alerts, newest first; one that is off stays in its place (greyed), so a switch never moves
@@ -1472,23 +1472,23 @@ function paint(){
     const s = statusOf(a, now);
     let st = s.text;
     const rem = isReminder(a), q = rem ? null : quoteInputs(a.symbol);
-    if(rem && a.enabled){ const w = nowWords(a, measure(a, inputsFor(a, now))); if(w) st += ` · ${w} at ${clockWords(ALERT_RULES.kinds.date.fromMin)}`; }
+    if(rem && a.enabled){ const w = nowWords(a, measure(a, inputsFor(a, now))); if(w) st += ` · ${w} @ ${clockWords(ALERT_RULES.kinds.date.fromMin)}`; }
     // fix round 1: a symbol Yahoo has no data for can never fire: its row says so
-    if(a.enabled && !rem && symbolUnknown(a.symbol)) st = `Not measured · Yahoo Finance has no data for ${a.symbol}`;
+    if(a.enabled && !rem && symbolUnknown(a.symbol)) st = `无法计算 · Yahoo Finance 没有数据：${a.symbol}`;
     else if(a.enabled && q && fin(q.price)){
       const dp = distancePct(a, q.price);
       st += ` · ${fmtPrice(q.price, prec)}` + (dp != null ? ` (${Math.abs(dp).toFixed(2)}% ${dp >= 0 ? "to go up" : "to go down"})` : "");
       if(a.kind !== "price"){ const w = nowWords(a, measure(a, inputsFor(a, now)), { prec }); if(w) st += ` · ${w}`; }
     }
-    if(a.lastFiredAt) st += ` · last fired ${new Date(a.lastFiredAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`;
+    if(a.lastFiredAt) st += ` · 上次触发 ${new Date(a.lastFiredAt).toLocaleString("zh-CN", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`;
     setText(r.st, st);
     if(r.st.dataset.kind !== s.kind) r.st.dataset.kind = s.kind;
     setText(r.nt, a.note || ""); r.nt.hidden = !a.note;
     if(r.cb.checked !== a.enabled) r.cb.checked = a.enabled;
     const words = `${a.symbol} ${cond}`;
-    if(r.cb.getAttribute("aria-label") !== `Alert ${words}`) r.cb.setAttribute("aria-label", `Alert ${words}`);   // the switch says on / off itself
+    if(r.cb.getAttribute("aria-label") !== `提醒 ${words}`) r.cb.setAttribute("aria-label", `提醒 ${words}`);   // the switch says on / off itself
     r.li.classList.toggle("off", !a.enabled);
-    if(r.ed.getAttribute("aria-label") !== `Edit ${words}`){ r.ed.setAttribute("aria-label", `Edit ${words}`); setTip(r.ed, "Edit"); r.del.setAttribute("aria-label", `Delete ${words}`); setTip(r.del, "Delete"); setTip(r.symB, `Open ${a.symbol}`); }
+    if(r.ed.getAttribute("aria-label") !== `编辑 ${words}`){ r.ed.setAttribute("aria-label", `编辑 ${words}`); setTip(r.ed, "编辑"); r.del.setAttribute("aria-label", `删除 ${words}`); setTip(r.del, "删除"); setTip(r.symB, `打开 ${a.symbol}`); }
   }
   if(list.length) clearEmptyState(dom.emptyHost);
   else mountEmptyState(dom.emptyHost, "alerts", { action: () => openAlertDialog({ symbol: chartSym() }), compact: true });
@@ -1501,7 +1501,7 @@ function paint(){
     dom.log.textContent = "";
     for(const e of logList){
       const li = el("li", "al-le");
-      const t = el("time", "al-lt", new Date(e.at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }));
+      const t = el("time", "al-lt", new Date(e.at).toLocaleString("zh-CN", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }));
       t.dateTime = new Date(e.at).toISOString();
       li.append(t, el("span", "al-lx", String(e.text || "")));
       if(e.note) li.append(el("span", "al-ln", String(e.note)));
@@ -1514,33 +1514,33 @@ function paint(){
 
 /* ---------------- Settings > Alerts ---------------- */
 function registerSettings(){
-  registerSettingsSection({ id: "alerts", label: "Alerts", order: 40,
-    intro: "How a fired alert reaches you. One ChartDesk tab checks them and plays the sound; the Alerts tab says when they are checked.",
+  registerSettingsSection({ id: "alerts", label: "提醒", order: 40,
+    intro: "提醒触发后如何通知你。由一个 ChartDesk 标签页负责检查并播放提示音；「提醒」标签会显示检查状态。",
     onShow: () => { readKeyProviders().then(() => refreshSettings()); } });     // item 52: is Telegram set?
-  registerSetting({ section: "alerts", id: "sound", order: 10, label: "Sound", kind: "toggle",
-    hint: "A short beep made by the browser (no sound file). It plays once you have clicked or typed in the page since it was opened",
+  registerSetting({ section: "alerts", id: "sound", order: 10, label: "提示音", kind: "toggle",
+    hint: "浏览器合成的短促提示音（无需音频文件）。页面打开后你点击或输入过，才能播放。",
     get: () => !!pref("sound"), set: v => setPref("sound", !!v), defaultValue: PREF_DEFAULTS.sound });
-  registerSetting({ section: "alerts", id: "alertVolume", order: 20, label: "Volume", kind: "number", min: LIMITS.alertVolume[0], max: LIMITS.alertVolume[1], step: 5, unit: "%",
+  registerSetting({ section: "alerts", id: "alertVolume", order: 20, label: "成交量", kind: "number", min: LIMITS.alertVolume[0], max: LIMITS.alertVolume[1], step: 5, unit: "%",
     enabled: () => !!pref("sound"), get: () => pref("alertVolume"), set: v => setPref("alertVolume", v), defaultValue: PREF_DEFAULTS.alertVolume });
-  registerSetting({ section: "alerts", id: "alertNotify", order: 30, label: "Desktop notifications", kind: "toggle",
-    hint: () => typeof Notification === "function" && Notification.permission === "default" ? "One from the browser for each alert, also while ChartDesk is in the background" : permissionWords(),
+  registerSetting({ section: "alerts", id: "alertNotify", order: 30, label: "桌面通知", kind: "toggle",
+    hint: () => typeof Notification === "function" && Notification.permission === "default" ? "每条提醒触发时由浏览器弹出，ChartDesk 在后台也会通知" : permissionWords(),
     get: () => !!pref("alertNotify"), set: v => { setPref("alertNotify", !!v); if(v) askNotifyPermission(); }, defaultValue: PREF_DEFAULTS.alertNotify });
-  registerSetting({ section: "alerts", id: "alertPermission", order: 35, label: "Browser permission", kind: "action", action: "Allow notifications",
+  registerSetting({ section: "alerts", id: "alertPermission", order: 35, label: "浏览器权限", kind: "action", action: "允许通知",
     hint: () => permissionWords(), visible: () => typeof Notification === "function" && Notification.permission === "default",
     enabled: () => !!pref("alertNotify") && typeof Notification === "function" && Notification.permission === "default", run: () => askNotifyPermission() });
-  registerSetting({ section: "alerts", id: "alertFlash", order: 40, label: "Flash the tab's title", kind: "toggle",
-    hint: "While the window is in the background, until you look at it again",
+  registerSetting({ section: "alerts", id: "alertFlash", order: 40, label: "闪烁标签页标题", kind: "toggle",
+    hint: "窗口在后台期间（直到你回来查看）",
     get: () => !!pref("alertFlash"), set: v => setPref("alertFlash", !!v), defaultValue: PREF_DEFAULTS.alertFlash });
   // item 52: one switch for every alert (not one per alert: the background checker reads the same switch, and the alert's
   // own fields, which the Python port and its golden cases mirror, stay as they are)
-  registerSetting({ section: "alerts", id: "alertTelegram", order: 45, label: "Also send to Telegram", kind: "toggle",
+  registerSetting({ section: "alerts", id: "alertTelegram", order: 45, label: "同时发送到 Telegram", kind: "toggle",
     hint: () => telegramHint(tgProvider()),
     enabled: () => !!pref("alertTelegram") || !!tgProvider()?.configured,
     get: () => !!pref("alertTelegram"), set: v => setPref("alertTelegram", !!v), defaultValue: PREF_DEFAULTS.alertTelegram });
   onKeysChange(() => refreshSettings());                  // item 52: a key set or removed (Keys & connections, the welcome)
-  registerSetting({ section: "alerts", id: "alertTest", order: 50, label: "Try it", kind: "action", action: "Send a test alert",
-    hint: () => "Its toast and beep now; the notification and the title flash 3 seconds later (switch to another window to see them)"
-      + (pref("alertTelegram") ? "; and a Telegram message" : ""),
+  registerSetting({ section: "alerts", id: "alertTest", order: 50, label: "试一试", kind: "action", action: "发送测试提醒",
+    hint: () => "立即显示提示条并响铃；桌面通知和标题闪烁在 3 秒后出现（切到其他窗口才能看到）"
+      + (pref("alertTelegram") ? "；并发送 Telegram 消息" : ""),
     run: () => testAlert() });
 }
 /** Item 47's prefs changed (here, in Settings, in another tab: toolbar.js applyPrefs). */
@@ -1567,7 +1567,7 @@ export function alertsRemote(){
 export function initAlerts(){
   if(started) return;
   started = true;
-  tab = registerSidebarTab({ id: "alerts", label: "Alerts", icon: BELL_ICON, order: 60, mount,
+  tab = registerSidebarTab({ id: "alerts", label: "提醒", icon: BELL_ICON, order: 60, mount,
     onShow(){ unseen = 0; tab?.setBadge(null); quoteSymbolsChanged(); askChecker(); paintSoon(); },
     onHide(){ quoteSymbolsChanged(); } });
   registerSettings();
@@ -1595,11 +1595,11 @@ export function initAlerts(){
   }, "alerts");
   onDailyHistory(sym => evaluate([K(sym)], { force: true }), "alerts");
   registerChartMenuItem({ id: "alert", order: 10,
-    label: ctx => `Add alert at ${fmtPrice(levelOf(ctx.symbol, ctx.price), precOf(ctx.symbol, ctx.price))}…`,
-    hint: () => "Alt+click on the chart adds one at once",
+    label: ctx => `添加提醒于 ${fmtPrice(levelOf(ctx.symbol, ctx.price), precOf(ctx.symbol, ctx.price))}…`,
+    hint: () => "按住 Alt 点击图表即可立即添加",
     disabled: ctx => ALERT_SYMBOL_RE.test(ctx.symbol) ? "" : noAlertWhy(ctx.symbol),
     run: ctx => openAlertDialog({ symbol: ctx.symbol, kind: "price", level: ctx.price }) });
-  registerRowAction({ id: "alert", order: 30, label: "Add alert…", run: sym => openAlertDialog({ symbol: sym }) });
+  registerRowAction({ id: "alert", order: 30, label: "添加提醒…", run: sym => openAlertDialog({ symbol: sym }) });
   setRowBellAction(sym => openAlertDialog({ symbol: sym }));
   $("#alertBtn")?.addEventListener("click", () => openAlertDialog({ symbol: chartSym() }));
   forEachChart(attachAlertDrag);

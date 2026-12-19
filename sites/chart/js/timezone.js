@@ -20,9 +20,9 @@
 const pad2 = n => String(n).padStart(2, "0");
 
 export const TZ_MODES = [
-  { id: "exchange", label: "Exchange", hint: "the exchange's own clock" },
-  { id: "local", label: "Local", hint: "this computer's time zone" },
-  { id: "utc", label: "UTC", hint: "Coordinated Universal Time" },
+  { id: "exchange", label: "交易所时间", hint: "交易所自己的时钟" },
+  { id: "local", label: "本地", hint: "本机时区" },
+  { id: "utc", label: "UTC", hint: "协调世界时" },
 ];
 export const TZ_IDS = TZ_MODES.map(m => m.id);
 export const DEFAULT_TZ = "exchange";
@@ -138,7 +138,7 @@ export function dayTimeTick(wall, locale, type = 2){
   return `${md} ${tickLabel(wall, 3, locale)}`;
 }
 /** Fix rounds 1-2: what the time-zone button's tooltip adds in Local / UTC. */
-export const TZ_DATE_NOTE = "Dates on the time axis mark where the exchange's trading days start. A date alone is where that date's bars begin; where trading days run over midnight in this zone (24-hour markets), the mark gives the date and the time it falls on";
+export const TZ_DATE_NOTE = "时间轴上的日期标记交易所交易日的起点。只有日期时，表示当日K线的起点；若交易日在此时区跨越午夜（24 小时市场），标记会同时给出日期与具体时间。";
 
 /* ---- the clock and the quote's "as of" (Intl, one cached formatter per zone) ---- */
 const fmts = new Map();

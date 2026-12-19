@@ -101,7 +101,7 @@ function showMenu(list, anchor, backTo = null){
     const b = item(e.label, e.hint || "", e.why || "", { swatch: e.swatch || null, checked: e.checked ?? null, icon: e.icon || null });
     if(e.sep) b.classList.add("mi-sep");
     b.addEventListener("click", () => {
-      if(b.getAttribute("aria-disabled") === "true"){ toast(b.dataset.tip || "Not available"); return; }
+      if(b.getAttribute("aria-disabled") === "true"){ toast(b.dataset.tip || "不可用"); return; }
       const to = back; closeMenus();
       back = null;
       e.run();

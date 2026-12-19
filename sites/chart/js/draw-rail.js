@@ -32,37 +32,37 @@ import { comboText } from "./shortcuts-model.js";
 /** Every tool of the rail: its name (aria-label, the palette), its tooltip, its short label (the More view) and the
     command that holds its key (js/commands.js), if it has one. */
 export const TOOLS = Object.freeze({
-  trend: { name: "Trend line", tip: "Trend line (two clicks on the chart)", lbl: "Trend line", cmd: "tool.trend.key" },
-  ray: { name: "Ray", tip: "Ray: from a point through a second one, on to the edge (two clicks)", lbl: "Ray" },
-  extended: { name: "Extended line", tip: "Extended line: through two points, both ways (two clicks)", lbl: "Extended line" },
-  hray: { name: "Horizontal ray", tip: "Horizontal ray: from a bar's price to the right (one click)", lbl: "Horizontal ray" },
-  vline: { name: "Vertical line", tip: "Vertical line at a bar (one click)", lbl: "Vertical line" },
-  hline: { name: "Horizontal price line", tip: "Horizontal price line (one click on the chart)", lbl: "Price line", cmd: "tool.hline.key" },
-  fib: { name: "Fibonacci retracement", tip: "Fibonacci retracement: click the move's start, then its end", lbl: "Fibonacci", cmd: "tool.fib.key" },
-  channel: { name: "Parallel channel", tip: "Parallel channel: two clicks for its line, a third for its width", lbl: "Channel" },
-  rect: { name: "Rectangle", tip: "Rectangle: two clicks, at opposite corners", lbl: "Rectangle", cmd: "tool.rect.key" },
-  arrow: { name: "Arrow", tip: "Arrow: two clicks, from and to", lbl: "Arrow" },
-  text: { name: "Text", tip: "Text label: one click, then type (Enter: done)", lbl: "Text" },
-  note: { name: "Text note", tip: "Text note (one click on a bar)", lbl: "Text note" },
-  measure: { name: "Measure", tip: "Measure: price change, %, bars and days between two clicks (or Shift+drag, no tool)", lbl: "Measure" },
-  prange: { name: "Price range", tip: "Price range: the change and % between two prices (two clicks)", lbl: "Price range" },
-  drange: { name: "Date range", tip: "Date range: the bars and days between two bars (two clicks)", lbl: "Date range" },
-  avwap: { name: "Anchored VWAP", tip: "Anchored VWAP: click the bar to anchor it at (an indicator: its legend row has its settings)", lbl: "Anchored VWAP" },
-  long: { name: "Long position", tip: "Long position (click the entry, then drag its stop and target)", lbl: "Long position" },
-  short: { name: "Short position", tip: "Short position (click the entry, then drag its stop and target)", lbl: "Short position" },
+  trend: { name: "趋势线", tip: "趋势线（在图表上点两下）", lbl: "趋势线", cmd: "tool.trend.key" },
+  ray: { name: "射线", tip: "射线：从一个点穿过第二个点延伸至边缘（点两下）", lbl: "射线" },
+  extended: { name: "延长线", tip: "延长线：经过两点向两端延长（点两下）", lbl: "延长线" },
+  hray: { name: "水平射线", tip: "水平射线：从K线价格向右延伸（点一下）", lbl: "水平射线" },
+  vline: { name: "垂直线", tip: "在某根K线上画垂直线（点一下）", lbl: "垂直线" },
+  hline: { name: "水平价格线", tip: "水平价格线（在图表上点一下）", lbl: "价格线", cmd: "tool.hline.key" },
+  fib: { name: "斐波那契回撤", tip: "斐波那契回撤：先点波段起点，再点终点", lbl: "斐波那契", cmd: "tool.fib.key" },
+  channel: { name: "平行通道", tip: "平行通道：点两下定方向线，第三下定宽度", lbl: "通道" },
+  rect: { name: "矩形", tip: "矩形：点两个对角位置", lbl: "矩形", cmd: "tool.rect.key" },
+  arrow: { name: "箭头", tip: "箭头：点两下，起点到终点", lbl: "箭头" },
+  text: { name: "文本", tip: "文字标注：点一下即可输入（回车完成）", lbl: "文本" },
+  note: { name: "文字笔记", tip: "文字笔记（点击某根K线）", lbl: "文字笔记" },
+  measure: { name: "测量", tip: "测量：两点之间的价差、涨跌幅、K线数与天数（或按 Shift 拖拽，无需选工具）", lbl: "测量" },
+  prange: { name: "价格区间", tip: "价格区间：两个价格之间的价差与涨跌幅（点两下）", lbl: "价格区间" },
+  drange: { name: "日期区间", tip: "日期区间：两根K线之间的K线数与天数（点两下）", lbl: "日期区间" },
+  avwap: { name: "锚定 VWAP", tip: "锚定 VWAP：点击K线确定锚点（它是指标，设置在其图例行）", lbl: "锚定 VWAP" },
+  long: { name: "多头仓位", tip: "多头仓位（先点入场位，再拖动止损与目标）", lbl: "多头仓位" },
+  short: { name: "空头仓位", tip: "空头仓位（先点入场位，再拖动止损与目标）", lbl: "空头仓位" },
 });
 /** The rail's groups in its order (index.html has a .tool-group[data-group] for each; its first tool is the default). */
 export const GROUPS = Object.freeze([
-  { id: "lines", label: "Lines", more: "More line tools", tools: ["trend", "ray", "extended", "hray", "vline"] },
-  { id: "fib", label: "Fibonacci and channels", more: "Fibonacci and channel tools", tools: ["fib", "channel"] },
-  { id: "shapes", label: "Shapes", more: "Shape tools", tools: ["rect", "arrow"] },
-  { id: "text", label: "Text", more: "Text tools", tools: ["text", "note"] },
-  { id: "measure", label: "Measure", more: "Measure tools and anchored VWAP", tools: ["measure", "prange", "drange", "avwap"] },
-  { id: "pos", label: "Positions", more: "Position tools", tools: ["long", "short"] },
+  { id: "lines", label: "线条", more: "更多线条工具", tools: ["trend", "ray", "extended", "hray", "vline"] },
+  { id: "fib", label: "斐波那契与通道", more: "斐波那契与通道工具", tools: ["fib", "channel"] },
+  { id: "shapes", label: "Shapes", more: "形状工具", tools: ["rect", "arrow"] },
+  { id: "text", label: "文本", more: "文字工具", tools: ["text", "note"] },
+  { id: "measure", label: "测量", more: "测量工具与锚定 VWAP", tools: ["measure", "prange", "drange", "avwap"] },
+  { id: "pos", label: "仓位", more: "仓位工具", tools: ["long", "short"] },
 ]);
 export const groupOf = tool => GROUPS.find(g => g.tools.includes(tool)) || null;
 /** The palette's list of tools: [{id, name, keys}] (js/commands.js). */
-export const allTools = () => [["cross", { name: "Cursor" }], ...Object.entries(TOOLS)].map(([id, t]) => ({ id, name: t.name, keys: t.cmd ? shortcutRegistry.get(t.cmd)?.keys || [] : [] }));
+export const allTools = () => [["cross", { name: "十字光标" }], ...Object.entries(TOOLS)].map(([id, t]) => ({ id, name: t.name, keys: t.cmd ? shortcutRegistry.get(t.cmd)?.keys || [] : [] }));
 
 const KEY = "drawTools";                                   // localStorage cd.drawTools: {group: tool}
 let current = {};
@@ -84,7 +84,7 @@ export function chooseTool(id){
 /** Final audit A5b: the button's tooltip says how its fly-out opens from the button itself, the larger target beside the
     corner: "Right-click for more line tools" (fix round 1: tooltip.js shows it after the tool's key, setTip's `after`, so
     "(Alt+T)" stays the tool's). */
-export const flyHint = g => "Right-click for " + (g.id === "fib" ? g.more : g.more[0].toLowerCase() + g.more.slice(1));
+export const flyHint = g => "右键打开 " + (g.id === "fib" ? g.more : g.more[0].toLowerCase() + g.more.slice(1));
 /** A group's button shows its current tool (and the fly-out button its group's words). */
 function paintGroup(g){
   const box = document.querySelector(`.tool-group[data-group="${g.id}"]`); if(!box) return;
@@ -157,11 +157,11 @@ export function initDrawRail(){
   });
   $("#drawMagnet")?.addEventListener("click", () => setPref("drawMagnet", !pref("drawMagnet")));
   $("#drawStay")?.addEventListener("click", () => setPref("drawStay", !pref("drawStay")));
-  registerSetting({ section: "chart", id: "drawMagnet", order: 130, label: "Drawing magnet", kind: "toggle",
-    hint: "A drawing's points snap to the open, high, low or close of the bar under the pointer (hold Ctrl for the other way)",
+  registerSetting({ section: "chart", id: "drawMagnet", order: 130, label: "画线磁吸", kind: "toggle",
+    hint: "画线节点吸附到指针所在K线的开、高、低、收（按住 Ctrl 则反向）",
     get: () => pref("drawMagnet"), set: v => setPref("drawMagnet", v), defaultValue: PREF_DEFAULTS.drawMagnet });
-  registerSetting({ section: "chart", id: "drawStay", order: 131, label: "Stay in drawing mode", kind: "toggle",
-    hint: "A drawing tool stays chosen after each drawing, to draw several in a row (Escape puts it down)",
+  registerSetting({ section: "chart", id: "drawStay", order: 131, label: "连续画线", kind: "toggle",
+    hint: "画线工具画完后仍保持选中，可连续画多个（Esc 退出）",
     get: () => pref("drawStay"), set: v => setPref("drawStay", v), defaultValue: PREF_DEFAULTS.drawStay });
   paintGroups();
   paintSwitches();

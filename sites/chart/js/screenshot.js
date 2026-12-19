@@ -136,9 +136,9 @@ function paintFooter(ctx, L, now, m = state){
 /** Why chart `inst` (default: the active chart) cannot be captured right now (load in flight, failed load, no
     bars), or null. */
 export function shotBlockedReason(inst = activeChart()){
-  if(!inst || !inst.view.hasChart()) return "No chart to capture";
+  if(!inst || !inst.view.hasChart()) return "没有可截取的图表";
   // item 43: a maximised sub-pane leaves the main pane 1 px tall; the image needs it back
-  if(inst.view.maximised()) return "Restore the maximised pane to capture the chart";
+  if(inst.view.maximised()) return "请先将最大化的副图还原，再截取图表";
   return captureBlocker(inst.model, $("#errBox")?.classList.contains("show"));
 }
 
@@ -235,23 +235,23 @@ export const downloadBlob = download;
 export async function saveChartImage(){
   const why = shotBlockedReason(); if(why) return toast(why);
   const now = new Date();                       // one clock for the footer stamp and the file name
-  const cv = composeChartImage({ now }); if(!cv) return toast("No chart to capture");
+  const cv = composeChartImage({ now }); if(!cv) return toast("没有可截取的图表");
   try{ download(await toBlob(cv), fileName(now)); }
-  catch(e){ toast("Couldn't create the image"); }
+  catch(e){ toast("无法生成图片"); }
 }
 
 /** Menu action: compose and copy to the clipboard; on any failure fall back to a download. */
 export async function copyChartImage(){
   const why = shotBlockedReason(); if(why) return toast(why);
   const now = new Date();
-  const cv = composeChartImage({ now }); if(!cv) return toast("No chart to capture");
+  const cv = composeChartImage({ now }); if(!cv) return toast("没有可截取的图表");
   const blob = toBlob(cv);       // passed as a promise so the write starts inside the click gesture
   try{
-    if(!navigator.clipboard?.write || typeof ClipboardItem === "undefined") throw new Error("clipboard unavailable");
+    if(!navigator.clipboard?.write || typeof ClipboardItem === "undefined") throw new Error("剪贴板不可用");
     await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-    toast("Chart image copied to the clipboard");
+    toast("图表图片已复制到剪贴板");
   }catch(e){
-    try{ download(await blob, fileName(now)); toast("Couldn't copy, saved the image instead"); }
-    catch(e2){ toast("Couldn't create the image"); }
+    try{ download(await blob, fileName(now)); toast("无法复制，已改为保存图片"); }
+    catch(e2){ toast("无法生成图片"); }
   }
 }

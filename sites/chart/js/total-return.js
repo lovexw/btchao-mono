@@ -13,10 +13,10 @@
    at the ex-date. */
 import { DAILY_INTERVALS } from "./state.js";
 
-export const TR_LABEL = "Total return (dividends reinvested)";
-export const TR_NO_DIVIDENDS = "no dividends in this range";
-export const TR_INTRADAY_TIP = "Total return: daily, weekly and monthly bars only (Yahoo adjusts no intraday bars for dividends)";
-export const TR_INTRADAY_TOAST = "Total return needs D, W or M bars; intraday bars are shown as traded";
+export const TR_LABEL = "总回报（股息再投资）";
+export const TR_NO_DIVIDENDS = "该区间没有股息";
+export const TR_INTRADAY_TIP = "总回报仅支持日线、周线和月线（Yahoo 不对分钟线做股息复权）";
+export const TR_INTRADAY_TOAST = "总回报需要日线、周线或月线；分钟线按实际成交价显示";
 /** Relative difference under which two factors of the same bar count as equal. adjclose and close
     are float32-rounded: measured on SPY (2026-11-15) the factor of one day differs by up to 6e-7
     between the 1d and the 1mo answer, and by up to 7e-7 between days of one dividend period. The

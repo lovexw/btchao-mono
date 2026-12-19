@@ -167,12 +167,12 @@ function mount(){
 let editor = null;
 function buildEditor(host){
   const box = document.createElement("div"); box.className = "ms-edit";
-  const list = document.createElement("ol"); list.className = "ms-elist"; list.setAttribute("aria-label", "Market strip symbols, in order");
+  const list = document.createElement("ol"); list.className = "ms-elist"; list.setAttribute("aria-label", "行情条标的（按顺序）");
   const add = document.createElement("div"); add.className = "ms-eadd";
   const inp = document.createElement("input");
   inp.type = "text"; inp.className = "set-text"; inp.spellcheck = false; inp.autocomplete = "off";
-  inp.placeholder = "e.g. ^N225, SI=F"; inp.setAttribute("aria-label", "Symbol to add to the strip");
-  const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn"; btn.textContent = "Add";
+  inp.placeholder = "例如 ^N225、SI=F"; inp.setAttribute("aria-label", "要添加到行情条的标的");
+  const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn"; btn.textContent = "添加";
   const err = document.createElement("small"); err.className = "set-err"; err.setAttribute("role", "alert");
   add.append(inp, btn);
   box.append(list, add, err);
@@ -214,8 +214,8 @@ function editorItem(sym){
   const s = document.createElement("span"); s.className = "ms-esym num"; s.textContent = sym;
   const n = document.createElement("span"); n.className = "ms-ename"; n.textContent = shortName(sym) !== sym ? shortName(sym) : "";
   const acts = document.createElement("span"); acts.className = "ms-eacts";
-  for(const [act, text, label] of [["up", "↑", `Move ${sym} left (earlier in the strip)`], ["down", "↓", `Move ${sym} right (later in the strip)`],
-                                   ["remove", "✕", `Remove ${sym} from the strip`]]){
+  for(const [act, text, label] of [["up", "↑", `移动 ${sym} 前移（在行情条中更靠前）`], ["down", "↓", `移动 ${sym} 后移（在行情条中更靠后）`],
+                                   ["remove", "✕", `移除 ${sym} 从行情条移除`]]){
     const b = document.createElement("button"); b.type = "button"; b.className = "ms-ebtn"; b.dataset.act = act;
     b.textContent = text; b.setAttribute("aria-label", label); setTip(b, label);
     acts.append(b);
@@ -239,20 +239,20 @@ function paintEditor(ed, enabled = true){
   const full = list.length >= STRIP_MAX;
   if(ed.inp.disabled !== (!enabled || full)) ed.inp.disabled = !enabled || full;
   if(ed.btn.disabled !== (!enabled || full)) ed.btn.disabled = !enabled || full;
-  ed.inp.placeholder = full ? `At most ${STRIP_MAX} symbols` : "e.g. ^N225, SI=F";
+  ed.inp.placeholder = full ? `最多 ${STRIP_MAX} 个标的` : "例如 ^N225、SI=F";
   if(!list.length && !ed.box.querySelector(".ms-enone")){
-    const p = document.createElement("p"); p.className = "set-note ms-enone"; p.textContent = "No symbols: the strip is empty. Add some, or Restore defaults.";
+    const p = document.createElement("p"); p.className = "set-note ms-enone"; p.textContent = "没有标的：行情条为空。请添加，或恢复默认。";
     ed.box.insertBefore(p, ed.list);
   } else if(list.length) ed.box.querySelector(".ms-enone")?.remove();
 }
 function registerSettings(){
-  registerSettingsSection({ id: "strip", label: "Market strip", order: 50,
-    intro: "A row of market symbols under the top bar: last price and today's change; a click opens one on the chart. Their quotes ride the watchlist's own poll." });
-  registerSetting({ section: "strip", id: "stripOn", order: 10, label: "Show the market strip", kind: "toggle",
-    hint: "Off: the row is hidden and its symbols are not polled",
+  registerSettingsSection({ id: "strip", label: "行情条", order: 50,
+    intro: "顶部栏下方的一行市场标的：最新价与当日涨跌，点击可在图表上打开。其报价随自选一起轮询。" });
+  registerSetting({ section: "strip", id: "stripOn", order: 10, label: "显示行情条", kind: "toggle",
+    hint: "关闭：隐藏该行，且不轮询其标的",
     get: () => stripOn(), set: v => setPref("stripOn", !!v), defaultValue: PREF_DEFAULTS.stripOn });
-  registerSetting({ section: "strip", id: "stripSymbols", order: 20, label: "Symbols", kind: "custom",
-    hint: `In the order the strip shows them, at most ${STRIP_MAX}: indices (^GSPC), futures (GC=F), currencies (EURUSD=X), crypto (BTC-USD), stocks`,
+  registerSetting({ section: "strip", id: "stripSymbols", order: 20, label: "标的", kind: "custom",
+    hint: `按行情条显示顺序排列，最多 ${STRIP_MAX}：指数（^GSPC）、期货（GC=F）、外汇（EURUSD=X）、加密货币（BTC-USD）、股票等`,
     render: host => buildEditor(host), sync: (ed, en) => paintEditor(ed, en !== false),
     get: () => stripSyms(), set: v => setPref("stripSymbols", v), defaultValue: () => [...STRIP_DEFAULT] });
 }

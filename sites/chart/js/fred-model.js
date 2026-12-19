@@ -25,32 +25,32 @@ const fin = v => typeof v === "number" && Number.isFinite(v);
 /* ---------------- what is known about the usual series ----------------
    The CSV has neither a title nor units. id -> [title (42 letters at most: the legend's), units, how often]. A series that is not here is named by its
    id alone, its frequency read off its dates, its units "not given" (FRED's own page says). */
-const PCT = "Percent", PP = "Percentage points";
+const PCT = "百分比", PP = "百分点";
 export const FRED_SERIES = Object.freeze({
-  DGS1MO: ["1-month Treasury yield", PCT, "daily"], DGS3MO: ["3-month Treasury yield", PCT, "daily"], DGS6MO: ["6-month Treasury yield", PCT, "daily"],
-  DGS1: ["1-year Treasury yield", PCT, "daily"], DGS2: ["2-year Treasury yield", PCT, "daily"], DGS3: ["3-year Treasury yield", PCT, "daily"],
-  DGS5: ["5-year Treasury yield", PCT, "daily"], DGS7: ["7-year Treasury yield", PCT, "daily"], DGS10: ["10-year Treasury yield", PCT, "daily"],
-  DGS20: ["20-year Treasury yield", PCT, "daily"], DGS30: ["30-year Treasury yield", PCT, "daily"],
-  T10Y2Y: ["10-year minus 2-year Treasury yield", PP, "daily"], T10Y3M: ["10-year minus 3-month Treasury yield", PP, "daily"],
-  DFII10: ["10-year real yield (TIPS)", PCT, "daily"], T10YIE: ["10-year breakeven inflation", PCT, "daily"], T5YIFR: ["5-year, 5-year forward inflation", PCT, "daily"],
-  DFF: ["Effective federal funds rate", PCT, "daily"], FEDFUNDS: ["Effective federal funds rate, monthly", PCT, "monthly"],
-  DFEDTARU: ["Federal funds target, upper limit", PCT, "daily"], DFEDTARL: ["Federal funds target, lower limit", PCT, "daily"], SOFR: ["Secured overnight financing rate", PCT, "daily"],
-  MORTGAGE30US: ["30-year fixed mortgage rate", PCT, "weekly"], BAMLH0A0HYM2: ["US high-yield bond spread", PP, "daily"],
-  CPIAUCSL: ["Consumer price index (CPI-U, s.a.)", "Index, 1982–84 = 100", "monthly"],
-  CPILFESL: ["Core consumer price index (s.a.)", "Index, 1982–84 = 100", "monthly"],
-  PCEPI: ["PCE price index", "Index", "monthly"], PCEPILFE: ["Core PCE price index", "Index", "monthly"],
-  UNRATE: ["Unemployment rate (s.a.)", PCT, "monthly"], PAYEMS: ["Nonfarm payrolls", "Thousands of persons", "monthly"],
-  ICSA: ["Initial jobless claims", "Persons", "weekly"], CIVPART: ["Labor force participation rate", PCT, "monthly"], JTSJOL: ["Job openings", "Thousands", "monthly"],
-  GDP: ["Gross domestic product", "Billions of dollars, annual rate", "quarterly"], GDPC1: ["Real gross domestic product", "Billions of chained dollars, annual rate", "quarterly"],
-  INDPRO: ["Industrial production", "Index", "monthly"], RSAFS: ["Retail sales", "Millions of dollars", "monthly"], HOUST: ["Housing starts", "Thousands of units, annual rate", "monthly"],
-  UMCSENT: ["Consumer sentiment (U. of Michigan)", "Index", "monthly"],
-  M2SL: ["M2 money stock", "Billions of dollars", "monthly"], WALCL: ["Federal Reserve total assets", "Millions of dollars", "weekly"],
-  RRPONTSYD: ["Overnight reverse repurchase agreements", "Billions of dollars", "daily"],
-  VIXCLS: ["CBOE volatility index (VIX)", "Index", "daily"], DTWEXBGS: ["US dollar index, broad", "Index", "daily"], DCOILWTICO: ["Crude oil, WTI spot", "Dollars per barrel", "daily"],
-  SP500: ["S&P 500", "Index", "daily"],
+  DGS1MO: ["1 个月期美债收益率", PCT, "daily"], DGS3MO: ["3 个月期美债收益率", PCT, "daily"], DGS6MO: ["6 个月期美债收益率", PCT, "daily"],
+  DGS1: ["1 年期美债收益率", PCT, "daily"], DGS2: ["2 年期美债收益率", PCT, "daily"], DGS3: ["3 年期美债收益率", PCT, "daily"],
+  DGS5: ["5 年期美债收益率", PCT, "daily"], DGS7: ["7 年期美债收益率", PCT, "daily"], DGS10: ["10 年期美债收益率", PCT, "daily"],
+  DGS20: ["20 年期美债收益率", PCT, "daily"], DGS30: ["30 年期美债收益率", PCT, "daily"],
+  T10Y2Y: ["10 年期减 2 年期美债利差", PP, "daily"], T10Y3M: ["10 年期减 3 个月期美债利差", PP, "daily"],
+  DFII10: ["10 年期实际收益率（TIPS）", PCT, "daily"], T10YIE: ["10 年期盈亏平衡通胀率", PCT, "daily"], T5YIFR: ["5 年 5 年远期通胀预期", PCT, "daily"],
+  DFF: ["有效联邦基金利率", PCT, "daily"], FEDFUNDS: ["有效联邦基金利率（月度）", PCT, "monthly"],
+  DFEDTARU: ["联邦基金目标利率上限", PCT, "daily"], DFEDTARL: ["联邦基金目标利率下限", PCT, "daily"], SOFR: ["有担保隔夜融资利率（SOFR）", PCT, "daily"],
+  MORTGAGE30US: ["30 年期固定房贷利率", PCT, "weekly"], BAMLH0A0HYM2: ["美国高收益债利差", PP, "daily"],
+  CPIAUCSL: ["消费者物价指数（CPI-U，季调）", "指数（1982–84 = 100）", "monthly"],
+  CPILFESL: ["核心消费者物价指数（季调）", "指数（1982–84 = 100）", "monthly"],
+  PCEPI: ["PCE 物价指数", "指数", "monthly"], PCEPILFE: ["核心 PCE 物价指数", "指数", "monthly"],
+  UNRATE: ["失业率（季调）", PCT, "monthly"], PAYEMS: ["非农就业人数", "千人", "monthly"],
+  ICSA: ["初请失业金人数", "人", "weekly"], CIVPART: ["劳动参与率", PCT, "monthly"], JTSJOL: ["职位空缺", "千", "monthly"],
+  GDP: ["国内生产总值（GDP）", "十亿美元（年化）", "quarterly"], GDPC1: ["实际国内生产总值（实际 GDP）", "十亿链式美元（年化）", "quarterly"],
+  INDPRO: ["工业产出", "指数", "monthly"], RSAFS: ["零售销售", "百万美元", "monthly"], HOUST: ["新屋开工", "千套（年化）", "monthly"],
+  UMCSENT: ["消费者信心指数（密歇根大学）", "指数", "monthly"],
+  M2SL: ["M2 货币供应量", "十亿美元", "monthly"], WALCL: ["美联储总资产", "百万美元", "weekly"],
+  RRPONTSYD: ["隔夜逆回购规模", "十亿美元", "daily"],
+  VIXCLS: ["CBOE 波动率指数（VIX）", "指数", "daily"], DTWEXBGS: ["美元指数（广义）", "指数", "daily"], DCOILWTICO: ["WTI 原油现货价", "美元/桶", "daily"],
+  SP500: ["S&P 500", "指数", "daily"],
 });
 const known = id => FRED_SERIES[String(id ?? "").toUpperCase()] || null;
-export const fredTitle = id => known(id)?.[0] || `FRED series ${String(id ?? "").toUpperCase()}`;
+export const fredTitle = id => known(id)?.[0] || `FRED 序列 ${String(id ?? "").toUpperCase()}`;
 /** "" when the units are not known here. */
 export const fredUnits = id => known(id)?.[1] || "";
 /** A change of the series reads in percentage points, not as a percentage of a percentage. */
@@ -163,11 +163,11 @@ export function fredAnswer(ans, view){
   const f = parseFred(view?.symbol);
   const base = { cache: ans?.cache ?? null, age: ans?.age ?? null, source: ans?.source ?? null };
   const fail = description => ({ ...base, data: { chart: { result: null, error: { code: "Not Found", description } } } });
-  if(!f) return fail("not a FRED series");
-  if(!DAILY.includes(view.interval)) return fail("FRED series have daily, weekly and monthly bars only");
+  if(!f) return fail("不是 FRED 序列");
+  if(!DAILY.includes(view.interval)) return fail("FRED 序列仅支持日、周、月周期");
   const rows = Array.isArray(ans?.data) ? ans.data : [];
   const { last, prev } = lastTwo(rows);
-  if(!last) return fail(`FRED has no values for ${f.id}`);
+  if(!last) return fail(`FRED 没有该序列的数据：${f.id}`);
   const day = s => dateStr(Number(s) || 0);
   // item 18 fix round 1: a period1 at or before the epoch (the chart's "max" window: loader.js asks a FRED view whole) is
   // the first row, not 1970-01-01 (DGS10 from 1962, UNRATE 1948, FEDFUNDS 1954)
@@ -176,7 +176,7 @@ export function fredAnswer(ans, view){
   const i = rows.findIndex(r => r.date >= from);
   const cut = rows.filter(r => r.date >= from && r.date <= to);
   const bars = fredBars(cut, view.interval);
-  if(!bars.length) return fail(`FRED has no values for ${f.id} in this window`);
+  if(!bars.length) return fail(`FRED 没有该序列的数据：${f.id}（此时间范围内）`);
   const before = i > 0 ? valueBefore(rows, i) : null;
   const pct = inPercent(f.id), freq = fredFrequency(f.id, rows);
   const meta = {
@@ -214,18 +214,18 @@ export function obsWords(day, freq){
 export const lastObs = f => obsWords(f?.date, f?.freq);
 export const prevObs = f => obsWords(f?.prevDate, f?.freq);
 /** The bars' meaning on W and M ("" on D). */
-export const barWords = interval => interval === "1wk" ? "the last value of each week" : interval === "1mo" ? "the last value of each month" : "";
-export const FRED_INTERVAL_WHY = "FRED series have daily, weekly and monthly bars only";
-export const FRED_TYPE_TIP = "A FRED series has one value per date: candles and bars are drawn as a line";
-export const FRED_SCALE_WHY = "Not for a FRED series: its scale is its own units";
-export const FRED_TR_WHY = "Total return is for prices: a FRED series pays no dividends";
+export const barWords = interval => interval === "1wk" ? "每周最后一个值" : interval === "1mo" ? "每月最后一个值" : "";
+export const FRED_INTERVAL_WHY = "FRED 序列仅支持日、周、月周期";
+export const FRED_TYPE_TIP = "FRED 序列每个日期只有一个值：K线与柱线会画成折线";
+export const FRED_SCALE_WHY = "不适用于 FRED 序列：其坐标轴为自身单位";
+export const FRED_TR_WHY = "总回报仅适用于价格：FRED 序列不支付股息";
 /** The indicators a FRED series has no data for, and why (the Indicators menu; chart.js does not draw them). The others
     (averages, Bollinger, RSI, MACD) are computed from the values. */
 export const FRED_OFF = Object.freeze({
-  vol: "A FRED series has no volume", vwap: "VWAP needs a high, a low and volume: a FRED series has one value per date",
-  rs: "Relative strength divides two prices: not for a FRED series",
-  events: "A FRED series has no dividends or splits", earnings: "A FRED series has no earnings", news: "A FRED series has no headlines",
-  levels: "Not for a FRED series", targets: "Not for a FRED series",
+  vol: "FRED 序列没有成交量", vwap: "VWAP 需要最高价、最低价与成交量：FRED 序列每个日期只有一个值",
+  rs: "相对强弱是两个价格相除：不适用于 FRED 序列",
+  events: "FRED 序列没有股息或拆股", earnings: "FRED 序列没有财报", news: "FRED 序列没有新闻",
+  levels: "不适用于 FRED 序列", targets: "不适用于 FRED 序列",
 });
 
 /* ---------------- typing a series ---------------- */
@@ -277,7 +277,7 @@ export function createFredStore({ request, now = () => Date.now(), max = FRED_ST
       const rows = cleanRows(d.rows);
       if(rows?.length){
         const t = now();
-        keep(k, { rows, at:fin(d.at) ? d.at : t, from:t, until:t, source:"FRED saved copy" });
+        keep(k, { rows, at:fin(d.at) ? d.at : t, from:t, until:t, source:"FRED 已保存副本" });
       }
     }).catch(() => {}).finally(() => { if(reading.get(k) === read) reading.delete(k); });
     reading.set(k,read);
@@ -294,7 +294,7 @@ export function createFredStore({ request, now = () => Date.now(), max = FRED_ST
       try{
         a = await request(k, signal);
         rows = cleanRows(a?.data);
-        if(!rows?.length) throw new Error("FRED sent an answer ChartDesk cannot read");
+        if(!rows?.length) throw new Error("FRED 返回了 ChartDesk 无法解析的内容");
       }catch(err){
         if(signal?.aborted || gen !== generation) throw abortError();
         const old = kept.get(k);

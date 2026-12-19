@@ -280,7 +280,7 @@ function buildRows(inst){
     name.textContent = sym;
     const acts = make("span", "lg-acts"), rm = make("button", "lg-btn");
     rm.type = "button"; rm.dataset.cmpAct = "remove"; rm.dataset.sym = sym;
-    const label = `Stop comparing ${sym}`;
+    const label = `停止对比 ${sym}`;
     rm.setAttribute("aria-label", label); setTip(rm, label);
     rm.innerHTML = REMOVE_ICON;
     acts.append(rm);
@@ -294,7 +294,7 @@ function buildRows(inst){
 /** What a row reads when its line is not drawn. */
 function rowStatus(sym, v){
   if(!v) return "…";
-  if(isFred(v.symbol)) return "not with a FRED series";  // item 25
+  if(isFred(v.symbol)) return "FRED 序列不支持";  // item 25
   if(K(sym) === K(v.symbol)) return "chart symbol";
   const e = data.get(keyOf(sym, v));
   if(!e || e.status === "pending") return "…";
@@ -326,7 +326,7 @@ const legendNow = inst => { if(inst.model.candles.length) renderLegend(inst, las
 /** Compare `sym` (a symbol or a ratio) on chart `inst` (default: the active chart: the menu, the search). Returns ""
     when added, else the reason it was not. */
 export function addCompare(sym, inst = activeChart()){
-  if(!inst) return "No chart";
+  if(!inst) return "无图表";
   const m = inst.model, s = normCompare(sym);
   const why = compareRefusal(s ?? sym, m.compares, viewOnScreen(m).symbol);
   if(why){ toast(why); return why; }
@@ -342,7 +342,7 @@ export function addCompare(sym, inst = activeChart()){
   ensure(inst); push(inst);
   legendNow(inst);
   redrawSoon(inst);
-  announceSoon("compare", `Comparing ${m.compares.join(", ")} in percent.`, 300);
+  announceSoon("compare", `正在对比 ${m.compares.join("、")}（按涨跌幅）。`, 300);
   return "";
 }
 /** Stop comparing `sym` on chart `inst` (default: the active chart); the last one leaves compare mode. */
@@ -356,7 +356,7 @@ export function removeCompare(sym, inst = activeChart()){
   push(inst);
   legendNow(inst);
   redrawSoon(inst);
-  announceSoon("compare", m.compares.length ? `Comparing ${m.compares.join(", ")}.` : "Compare mode off.", 300);
+  announceSoon("compare", m.compares.length ? `正在对比 ${m.compares.join("、")}。` : "对比模式已关闭。", 300);
 }
 /** Remove every compare of chart `inst` (default: the active chart) and leave compare mode. */
 export function clearCompares(inst = activeChart()){
@@ -369,7 +369,7 @@ export function clearCompares(inst = activeChart()){
   push(inst);
   legendNow(inst);
   redrawSoon(inst);
-  announceSoon("compare", "Compare mode off.", 300);
+  announceSoon("compare", "对比模式已关闭。", 300);
 }
 /** Put back what compare mode changed on chart `inst`: the chart type if it is still the line compare chose, the
     scale if it is still percent (the user's own choices meanwhile stay). */
@@ -408,11 +408,11 @@ function sectorOf(sym){
 const am = () => activeChart()?.model ?? state;
 /** The sector preset: {etf, label, why} (why: the reason it cannot apply, "" when it can). */
 export function sectorPreset(sym = viewOnScreen(am()).symbol){
-  if(isFred(sym)) return { etf: null, label: "vs sector ETF", why: FRED_COMPARE_WHY };            // item 25
-  if(isRatio(sym)) return { etf: null, label: "vs sector ETF", why: "Only for a stock (a ratio has no sector)" };
+  if(isFred(sym)) return { etf: null, label: "对比行业 ETF", why: FRED_COMPARE_WHY };            // item 25
+  if(isRatio(sym)) return { etf: null, label: "对比行业 ETF", why: "仅适用于股票（比值没有行业）" };
   const sector = sectorOf(sym), etf = sectorEtf(sector);
-  if(!etf) return { etf: null, label: "vs sector ETF", why: sector ? `No sector ETF for “${sector}”` : "Only for a stock whose sector is known (from its key stats)" };
-  return { etf, label: `vs ${etf} (${sector})`, why: compareRefusal(etf, am().compares, sym) };
+  if(!etf) return { etf: null, label: "对比行业 ETF", why: sector ? `没有与“${sector}”对应的板块 ETF` : "仅适用于行业已知的股票（来自其关键统计）" };
+  return { etf, label: `对比 ${etf}（${sector}）`, why: compareRefusal(etf, am().compares, sym) };
 }
 /** The menu of the active chart's compares. */
 function buildMenu(){
@@ -420,15 +420,15 @@ function buildMenu(){
   m.innerHTML = "";
   const cm = am(), main = viewOnScreen(cm).symbol;
   const run = (b, fn) => b.addEventListener("click", () => {
-    if(b.getAttribute("aria-disabled") === "true"){ toast(b.dataset.tip || "Not available"); return; }
+    if(b.getAttribute("aria-disabled") === "true"){ toast(b.dataset.tip || "不可用"); return; }
     fn();
   });
-  const g1 = menuGroup(m, "cmpAddH", "Compare with");
-  const search = menuItem("menuitem", "Search a symbol…", { disabled: isFred(main) ? FRED_COMPARE_WHY : cm.compares.length >= MAX_COMPARES ? `Up to ${MAX_COMPARES} symbols can be compared` : "" });
+  const g1 = menuGroup(m, "cmpAddH", "对比");
+  const search = menuItem("menuitem", "搜索标的…", { disabled: isFred(main) ? FRED_COMPARE_WHY : cm.compares.length >= MAX_COMPARES ? `最多 ${MAX_COMPARES} 个标的可对比` : "" });
   run(search, () => { closeMenus(); openSearch("compare"); });
   g1.append(search);
   for(const p of ["SPY", "QQQ"]){
-    const b = menuItem("menuitem", `vs ${p}`, { disabled: compareRefusal(p, cm.compares, main) });
+    const b = menuItem("menuitem", `对比 ${p}`, { disabled: compareRefusal(p, cm.compares, main) });
     run(b, () => { closeMenus(); $("#cmpBtn")?.focus(); addCompare(p); });
     g1.append(b);
   }
@@ -440,27 +440,27 @@ function buildMenu(){
   // fix round 1: the chart symbol is the benchmark (SPY on the chart, benchmark SPY): "SPY/SPY" is
   // no ratio, so the search opens with "SPY/" for the other side to be typed
   const own = K(main) === K(bench), fred = isFred(main);
-  const ratioTxt = fred || isRatio(main) ? "Ratio chart…" : own ? `Ratio chart (${K(main)}/…)…` : `Ratio chart (${K(main)}/${bench})…`;
+  const ratioTxt = fred || isRatio(main) ? "比值图…" : own ? `比值图（${K(main)}/…）…` : `比值图（${K(main)}/${bench}）…`;
   const rb = menuItem("menuitem", ratioTxt);
-  setTip(rb, "A chart of one symbol divided by another: type A/B in the search (e.g. AAPL/SPY)");
+  setTip(rb, "两个标的相除的图表：在搜索框输入 A/B（例如 AAPL/SPY）");
   run(rb, () => { closeMenus(); openSearch("set", fred ? "" : isRatio(main) ? K(main) : own ? `${K(main)}/` : `${K(main)}/${bench}`); });
   g1.append(rb);
   if(cm.compares.length){
-    const g2 = menuGroup(m, "cmpNowH", "Comparing");
+    const g2 = menuGroup(m, "cmpNowH", "对比中");
     cm.compares.forEach(sym => {
-      const b = menuItem("menuitem", `Remove ${sym}`, { lead: `<span class="swatch" data-cmp="${activeChart() ? colorOf(activeChart(), sym) : 0}" aria-hidden="true"></span>` });
+      const b = menuItem("menuitem", `移除 ${sym}`, { lead: `<span class="swatch" data-cmp="${activeChart() ? colorOf(activeChart(), sym) : 0}" aria-hidden="true"></span>` });
       run(b, () => { closeMenus(); $("#cmpBtn")?.focus(); removeCompare(sym); });
       g2.append(b);
     });
-    const all = menuItem("menuitem", "Remove all");
+    const all = menuItem("menuitem", "全部移除");
     run(all, () => { closeMenus(); $("#cmpBtn")?.focus(); clearCompares(); });
     g2.append(all);
   }
-  const g3 = menuGroup(m, "cmpPaneH", "Pane");
-  const rs = menuItem("menuitemcheckbox", `Relative strength vs ${bench}`, { checked: !!cm.ind.rs, disabled: fred ? FRED_OFF.rs : "", lead: '<span class="swatch" data-ind="rs" aria-hidden="true"></span>' });
+  const g3 = menuGroup(m, "cmpPaneH", "副图");
+  const rs = menuItem("menuitemcheckbox", `相对强弱（对比 ${bench}）`, { checked: !!cm.ind.rs, disabled: fred ? FRED_OFF.rs : "", lead: '<span class="swatch" data-ind="rs" aria-hidden="true"></span>' });
   if(cm.ind.rs) rs.classList.add("on");
-  if(!fred) setTip(rs, own ? `${K(main)} is the benchmark itself (Settings > Data > Benchmark): its relative strength is a flat 100; choose another benchmark there`
-                 : `${K(main)} divided by ${bench} (Settings > Data > Benchmark), rebased to 100 at the first bar in view, with its ${RS_AVG}-bar average`);
+  if(!fred) setTip(rs, own ? `${K(main)} 本身就是基准（设置 > 数据 > 基准）：其相对强弱恒为 100；请在那里选择其他基准`
+                 : `${K(main)} ÷ ${bench}（设置 > 数据 > 基准），以可见区间首根K线为 100 再基化，并附带 ${RS_AVG} 根均线`);
   run(rs, () => { if(isFred(viewOnScreen(am()).symbol)) return; toggleRs(); rs.classList.toggle("on", !!am().ind.rs); rs.setAttribute("aria-checked", am().ind.rs ? "true" : "false"); });
   g3.append(rs);
 }
@@ -532,9 +532,9 @@ export function initCompare(){
     menuKeys(menu, btn);
   }
   forEachChart(attachCompare);
-  registerSearchMode("compare", { title: "Compare with a symbol", ratio: true, pick: sym => addCompare(sym) });
+  registerSearchMode("compare", { title: "与标的对比", ratio: true, pick: sym => addCompare(sym) });
   setCompareRows((inst, i) => paintRows(inst, i));
-  setRsArgs(() => `vs ${benchmark()} · ${RS_AVG}`);
+  setRsArgs(() => `对比 ${benchmark()} · ${RS_AVG}`);
   // the watchlist's quote poll (and any other quote) moves a compare line's last point
   onQuotes(keys => { forEachChart(inst => { if(inst.model.compares.some(s => keys.includes(K(s)))) push(inst); }); }, "compare");
   // the sector preset waits for the strip's summary: an open menu is rebuilt when it lands

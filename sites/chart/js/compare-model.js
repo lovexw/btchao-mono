@@ -57,7 +57,7 @@ export const shareClassLike = r => !!r && /^[A-Z]{1,5}$/.test(r.num) && /^[A-Z]$
 /** The share class "BRK/B" stands for, in Yahoo's spelling: "BRK-B". */
 export const shareClassSymbol = r => `${r.num}-${r.den}`;
 /** The one result a typed ratio gets (no request: Yahoo's search knows no ratios). */
-export const ratioResult = r => ({ symbol: r.symbol, shortname: `Ratio: ${r.num} ÷ ${r.den}`, quoteType: "RATIO", exchDisp: "" });
+export const ratioResult = r => ({ symbol: r.symbol, shortname: `比值：${r.num} ÷ ${r.den}`, quoteType: "RATIO", exchDisp: "" });
 /** Item 40 fix round 1: what a typed text means in a symbol search (search.js and the command palette): its ratio
     (null: none), and the share class it may be instead ("BRK/B": `cls` "BRK-B"), which is then what to ask the search
     for, with Enter waiting for the answer. */
@@ -105,16 +105,16 @@ export function normCompare(sym){
   return SYMBOL_RE.test(s) ? s : null;
 }
 /** Item 25: compare mode (percent from the first bar in view) and relative strength are for prices. */
-export const FRED_COMPARE_WHY = "Not with a FRED series on the chart: its values are not prices";
+export const FRED_COMPARE_WHY = "图表为 FRED 序列时不可对比：其数值不是价格";
 /** Why `sym` cannot be added to `list` with `main` on the chart (a short sentence), or "". */
 export function compareRefusal(sym, list, main){
   if(isFred(main)) return FRED_COMPARE_WHY;                  // item 25
-  if(isFred(sym)) return "A FRED series cannot be compared: its values are not prices";
+  if(isFred(sym)) return "FRED 序列无法对比：其数值不是价格";
   const s = normCompare(sym);
-  if(!s) return "Not a symbol";
-  if(String(main ?? "").toUpperCase() === s) return `${s} is the chart's own symbol`;
-  if((list || []).includes(s)) return `${s} is already compared`;
-  if((list || []).length >= MAX_COMPARES) return `Up to ${MAX_COMPARES} symbols can be compared`;
+  if(!s) return "不是有效标的";
+  if(String(main ?? "").toUpperCase() === s) return `${s} 是图表当前标的`;
+  if((list || []).includes(s)) return `${s} 已在对比中`;
+  if((list || []).length >= MAX_COMPARES) return `最多 ${MAX_COMPARES} 个标的可对比`;
   return "";
 }
 
@@ -246,12 +246,12 @@ export function ratioAnswer(answers, view){
   const [a, b] = answers || [];
   const base = { cache: weakerCache(a?.cache, b?.cache), age: Math.max(a?.age ?? -1, b?.age ?? -1) >= 0 ? Math.max(a?.age ?? 0, b?.age ?? 0) : null,
                  source: a?.source || b?.source || null };
-  if(!r) return { ...base, data: { chart: { result: null, error: { code: "Bad Request", description: "not a ratio" } } } };
+  if(!r) return { ...base, data: { chart: { result: null, error: { code: "Bad Request", description: "不是比值" } } } };
   const leg = (ans, sym) => {
     const c = ans?.data?.chart;
     if(c?.error) return { err: `${sym}: ${c.error.description || "no data"}` };
     const res = c?.result?.[0];
-    return res ? { res } : { err: `${sym}: no data` };
+    return res ? { res } : { err: `${sym}：无数据` };
   };
   const la = leg(a, r.num), lb = leg(b, r.den);
   const err = la.err || lb.err;
@@ -263,8 +263,8 @@ export function ratioAnswer(answers, view){
   const prev = div(legPrevClose(ma, view.range), legPrevClose(mb, view.range));
   const meta = {
     ...ma,
-    symbol: r.symbol, shortName: `${r.num} ÷ ${r.den}`, longName: `${r.num} ÷ ${r.den} (ratio)`,
-    exchangeName: "Ratio", fullExchangeName: "Ratio",
+    symbol: r.symbol, shortName: `${r.num} ÷ ${r.den}`, longName: `${r.num} ÷ ${r.den}（比值）`,
+    exchangeName: "比值", fullExchangeName: "比值",
     instrumentType: "RATIO", quoteType: "RATIO", currency: "", priceHint: 4, ratio: { num: r.num, den: r.den },
     regularMarketPrice: price,
     chartPreviousClose: div(ma.chartPreviousClose, mb.chartPreviousClose),

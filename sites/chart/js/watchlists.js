@@ -58,7 +58,7 @@ export function registerRowAction(spec){ if(spec && spec.id && typeof spec.run =
 /** The active list's name in the header and the listbox's name. */
 export function paintListName(){
   const l = cur(); if(!l) return;
-  const name = l.name || "Watchlist", t = $("#wlListName");
+  const name = l.name || "自选", t = $("#wlListName");
   if(t && t.textContent !== name) t.textContent = name;
   // item 28: a lock after the name of a read-only list (Holdings), its words for a screen reader
   const btn = listBtn();
@@ -70,7 +70,7 @@ export function paintListName(){
   }
   if(lock && lock.hidden !== !l.auto) lock.hidden = !l.auto;
   const rowsEl = $("#watchRows");
-  const label = `Watchlist ${name}${l.auto ? " (read-only)" : ""}`;
+  const label = `自选列表 ${name}${l.auto ? " (read-only)" : ""}`;
   if(rowsEl && rowsEl.getAttribute("aria-label") !== label) rowsEl.setAttribute("aria-label", label);
 }
 /** The list shown changed (another chosen, made, deleted, duplicated): its rows, its quotes and
@@ -83,7 +83,7 @@ function listChanged({ speak = true } = {}){
   refreshWatchlist({ listChanged: true });
   tableHook?.();
   armSeed();
-  if(speak && l) announceSoon("watchlist", `Watchlist ${l.name}, ${state.watch.length} symbol${state.watch.length === 1 ? "" : "s"}.`, 300);
+  if(speak && l) announceSoon("watchlist", `自选列表 ${l.name}, ${state.watch.length} 个标的${state.watch.length === 1 ? "" : "s"}.`, 300);
 }
 let tableHook = null;
 /** The table view follows the list shown (js/watch-table.js registers). */
@@ -127,7 +127,7 @@ export function maybeSeed(force = false){
   const split = seedSections(list, s => seedKind(s, typeOf(s)));
   state.watch = flatSymbols(list);
   commit();
-  if(split){ renderWatchRows(); announceSoon("watchlist", `The watchlist is now in sections: ${list.sections.map(s => s.name).join(", ")}.`, 500); }
+  if(split){ renderWatchRows(); announceSoon("watchlist", `自选已分组：${list.sections.map(s => s.name).join(", ")}.`, 500); }
   return split;
 }
 /** Fix round 1: the wait for the members' kinds starts once the quote call has answered (a quote
@@ -200,7 +200,7 @@ function menuKeysTo(menu, back){
 /** Wire `b` to run `fn` (closing the menu first and giving focus back); a disabled item says why. */
 function act(b, fn, back){
   b.addEventListener("click", () => {
-    if(b.getAttribute("aria-disabled") === "true"){ toast(b.dataset.tip || "Not available"); return; }
+    if(b.getAttribute("aria-disabled") === "true"){ toast(b.dataset.tip || "不可用"); return; }
     closeMenus();
     const r = fn();
     if(r !== "keep-focus") back()?.focus?.();
@@ -214,67 +214,67 @@ function buildListMenu(){
   if(!m || !d) return;
   m.textContent = "";
   const l = activeOf(d), back = () => listBtn();
-  const g1 = group(m, "wlListsH", "Watchlists");
+  const g1 = group(m, "wlListsH", "自选列表");
   for(const w of d.watchlists){
     const n = flatSymbols(w).length;
     // item 28: Holdings says it follows the portfolio (read-only)
-    const b = item("menuitemradio", w.name, { checked: w.id === l.id, hint: `${n} symbol${n === 1 ? "" : "s"}${w.auto ? " · from the portfolio" : ""}` });
+    const b = item("menuitemradio", w.name, { checked: w.id === l.id, hint: `${n} 个标的${n === 1 ? "" : "s"}${w.auto ? " · from the portfolio" : ""}` });
     act(b, () => { selectList(w.id); }, back);
     g1.append(b);
   }
-  const g2 = group(m, "wlListActH", "This list");
-  const auto = l.auto ? `“${l.name}” follows your open positions (Portfolio tab)` : "";
-  const nb = item("menuitem", "New list…"); act(nb, () => { editListName("new"); return "keep-focus"; }, back);
-  const rb = item("menuitem", `Rename “${l.name}”…`, { disabled: auto }); act(rb, () => { editListName("rename"); return "keep-focus"; }, back);
-  const db = item("menuitem", `Duplicate “${l.name}”`); act(db, () => { duplicate(); }, back);
-  const xb = item("menuitem", `Delete “${l.name}”…`, { disabled: auto || (d.watchlists.length < 2 ? "The last list cannot be deleted" : "") });
+  const g2 = group(m, "wlListActH", "该列表");
+  const auto = l.auto ? `“${l.name}”跟随您的持仓（组合标签页）` : "";
+  const nb = item("menuitem", "新建列表…"); act(nb, () => { editListName("new"); return "keep-focus"; }, back);
+  const rb = item("menuitem", `重命名“${l.name}”…`, { disabled: auto }); act(rb, () => { editListName("rename"); return "keep-focus"; }, back);
+  const db = item("menuitem", `复制“${l.name}”`); act(db, () => { duplicate(); }, back);
+  const xb = item("menuitem", `删除“${l.name}”…`, { disabled: auto || (d.watchlists.length < 2 ? "最后一个列表不能删除" : "") });
   act(xb, () => { askDelete(); return "keep-focus"; }, back);
   g2.append(nb, rb, db, xb);
   // final audit NEWS: the list on screen on its own, as a file or on the clipboard (watch-export-model.js)
-  const g3 = group(m, "wlListExpH", "Export this list");
-  const none = listCount(l) ? "" : `“${l.name}” has no symbols`;
-  const cb = item("menuitem", "Export list as CSV", { disabled: none }); act(cb, () => { exportListCsv(); }, back);
-  const tb = item("menuitem", "Export list as text", { hint: "for TradingView", disabled: none }); act(tb, () => { exportListText(); }, back);
+  const g3 = group(m, "wlListExpH", "导出该列表");
+  const none = listCount(l) ? "" : `“${l.name}”没有标的`;
+  const cb = item("menuitem", "将列表导出为 CSV", { disabled: none }); act(cb, () => { exportListCsv(); }, back);
+  const tb = item("menuitem", "将列表导出为文本", { hint: "用于 TradingView", disabled: none }); act(tb, () => { exportListText(); }, back);
   // final audit TVSYM: the same TradingView text as the file, so the same hint
-  const yb = item("menuitem", "Copy symbols", { hint: "for TradingView", disabled: none }); act(yb, () => { copyListSymbols(); }, back);
+  const yb = item("menuitem", "复制标的", { hint: "用于 TradingView", disabled: none }); act(yb, () => { copyListSymbols(); }, back);
   g3.append(cb, tb, yb);
 }
 /* ---------------- final audit NEWS: the list exported on its own ---------------- */
-const countWord = n => `${n} symbol${n === 1 ? "" : "s"}`;
+const countWord = n => `${n} 个标的${n === 1 ? "" : "s"}`;
 /** "Export list as CSV": the list on screen with the figures its rows hold now (nothing is asked), downloaded through
     the app's one download path (the chart CSV's: screenshot.js downloadBlob). */
 export function exportListCsv(){
   const l = cur(); if(!l) return;
   const n = listCount(l);
-  if(!n){ toast(`“${l.name}” has no symbols`); return; }
+  if(!n){ toast(`“${l.name}”没有标的`); return; }
   downloadBlob(new Blob([listCsv(l, exportFigures)], { type: "text/csv;charset=utf-8" }), listFileName(l.name, "csv"));
-  const t = `Exported ${countWord(n)} of “${l.name}” to CSV`;
+  const t = `已导出 ${countWord(n)}（“${l.name}”导出为 CSV`;
   toast(t, 2600, { id: "wl-export" }); announceSoon("watchlist", t + ".", 200);
 }
 /** Final audit TVSYM: what the TradingView text says of its spellings: "in TradingView's spellings", and the symbols
     the mapping does not know, written as Yahoo spells them (at most 6 named). */
 function tvNote(l){
   const left = listLeft(l);
-  if(!left.length) return " in TradingView's spellings";
-  const names = left.length > 6 ? `${left.slice(0, 6).join(", ")} and ${left.length - 6} more` : left.join(", ");
-  return ` in TradingView's spellings; ${left.length} kept as Yahoo writes ${left.length === 1 ? "it" : "them"}: ${names}`;
+  if(!left.length) return "按 TradingView 的写法";
+  const names = left.length > 6 ? `${left.slice(0, 6).join(", ")} 与 ${left.length - 6} 更多` : left.join(", ");
+  return `（按 TradingView 写法）；${left.length} 保留 Yahoo 写法 ${left.length === 1 ? "it" : "them"}: ${names}`;
 }
 /** "Export list as text": TradingView's plain-text watchlist ("###Section,SYM,SYM,..."), each symbol in TradingView's
     spelling (final audit TVSYM), downloaded as a .txt file. */
 export function exportListText(){
   const l = cur(); if(!l) return;
   const n = listCount(l);
-  if(!n){ toast(`“${l.name}” has no symbols`); return; }
+  if(!n){ toast(`“${l.name}”没有标的`); return; }
   downloadBlob(new Blob([listText(l)], { type: "text/plain;charset=utf-8" }), listFileName(l.name, "txt"));
-  const note = tvNote(l), t = `Exported ${countWord(n)} of “${l.name}” as text${note}`;
+  const note = tvNote(l), t = `已导出 ${countWord(n)}（“${l.name}”导出为文本${note}`;
   toast(t, listLeft(l).length ? 6000 : 2600, { id: "wl-export" }); announceSoon("watchlist", t + ".", 200);
 }
 /** "Copy symbols": the same text on the clipboard (TradingView's spellings: final audit TVSYM), with the row menu's
     "Copy symbol" toasts (copySymbol). */
 export function copyListSymbols(){
   const l = cur(); if(!l) return;
-  const n = listCount(l), what = `${countWord(n)} of “${l.name}”`;
-  const ok = () => toast(`Copied ${what}${tvNote(l)}`, listLeft(l).length ? 6000 : 2600), fail = () => toast(`Couldn't copy ${what}`);
+  const n = listCount(l), what = `${countWord(n)}（“${l.name}”`;
+  const ok = () => toast(`已复制 ${what}${tvNote(l)}`, listLeft(l).length ? 6000 : 2600), fail = () => toast(`无法复制${what}`);
   try{
     const p = navigator.clipboard?.writeText?.(listText(l));
     if(p && typeof p.then === "function") p.then(ok, fail); else fail();
@@ -294,7 +294,7 @@ function duplicate(){
   const copy = duplicateList(d, l.id);
   commit();
   listChanged({ speak: false });
-  toast(`“${copy.name}” made from “${l.name}”`);
+  toast(`“${copy.name}”复制自“${l.name}”`);
 }
 /** The name box in the header: "new" makes a list with the name typed (empty: "New list"),
     "rename" renames the active one. Enter saves, Escape cancels, leaving the box saves what it holds.
@@ -305,8 +305,8 @@ function editListName(mode){
   if(!btn || !inp || !doc() || !l) return;
   const listId = l.id;
   inp.value = mode === "rename" ? l.name : "";
-  inp.placeholder = mode === "new" ? "New list name" : "";
-  inp.setAttribute("aria-label", mode === "new" ? "Name of the new list" : `New name of “${l.name}”`);
+  inp.placeholder = mode === "new" ? "新列表名称" : "";
+  inp.setAttribute("aria-label", mode === "new" ? "新列表名称" : `重命名“${l.name}”`);
   btn.hidden = true; inp.hidden = false;
   inp.focus(); inp.select?.();
   let done = false;
@@ -316,9 +316,9 @@ function editListName(mode){
     const v = inp.value, d = doc();
     inp.hidden = true; btn.hidden = false;
     if(save && d && mode === "new"){
-      const nl = createList(d, v.trim() || "New list");
+      const nl = createList(d, v.trim() || "新建列表");
       commit(); listChanged({ speak: false });
-      toast(`New list “${nl.name}”: add symbols with + or paste several`);
+      toast(`新建列表“${nl.name}”：点 + 添加标的，或一次粘贴多个`);
     } else if(save && d && mode === "rename" && renameList(d, listId, v)){ commit(); paintListName(); }
     btn.focus();
   };
@@ -339,7 +339,7 @@ function askDelete(){
   if(!box || !d || !l || d.watchlists.length < 2) return;
   const listId = l.id;
   const n = flatSymbols(l).length;
-  $("#wlConfirmTxt").textContent = `Delete the list “${l.name}”${n ? ` and its ${n} symbol${n === 1 ? "" : "s"}` : ""}?`;
+  $("#wlConfirmTxt").textContent = `删除列表“${l.name}”${n ? ` and its ${n} symbol${n === 1 ? "" : "s"}` : ""}?`;
   box.hidden = false;
   const yes = $("#wlConfirmYes"), no = $("#wlConfirmNo");
   const close = () => { box.hidden = true; yes.onclick = no.onclick = box.onkeydown = null; };
@@ -350,7 +350,7 @@ function askDelete(){
     if(!rec){ listBtn()?.focus(); return; }
     commit(); listChanged({ speak: false });
     listBtn()?.focus();
-    toast(`List “${rec.list.name}” deleted`, 10000, { id: "wl-delete", action: { label: "Undo", run: () => {
+    toast(`列表“${rec.list.name}”已删除`, 10000, { id: "wl-delete", action: { label: "撤销", run: () => {
       const dd = doc(); if(!dd || !restoreList(dd, rec)) return;
       commit(); listChanged({ speak: false });
     } } });
@@ -372,11 +372,11 @@ function buildRowMenu(sym){
   m.setAttribute("aria-label", sym);
   const top = group(m, "wlRowH", sym);
   const chartSym = viewOnScreen(state).symbol;
-  const cmpWhy = K(sym) === K(chartSym) ? "It is the chart's symbol" : state.compares.length >= 4 ? "Up to 4 symbols can be compared"
-               : state.compares.some(c => K(c) === K(sym)) ? "Already compared" : "";
-  const cmp = item("menuitem", "Compare with the chart", { disabled: cmpWhy });
+  const cmpWhy = K(sym) === K(chartSym) ? "已是当前图表的标的" : state.compares.length >= 4 ? "最多可对比 4 个标的"
+               : state.compares.some(c => K(c) === K(sym)) ? "已在对比中" : "";
+  const cmp = item("menuitem", "与图表对比", { disabled: cmpWhy });
   act(cmp, () => { addCompare(sym); }, backToRow);
-  const copy = item("menuitem", "Copy symbol");
+  const copy = item("menuitem", "复制标的");
   act(copy, () => { copySymbol(sym); }, backToRow);
   top.append(cmp, copy);
   // item 30 / item 34 (and any later item): their entries, by order
@@ -388,9 +388,9 @@ function buildRowMenu(sym){
   }
   if(l){
     // its flag (five colours; the filter is in the list options)
-    const gf = group(m, "wlRowFlagH", "Flag");
+    const gf = group(m, "wlRowFlagH", "标记");
     const f = flagOf(l, sym);
-    const none = item("menuitemradio", "No flag", { checked: !f });
+    const none = item("menuitemradio", "无标记", { checked: !f });
     act(none, () => { setRowFlag(sym, null); }, backToRow);
     gf.append(none);
     for(const x of FLAGS){
@@ -402,42 +402,42 @@ function buildRowMenu(sym){
     if(l.auto) return;
     // move it to another section (or a new one)
     const secs = watchSections(), mine = secs.find(s => s.syms.includes(sym));
-    const gs = group(m, "wlRowSecH", "Move to section");
+    const gs = group(m, "wlRowSecH", "移到分组");
     if(!isFlat(l)) for(const s of secs){
       if(s === mine) continue;
-      const b = item("menuitem", s.name || "Untitled");
-      act(b, () => { moveToSection(sym, s.id); announceSoon("watchlist", `${sym} moved to ${s.name || "Untitled"}.`, 200); }, backToRow);
+      const b = item("menuitem", s.name || "未命名");
+      act(b, () => { moveToSection(sym, s.id); announceSoon("watchlist", `${sym} 已移至 ${s.name || "Untitled"}.`, 200); }, backToRow);
       gs.append(b);
     }
-    const ns = item("menuitem", "New section…", { hint: "with this symbol in it" });
-    act(ns, () => { const id = newSection("New section", { rename: false }); if(id){ moveToSection(sym, id); startRenameSection(id); } return "keep-focus"; }, backToRow);
+    const ns = item("menuitem", "新建分组…", { hint: "包含该标的" });
+    act(ns, () => { const id = newSection("新建分组", { rename: false }); if(id){ moveToSection(sym, id); startRenameSection(id); } return "keep-focus"; }, backToRow);
     gs.append(ns);
     // move it to another list
     // item 28 fix round 1: never into the read-only Holdings list (moveToList refuses it, so the
     // item did nothing and said nothing); with no other list the group is left out
     const targets = d ? d.watchlists.filter(w => w !== l && !w.auto) : [];
     if(targets.length){
-      const gl = group(m, "wlRowListH", "Move to list");
+      const gl = group(m, "wlRowListH", "移到列表");
       for(const w of targets){
-        const b = item("menuitem", w.name, { disabled: findSymbol(w, sym) ? `Already in “${w.name}”` : "" });
+        const b = item("menuitem", w.name, { disabled: findSymbol(w, sym) ? `已在“${w.name}”` : "" });
         act(b, () => { moveToList(sym, w.id); }, backToRow);
         gl.append(b);
       }
     }
     // the section's own actions (keyboard users have no header buttons)
     if(!isFlat(l) && mine){
-      const gx = group(m, "wlRowSecActH", `Section “${mine.name || "Untitled"}”`);
-      const fold = item("menuitem", "Fold section");
+      const gx = group(m, "wlRowSecActH", `分组“${mine.name || "Untitled"}”`);
+      const fold = item("menuitem", "折叠分组");
       act(fold, () => { toggleSection(mine.id, true); }, backToRow);      // its row is hidden then: the list's stop
-      const ren = item("menuitem", "Rename section…");
+      const ren = item("menuitem", "重命名分组…");
       act(ren, () => { startRenameSection(mine.id); return "keep-focus"; }, backToRow);
-      const rm = item("menuitem", "Remove section", { hint: "its symbols move to the one above", disabled: secs.length < 2 ? "A list keeps at least one section" : "" });
+      const rm = item("menuitem", "删除分组", { hint: "其标的将移到上一分组", disabled: secs.length < 2 ? "列表至少保留一个分组" : "" });
       act(rm, () => { deleteSection(mine.id); }, backToRow);
       gx.append(fold, ren, rm);
     }
   }
-  const gr = group(m, "wlRowRmH", "Remove");
-  const rm = item("menuitem", "Remove from the list", { hint: "Delete" });
+  const gr = group(m, "wlRowRmH", "移除");
+  const rm = item("menuitem", "从列表移除", { hint: "删除" });
   act(rm, () => { removeFromWatch(sym, { focusNext: true }); return "keep-focus"; }, backToRow);
   gr.append(rm);
 }
@@ -452,7 +452,7 @@ export function openRowMenu(sym, { anchor = null, x = 0, y = 0, returnTo = null 
   items(m)[0]?.focus();
 }
 function copySymbol(sym){
-  const ok = () => toast(`Copied ${sym}`), fail = () => toast(`Couldn't copy ${sym}`);
+  const ok = () => toast(`已复制 ${sym}`), fail = () => toast(`Couldn't copy ${sym}`);
   try{
     const p = navigator.clipboard?.writeText?.(sym);
     if(p && typeof p.then === "function") p.then(ok, fail); else fail();
@@ -473,7 +473,7 @@ export function moveToList(sym, toId){
   state.watch = flatSymbols(from);
   renderWatchRows(); refreshWatchlist({ listChanged: true });
   tableHook?.();
-  toast(`${sym} moved to “${to.name}”`, 10000, { id: "wl-move", action: { label: "Undo", run: () => {
+  toast(`${sym} 已移至“${to.name}”`, 10000, { id: "wl-move", action: { label: "撤销", run: () => {
     const dd = doc(), a = dd && listOf(dd, from.id), b = dd && listOf(dd, to.id);
     if(!a || !b) return;
     removeSymbol(b, sym); if(flag) setFlag(b, sym, null);

@@ -22,8 +22,8 @@ const fin = Number.isFinite;
 /** The colours the floating toolbar offers ([name, "#rrggbb"]); "Theme" (the token --draw) comes first in the menu.
     None is DRAW_COLOR, which stands for the theme's colour. */
 export const DRAW_SWATCHES = Object.freeze([
-  ["Blue", "#2196f3"], ["Teal", "#26a69a"], ["Green", "#4caf50"], ["Yellow", "#fbc02d"], ["Orange", "#ff9800"],
-  ["Red", "#f23645"], ["Pink", "#e91e63"], ["Purple", "#9c27b0"], ["Grey", "#9598a1"], ["White", "#ffffff"], ["Black", "#131722"],
+  ["蓝色", "#2196f3"], ["青色", "#26a69a"], ["绿色", "#4caf50"], ["黄色", "#fbc02d"], ["橙色", "#ff9800"],
+  ["红色", "#f23645"], ["粉色", "#e91e63"], ["紫色", "#9c27b0"], ["灰色", "#9598a1"], ["白色", "#ffffff"], ["黑色", "#131722"],
 ]);
 /** The width a drawing of `type` has when it carries none (px): a trend line's was 1.6 before item 37, a price line's 1.
     Item 37 part 2: the lines of a channel, a rectangle, a Fibonacci retracement, the ranges and a vertical line 1; a text
@@ -31,7 +31,7 @@ export const DRAW_SWATCHES = Object.freeze([
 export const defaultWidth = type => ["hline", "hray", "vline", "channel", "rect", "fib", "prange", "drange", "measure"].includes(type) ? 1 : 2;
 /** Item 37 part 2: a text label's font size (px) for each width 1-4 (the toolbar calls it the text size). */
 export const TEXT_SIZES = Object.freeze({ 1: 11, 2: 13, 3: 16, 4: 20 });
-export const TEXT_SIZE_NAMES = Object.freeze({ 1: "Small", 2: "Medium", 3: "Large", 4: "Extra large" });
+export const TEXT_SIZE_NAMES = Object.freeze({ 1: "Small", 2: "中", 3: "大", 4: "特大" });
 /** The colour drawing `d` is drawn in: its own, or `themeInk` (the palette's --draw) for none / the old default. */
 export const inkOf = (d, themeInk) => d && !isThemeColor(d.color) && isDrawColor(d.color) ? d.color : themeInk;
 export const widthOf = d => d && DRAW_WIDTHS.includes(d.width) ? d.width : defaultWidth(d?.type);
@@ -42,10 +42,10 @@ export function dashOf(style, w = 1){
   if(style === "dotted") return [Math.max(1, k), 3 * k];
   return [];
 }
-export const styleName = s => s === "dashed" ? "Dashed" : s === "dotted" ? "Dotted" : "Solid";
+export const styleName = s => s === "dashed" ? "虚线" : s === "dotted" ? "点线" : "实线";
 /** A colour's name in the menus ("Theme" for the theme's own). */
 export function colorName(c){
-  if(isThemeColor(c)) return "Theme";
+  if(isThemeColor(c)) return "主题";
   const hit = DRAW_SWATCHES.find(([, hex]) => hex.toLowerCase() === String(c).toLowerCase());
   return hit ? hit[0] : String(c).toUpperCase();
 }
@@ -94,20 +94,20 @@ export function lineIn(x1, y1, x2, y2, mode, left, top, right, bottom){
    linePriceAt); `dash`: a line style can be chosen; `fill`: shaded inside. A registered type (the position, item 35)
    is not one of them. */
 export const KINDS = Object.freeze(Object.assign(Object.create(null), {   // (fix round 1: no prototype, as KIND_FORM)
-  trend:    { title: "Trend line", word: "trend line", clicks: 2, line: true, dash: true },
-  ray:      { title: "Ray", word: "ray", clicks: 2, line: true, dash: true },
-  extended: { title: "Extended line", word: "extended line", clicks: 2, line: true, dash: true },
-  hline:    { title: "Price line", word: "price line", clicks: 1, line: true, dash: true },
-  hray:     { title: "Horizontal ray", word: "horizontal ray", clicks: 1, line: true, dash: true },
-  vline:    { title: "Vertical line", word: "vertical line", clicks: 1, dash: true },
-  channel:  { title: "Parallel channel", word: "parallel channel", clicks: 3, dash: true, fill: true },
-  rect:     { title: "Rectangle", word: "rectangle", clicks: 2, dash: true, fill: true },
-  fib:      { title: "Fibonacci retracement", word: "Fibonacci retracement", clicks: 2, dash: true, fill: true },
-  prange:   { title: "Price range", word: "price range", clicks: 2, fill: true },
-  drange:   { title: "Date range", word: "date range", clicks: 2, fill: true },
-  measure:  { title: "Measure", word: "measure", clicks: 2, fill: true },
-  text:     { title: "Text", word: "text", clicks: 1 },
-  arrow:    { title: "Arrow", word: "arrow", clicks: 2, dash: true },
+  trend:    { title: "趋势线", word: "趋势线", clicks: 2, line: true, dash: true },
+  ray:      { title: "射线", word: "ray", clicks: 2, line: true, dash: true },
+  extended: { title: "延长线", word: "延长线", clicks: 2, line: true, dash: true },
+  hline:    { title: "价格线", word: "价格线", clicks: 1, line: true, dash: true },
+  hray:     { title: "水平射线", word: "水平射线", clicks: 1, line: true, dash: true },
+  vline:    { title: "垂直线", word: "垂直线", clicks: 1, dash: true },
+  channel:  { title: "平行通道", word: "平行通道", clicks: 3, dash: true, fill: true },
+  rect:     { title: "矩形", word: "rectangle", clicks: 2, dash: true, fill: true },
+  fib:      { title: "斐波那契回撤", word: "斐波那契回撤", clicks: 2, dash: true, fill: true },
+  prange:   { title: "价格区间", word: "价格区间", clicks: 2, fill: true },
+  drange:   { title: "日期区间", word: "日期区间", clicks: 2, fill: true },
+  measure:  { title: "测量", word: "measure", clicks: 2, fill: true },
+  text:     { title: "文本", word: "text", clicks: 1 },
+  arrow:    { title: "箭头", word: "arrow", clicks: 2, dash: true },
 }));
 export const isKind = type => Object.prototype.hasOwnProperty.call(KINDS, type);
 /** The kinds an alert can follow ("near a drawn line": item 30). */
@@ -173,7 +173,7 @@ export function spanWords(secs){
   const s = Math.abs(Math.round(secs)), d = Math.floor(s / DAY_S), h = Math.floor((s % DAY_S) / 3600), m = Math.floor((s % 3600) / 60);
   const neg = secs < 0 ? "-" : "";
   if(!h && !m) return `${neg}${d} ${d === 1 ? "day" : "days"}`;
-  return neg + [d ? `${d}d` : "", h ? `${h}h` : "", m ? `${m}m` : ""].filter(Boolean).join(" ");
+  return neg + [d ? `${d} 天` : "", h ? `${h}h` : "", m ? `${m}m` : ""].filter(Boolean).join(" ");
 }
 const DAY_S = 86400;
 /** The measure's two lines of words: {price: "+12.34 (+5.67%)", time: "23 bars · 32 days"} (`fmt` formats a price). */
@@ -530,9 +530,9 @@ export const textExcerpt = (s, n = 32) => { const t = String(s ?? "").replace(/\
 export function drawingWords(d, { fmt = p => String(p), own = null } = {}){
   if(!d) return "drawing";
   if(own) return own(d);
-  if(d.type === "hline") return `price line at ${fmt(d.price)}`;
-  if(d.type === "hray" && fin(d.price)) return `horizontal ray at ${fmt(d.price)}`;
-  if(d.type === "text" && d.text) return `text “${textExcerpt(d.text, 24)}”`;
+  if(d.type === "hline") return `价格线 ${fmt(d.price)}`;
+  if(d.type === "hray" && fin(d.price)) return `水平射线 ${fmt(d.price)}`;
+  if(d.type === "text" && d.text) return `文字“${textExcerpt(d.text, 24)}”`;
   return TYPE_WORDS[d.type] || "drawing";
 }
 /** The object list's title of a drawing: "Trend line", "Price line", or `own` for another type. Item 37 part 2: its

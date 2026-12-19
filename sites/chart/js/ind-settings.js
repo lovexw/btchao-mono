@@ -37,8 +37,8 @@ function build(){
   wrap = el("div", "pfo-wrap is-wrap"); wrap.id = "isWrap"; wrap.hidden = true;
   dlg = el("div", "pfo-dlg is-dlg"); dlg.id = "isDlg";
   dlg.setAttribute("role", "dialog"); dlg.setAttribute("aria-modal", "true"); dlg.setAttribute("aria-labelledby", "isTitle");
-  const head = el("div", "dlg-head"); titleEl = el("h2", null, "Settings"); titleEl.id = "isTitle";
-  const x = el("button", "dlg-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Cancel and close"); setTip(x, "Cancel (Esc)");
+  const head = el("div", "dlg-head"); titleEl = el("h2", null, "设置"); titleEl.id = "isTitle";
+  const x = el("button", "dlg-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "取消并关闭"); setTip(x, "取消（Esc）");
   x.addEventListener("click", () => cancelIndSettings());
   head.append(titleEl, x);
   const body = el("div", "dlg-body pfo-body is-body");
@@ -61,7 +61,7 @@ function preview(){
   inst.view.syncIndicators();
   if(kindOf(n.kind)?.place === "canvas") redrawDrawings(inst);     // item 36 part 2: the volume profile (the overlay's) follows too
   renderLegend(inst, inst.model.candles[inst.model.candles.length - 1]);
-  titleEl.textContent = `${instName(n)} settings`;
+  titleEl.textContent = `${instName(n)} 设置`;
 }
 
 function field(label, input, hint){
@@ -85,7 +85,7 @@ function render(){
   fields = [];
   // ---- inputs ----
   if(k.params.length){
-    const g = group("Inputs"), grid = el("div", "pfo-grid is-grid");
+    const g = group("参数"), grid = el("div", "pfo-grid is-grid");
     for(const p of k.params){
       // item 36 part 2: a choice (pivots' period, VWAP's bands) is a select; an anchor (anchored VWAP's bar) its date and
       // a button that closes the dialog (keeping the rest) and waits for a click on the bar to anchor at
@@ -98,9 +98,9 @@ function render(){
         continue;
       }
       if(p.type === "anchor"){
-        const out = el("output", "pfo-in is-anchor", anchorText(draft.params[p.key]) || "None"); out.id = "is-p-" + p.key;
-        const pick = el("button", "btn is-pick", "Choose another bar"); pick.type = "button"; pick.id = "is-pick-" + p.key;
-        setTip(pick, "Closes these settings (keeping them) and anchors at the next bar you click");
+        const out = el("output", "pfo-in is-anchor", anchorText(draft.params[p.key]) || "无"); out.id = "is-p-" + p.key;
+        const pick = el("button", "btn is-pick", "另选一根K线"); pick.type = "button"; pick.id = "is-pick-" + p.key;
+        setTip(pick, "关闭设置（保留修改），并在你下一次点击的K线处重新锚定");
         pick.addEventListener("click", () => { const c = cur; if(okIndSettings()) startAnchoring(c.inst, c.id); });
         const f = el("div", "pfo-field is-anchor-f"), lab = el("span", "pfo-lab", p.label);
         f.append(lab, out, pick);
@@ -111,7 +111,7 @@ function render(){
       inp.min = String(p.min); inp.max = String(p.max); inp.step = String(p.step || 1); inp.value = String(draft.params[p.key]);
       inp.id = "is-p-" + p.key; inp.dataset.param = p.key;
       const err = el("p", "pfo-err"); err.id = inp.id + "-e"; err.hidden = true;
-      const f = field(p.label, inp, `${p.min} to ${p.max}`); f.append(err);
+      const f = field(p.label, inp, `${p.min} 至 ${p.max}`); f.append(err);
       // fix round 1: a value off the field's step (Length 20.5) is an error too, as one outside min / max: what the
       // field shows is always what is drawn and saved (never a rounded or held value). -> the field is valid
       const check = () => {
@@ -133,7 +133,7 @@ function render(){
   }
   // ---- style ----
   const t = chartPalette(cur.inst.model.theme, cur.inst.model.scheme);
-  const g2 = group("Style");
+  const g2 = group("样式");
   for(const s of k.slots){
     const row = el("div", "is-colors"), lab = el("span", "pfo-lab", s.label); lab.id = "is-c-" + s.id;
     const sw = el("div", "is-sw"); sw.setAttribute("role", "radiogroup"); sw.setAttribute("aria-labelledby", lab.id);
@@ -147,10 +147,10 @@ function render(){
       btns.push(b); sw.append(b);
       return b;
     };
-    mk(null, "Theme colour (follows the theme)");
-    SWATCHES.forEach((c, i) => mk(c, `Colour ${i + 1}: ${c}`));
+    mk(null, "主题色（跟随主题）");
+    SWATCHES.forEach((c, i) => mk(c, `颜色 ${i + 1}: ${c}`));
     const custom = el("input", "is-custom"); custom.type = "color"; custom.id = "is-cc-" + s.id;
-    custom.setAttribute("aria-label", `${s.label}: a colour of your own`); setTip(custom, "A colour of your own");
+    custom.setAttribute("aria-label", `${s.label}：自定义颜色`); setTip(custom, "自定义颜色");
     const now = picked() || normHex(t.ind[slotTone(draft, s.id)]) || "#2962ff";
     custom.value = now;
     custom.addEventListener("input", () => choose(custom.value.toLowerCase()));
@@ -182,7 +182,7 @@ function render(){
   const grid2 = el("div", "pfo-grid is-grid");
   const wSel = el("select", "pfo-in"); wSel.id = "is-width";
   const defW = kindOf(draft.kind).width;
-  wSel.append(opt(`Default (${defW} px)`, ""));
+  wSel.append(opt(`默认（${defW} px)`, ""));
   for(const w of WIDTHS) wSel.append(opt(`${w} px`, String(w)));
   wSel.value = draft.width ? String(draft.width) : "";
   wSel.addEventListener("change", () => { const w = Number(wSel.value); if(WIDTHS.includes(w)) draft.width = w; else delete draft.width; preview(); });
@@ -190,11 +190,11 @@ function render(){
   for(const [id, label] of STYLES) sSel.append(opt(label, id));
   sSel.value = draft.style || "solid";
   sSel.addEventListener("change", () => { if(sSel.value && sSel.value !== "solid") draft.style = sSel.value; else delete draft.style; preview(); });
-  grid2.append(field(k.plots.some(pl => pl.dots) ? "Dot size" : "Line width", wSel), field("Line style", sSel));
+  grid2.append(field(k.plots.some(pl => pl.dots) ? "圆点大小" : "线宽", wSel), field("线型", sSel));
   if(k.place !== "canvas") g2.append(grid2);              // item 36 part 2: the volume profile has rows, not lines
   form.append(g2);
   // ---- show on ----
-  const g3 = group("Show on"), boxes = el("div", "is-tf"), note = el("p", "pfo-hint", "");
+  const g3 = group("显示周期"), boxes = el("div", "is-tf"), note = el("p", "pfo-hint", "");
   note.id = "is-tf-h";
   const checks = [];
   for(const [id, label] of TF_GROUPS){
@@ -202,7 +202,7 @@ function render(){
     cb.checked = !draft.tf || draft.tf.includes(id);
     cb.addEventListener("change", () => {
       const on = checks.filter(c => c.checked).map(c => c.dataset.tf);
-      if(!on.length){ cb.checked = true; note.textContent = "It is shown on at least one kind of interval"; return; }
+      if(!on.length){ cb.checked = true; note.textContent = "至少会在一种周期上显示"; return; }
       note.textContent = "";
       if(on.length === TF_GROUPS.length) delete draft.tf; else draft.tf = on;
       preview();
@@ -210,15 +210,15 @@ function render(){
     checks.push(cb);
     lab.append(cb, " " + label); boxes.append(lab);
   }
-  if(k.intradayOnly) note.textContent = `${k.short} is drawn on intraday bars only`;
-  else if(k.tfs) note.textContent = `${k.short} is drawn on ${TF_GROUPS.filter(g => k.tfs.includes(g[0])).map(g => g[1].toLowerCase()).join(", ")} only`;
+  if(k.intradayOnly) note.textContent = `${k.short} 仅在分钟线绘制`;
+  else if(k.tfs) note.textContent = `${k.short} 绘制于 ${TF_GROUPS.filter(g => k.tfs.includes(g[0])).map(g => g[1].toLowerCase()).join(", ")} 仅此`;
   g3.append(boxes, note); form.append(g3);
   // ---- actions ----
   const acts = el("div", "pfo-acts is-acts");
-  const ok = el("button", "btn primary", "OK"); ok.type = "submit";     // Enter in a field submits the form: OK too
+  const ok = el("button", "btn primary", "正常"); ok.type = "submit";     // Enter in a field submits the form: OK too
   ok.addEventListener("click", e => { e.preventDefault?.(); okIndSettings(); });
-  const cancel = el("button", "btn", "Cancel"); cancel.type = "button"; cancel.addEventListener("click", () => cancelIndSettings());
-  const defs = el("button", "btn is-defaults", "Defaults"); defs.type = "button"; setTip(defs, "The kind's own parameters, the theme's colours, the default width and style, every interval");
+  const cancel = el("button", "btn", "取消"); cancel.type = "button"; cancel.addEventListener("click", () => cancelIndSettings());
+  const defs = el("button", "btn is-defaults", "默认值"); defs.type = "button"; setTip(defs, "该指标自身的参数、跟随主题的颜色、默认线宽与线型、适用周期");
   defs.addEventListener("click", () => {
     // item 36 part 2: a new instance's parameters (VWAP with its bands); an anchor stays where it is
     const keep = Object.fromEntries(k.params.filter(s => s.type === "anchor").map(s => [s.key, draft.params[s.key]]));
@@ -240,7 +240,7 @@ export function openIndicatorSettings(inst = activeChart(), id, from = null, { o
   build();
   opener = from || document.activeElement;
   cur = { inst, id, orig: clone(orig), draft: clone(orig), onClose };
-  titleEl.textContent = `${instName(orig)} settings`;
+  titleEl.textContent = `${instName(orig)} 设置`;
   render();
   wrap.hidden = false;
   modalOpened(wrap);

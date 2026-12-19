@@ -45,16 +45,16 @@ function build(){
   if(wrap && wrap.isConnected) return;
   wrap = el("div", "pal-wrap"); wrap.id = "palWrap"; wrap.hidden = true;
   const dlg = el("div", "pal-dlg"); dlg.id = "palDlg";
-  dlg.setAttribute("role", "dialog"); dlg.setAttribute("aria-modal", "true"); dlg.setAttribute("aria-label", "Command palette");
+  dlg.setAttribute("role", "dialog"); dlg.setAttribute("aria-modal", "true"); dlg.setAttribute("aria-label", "命令面板");
   const head = el("div", "pal-head");
   input = document.createElement("input");
   input.id = "palInput"; input.type = "text"; input.autocomplete = "off"; input.spellcheck = false;
-  input.placeholder = "Type a command, an indicator, a watchlist or a symbol…";
-  for(const [k, v] of [["role", "combobox"], ["aria-label", "Command or symbol"], ["aria-autocomplete", "list"], ["aria-expanded", "false"], ["aria-controls", "palList"]]) input.setAttribute(k, v);
-  const hint = el("span", "pal-hint", "↵ run · esc close"); hint.setAttribute("aria-hidden", "true");
+  input.placeholder = "输入命令、指标、自选或标的…";
+  for(const [k, v] of [["role", "combobox"], ["aria-label", "命令或标的"], ["aria-autocomplete", "list"], ["aria-expanded", "false"], ["aria-controls", "palList"]]) input.setAttribute(k, v);
+  const hint = el("span", "pal-hint", "回车运行 · Esc 关闭"); hint.setAttribute("aria-hidden", "true");
   head.append(input, hint);
   list = el("div", "pal-list"); list.id = "palList";
-  list.setAttribute("role", "listbox"); list.setAttribute("aria-label", "Commands and symbols");
+  list.setAttribute("role", "listbox"); list.setAttribute("aria-label", "命令与标的");
   note = el("p", "pal-note"); note.id = "palNote"; note.hidden = true;
   dlg.append(head, list, note);
   wrap.append(dlg);
@@ -119,7 +119,7 @@ function ask(q, rq, delay){
     render();
     if(!waited || sel < 0) return;
     if(runsAfterSearch(choices(rows)[sel], quotes.length > 0)){ choose(sel); return; }
-    held = `${failed ? "The symbol search isn't answering" : quotes.length ? `“${q}” may be a symbol` : `No symbol found for “${q}”`}: Enter again runs the selected command.`;
+    held = `${failed ? "标的搜索无响应" : quotes.length ? `“${q}”可能是标的代码` : `未找到与“${q}”匹配的标的`}：再按一次 Enter 运行选中的命令。`;
     render();
   };
   search.ask(rq.cls || q, delay, { sent: () => { askNow = null; }, answer: quotes => done(quotes, false), failed: () => done([], true) });
@@ -131,7 +131,7 @@ function optionRow(r, i){
   b.setAttribute("role", "option");
   if(r.symbol){
     const s = r.symbol;
-    b.append(el("span", "pal-sym", s.symbol), el("span", "pal-name", s.typed ? "Open it as a symbol" : s.name));
+    b.append(el("span", "pal-sym", s.symbol), el("span", "pal-name", s.typed ? "作为标的打开" : s.name));
     if(s.type) b.append(el("span", "rtype", s.type));
     if(s.exch) b.append(el("span", "pal-group", s.exch));
     return b;
@@ -139,10 +139,10 @@ function optionRow(r, i){
   const x = r.item;
   const tick = el("span", "pal-tick", x.checked ? "✓" : ""); tick.setAttribute("aria-hidden", "true");
   b.append(tick, el("span", "pal-label", x.label));
-  if(x.checked) b.append(el("span", "sr-only", " (on now)"));
+  if(x.checked) b.append(el("span", "sr-only", "（已开启）"));
   if(input.value.trim()) b.append(el("span", "pal-group", x.group));
   if(x.keys.length) b.append(keyCaps(comboParts(x.keys[0])));
-  else if(x.typed.length){ const c = keyCaps([x.typed[0]]); c.append(el("span", "kplus", "then")); keyCaps(["Enter"], c); b.append(c); }
+  else if(x.typed.length){ const c = keyCaps([x.typed[0]]); c.append(el("span", "kplus", "然后")); keyCaps(["Enter"], c); b.append(c); }
   return b;
 }
 function render(){
@@ -160,11 +160,11 @@ function render(){
     } else group.append(optionRow(r, n++));
   }
   if(list.hidden !== !all.length) list.hidden = !all.length;       // no listbox without options
-  const t = searching ? "Searching symbols…" : held || (all.length ? "" : `Nothing matches “${q}”.`);
+  const t = searching ? "正在搜索标的…" : held || (all.length ? "" : `没有匹配“${q}”的项目。`);
   if(note.textContent !== t) note.textContent = t;
   note.hidden = !t;
   select(selectionAfter(rows, selId, moved), false);
-  if(!searching) announceSoon("palette", !q ? "" : held ? held : all.length ? `${all.length} result${all.length === 1 ? "" : "s"}. Arrow keys to choose, Enter to run.` : t, 500);
+  if(!searching) announceSoon("palette", !q ? "" : held ? held : all.length ? `${all.length} 条结果。方向键选择，Enter 运行。` : t, 500);
 }
 function select(i, byUser = true){
   const all = choices(rows);

@@ -66,17 +66,17 @@ export function paletteRows({ query = "", items = [], symbols = null, typed = nu
   // the search has answered with nothing, or failed: the text as a symbol, where it can be one
   if(symbols && typed && !syms.length && !(like ? own.length : strong.length)){
     const n = named.length;
-    add("Commands", named); add("Symbols", [symRow({ symbol: typed, name: "", typed: true })]); add(n ? "More commands" : "Commands", [...related, ...weak]);
+    add("命令", named); add("标的", [symRow({ symbol: typed, name: "", typed: true })]); add(n ? "更多命令" : "命令", [...related, ...weak]);
     return out;
   }
   const at = syms.findIndex(r => names(q, r.symbol.symbol));
   if(like && at >= 0 && named.length && !own.length){
-    add("Symbols", syms.slice(0, at + 1)); add("Commands", named); add("More symbols", syms.slice(at + 1)); add("More commands", [...related, ...weak]);
+    add("标的", syms.slice(0, at + 1)); add("命令", named); add("更多标的", syms.slice(at + 1)); add("更多命令", [...related, ...weak]);
     return out;
   }
   const over = at < 0 ? [...own, ...named, ...related] : like ? own : [...own, ...named];
   const under = at < 0 ? weak : like ? [...named, ...related, ...weak] : [...related, ...weak];
-  add("Commands", over); add("Symbols", syms); add(over.length ? "More commands" : "Commands", under);
+  add("命令", over); add("标的", syms); add(over.length ? "更多命令" : "命令", under);
   return out;
 }
 /** The rows that can be chosen. */

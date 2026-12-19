@@ -189,17 +189,17 @@ function openChart(sym){
 }
 function mount(panel){
   panel.classList.add("dt-tab", "mk-tab");
-  const head = el("div", "dt-head"); head.append(el("span", "t", "Markets"));
-  const stripBtn = el("button", "pf-wbtn mk-stripbtn", "Strip"); stripBtn.type = "button";
-  setTip(stripBtn, "Show the market strip under the top bar (Settings > Market strip edits its symbols)");
-  stripBtn.setAttribute("aria-label", "Market strip");
+  const head = el("div", "dt-head"); head.append(el("span", "t", "市场"));
+  const stripBtn = el("button", "pf-wbtn mk-stripbtn", "行情条"); stripBtn.type = "button";
+  setTip(stripBtn, "在顶部栏下方显示行情条（在 设置 > 行情条 中编辑标的）");
+  stripBtn.setAttribute("aria-label", "行情条");
   stripBtn.addEventListener("click", () => setPref("stripOn", !pref("stripOn")));
   head.append(stripBtn);
   const scroll = el("div", "dt-scroll mk-scroll");
-  scroll.setAttribute("role", "region"); scroll.setAttribute("aria-label", "Markets"); scroll.tabIndex = 0;
+  scroll.setAttribute("role", "region"); scroll.setAttribute("aria-label", "市场"); scroll.tabIndex = 0;
   // the sector heat row
   const secH = el("h3", "mk-h"); secH.id = "mkSecH";
-  secH.append(el("span", "", "Sectors"), el("span", "mk-hsub", "SPDR sector ETFs · today"));
+  secH.append(el("span", "", "板块"), el("span", "mk-hsub", "SPDR 行业 ETF · 今日"));
   const heat = el("div", "mk-heat"); heat.setAttribute("role", "group"); heat.setAttribute("aria-labelledby", "mkSecH");
   for(const s of SECTORS){
     const b = el("button", "mk-tile"); b.type = "button"; b.dataset.sym = s.sym;
@@ -209,8 +209,8 @@ function mount(panel){
     b.addEventListener("click", () => openChart(s.sym));
   }
   // the movers lists
-  const movH = el("h3", "mk-h"); movH.id = "mkMovH"; movH.append(el("span", "", "Movers"));
-  const wins = el("div", "pf-win mk-lists"); wins.setAttribute("role", "group"); wins.setAttribute("aria-label", "Movers list");
+  const movH = el("h3", "mk-h"); movH.id = "mkMovH"; movH.append(el("span", "", "异动榜"));
+  const wins = el("div", "pf-win mk-lists"); wins.setAttribute("role", "group"); wins.setAttribute("aria-label", "异动榜列表");
   const listBtns = new Map();
   for(const l of MOVERS_LISTS){
     const b = el("button", "pf-wbtn", l.label); b.type = "button"; b.dataset.l = l.id;
@@ -230,7 +230,7 @@ function mount(panel){
     const sym = row._sym;
     if(e.target.closest(".mk-add")){
       if(addToWatch(sym)){
-        toast(`${sym} added to the watchlist`);
+        toast(`${sym} 已加入自选`);
         // fix round 1: the + becomes a disabled ✓, which would drop keyboard focus to the page:
         // it moves to the row's own button (the symbol's name and figures) instead
         const x = row._r;
@@ -268,12 +268,12 @@ function paintRow(li, r){
   setText(x.sym, r.sym); setText(x.name, r.name);
   setText(x.p, r.price); setText(x.c, r.chg);
   setCls(x.c, "mk-c num" + (r.cls ? " " + r.cls : ""));
-  setAttr(x.open, "aria-label", r.aria + (r.current ? ", on the chart" : ""));
+  setAttr(x.open, "aria-label", r.aria + (r.current ? "，已在图表上" : ""));
   if(r.current) setAttr(x.open, "aria-current", "true"); else if(x.open.getAttribute("aria-current") != null) x.open.removeAttribute("aria-current");
   setTip(x.open, r.tip);
   setText(x.add, r.inWatch ? "✓" : "+");
   if(x.add.disabled !== r.inWatch) x.add.disabled = r.inWatch;
-  const lbl = r.inWatch ? `${r.sym} is in the watchlist` : `Add ${r.sym} to the watchlist`;
+  const lbl = r.inWatch ? `${r.sym} 已在自选中` : `添加 ${r.sym} 加入自选`;
   setAttr(x.add, "aria-label", lbl); setTip(x.add, lbl);
 }
 function paint(now){
@@ -294,15 +294,15 @@ function paint(now){
   rows.forEach((r, i) => paintRow(d.list.children[i], r));
   setHidden(d.list, !rows.length);
   const upd = e && e.items ? updatedText(e.at, now) : "";
-  setText(d.sub, upd ? `${meta.title} · ${upd} · Yahoo Finance` : meta.title);
+  setText(d.sub, upd ? `${meta.title} · ${upd} · 数据来源 Yahoo Finance` : meta.title);
   const failed = !!e && e.status === "failed";
-  const noteText = failed ? (e.items ? "Could not refresh this list; tries again in a minute." : "Could not load this list; tries again in a minute.") : "";
+  const noteText = failed ? (e.items ? "无法刷新该列表，一分钟后重试。" : "无法加载该列表，一分钟后重试。") : "";
   setHidden(d.note, !noteText); setText(d.note, noteText);
   // an empty answer, an answer that is not a list or a refusal (4xx), with nothing held: the shared
   // empty state (a failure has its note instead, and is retried). Fix round 1: it stays while the
   // list is asked again (its Refresh now, the timer), so the button pressed keeps focus
   const none = !!e && e.status != null && e.status !== "failed" && !(e.items && e.items.length);
-  const loading = !none && (!e || (e.inflight && !e.items)) ? "Loading…" : "";
+  const loading = !none && (!e || (e.inflight && !e.items)) ? "加载中…" : "";
   setHidden(d.loading, !loading); setText(d.loading, loading);
   const empty = none ? { id: "movers", vars: { list: meta.title.toLowerCase() } } : null;
   const sig = empty ? JSON.stringify(empty) : null;
@@ -326,7 +326,7 @@ export function initMarkets(){
   started = true;
   addQuoteSymbols("markets", quoteSyms);
   tab = registerSidebarTab({
-    id: "markets", label: "Markets", icon: MARKETS_ICON, order: 45,
+    id: "markets", label: "市场", icon: MARKETS_ICON, order: 45,
     mount,
     onShow(){ shown = true; quoteSymbolsChanged(); renderMarkets("user"); },
     onHide(){ shown = false; clearWake(); quoteSymbolsChanged(); },

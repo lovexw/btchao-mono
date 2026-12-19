@@ -614,7 +614,7 @@ function placingDrawing(inst, pending, cur){
     return { type: "channel", ...fieldsOf("channel", pts, { dp: channelDp(pts[0].p, i(pts[0]), pts[1].p, i(pts[1]), pts[2].p, i(pts[2])) }) };
   }
   if(pts.length < k.clicks) return null;
-  return { type: pending.tool, ...fieldsOf(pending.tool, pts), ...(pending.tool === "text" ? { text: "Text" } : {}) };
+  return { type: pending.tool, ...fieldsOf(pending.tool, pts), ...(pending.tool === "text" ? { text: "文本" } : {}) };
 }
 
 /** Redraw chart `inst`'s overlay (`cross`: the crosshair event while a trend line is being placed). Item 36 part 2:
@@ -847,12 +847,12 @@ function replay(e, dir){
 function entryWords(e, dir, inst){
   const adds = e.ops.every(o => !o.before), dels = e.ops.every(o => !o.after);
   const one = e.ops.length === 1 ? (e.ops[0].after || e.ops[0].before) : null;
-  const name = one ? drawingName(one, inst) : `${e.ops.length} drawings`;
+  const name = one ? drawingName(one, inst) : `${e.ops.length} 个画线`;
   if((adds && dir < 0) || (dels && dir > 0)){
     const off = one && inst && dir < 0 ? offView(inst, one) : false;
-    return `Removed ${name}` + (off ? " (not visible on this view)" : "");
+    return `已移除 ${name}` + (off ? "（当前视图不可见）" : "");
   }
-  if((dels && dir < 0) || (adds && dir > 0)) return `Put back ${name}`;
+  if((dels && dir < 0) || (adds && dir > 0)) return `已恢复 ${name}`;
   return `${dir < 0 ? "Undone" : "Redone"}: ${e.label}`;
 }
 /** Can drawing `d` not be seen on chart `inst`'s view (another timeframe's, hidden, wholly off the loaded bars)? */
@@ -871,16 +871,16 @@ function offView(inst, d){
     session are no action of this one (before, the symbol's newest drawing was taken away, also by a reflex Ctrl+Z). */
 export function undoDrawing(inst){
   const sym = inst.model.symbol, e = history.undo(sym);
-  if(!e){ toast("Nothing to undo", 2600, NOTHING); return; }
+  if(!e){ toast("没有可撤销的操作", 2600, NOTHING); return; }
   dropActionToast(e);
-  if(!replay(e, -1)){ toast("Nothing to undo: changed in another window", 2600, NOTHING); return; }
+  if(!replay(e, -1)){ toast("没有可撤销的操作：已在另一个窗口修改", 2600, NOTHING); return; }
   toast(entryWords(e, -1, inst), 4000, RESULT);
 }
 /** Item 37: the last undone action of chart `inst`'s symbol done again (Ctrl+Y, Ctrl+Shift+Z, the rail's Redo). */
 export function redoDrawing(inst){
   const sym = inst.model.symbol, e = history.redo(sym);
-  if(!e) return toast("Nothing to redo", 2600, NOTHING);
-  if(!replay(e, 1)){ toast("Nothing to redo: changed in another window", 2600, NOTHING); return; }
+  if(!e) return toast("没有可重做的操作", 2600, NOTHING);
+  if(!replay(e, 1)){ toast("没有可重做的操作：已在另一个窗口修改", 2600, NOTHING); return; }
   toast(entryWords(e, 1, inst), 4000, RESULT);
 }
 /* Fix round 2: the history's toasts. Its results ("Put back trend line", "Undone: …", "Duplicated …") take each other's
@@ -912,7 +912,7 @@ function undoEntry(e){
 export function addDrawing(inst, d){
   const id = freshId(), cell = cellOf(inst);
   const n = cell ? { id, ...d, cell } : { id, ...d };
-  change(inst.model.symbol, `drew ${drawingName(n, inst)}`, l => { l.push(n); });
+  change(inst.model.symbol, `绘制了 ${drawingName(n, inst)}`, l => { l.push(n); });
   return id;
 }
 /** Item 35: chart `inst`'s symbol's drawing `id`, or null; change some of its fields / take it out (saved
@@ -922,7 +922,7 @@ export const drawingById = (inst, id) => symbolDrawings(inst).find(d => d && d.i
 export function updateDrawing(inst, id, patch, opts = {}){
   const list = symbolDrawings(inst), i = list.findIndex(d => d && d.id === id);
   if(i < 0) return false;
-  const label = opts.label || `changed ${drawingName(list[i], inst)}`;
+  const label = opts.label || `修改了 ${drawingName(list[i], inst)}`;
   change(inst.model.symbol, label, l => { const k = l.findIndex(d => d && d.id === id); if(k >= 0) l[k] = cleanPatch({ ...l[k], ...patch }); });
   return true;
 }
@@ -933,7 +933,7 @@ export function removeDrawing(inst, id){ return !!removeOne(inst, id); }
 function removeOne(inst, id){
   const list = symbolDrawings(inst), i = list.findIndex(d => d && d.id === id);
   if(i < 0) return null;
-  return change(inst.model.symbol, `deleted ${drawingName(list[i], inst)}`, l => { const k = l.findIndex(d => d && d.id === id); if(k >= 0) l.splice(k, 1); });
+  return change(inst.model.symbol, `删除了 ${drawingName(list[i], inst)}`, l => { const k = l.findIndex(d => d && d.id === id); if(k >= 0) l.splice(k, 1); });
 }
 /** Put a removed drawing of `sym` back (an Undo toast), with its id unless that is taken by now. Item 37: nothing when it
     is back already (Ctrl+Z brought it). */
@@ -941,7 +941,7 @@ export function restoreDrawing(sym, d){
   const s = drawStore();
   if((s[sym] || []).some(x => x && x.id === d.id && JSON.stringify(x) === JSON.stringify(d))) return;
   const taken = Object.values(s).some(l => Array.isArray(l) && l.some(x => x && x.id === d.id));
-  change(sym, `put back ${drawingName(d)}`, l => { l.push(taken ? { ...d, id: freshId() } : d); });
+  change(sym, `恢复了 ${drawingName(d)}`, l => { l.push(taken ? { ...d, id: freshId() } : d); });
 }
 /** Item 37: drawing `id` of chart `inst`'s symbol restyled / locked / hidden / put on one timeframe (`patch`; a field
     `undefined`: back to its default), one action named `label`. */
@@ -962,9 +962,9 @@ export function duplicateDrawing(inst, id){
   const copy = own?.duplicate ? own.duplicate(inst, d, nid) : duplicateOf(d, nid, p0 != null && p1 != null ? (p1 - p0) / (d.type === "hline" ? 1 : f) : 0);
   if(copy && d.type === "vline"){ const t = shiftAnchor(inst, d.t, 1); if(t != null) copy.t = t; }
   if(!copy) return null;
-  change(inst.model.symbol, `duplicated ${drawingName(d, inst)}`, l => { l.push(copy); });
+  change(inst.model.symbol, `复制了 ${drawingName(d, inst)}`, l => { l.push(copy); });
   selectDrawing(inst, nid);
-  toast(`Duplicated ${drawingName(d, inst)}`, 2600, RESULT);
+  toast(`已复制 ${drawingName(d, inst)}`, 2600, RESULT);
   return nid;
 }
 /** Item 37: drawing `id` of chart `inst`'s symbol deleted (Delete, the toolbar, its menu, the object list), one action. */
@@ -975,19 +975,19 @@ export function deleteDrawing(inst, id){
   // item 46: a deletion says how to take it back (its own action: Ctrl+Z may have undone it meanwhile)
   // (fix round 1: under its new id when another window gave its own away meanwhile)
   // (fix round 2: a toast of its own, gone when Ctrl+Z undid the deletion: actionToast)
-  actionToast(e, `Deleted ${drawingName(d, inst)}`, 8000, { id: "draw-del", action: { label: "Undo", run: () => { if(e && undoEntry(e)) selectDrawing(inst, e.ops[0]?.id ?? id); } } });
+  actionToast(e, `已删除 ${drawingName(d, inst)}`, 8000, { id: "draw-del", action: { label: "撤销", run: () => { if(e && undoEntry(e)) selectDrawing(inst, e.ops[0]?.id ?? id); } } });
   return true;
 }
 /** Every drawing of chart `inst`'s symbol taken away (with an Undo toast). Item 37: one action of the history; the
     toast's Undo is that action's (nothing when Ctrl+Z undid it already). */
 export function clearDrawings(inst){
   const sym = inst.model.symbol, gone = symbolDrawings(inst);
-  if(!gone.length) return toast(`No drawings on ${sym}`);
+  if(!gone.length) return toast(`暂无画线：${sym}`);
   const n = gone.length;
-  const e = change(sym, `removed ${n === 1 ? "1 drawing" : n + " drawings"}`, () => []);
+  const e = change(sym, `移除了 ${n === 1 ? "1 drawing" : n + " drawings"}`, () => []);
   for(const c of charts()) if(c.model.symbol === sym) my(c).selected = null;
   // item 40 fix round 1: the palette runs this with one Enter: a way back (its own: another symbol's outlives it)
-  actionToast(e, `Drawings cleared for ${sym}`, 10000, { id: "draw-clear-" + sym, action: { label: "Undo", run: () => { if(e) undoEntry(e); } } });
+  actionToast(e, `已清除全部画线：${sym}`, 10000, { id: "draw-clear-" + sym, action: { label: "撤销", run: () => { if(e) undoEntry(e); } } });
 }
 
 /* ---------------- item 37: selection ---------------- */
@@ -1238,7 +1238,7 @@ export function attachDrawings(inst){
     own?.dragged?.(inst, now);
     // fix round 2: a line moved on this chart is now the line this chart draws (undefined: none, taken away)
     const patch = ON_KINDS.has(now.type) ? { ...d.patch, drawnOn: drawnOnFor(inst, next) } : d.patch;
-    updateDrawing(inst, d.id, patch, { label: `moved ${drawingName(now, inst)}` });
+    updateDrawing(inst, d.id, patch, { label: `移动了 ${drawingName(now, inst)}` });
   };
   // item 37 part 2: a double click on a text label writes it again (the text editor of js/draw-ui.js)
   const onDbl = e => {
@@ -1329,19 +1329,19 @@ function placed(inst, id){
 export function saveText(inst, { id = null, t = null, price = null, text = "" }){
   const s = String(text ?? "").trim();
   if(!s) return null;
-  if(id){ const d = drawingById(inst, id); if(!d) return null; if(d.text !== text) updateDrawing(inst, id, { text }, { label: `edited ${drawingName(d, inst)}` }); selectDrawing(inst, id); return id; }
+  if(id){ const d = drawingById(inst, id); if(!d) return null; if(d.text !== text) updateDrawing(inst, id, { text }, { label: `编辑了 ${drawingName(d, inst)}` }); selectDrawing(inst, id); return id; }
   if(!Number.isFinite(t) || !Number.isFinite(price)) return null;
   const nid = addDrawing(inst, { type: "text", t, price, text });
   if(drawOpts.stay) requestRedraw(inst); else selectDrawing(inst, nid);
   return nid;
 }
-const PLACE_WORDS = { 1: "Now click the second point", 2: "Now click to set the channel's width" };
+const PLACE_WORDS = { 1: "现在点第二个点", 2: "现在点击确定通道宽度" };
 /** A click on chart `inst`'s main pane (chart.js handlers.click, through main.js): the armed tool's. Item 37 part 2: every
     kind: its points one click each (a point beyond the bars is the time its logical index stands for), the magnet's
     price when it is on (Ctrl inverts it); the drawing is made at its last click. */
 export function onChartClick(inst, p){
   if(tool==="cross" || !p.point) return;
-  if(!viewReady(inst)) return toast("Chart is still loading");   // the clicked bars are the previous view's
+  if(!viewReady(inst)) return toast("图表仍在加载");   // the clicked bars are the previous view's
   const L = dropStale(inst), view = inst.view;
   const price = view.yToPrice(p.point.y);
   const barTime = p.time ?? view.xToTime(p.point.x);
@@ -1349,7 +1349,7 @@ export function onChartClick(inst, p){
   if(price==null) return;
   if(clickTools.has(tool)){                           // item 34: one click on a bar, then the tool is put down
     const spec = clickTools.get(tool), id = tool;
-    if(time==null && spec.needsBar){ toast("Click on a bar of the chart"); return; }
+    if(time==null && spec.needsBar){ toast("请点击图表上的一根K线"); return; }
     if(!drawOpts.stay){ tool = "cross"; setTool("cross"); }      // taken: no cancel (item 37 part 2: kept in "stay in tool")
     spec.fn({ time, barTime: time==null ? null : barTime, symbol: inst.model.symbol, price, x: p.point.x, y: p.point.y, tool: id, chart: inst });
     return;
@@ -1364,14 +1364,14 @@ export function onChartClick(inst, p){
   if(tool==="hline"){
     // DRAW_COLOR is the stored default (data): the theme's --draw (item 42) until another colour is chosen (item 37)
     const id = addDrawing(inst, {type:"hline", price: P, color:DRAW_COLOR}); rebuildPriceLines(inst);
-    placed(inst, id); toast(`Price line at ${fmtPrice(P)}`);
+    placed(inst, id); toast(`价格线 ${fmtPrice(P)}`);
     return;
   }
-  if(!a){ toast("Click on the data area of the chart"); return; }
+  if(!a){ toast("请点击图表的数据区域"); return; }
   const pt = { t: a.t, p: tool === "vline" ? null : storedPrice(inst, a.bar, P) };   // item 17: as traded at that bar
   if(a.bar == null && pt.p != null) pt.p = P / (a.f || 1);
   if(tool === "text"){
-    if(!textEditor){ placed(inst, addDrawing(inst, { type: "text", t: pt.t, price: pt.p, text: "Text" })); return; }
+    if(!textEditor){ placed(inst, addDrawing(inst, { type: "text", t: pt.t, price: pt.p, text: "文本" })); return; }
     if(!drawOpts.stay) setTool("cross");
     textEditor(inst, { id: null, t: pt.t, price: pt.p, x: p.point.x, y: p.point.y, text: "" });
     return;

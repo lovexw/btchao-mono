@@ -234,7 +234,7 @@ export function defaultDoc({ guest = false } = {}){
             compares: [], compareBase: null },                   // item 20: compare symbols, the mode before them
     indicators: [...IND_SPEC.map(([id, kind, params, color, on]) => ({ id, kind, params: { ...params }, color, visible: on })),
                  ...defaultInstances().map(docEntry)],          // item 36: SMA 20 and SMA 50, as before
-    watchlists: [{ id: "w1", name: "Main", sections: [{ id: "s1", name: "", symbols: [...(guest ? GUEST_WATCH : DEFAULT_WATCH)], collapsed: false }],
+    watchlists: [{ id: "w1", name: "主自选", sections: [{ id: "s1", name: "", symbols: [...(guest ? GUEST_WATCH : DEFAULT_WATCH)], collapsed: false }],
                    sort: null, flags: {}, column: null }],
     activeWatchlist: "w1",
     drawings: {},
@@ -291,7 +291,7 @@ function normWatchlists(arr){
       return { ...clone(s), id: sid, name: typeof s.name === "string" ? s.name : "", symbols: cleanSymbols(s.symbols),
                collapsed: !!s.collapsed };
     });
-    out.push({ ...clone(w), id, name: typeof w.name === "string" && w.name ? w.name : "Main",
+    out.push({ ...clone(w), id, name: typeof w.name === "string" && w.name ? w.name : "主自选",
                sections: sections.length ? sections : [{ id: "s1", name: "", symbols: [], collapsed: false }],
                sort: w.sort === undefined ? null : clone(w.sort), flags: isObj(w.flags) ? clone(w.flags) : {},
                column: w.column === undefined ? null : clone(w.column) });
@@ -801,25 +801,25 @@ export function summaryOf(doc){
 /** Check a parsed backup file before anything is replaced.
     -> {ok: false, error} | {ok: true, doc (normalized), keys ({provider: {field: value}} | null), summary} */
 export function checkBackup(obj){
-  if(!isObj(obj)) return { ok: false, error: "This file is not a ChartDesk backup (it is not a JSON object)." };
-  if(obj.schema === undefined) return { ok: false, error: "This file is not a ChartDesk backup (it has no schema number)." };
+  if(!isObj(obj)) return { ok: false, error: "该文件不是 ChartDesk 备份（不是 JSON 对象）。" };
+  if(obj.schema === undefined) return { ok: false, error: "该文件不是 ChartDesk 备份（缺少 schema 版本号）。" };
   if(typeof obj.schema !== "number" || !Number.isInteger(obj.schema))
-    return { ok: false, error: "This file is not a ChartDesk backup (its schema is not a number)." };
-  if(obj.schema > SCHEMA) return { ok: false, error: `This backup was made by a newer ChartDesk (schema ${obj.schema}); this version reads schema ${SCHEMA}.` };
-  if(obj.schema !== SCHEMA) return { ok: false, error: `Schema ${obj.schema} backups cannot be imported (this version reads schema ${SCHEMA}).` };
+    return { ok: false, error: "该文件不是 ChartDesk 备份（schema 不是数字）。" };
+  if(obj.schema > SCHEMA) return { ok: false, error: `此备份由更新版本的 ChartDesk 创建（数据结构版本 ${obj.schema}）；此版本读取的数据结构版本为 ${SCHEMA}.` };
+  if(obj.schema !== SCHEMA) return { ok: false, error: `数据结构版本 ${obj.schema} 的备份无法导入（此版本读取的数据结构版本为 ${SCHEMA}).` };
   for(const [name, type] of Object.entries(SECTION_TYPES)){
     if(!(name in obj)) continue;
     const ok = type === "array" ? Array.isArray(obj[name]) : isObj(obj[name]);
-    if(!ok) return { ok: false, error: `The file is damaged: "${name}" should be ${type === "array" ? "a list" : "an object"}.` };
+    if(!ok) return { ok: false, error: `文件已损坏：“${name}”应为${type === "array" ? "列表" : "对象"}。` };
   }
-  if(obj.updatedAt != null && typeof obj.updatedAt !== "string") return { ok: false, error: 'The file is damaged: "updatedAt" should be text.' };
-  for(const [sym, l] of Object.entries(obj.drawings || {})) if(!Array.isArray(l)) return { ok: false, error: `The file is damaged: the drawings of ${String(sym).slice(0, 20)} should be a list.` };
-  for(const [sym, l] of Object.entries(obj.notes || {})) if(!Array.isArray(l)) return { ok: false, error: `The file is damaged: the notes of ${String(sym).slice(0, 20)} should be a list.` };   // item 34
+  if(obj.updatedAt != null && typeof obj.updatedAt !== "string") return { ok: false, error: '文件已损坏："updatedAt" 应为文本。' };
+  for(const [sym, l] of Object.entries(obj.drawings || {})) if(!Array.isArray(l)) return { ok: false, error: `文件已损坏：其画线数据 ${String(sym).slice(0, 20)} 应为列表。` };
+  for(const [sym, l] of Object.entries(obj.notes || {})) if(!Array.isArray(l)) return { ok: false, error: `文件已损坏：其笔记数据 ${String(sym).slice(0, 20)} 应为列表。` };   // item 34
   for(const w of obj.watchlists || []) if(!isObj(w) || (w.sections !== undefined && !Array.isArray(w.sections)))
-    return { ok: false, error: "The file is damaged: a watchlist is not in the expected form." };
+    return { ok: false, error: "文件已损坏：自选列表格式不正确。" };
   let keys = null;
   if(obj.keys !== undefined){
-    if(!isObj(obj.keys)) return { ok: false, error: 'The file is damaged: "keys" should be an object.' };
+    if(!isObj(obj.keys)) return { ok: false, error: '文件已损坏："keys" 应为对象。' };
     keys = {};
     for(const [pid, fields] of Object.entries(obj.keys)){
       if(!isObj(fields)) continue;

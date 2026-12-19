@@ -290,37 +290,37 @@ function rowsList(host, ids){
 }
 function mount(panel){
   panel.classList.add("dt-tab", "pfo-tab");
-  const head = el("div", "dt-head"); head.append(el("span", "t", "Portfolio"));
-  const acct = el("select", "pf-bench pfo-acct-sel"); acct.setAttribute("aria-label", "Account");
+  const head = el("div", "dt-head"); head.append(el("span", "t", "组合"));
+  const acct = el("select", "pf-bench pfo-acct-sel"); acct.setAttribute("aria-label", "账户");
   acct.addEventListener("change", () => setPref("pfAccount", acct.value));
   const eye = el("button", "pfo-eye"); eye.type = "button"; eye.innerHTML = EYE;
   eye.addEventListener("click", () => setPref("privacy", !pref("privacy")));
   head.append(acct, eye);
   const scroll = el("div", "dt-scroll pfo-scroll");
   const bar = el("div", "pfo-bar");
-  const add = el("button", "btn primary pfo-add", "Add transaction"); add.type = "button"; add.setAttribute("aria-haspopup", "dialog");
+  const add = el("button", "btn primary pfo-add", "添加交易"); add.type = "button"; add.setAttribute("aria-haspopup", "dialog");
   add.addEventListener("click", () => openTxDialog({ prefill: { symbol: heldOrChartSymbol() } }));
-  const imp = el("button", "btn", "Import CSV"); imp.type = "button"; imp.setAttribute("aria-haspopup", "dialog");
+  const imp = el("button", "btn", "导入 CSV"); imp.type = "button"; imp.setAttribute("aria-haspopup", "dialog");
   imp.addEventListener("click", () => openImportDialog());
-  const tbl = el("button", "btn", "Table"); tbl.type = "button"; tbl.setAttribute("aria-expanded", "false");
-  setTip(tbl, "All the positions' columns, in a table over the chart");
+  const tbl = el("button", "btn", "表格"); tbl.type = "button"; tbl.setAttribute("aria-expanded", "false");
+  setTip(tbl, "在图表上方的表格中显示持仓的全部列");
   tbl.addEventListener("click", () => toggleTable());
   bar.append(add, imp, tbl);
   const note = el("p", "dt-note"); note.setAttribute("role", "status"); note.hidden = true;
   // summary
-  const sg = group(scroll, "pfo-sum", "Summary");
-  const sum = rowsList(sg.sec, [["value", "Total value"], ["day", "Day change"], ["unreal", "Unrealised P/L"], ["real", "Realised P/L this year"],
-                                ["st", "Short-term"], ["lt", "Long-term"], ["realAll", "Realised P/L, all years"], ["cash", "Cash"]]);
+  const sg = group(scroll, "pfo-sum", "汇总");
+  const sum = rowsList(sg.sec, [["value", "总市值"], ["day", "当日涨跌"], ["unreal", "未实现盈亏"], ["real", "今年已实现盈亏"],
+                                ["st", "短期"], ["lt", "长期"], ["realAll", "历年已实现盈亏"], ["cash", "现金"]]);
   sum.st.row.classList.add("pfo-sub"); sum.lt.row.classList.add("pfo-sub");
-  const tax = el("p", "pf-rf pfo-tax", `Short / long term by a one-year holding period. ${TAX_NOTE}.`);
+  const tax = el("p", "pf-rf pfo-tax", `短期 / 长期以一年持有期划分。${TAX_NOTE}.`);
   sg.sec.append(tax);
   // positions
-  const pg = group(scroll, "pfo-posg", "Positions");
+  const pg = group(scroll, "pfo-posg", "持仓");
   const ptable = el("table", "pf-table pfo-pos");
-  const pcap = el("caption", "sr-only", "Open positions");
+  const pcap = el("caption", "sr-only", "当前持仓");
   const phead = el("thead"), phr = el("tr"), pbody = el("tbody");
   const sorts = new Map();
-  for(const [id, label, cls] of [["sym", "Symbol", "pf-p"], ["value", "Value", null], ["dayPL", "Day", null], ["totalPL", "Total", null]]){
+  for(const [id, label, cls] of [["sym", "标的", "pf-p"], ["value", "价值", null], ["dayPL", "当日", null], ["totalPL", "合计", null]]){
     const th = el("th", cls); th.scope = "col";
     const b = el("button", "wt-sort", label); b.type = "button"; b.dataset.k = id;
     b.addEventListener("click", () => setPref("pfSort", nextSort(pref("pfSort"), id)));
@@ -330,8 +330,8 @@ function mount(panel){
   const pempty = el("div", "pfo-empty");
   pg.sec.append(ptable, pempty);
   // allocation
-  const ag = group(scroll, "pfo-alloc", "Allocation");
-  const abtns = el("div", "pf-win"); abtns.setAttribute("role", "group"); abtns.setAttribute("aria-label", "Allocation by");
+  const ag = group(scroll, "pfo-alloc", "持仓分布");
+  const abtns = el("div", "pf-win"); abtns.setAttribute("role", "group"); abtns.setAttribute("aria-label", "分布方式");
   const allocBtns = new Map();
   for(const v of ALLOC_VIEWS){
     const b = el("button", "pf-wbtn", v.label); b.type = "button"; b.dataset.a = v.id; b.setAttribute("aria-pressed", "false");
@@ -348,23 +348,23 @@ function mount(panel){
   // item 29: dividend income
   const div = mountDividends(scroll, { el, group, rowsList });
   // value
-  const vg = group(scroll, "pfo-val", "Value");
+  const vg = group(scroll, "pfo-val", "价值");
   const vnote = el("p", "pf-rf pfo-vnote");
   const vhost = el("div", "pf-ddchart pfo-eq"); vhost.setAttribute("role", "img"); vhost.hidden = true;
   const vkey = el("p", "pfo-key");
-  const vrows = rowsList(vg.sec, [["twr", "Time-weighted return"], ["xirr", "Money-weighted (XIRR)"], ["bench", "Benchmark, same cash flows"], ["paid", "Money paid in"]]);
+  const vrows = rowsList(vg.sec, [["twr", "时间加权收益率"], ["xirr", "资金加权（XIRR）"], ["bench", "基准（相同现金流）"], ["paid", "投入资金"]]);
   vg.sec.insertBefore(vhost, vg.sec.querySelector(".dt-rows"));
   vg.sec.insertBefore(vkey, vg.sec.querySelector(".dt-rows"));
   const vsplit = el("div", "pfo-splits");
   vg.sec.append(vnote, vsplit);
   // transactions
-  const tg = group(scroll, "pfo-txg", "Transactions");
+  const tg = group(scroll, "pfo-txg", "交易记录");
   const tlist = el("ul", "pfo-txs");
   const tmore = el("button", "dt-more", ""); tmore.type = "button"; tmore.hidden = true;
   tmore.addEventListener("click", () => { txAll = !txAll; renderPortfolio(); });
   const tempty = el("div", "pfo-empty");
   tg.sec.append(tlist, tmore, tempty);
-  const foot = el("p", "pf-rf pfo-foot", "Kept in this computer's data folder (userdata.json). Only symbol lookups go to Yahoo, as for the watchlist. Not tax advice and no recommendations.");
+  const foot = el("p", "pf-rf pfo-foot", "保存在当前浏览器的本地存储中，仅标的查询会发往 Yahoo（与自选相同）。不构成税务建议或推荐。");
   scroll.prepend(bar, note);
   scroll.append(foot);
   panel.append(head, scroll);
@@ -402,7 +402,7 @@ function paint(m){
   if(dom.acctSig !== asig){
     dom.acctSig = asig;
     dom.acct.textContent = "";
-    const all = el("option", null, "All accounts"); all.value = "all"; dom.acct.append(all);
+    const all = el("option", null, "全部账户"); all.value = "all"; dom.acct.append(all);
     for(const a of accs){ const o = el("option", null, a.name); o.value = a.id; dom.acct.append(o); }
     dom.acct.value = m.acc;
     dom.acct.hidden = accs.length < 2;
@@ -410,13 +410,13 @@ function paint(m){
   const priv = !!pref("privacy");
   setCls(dom.eye, "pfo-eye" + (priv ? " hid" : ""));
   setAttr(dom.eye, "aria-pressed", priv ? "true" : "false");
-  const eyeTip = priv ? "Personal data hidden from the chart and chart images: show it" : "Hide personal data from the chart and chart images (privacy when sharing an image)";
+  const eyeTip = priv ? "已在图表和图表图片中隐藏个人数据：点击显示" : "在图表和图表图片中隐藏个人数据（分享图片时保护隐私）";
   setAttr(dom.eye, "aria-label", eyeTip);
   if(dom.eye.dataset.tipText !== eyeTip){ dom.eye.dataset.tipText = eyeTip; setTip(dom.eye, eyeTip); }
   // notes: prices still coming, an oversell
   const notes = [];
-  if(s.unpriced) notes.push(`${s.unpriced} position${s.unpriced === 1 ? "" : "s"} without a price yet; ${s.unpriced === 1 ? "it is" : "they are"} left out of the totals.`);
-  if(book.issues.size) notes.push([...book.issues.values()][0] + (book.issues.size > 1 ? ` (and ${book.issues.size - 1} more)` : ""));
+  if(s.unpriced) notes.push(`${s.unpriced} 个持仓暂无价格，未计入合计。`);
+  if(book.issues.size) notes.push([...book.issues.values()][0] + (book.issues.size > 1 ? `（以及 ${book.issues.size - 1} 项）` : ""));
   setText(dom.note, notes.join(" "));
   if(dom.note.hidden !== !notes.length) dom.note.hidden = !notes.length;
   // summary
@@ -433,7 +433,7 @@ function paint(m){
   setText(S.realAll.dd, has ? fmtMoney(s.realizedAll, { sign: true }) : "—");
   setCls(S.realAll.dd, "num " + signCls(s.realizedAll));
   setText(S.cash.dd, has ? fmtMoney(s.cash) : "—");
-  setText(S.real.dt, `Realised P/L ${todayStr().slice(0, 4)}`);
+  setText(S.real.dt, `已实现盈亏 ${todayStr().slice(0, 4)}`);
   // positions
   paintPositions(view.rows);
   // allocation
@@ -455,7 +455,7 @@ function paint(m){
       li.append(sw, el("span", "pfo-al", x.label), el("span", "pfo-ap num", x.pct.toFixed(1) + "%"));
       dom.alist.append(li);
     });
-    setAttr(dom.svg, "aria-label", m.slices.length ? `Allocation by ${al}: ` + m.slices.map(x => `${x.label} ${x.pct.toFixed(1)}%`).join(", ") : "Allocation: nothing priced yet");
+    setAttr(dom.svg, "aria-label", m.slices.length ? `配置依据：${al}: ` + m.slices.map(x => `${x.label} ${x.pct.toFixed(1)}%`).join(", ") : "持仓分布：暂无报价");
     dom.svg.closest(".pfo-abox").hidden = !m.slices.length;
   }
   // item 29: dividend income
@@ -494,18 +494,18 @@ function paintPositions(rows){
       dom.rows.set(r.sym, x);
     }
     if(dom.pbody.children[i] !== x.tr) dom.pbody.insertBefore(x.tr, dom.pbody.children[i] || null);
-    setText(x.sh, `${trimNum(r.shares, 4)} sh @ ${fmtPrice(r.avgCost, pricePrec(r.avgCost))}`);
+    setText(x.sh, `${trimNum(r.shares, 4)} 股 @ ${fmtPrice(r.avgCost, pricePrec(r.avgCost))}`);
     const [cv, cd, ct] = x.cells;
     setText(cv.a, r.value != null ? fmtMoneyShort(r.value) : "—"); setText(cv.b, r.weight != null ? r.weight.toFixed(1) + "%" : "");
     setText(cd.a, r.dayPL != null ? fmtMoneyShort(r.dayPL, { sign: true }) : "—"); setText(cd.b, r.dayPct != null ? signedPct(r.dayPct, 2) : "");
     setCls(cd.td, "num " + signCls(r.dayPL));
     setText(ct.a, r.totalPL != null ? fmtMoneyShort(r.totalPL, { sign: true }) : "—"); setText(ct.b, r.totalPct != null ? signedPct(r.totalPct) : "");
     setCls(ct.td, "num " + signCls(r.totalPL));
-    const label = `${r.sym}: ${trimNum(r.shares, 4)} shares at an average ${fmtPrice(r.avgCost, pricePrec(r.avgCost))}` +
-      (r.last != null ? `, last ${fmtPrice(r.last, pricePrec(r.last))}, value ${fmtMoney(r.value)}` : ", no price yet") +
-      (r.dayPL != null ? `, day ${fmtMoney(r.dayPL, { sign: true })}` : "") + (r.totalPL != null ? `, total ${fmtMoney(r.totalPL, { sign: true })}` : "") + ". Open its chart";
+    const label = `${r.sym}: ${trimNum(r.shares, 4)} 股，均价 ${fmtPrice(r.avgCost, pricePrec(r.avgCost))}` +
+      (r.last != null ? `，最新 ${fmtPrice(r.last, pricePrec(r.last))}，市值 ${fmtMoney(r.value)}` : "，暂无价格") +
+      (r.dayPL != null ? `，当日 ${fmtMoney(r.dayPL, { sign: true })}` : "") + (r.totalPL != null ? `，合计 ${fmtMoney(r.totalPL, { sign: true })}` : "") + "。打开图表";
     setAttr(x.open, "aria-label", label);
-    if(x.open.dataset.tipText !== label){ x.open.dataset.tipText = label; setTip(x.tr, label.replace(". Open its chart", "")); }
+    if(x.open.dataset.tipText !== label){ x.open.dataset.tipText = label; setTip(x.tr, label.replace("。打开图表", "")); }
   });
   const none = !rows.length;
   if(dom.ptable.hidden !== none) dom.ptable.hidden = none;
@@ -522,11 +522,11 @@ function paintValue(m){
   const c = m.curve;
   const lines = [];
   if(!txs().length) lines.push("");
-  else if(m.pending.length) lines.push(`Loading daily prices (${m.have} of ${m.syms.length})…`);
-  if(m.failed.length) lines.push(`No daily prices for ${m.failed.join(", ")}: valued at the last trade price.`);
-  if(m.benchState === "failed") lines.push(`No daily prices for the benchmark ${m.bench}.`);
-  if(m.retry.length) lines.push("ChartDesk tries again in a minute.");
-  if(c && c.days < 1 && !m.pending.length) lines.push("The value chart starts once there is more than one day.");
+  else if(m.pending.length) lines.push(`正在加载日线价格（${m.have} 的 ${m.syms.length})…`);
+  if(m.failed.length) lines.push(`无日线价格：${m.failed.join(", ")}：按最新成交价估值。`);
+  if(m.benchState === "failed") lines.push(`基准无日线价格：${m.bench}.`);
+  if(m.retry.length) lines.push("ChartDesk 将在一分钟后重试。");
+  if(c && c.days < 1 && !m.pending.length) lines.push("有超过一天的数据后才会显示价值走势图。");
   setText(dom.vnote, lines.filter(Boolean).join(" "));
   const R = dom.vrows;
   const pct = v => fin(v) ? signedPct(v * 100, 2) : "—";
@@ -536,34 +536,34 @@ function paintValue(m){
   const yearly = !!c?.yearly;
   const mwOf = (annual, period) => !ready ? null : yearly ? annual : period;
   const mwText = v => fin(v) ? pct(v) + (yearly ? "/yr" : "") : "—";
-  setText(R.twr.dd, ready && fin(c.twr) ? pct(c.twr) + (fin(c.twrAnnual) ? ` (${pct(c.twrAnnual)}/yr)` : "") : "—");
+  setText(R.twr.dd, ready && fin(c.twr) ? pct(c.twr) + (fin(c.twrAnnual) ? ` (${pct(c.twrAnnual)}/年)` : "") : "—");
   setCls(R.twr.dd, "num " + (ready ? signCls(c.twr) : ""));
   const mine = mwOf(c?.xirr, c?.mwr), theirs = mwOf(c?.benchXirr, c?.benchMwr);
-  setText(R.xirr.dt, yearly ? "Money-weighted (XIRR)" : "Money-weighted return");
+  setText(R.xirr.dt, yearly ? "资金加权（XIRR）" : "资金加权收益率");
   setText(R.xirr.dd, mwText(mine));
   setCls(R.xirr.dd, "num " + signCls(mine));
-  setText(R.bench.dt, `${m.bench}, same cash flows`);
+  setText(R.bench.dt, `${m.bench}，相同现金流`);
   setText(R.bench.dd, mwText(theirs));
   setCls(R.bench.dd, "num " + signCls(theirs));
   setText(R.paid.dd, c ? fmtMoney(c.paidIn) : "—");
-  const tw = "Time-weighted: the growth of $1 kept invested throughout, so deposits and withdrawals do not move it (compare it with an index's return).";
-  const mw = yearly ? "Money-weighted (XIRR): the yearly rate your actual deposits, withdrawals and today's value correspond to, so their timing counts."
-                    : "Money-weighted: the return over the whole period that your actual deposits, withdrawals and today's value correspond to, so their timing counts (under a year of history: not raised to a yearly rate).";
-  const bw = `The benchmark bought and sold with the same money on the same days (dividends reinvested): its money-weighted return${yearly ? " a year" : " over the period"}`;
+  const tw = "时间加权：假设 1 元始终留在组合中持续投资所得到的增长，因此入金和出金不会影响它（可与指数收益率比较）。";
+  const mw = yearly ? "资金加权（XIRR）：按你实际的入金、出金与当前市值反推的年化收益率，计入资金进出的时间。"
+                    : "资金加权：按你实际的入金、出金与当前市值反推的整个区间收益率，资金进出的时点会影响结果（历史不足一年时不做年化）。";
+  const bw = `基准在相同日期以相同资金买入卖出（股息再投资）的资金加权收益率${yearly ? " a year" : " over the period"}`;
   if(R.twr.row.dataset.tip !== String(yearly)){ R.twr.row.dataset.tip = String(yearly); setTip(R.twr.row, tw); setTip(R.xirr.row, mw); setTip(R.bench.row, bw);
-    setTip(R.paid.row, "Deposits less withdrawals, plus buys beyond the cash recorded (counted as money paid in on their day)"); }
+    setTip(R.paid.row, "入金减出金，加上超出已记录现金的买入（按买入当日计入投入资金）"); }
   // the chart: drawn when every price is in (a partial curve would read as a fall or a jump)
   const pts = ready && c.points.length > 1 ? c.points : [];
   const key = pts.length ? `${m.acc}|${pts.length}|${pts[0].time}|${pts[pts.length - 1].time}|${pts[pts.length - 1].value.toFixed(2)}|${c.bench ? c.bench.length + ":" + (c.bench[c.bench.length - 1]?.value || 0).toFixed(2) : "-"}` : "";
   const hide = !pts.length;
   if(dom.vhost.hidden !== hide) dom.vhost.hidden = hide;
-  setText(dom.vkey, hide ? "" : `Portfolio · ${m.bench} with the same cash flows (dividends reinvested) · since ${c.start}`);
+  setText(dom.vkey, hide ? "" : `组合 · ${m.bench}，相同现金流（股息再投资）· 自 ${c.start}`);
   if(key !== dom.eqKey){
     dom.eqKey = key;
     if(!hide){
       if(!eqChart) eqChart = createEquityChart(dom.vhost);
       eqChart.setData(pts, c.bench || []);
-      setAttr(dom.vhost, "aria-label", `Portfolio value since ${c.start}: ${fmtMoney(pts[pts.length - 1].value)} now; ${m.bench} with the same cash flows ${c.bench?.length ? fmtMoney(c.bench[c.bench.length - 1].value) : "not available"}`);
+      setAttr(dom.vhost, "aria-label", `组合价值自 ${c.start}: ${fmtMoney(pts[pts.length - 1].value)} 现价；${m.bench} 相同现金流 ${c.bench?.length ? fmtMoney(c.bench[c.bench.length - 1].value) : "not available"}`);
     }
   }
   // splits Yahoo knows of that no transaction records (the shares would be wrong after them)
@@ -577,10 +577,10 @@ function paintValue(m){
     for(const x of m.splitsHint.slice(0, 4)){
       const p = el("p", "dt-note pfo-split");
       const r = x.ratio >= 1 ? `${trimNum(x.ratio)}:1` : `1:${trimNum(1 / x.ratio)}`;
-      const where = many && accountName(x.account) ? ` in ${accountName(x.account)}` : "";
-      p.append(el("span", null, `${x.sym} split ${r} on ${x.day} while held${where}; no split transaction records it. `));
-      const b = el("button", "dt-more", "Add the split"); b.type = "button";
-      if(where) b.setAttribute("aria-label", `Add the ${x.sym} split${where}`);
+      const where = many && accountName(x.account) ? `（${accountName(x.account)}）` : "";
+      p.append(el("span", null, `${x.sym} 拆股 ${r} 在 ${x.day} 持有期间${where}；没有拆股交易记录。`));
+      const b = el("button", "dt-more", "添加拆股"); b.type = "button";
+      if(where) b.setAttribute("aria-label", `添加 ${x.sym} 拆股${where}`);
       b.addEventListener("click", () => openTxDialog({ prefill: { type: "split", symbol: x.sym, date: x.day, qty: x.ratio, account: x.account } }));
       p.append(b);
       dom.vsplit.append(p);
@@ -598,7 +598,7 @@ function paintTxs(m){
     dom.tlist.textContent = "";
     for(const t of shownList) dom.tlist.append(txRow(t, m.book.issues.get(t.id)));
   }
-  setText(dom.tmore, txAll ? "Show fewer" : `Show all ${list.length}`);
+  setText(dom.tmore, txAll ? "收起" : `显示全部 ${list.length}`);
   const more = list.length > TX_SHOWN;
   if(dom.tmore.hidden !== !more) dom.tmore.hidden = !more;
   if(!list.length) mountEmptyState(dom.tempty, "transactions", { compact: true, action: () => openTxDialog() });
@@ -637,10 +637,10 @@ function txRow(t, issue){
   const amt = el("span", "pfo-txa num " + (c > 0 ? "up" : c < 0 ? "" : ""), t.type === "split" ? "" : fmtMoney(c, { sign: true }));
   top.append(amt);
   const det = el("div", "pfo-txx");
-  const words = t.type === "buy" || t.type === "sell" ? `${trimNum(t.qty)} × ${fmtPrice(t.price, pricePrec(t.price))}` + (t.fees ? ` · fees ${fmtNum(t.fees, 2)}` : "")
-              : t.type === "dividend" ? [t.qty > 0 ? `${trimNum(t.qty)} × ${fmtNum(t.price, 4)}` : "", t.fees ? `tax withheld ${fmtNum(t.fees, 2)}` : ""].filter(Boolean).join(" · ")
-              : t.type === "split" ? (t.qty >= 1 ? `${trimNum(t.qty)} for 1` : `1 for ${trimNum(1 / t.qty)}`)
-              : t.fees ? `fees ${fmtNum(t.fees, 2)}` : "";
+  const words = t.type === "buy" || t.type === "sell" ? `${trimNum(t.qty)} × ${fmtPrice(t.price, pricePrec(t.price))}` + (t.fees ? ` · 费用 ${fmtNum(t.fees, 2)}` : "")
+              : t.type === "dividend" ? [t.qty > 0 ? `${trimNum(t.qty)} × ${fmtNum(t.price, 4)}` : "", t.fees ? `预扣税 ${fmtNum(t.fees, 2)}` : ""].filter(Boolean).join(" · ")
+              : t.type === "split" ? (t.qty >= 1 ? `${trimNum(t.qty)} 换 1` : `1 换 ${trimNum(1 / t.qty)}`)
+              : t.fees ? `费用 ${fmtNum(t.fees, 2)}` : "";
   const parts = [words, accounts().length > 1 ? accountName(t.account) : "", t.note].filter(Boolean);
   det.textContent = parts.join(" · ");
   main.append(top, det);
@@ -648,10 +648,10 @@ function txRow(t, issue){
   const acts = el("div", "pfo-txb");
   const ed = el("button", "pfo-ib", "✎"); ed.type = "button";
   const what = `${TX_LABEL[t.type]} ${t.symbol || ""} ${t.date}`.replace(/\s+/g, " ");
-  ed.setAttribute("aria-label", `Edit ${what}`); setTip(ed, "Edit");
+  ed.setAttribute("aria-label", `编辑 ${what}`); setTip(ed, "编辑");
   ed.addEventListener("click", () => { const cur = txs().find(x => x.id === t.id); if(cur) openTxDialog({ tx: cur }); });
   const rm = el("button", "pfo-ib pfo-rm", "✕"); rm.type = "button";
-  rm.setAttribute("aria-label", `Delete ${what}`); setTip(rm, "Delete (with Undo)");
+  rm.setAttribute("aria-label", `删除 ${what}`); setTip(rm, "删除（可撤销）");
   rm.addEventListener("click", () => deleteTx(t.id));
   acts.append(ed, rm);
   li.append(main, acts);
@@ -664,21 +664,21 @@ function saveTx(tx, editId = null){
   const p = pf(), t = normTx(tx);
   if(editId){
     const i = p.transactions.findIndex(x => x.id === editId);
-    if(i < 0){ toast("That transaction is no longer there (changed in another window?)"); return false; }
+    if(i < 0){ toast("该笔交易已不存在（是否在另一个窗口修改过？）"); return false; }
     p.transactions[i] = { ...p.transactions[i], ...t, id: editId };
-    toast(`${TX_LABEL[t.type]} ${t.symbol || ""} ${t.date} saved`.replace(/\s+/g, " "), 4000, { id: "pfo-save" });
+    toast(`${TX_LABEL[t.type]} ${t.symbol || ""} ${t.date} 已节省`.replace(/\s+/g, " "), 4000, { id: "pfo-save" });
   } else {
     t.id = newId("t", p.transactions.map(x => x.id));
     p.transactions.push(t);
     lastAccount = t.account;
-    const what = t.type === "buy" || t.type === "sell" ? `${TX_LABEL[t.type]} of ${trimNum(t.qty)} ${t.symbol}` : `${TX_LABEL[t.type]} ${t.symbol || ""}`;
-    toast(`${what.trim()} on ${t.date} added to the portfolio`, 4000, { id: "pfo-save" });
+    const what = t.type === "buy" || t.type === "sell" ? `${TX_LABEL[t.type]} 的 ${trimNum(t.qty)} ${t.symbol}` : `${TX_LABEL[t.type]} ${t.symbol || ""}`;
+    toast(`${what.trim()} 在 ${t.date} 已添加到组合`, 4000, { id: "pfo-save" });
   }
   edited();
   // fix round 1: its ✎ once the list is repainted (when the dialog's opener went with the old list:
   // the ✎ of an edit, "Add the split", the empty list's button)
   focusAfterRender({ id: editId || t.id, kind: "edit" });
-  announceSoon("portfolio", "Saved.", 200);
+  announceSoon("portfolio", "已保存。", 200);
   return true;
 }
 /** Item 29: record past dividends (dividends-model.js pastDividends entries) as dividend
@@ -694,9 +694,9 @@ function addDividends(list){
   if(!added.length) return 0;
   edited();
   const total = added.reduce((s, t) => s + cashOf(t), 0);
-  const what = added.length === 1 ? `Dividend ${added[0].symbol} ${added[0].date} ${fmtMoney(total)} added`
-                                  : `${added.length} dividends added (${fmtMoney(total)})`;
-  toast(what, 10000, { id: "pfo-div", action: { label: "Undo", run: () => {
+  const what = added.length === 1 ? `股息 ${added[0].symbol} ${added[0].date} ${fmtMoney(total)} 已添加`
+                                  : `${added.length} 笔股息已添加（${fmtMoney(total)})`;
+  toast(what, 10000, { id: "pfo-div", action: { label: "撤销", run: () => {
     const q = pf();
     let n = 0;
     for(const t of added){ const i = q.transactions.findIndex(x => x.id === t.id); if(i >= 0){ q.transactions.splice(i, 1); n++; } }
@@ -713,8 +713,8 @@ function removeDividends(ids){
   if(!gone.length) return 0;
   edited();
   const total = gone.reduce((s, g) => s + cashOf(normTx(g.t)), 0);
-  const what = gone.length === 1 ? `Dividend ${gone[0].t.symbol} ${gone[0].t.date} ${fmtMoney(total)} removed` : `${gone.length} dividends removed (${fmtMoney(total)})`;
-  toast(what, 10000, { id: "pfo-div", action: { label: "Undo", run: () => {
+  const what = gone.length === 1 ? `股息 ${gone[0].t.symbol} ${gone[0].t.date} ${fmtMoney(total)} 已移除` : `${gone.length} 笔股息已移除（${fmtMoney(total)})`;
+  toast(what, 10000, { id: "pfo-div", action: { label: "撤销", run: () => {
     const q = pf();
     let n = 0;
     for(const g of gone.slice().reverse()) if(!q.transactions.some(x => x.id === g.t.id)){ q.transactions.splice(Math.min(g.i, q.transactions.length), 0, g.t); n++; }
@@ -733,7 +733,7 @@ function deleteTx(id){
   const [t] = p.transactions.splice(i, 1);
   edited();
   const what = `${TX_LABEL[t.type] || "Transaction"} ${t.symbol || ""} ${t.date}`.replace(/\s+/g, " ");
-  toast(`${what} deleted`, 10000, { id: "pfo-del", action: { label: "Undo", run: () => {
+  toast(`${what} 已删除`, 10000, { id: "pfo-del", action: { label: "撤销", run: () => {
     const q = pf();
     if(q.transactions.some(x => x.id === t.id)) return;
     q.transactions.splice(Math.min(i, q.transactions.length), 0, t);
@@ -747,7 +747,7 @@ function deleteTx(id){
 function addAccount(name){
   // fix round 2: one rule for every name (portfolio-model.js cleanAccountName: trimmed, cut to 40,
   // trimmed again) and the lookup by it, as the import's accountFor matches
-  const p = pf(), n = cleanAccountName(name) || "Brokerage";
+  const p = pf(), n = cleanAccountName(name) || "券商";
   const ex = p.accounts.find(a => sameAccount(a.name, n));
   if(ex) return ex.id;
   const id = newId("a", p.accounts.map(a => a.id));
@@ -768,7 +768,7 @@ function importTxs(list, memo){
   for(const raw of list){
     const t = normTx(raw);
     if(remap.has(t.account)) t.account = remap.get(t.account);
-    else if(t.account === "__new" || !t.account || !p.accounts.some(a => a.id === t.account)) t.account = fallback || (fallback = p.accounts[0]?.id || addAccount("Brokerage"));
+    else if(t.account === "__new" || !t.account || !p.accounts.some(a => a.id === t.account)) t.account = fallback || (fallback = p.accounts[0]?.id || addAccount("券商"));
     t.id = newId("t", ids); ids.push(t.id);
     delete t.dup;
     p.transactions.push(t); n++;
@@ -783,7 +783,7 @@ function importTxs(list, memo){
   }
   if(memo?.sig) rememberMapping(p.importMappings, memo.sig, { mapping: memo.mapping, dateFormat: memo.dateFormat, account: memo.account || fallback, at: new Date().toISOString() });
   edited();
-  toast(`${n} transaction${n === 1 ? "" : "s"} imported` + (r ? ` (replacing ${r} dividend${r === 1 ? "" : "s"} added here)` : ""), 6000, { id: "pfo-import" });
+  toast(`${n} 交易${n === 1 ? "" : "s"} 已导入` + (r ? `（替换 ${r} 股息${r === 1 ? "" : "s"} 此处添加的）` : ""), 6000, { id: "pfo-import" });
   return n;
 }
 
@@ -875,7 +875,7 @@ const TABLE_ID = "pftable";
 let tableEls = null;
 function toggleTable(){
   if(drawerOpen() === TABLE_ID){ closeDrawer(TABLE_ID); return; }
-  openDrawer({ id: TABLE_ID, title: "Portfolio: positions", mount: mountTable, onClose: () => {
+  openDrawer({ id: TABLE_ID, title: "组合：持仓", mount: mountTable, onClose: () => {
     tableEls = null;
     if(dom) dom.tbl.setAttribute("aria-expanded", "false");
     quoteSymbolsChanged();
@@ -888,7 +888,7 @@ function toggleTable(){
 function mountTable(bodyEl){
   const scroll = el("div", "wt-scroll");
   const t = el("table", "wt pfo-wt");
-  const cap = el("caption", "sr-only", "Positions");
+  const cap = el("caption", "sr-only", "持仓");
   const thead = el("thead"), hr = el("tr"), tbody = el("tbody"), tfoot = el("tfoot");
   const ths = new Map();
   let first = null;
@@ -904,7 +904,7 @@ function mountTable(bodyEl){
   }
   thead.append(hr); t.append(cap, thead, tbody, tfoot);
   scroll.append(t);
-  const note = el("p", "wt-note pfo-wtnote", "Day P/L = shares × the day's change of one share. The 30-day line is the daily close.");
+  const note = el("p", "wt-note pfo-wtnote", "当日盈亏 = 股数 × 每股当日涨跌。30 天线为每日收盘价连线。");
   const bar = el("div", "wt-bar"); bar.append(note);
   bodyEl.append(bar, scroll);
   tableEls = { tbody, tfoot, ths, firstSort: first, sig: "" };
@@ -951,7 +951,7 @@ function paintTable(m){
     if(sp){
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("viewBox", "0 0 80 22"); svg.setAttribute("width", "80"); svg.setAttribute("height", "22");
-      svg.setAttribute("role", "img"); svg.setAttribute("aria-label", `30 days: ${fmtPrice(sp.first, pricePrec(sp.first))} to ${fmtPrice(sp.last, pricePrec(sp.last))}`);
+      svg.setAttribute("role", "img"); svg.setAttribute("aria-label", `30 天：${fmtPrice(sp.first, pricePrec(sp.first))} 至 ${fmtPrice(sp.last, pricePrec(sp.last))}`);
       const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
       p.setAttribute("d", sp.d); p.setAttribute("class", sp.up ? "up" : "down");
       svg.append(p); td.append(svg);
@@ -960,7 +960,7 @@ function paintTable(m){
     tableEls.tbody.append(tr);
   }
   const s = m.view.summary, tr = el("tr");
-  const th = el("th", null, "Total"); th.scope = "row";
+  const th = el("th", null, "合计"); th.scope = "row";
   tr.append(th, cell(""), cell(""), cell(""), cell(fmtMoney(s.invested)), cell(s.dayPL != null ? fmtMoney(s.dayPL, { sign: true }) : "—", signCls(s.dayPL)),
             cell(s.unrealized != null ? fmtMoney(s.unrealized, { sign: true }) : "—", signCls(s.unrealized)),
             cell(s.unrealizedPct != null ? signedPct(s.unrealizedPct) : "—", signCls(s.unrealizedPct)), cell(""), cell(""));
@@ -969,20 +969,20 @@ function paintTable(m){
 
 /* ---------------- settings ---------------- */
 function registerSettings(){
-  registerSettingsSection({ id: "portfolio", label: "Portfolio", order: 45,
-    intro: "Your transactions stay in this computer's data folder. Positions, cash and gains are worked out from them." });
-  registerSetting({ section: "portfolio", id: "pfOnChart", order: 10, label: "Show positions on the chart", kind: "toggle",
-    hint: "A held symbol's average-cost line, an arrow at each buy and sell, and its P/L in the legend",
+  registerSettingsSection({ id: "portfolio", label: "组合", order: 45,
+    intro: "交易记录只保存在当前浏览器，持仓、现金与盈亏都由其计算得出。" });
+  registerSetting({ section: "portfolio", id: "pfOnChart", order: 10, label: "在图表上显示持仓", kind: "toggle",
+    hint: "在图表上显示持仓标的的平均成本线、每次买卖的箭头，以及图例中的盈亏",
     get: () => !!pref("pfOnChart"), set: v => setPref("pfOnChart", !!v), defaultValue: PREF_DEFAULTS.pfOnChart });
-  registerSetting({ section: "portfolio", id: "privacy", order: 20, label: "Hide personal data on the chart", kind: "toggle",
-    hint: "The Portfolio tab's eye: nothing of your positions on the chart, so none in a chart image either",
+  registerSetting({ section: "portfolio", id: "privacy", order: 20, label: "在图表上隐藏个人数据", kind: "toggle",
+    hint: "「组合」标签的眼睛按钮：图表上不显示任何持仓，图表图片中也不会出现",
     get: () => !!pref("privacy"), set: v => setPref("privacy", !!v), defaultValue: PREF_DEFAULTS.privacy });
-  registerSetting({ section: "portfolio", id: "accounts", order: 30, label: "Accounts", kind: "custom",
-    hint: "Rename an account here; one without transactions can be removed",
+  registerSetting({ section: "portfolio", id: "accounts", order: 30, label: "账户", kind: "custom",
+    hint: "可在此重命名账户；没有交易的账户可以移除",
     render: host => { renderAccounts(host); return host; },
     sync: host => { if(host && host.dataset.sig !== accountsSig()) renderAccounts(host); } });
-  registerSetting({ section: "portfolio", id: "import", order: 40, label: "Import transactions", kind: "action", action: "Import CSV…",
-    hint: "A CSV file from your broker or a spreadsheet; rows already stored are left out",
+  registerSetting({ section: "portfolio", id: "import", order: 40, label: "导入交易", kind: "action", action: "导入 CSV…",
+    hint: "来自券商或表格的 CSV 文件；已保存的行会跳过",
     run: () => { closeSettings(); openImportDialog(); } });            // the dialog is a layer of its own
 }
 const accountsSig = () => accounts().map(a => a.id + ":" + a.name).join(",") + "|" + txs().map(t => t.account).join(",");
@@ -995,7 +995,7 @@ function renderAccounts(host){
   for(const t of txs()) counts.set(t.account, (counts.get(t.account) || 0) + 1);
   for(const a of accounts()){
     const li = el("li");
-    const inp = el("input", "set-text"); inp.type = "text"; inp.value = a.name; inp.maxLength = ACCOUNT_NAME_MAX; inp.setAttribute("aria-label", `Name of account ${a.name}`);
+    const inp = el("input", "set-text"); inp.type = "text"; inp.value = a.name; inp.maxLength = ACCOUNT_NAME_MAX; inp.setAttribute("aria-label", `账户名称 ${a.name}`);
     inp.addEventListener("change", () => {
       const n = cleanAccountName(inp.value);
       if(!n){ inp.value = a.name; return; }
@@ -1003,9 +1003,9 @@ function renderAccounts(host){
       if(cur && cur.name !== n){ cur.name = n; edited(); }
     });
     const n = counts.get(a.id) || 0;
-    const info = el("span", "pfo-acn", `${n} transaction${n === 1 ? "" : "s"}`);
-    const rm = el("button", "btn", "Remove"); rm.type = "button"; rm.disabled = n > 0;
-    if(n > 0) setTip(rm, "It has transactions: delete or move them first");
+    const info = el("span", "pfo-acn", `${n} 交易${n === 1 ? "" : "s"}`);
+    const rm = el("button", "btn", "移除"); rm.type = "button"; rm.disabled = n > 0;
+    if(n > 0) setTip(rm, "该账户还有交易：请先删除或转移");
     rm.addEventListener("click", () => {
       const p = pf(), i = p.accounts.findIndex(x => x.id === a.id);
       if(i < 0 || p.transactions.some(t => t.account === a.id)) return;
@@ -1013,14 +1013,14 @@ function renderAccounts(host){
     });
     li.append(inp, info, rm); list.append(li);
   }
-  const add = el("button", "btn", "Add account"); add.type = "button";
+  const add = el("button", "btn", "添加账户"); add.type = "button";
   add.addEventListener("click", () => { addAccount(uniqueAccountName()); edited(); renderAccounts(host); host.querySelector("li:last-child input")?.focus(); });
   host.append(list, add);
 }
 function uniqueAccountName(){
   const names = new Set(accounts().map(a => cleanAccountName(a.name).toLowerCase()));
-  if(!names.has("brokerage")) return "Brokerage";
-  for(let n = 2; ; n++) if(!names.has("account " + n)) return "Account " + n;
+  if(!names.has("brokerage")) return "券商";
+  for(let n = 2; ; n++) if(!names.has("account " + n)) return "账户 " + n;
 }
 
 /* ---------------- wiring ---------------- */
@@ -1052,7 +1052,7 @@ export function initPortfolio(){
                        today: () => todayStr(), lastAccount: () => lastAccount,
                        // item 29 fix round 2: a dividend row whose ex-date one added here already records
                        dividendCheck: list => recordedBefore(txs(), list, s => divInfo(s).divs, { today: todayStr() }) });
-  tab = registerSidebarTab({ id: "portfolio", label: "Portfolio", icon: ICON, order: 50, mount,
+  tab = registerSidebarTab({ id: "portfolio", label: "组合", icon: ICON, order: 50, mount,
     onShow(){ shown = true; quoteSymbolsChanged(); renderPortfolio(); eqChart?.fit(); },
     onHide(){ shown = false; quoteSymbolsChanged(); } });
   addQuoteSymbols("portfolio", quoteSyms);
@@ -1092,7 +1092,7 @@ export function portfolioAccounts(){
   if(!started || !txs().length) return [];
   const used = accounts().filter(a => txs().some(t => t.account === a.id));
   const of = (id, name) => { const s = portfolioView(bookOf(id), figuresOf).summary; return { id, name, value: s.value, unpriced: s.unpriced }; };
-  return [of("all", "All accounts"), ...(used.length > 1 ? used.map(a => of(a.id, a.name || a.id)) : [])];
+  return [of("all", "全部账户"), ...(used.length > 1 ? used.map(a => of(a.id, a.name || a.id)) : [])];
 }
 const changeFns = new Map();
 export function onPortfolioChange(fn, id = fn){

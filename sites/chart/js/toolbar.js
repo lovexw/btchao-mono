@@ -89,8 +89,8 @@ export function renderTrBtn(){
   b.setAttribute("aria-disabled", dis ? "true" : "false");
   b.setAttribute("aria-pressed", on ? "true" : "false");
   setTip(b, fred ? FRED_TR_WHY : intraday ? TR_INTRADAY_TIP
-          : on ? "Total return on: prices include reinvested dividends (click for prices as traded)"
-               : "Total return: show prices with dividends reinvested (D, W, M)");
+          : on ? "总回报已开启：价格包含股息再投资（点击切换为实际成交价）"
+               : "总回报：按股息再投资显示价格（日、周、月线）");
 }
 /* ---------------- item 19: the EXT toggle (extended hours) beside TR ---------------- */
 /** Paint the EXT button for the interval chosen: on/off from cm().prepost on intraday intervals;
@@ -249,8 +249,8 @@ export function chooseInterval(iv, inst = null){
   }
   for(const o of linked) chooseInterval(iv, o);
 }
-export const IV_WORDS = { "1m": "1 minute", "5m": "5 minutes", "15m": "15 minutes", "30m": "30 minutes", "60m": "1 hour",
-                   "1d": "1 day", "1wk": "1 week", "1mo": "1 month" };
+export const IV_WORDS = { "1m": "1 分钟", "5m": "5 分钟", "15m": "15 分钟", "30m": "30 分钟", "60m": "1 小时",
+                   "1d": "1 天", "1wk": "1 周", "1mo": "1 个月" };
 /** Item 43: the interval segmented control: the usual intervals as buttons (state.js IV_MAIN),
     the rest behind the "…" overflow menu (#ivMore), whose button shows the chosen interval in
     its place when it is one of those (highlighted like a button). */
@@ -267,7 +267,7 @@ export function renderIntervalButtons(){
     b.className = "iv-btn" + (on ? " on" : ""); b.textContent = label;
     b.setAttribute("aria-pressed", on ? "true" : "false");
     b.dataset.cmd = "interval." + iv;                        // item 40: its code, in the tooltip ("5 then Enter")
-    setTip(b, `${IV_WORDS[iv] || label} bars`);
+    setTip(b, `${IV_WORDS[iv] || label}K线`);
     dimmed(b, intervalWhy(iv));                               // item 25
     b.addEventListener("click", () => chooseInterval(iv));
     w.appendChild(b);
@@ -281,8 +281,8 @@ export function renderIntervalButtons(){
     const cur = INTERVALS.find(x => x[1] === cm().interval && (compact || !IV_MAIN.includes(x[1])));
     more.classList.toggle("on", !!cur && !compact);
     const txt = $("#ivMoreTxt"); if(txt) txt.textContent = cur ? cur[0] : "…";
-    const tip = compact ? `Interval: ${cur ? (IV_WORDS[cur[1]] || cur[0]) + " bars" : "choose"}`
-              : cur ? `${IV_WORDS[cur[1]] || cur[0]} bars: more intervals` : "More intervals";
+    const tip = compact ? `周期：${cur ? (IV_WORDS[cur[1]] || cur[0]) + "K线" : "请选择"}`
+              : cur ? `${IV_WORDS[cur[1]] || cur[0]}K线：更多周期` : "更多周期";
     more.setAttribute("aria-label", tip); setTip(more, tip);
   }
 }
@@ -297,7 +297,7 @@ export function renderRangeButtons(){
     b.className = "rg-btn" + (on ? " on" : ""); b.textContent = label;
     b.setAttribute("aria-pressed", on ? "true" : "false");
     // item 18: the window in view at the bars on screen, or the bar size it switches to when they cannot show it
-    setTip(b, iv === cm().interval ? `Show ${RANGE_WORDS[range] || label}` : `${RANGE_WORDS[range] || label} of ${IV_WORDS[iv] || iv} bars`);
+    setTip(b, iv === cm().interval ? `显示${RANGE_WORDS[range] || label}` : `${IV_WORDS[iv] || iv}K线的${RANGE_WORDS[range] || label}`);
     dimmed(b, intervalWhy(iv));                               // item 25
     b.addEventListener("click", () => chooseRange(range, iv));
     w.appendChild(b);
@@ -308,13 +308,13 @@ export function renderRangeButtons(){
   const more = $("#rgMore");
   if(more){
     const cur = RANGES.find(([, r, iv]) => isRange(r, iv));
-    const txt = $("#rgMoreTxt"); if(txt && txt.textContent !== (cur ? cur[0] : "Range")) txt.textContent = cur ? cur[0] : "Range";
-    const tip = `Range: ${cur ? RANGE_WORDS[cur[1]] || cur[0] : "choose"}`;
+    const txt = $("#rgMoreTxt"); if(txt && txt.textContent !== (cur ? cur[0] : "区间")) txt.textContent = cur ? cur[0] : "区间";
+    const tip = `区间：${cur ? RANGE_WORDS[cur[1]] || cur[0] : "请选择"}`;
     more.setAttribute("aria-label", tip); setTip(more, tip);
   }
 }
-export const RANGE_WORDS = { "1d": "1 day", "5d": "5 days", "1mo": "1 month", "3mo": "3 months", "6mo": "6 months", ytd: "year to date",
-                      "1y": "1 year", "2y": "2 years", "3y": "3 years", "5y": "5 years", "10y": "10 years", max: "all the history" };
+export const RANGE_WORDS = { "1d": "1 天", "5d": "5 天", "1mo": "1 个月", "3mo": "3 个月", "6mo": "6 个月", ytd: "年初至今",
+                      "1y": "1 年", "2y": "2 年", "3y": "3 年", "5y": "5 年", "10y": "10 年", max: "全部历史" };
 /** The bar size a range button shows. Item 18: the interval on screen when it can show the range (the range is the
     window in view), else the range's own (history-model.js rangeInterval); item 25: a FRED series keeps D / W / M
     (its intraday ranges are a month of daily bars). */
@@ -343,7 +343,7 @@ export function chooseRange(range, own, inst = null, ivFor = null){
     noteRangeShown(c, range);
     if(act) renderRangeButtons();
     persistView();
-    showRange(c, range).then(ok => { if(ok && act) announceSoon("view", `${RANGE_WORDS[range] || range} in view.`, 300); });   // item 46's live region
+    showRange(c, range).then(ok => { if(ok && act) announceSoon("view", `可见区间：${RANGE_WORDS[range] || range}。`, 300); });   // item 46's live region
   } else {
     m.range = range; m.interval = iv;
     if(act){ renderIntervalButtons(); renderRangeButtons(); }
@@ -368,7 +368,7 @@ const TYPE_ICONS = {
   columns: svgFill('<rect x="3" y="13" width="3.5" height="8"/><rect x="8" y="8" width="3.5" height="13"/><rect x="13" y="11" width="3.5" height="10"/><rect x="18" y="4" width="3.5" height="17"/>'),
 };
 /** Item 20: a ratio on screen has closes only: its candles / bars are drawn (and named) as a line. */
-const RATIO_TYPE_TIP = "A ratio has closes only: candles and bars are drawn as a line";
+const RATIO_TYPE_TIP = "比值只有收盘值：K线与柱线会画成折线";
 let typeShown = null;
 export function renderTypeBtn(){
   const t = drawnType(cm().type, viewOnScreen(cm()).symbol), ratioLine = t !== cm().type;
@@ -377,7 +377,7 @@ export function renderTypeBtn(){
   if(key === typeShown) return;                     // item 20: written only when it changes (every load calls it)
   typeShown = key;
   $("#typeIco").innerHTML = TYPE_ICONS[t]; $("#typeTxt").textContent = typeById(t).short;
-  const b = $("#typeBtn"); if(b) setTip(b, ratioLine ? `Chart type: ${tip}` : "Chart type");
+  const b = $("#typeBtn"); if(b) setTip(b, ratioLine ? `图表类型：${tip}` : "图表类型");
 }
 /** A menu item button: role, -1 tab index (the menu's arrow keys move between items), a label
     span (type-ahead reads it) and a tick hidden from screen readers (aria-checked says it). */
@@ -481,8 +481,8 @@ export function applyIndicatorTemplate(id){
     {ok, replaced, template, why}. */
 export function saveIndicatorTemplate(name){
   const t = templateOf(name, instancesOf(cm()), !!cm().ind.vol);
-  if(!t) return { ok: false, why: "Give the template a name" };
-  if(BUILT_IN_TEMPLATES.some(b => b.name.toLowerCase() === t.name.toLowerCase())) return { ok: false, why: `"${t.name}" is a template that comes with ChartDesk: choose another name` };
+  if(!t) return { ok: false, why: "给模板起个名字" };
+  if(BUILT_IN_TEMPLATES.some(b => b.name.toLowerCase() === t.name.toLowerCase())) return { ok: false, why: `“${t.name}”是 ChartDesk 内置模板：请换一个名称` };
   const replaced = normTemplates(state.indTemplates).some(x => x.name.toLowerCase() === t.name.toLowerCase());
   state.indTemplates = saveTemplate(state.indTemplates, t);
   persist("indLib");
@@ -541,35 +541,35 @@ let tplNaming = false;
 export function buildTemplateMenu(){
   const m = $("#tplMenu"); if(!m) return;
   m.textContent = "";
-  const g = menuGroup(m, "tplShippedH", "Apply a template");
+  const g = menuGroup(m, "tplShippedH", "套用模板");
   const list = allTemplates(state.indTemplates);
   for(const t of list){
-    const words = t.items.length ? t.items.map(it => instName(it)).join(", ") : "no indicators";
+    const words = t.items.length ? t.items.map(it => instName(it)).join(", ") : "没有指标";
     const b = menuItem("menuitem", t.name);
-    setTip(b, `${t.name}: ${words}${t.vol ? ", volume" : ""}. Replaces the chart's indicators`);
+    setTip(b, `${t.name}: ${words}${t.vol ? ", volume" : ""}，将替换图表上的指标`);
     b.dataset.tpl = t.id;
     b.addEventListener("click", () => {
       closeMenus(); $("#tplBtn")?.focus();
       const done = applyIndicatorTemplate(t.id);
-      if(done) announceSoon("tpl", `Template ${done.name} applied.`, 50);
+      if(done) announceSoon("tpl", `已应用模板 ${done.name}。`, 50);
     });
     if(!t.builtIn){
       const row = document.createElement("div"); row.className = "mi-row";
       const x = document.createElement("button"); x.type = "button"; x.className = "mi-x"; x.tabIndex = -1;
-      x.setAttribute("aria-label", `Delete the template ${t.name}`); setTip(x, `Delete the template ${t.name}`); x.textContent = "✕";
-      const del = () => { deleteIndicatorTemplate(t.id); buildTemplateMenu(); toast(`Deleted the template ${t.name}.`, 3000, { id: "tpl" }); itemsOf(m)[0]?.focus(); };
+      x.setAttribute("aria-label", `删除模板 ${t.name}`); setTip(x, `删除模板 ${t.name}`); x.textContent = "✕";
+      const del = () => { deleteIndicatorTemplate(t.id); buildTemplateMenu(); toast(`已删除模板 ${t.name}。`, 3000, { id: "tpl" }); itemsOf(m)[0]?.focus(); };
       x.addEventListener("click", e => { e.stopPropagation(); del(); });
       // the keyboard's way to the ✕: Delete on the template's item
       b.addEventListener("keydown", e => { if(e.key === "Delete"){ e.preventDefault(); e.stopPropagation(); del(); } });
-      b.setAttribute("aria-description", "Delete removes it");
+      b.setAttribute("aria-description", "删除后移除");
       row.append(b, x); g.append(row);
     } else g.append(b);
   }
-  const g2 = menuGroup(m, "tplSaveH", "Your indicators");
+  const g2 = menuGroup(m, "tplSaveH", "你的指标");
   if(tplNaming){
     const row = document.createElement("div"); row.className = "mi-name";
     const inp = document.createElement("input"); inp.type = "text"; inp.className = "pfo-in tpl-name"; inp.maxLength = 40;
-    inp.placeholder = "Template name"; inp.setAttribute("aria-label", "Template name");
+    inp.placeholder = "模板名称"; inp.setAttribute("aria-label", "模板名称");
     const err = document.createElement("p"); err.className = "pfo-err"; err.hidden = true; err.id = "tplErr";
     inp.addEventListener("keydown", e => {
       e.stopPropagation();
@@ -577,13 +577,13 @@ export function buildTemplateMenu(){
         const r = saveIndicatorTemplate(inp.value);
         if(!r.ok){ err.textContent = r.why; err.hidden = false; inp.setAttribute("aria-invalid", "true"); inp.setAttribute("aria-describedby", "tplErr"); return; }
         tplNaming = false; closeMenus(); $("#tplBtn")?.focus();
-        toast(`${r.replaced ? "Replaced" : "Saved"} the template ${r.template.name}.`, 3000, { id: "tpl" });
+        toast(`${r.replaced ? "已替换" : "已保存"}模板 ${r.template.name}。`, 3000, { id: "tpl" });
       } else if(e.key === "Escape"){ e.preventDefault(); tplNaming = false; buildTemplateMenu(); itemsOf(m).pop()?.focus(); }
     });
     row.append(inp, err); g2.append(row);
     inp.focus();                                  // the menu is open and on the page: the name is typed at once
   } else {
-    const s = menuItem("menuitem", "Save the indicators as a template…");
+    const s = menuItem("menuitem", "将当前指标保存为模板…");
     s.addEventListener("click", e => { e.stopPropagation(); tplNaming = true; buildTemplateMenu(); });
     g2.append(s);
   }
@@ -711,7 +711,7 @@ export function renderTzBtn(){
   const txt = $("#tzTxt"); if(txt && txt.textContent !== m.label) txt.textContent = m.label;
   const zone = zoneFor(mode, cm().meta) || browserZone() || "";
   // fix round 1: in Local / UTC the axis's dates sit where the exchange's day starts; say so
-  const tip = `Time zone of the time axis, crosshair and legend: ${m.label}${zone && mode !== "utc" ? ` (${zone})` : ""}`
+  const tip = `时间轴、十字光标与图例的时区：${m.label}${zone && mode !== "utc" ? `（${zone}）` : ""}`
             + (convertsBars(mode) ? `. ${TZ_DATE_NOTE}` : "");
   if(b.dataset.tip !== tip){ setTip(b, tip); b.setAttribute("aria-label", tip); }
 }
@@ -842,8 +842,8 @@ function buildThemeMenu(){
     }
     m.append(g);
   };
-  group("thmThemeH", "Theme", THEMES, "themeId");
-  group("thmSchemeH", "Up / down colours", SCHEMES, "schemeId");
+  group("thmThemeH", "主题", THEMES, "themeId");
+  group("thmSchemeH", "涨跌颜色", SCHEMES, "schemeId");
   syncThemeMenu();
 }
 /** Tick the theme and scheme shown; the scheme swatches take the theme (light needs its own colours). */
@@ -905,11 +905,11 @@ const itemLabel = b => b.querySelector(".lbl")?.firstChild?.textContent ?? "";
 const WL_GROUPS = () => {
   const v = watchView();
   return [
-    { id: "wlDensityH", title: "Rows", list: DENSITIES, checked: normDensity(state.density), choose: setDensity, kind: "density" },
-    { id: "wlChangeH", title: "Change", list: CHANGE_STYLES, checked: normChangeStyle(state.changeStyle), choose: setChangeStyle, kind: "change" },
-    { id: "wlColH", title: "Fourth column", list: [{ id: "none", label: "None" }, ...FOURTH.map(c => ({ id: c.id, label: c.long }))],
+    { id: "wlDensityH", title: "行数", list: DENSITIES, checked: normDensity(state.density), choose: setDensity, kind: "density" },
+    { id: "wlChangeH", title: "涨跌", list: CHANGE_STYLES, checked: normChangeStyle(state.changeStyle), choose: setChangeStyle, kind: "change" },
+    { id: "wlColH", title: "第四列", list: [{ id: "none", label: "无" }, ...FOURTH.map(c => ({ id: c.id, label: c.long }))],
       checked: v.column || "none", choose: id => setWatchColumn(id === "none" ? null : id), kind: "column" },
-    { id: "wlFlagH", title: "Show", list: [{ id: "all", label: "All symbols" }, ...FLAGS.map(f => ({ id: f.id, label: `Flagged ${f.label.toLowerCase()}`, swatch: f.id }))],
+    { id: "wlFlagH", title: "显示", list: [{ id: "all", label: "全部标的" }, ...FLAGS.map(f => ({ id: f.id, label: `已标记：${f.label.toLowerCase()}`, swatch: f.id }))],
       checked: v.filter || "all", choose: id => setFlagFilter(id === "all" ? null : id), kind: "filter" },
   ];
 };
@@ -945,14 +945,14 @@ function buildWatchOptions(){
   }
   // item 32: the sections (a checkbox each: unfolded), and a new one
   const secs = watchSections().filter(s => s.name);
-  const box = groupBox("wlSecH", "Sections");
+  const box = groupBox("wlSecH", "分组");
   for(const s of secs){
-    const b = optItem("menuitemcheckbox", s.name, `${s.syms.length} symbol${s.syms.length === 1 ? "" : "s"}`);
+    const b = optItem("menuitemcheckbox", s.name, `${s.syms.length} 个标的`);
     b.dataset.kind = "section"; b.dataset.id = s.id;
     b.addEventListener("click", () => { toggleSection(s.id); syncWatchOptions(); b.focus(); });
     box.append(b);
   }
-  const add = optItem("menuitem", "New section…", secs.length ? "" : "groups the list under headers");
+  const add = optItem("menuitem", "新建分组…", secs.length ? "" : "用分组标题整理列表");
   add.addEventListener("click", () => { closeMenus(); newSection(); });
   box.append(add);
   syncWatchOptions();

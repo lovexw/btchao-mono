@@ -33,13 +33,13 @@ function build(){
   wrap = el("div", "pfo-wrap ind-wrap"); wrap.id = "indWrap"; wrap.hidden = true;
   dlg = el("div", "pfo-dlg ind-dlg"); dlg.id = "indDlg";
   dlg.setAttribute("role", "dialog"); dlg.setAttribute("aria-modal", "true"); dlg.setAttribute("aria-labelledby", "indTitle");
-  const head = el("div", "dlg-head"), title = el("h2", null, "Indicators"); title.id = "indTitle";
-  const x = el("button", "dlg-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Close"); setTip(x, "Close (Esc)");
+  const head = el("div", "dlg-head"), title = el("h2", null, "指标"); title.id = "indTitle";
+  const x = el("button", "dlg-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "关闭"); setTip(x, "关闭（Esc）");
   x.addEventListener("click", () => closeIndDialog());
   head.append(title, x);
   const body = el("div", "dlg-body ind-body");
-  input = el("input", "pfo-in ind-q"); input.type = "search"; input.id = "indQ"; input.placeholder = "Search: SMA, RSI, bands…";
-  input.setAttribute("aria-label", "Search indicators"); input.setAttribute("aria-controls", "indList"); input.autocomplete = "off";
+  input = el("input", "pfo-in ind-q"); input.type = "search"; input.id = "indQ"; input.placeholder = "搜索：SMA、RSI、布林带…";
+  input.setAttribute("aria-label", "搜索指标"); input.setAttribute("aria-controls", "indList"); input.autocomplete = "off";
   status = el("p", "ind-status"); status.setAttribute("role", "status"); status.id = "indStatus";
   onChartEl = el("section", "ind-sec ind-on"); onChartEl.setAttribute("aria-labelledby", "indOnH");
   listEl = el("div", "ind-list"); listEl.id = "indList";
@@ -70,9 +70,9 @@ function say(text){ status.textContent = text; announce(text); }
 function renderOnChart(){
   onChartEl.textContent = "";
   const list = instancesOf(cm());
-  const h = el("h3", "ind-h", list.length ? `On the chart (${list.length})` : "On the chart"); h.id = "indOnH";
+  const h = el("h3", "ind-h", list.length ? `已在图表上（${list.length}）` : "已在图表上"); h.id = "indOnH";
   onChartEl.append(h);
-  if(!list.length){ onChartEl.append(el("p", "ind-none", "No indicators yet: choose one below.")); return; }
+  if(!list.length){ onChartEl.append(el("p", "ind-none", "还没有指标：从下方选择一个。")); return; }
   for(const inst of list){
     const row = el("div", "ind-row ind-cur"), name = instName(inst);
     const sw = el("span", "swatch"); sw.setAttribute("aria-hidden", "true");
@@ -80,11 +80,11 @@ function renderOnChart(){
     const gear = el("button", "ind-nav ind-name"); gear.type = "button"; gear.dataset.id = inst.id;
     const ic = el("span", "ind-gear"); ic.innerHTML = GEAR; ic.setAttribute("aria-hidden", "true");
     gear.append(sw, el("span", "ind-lbl", name), ic);
-    gear.setAttribute("aria-label", `${name} settings`); setTip(gear, `${name}: its settings (Delete removes it)`);
+    gear.setAttribute("aria-label", `${name} 设置`); setTip(gear, `${name}：其设置（按 Delete 移除）`);
     gear.addEventListener("click", () => openSettingsFor(inst.id, gear));
     const rm = el("button", "ind-ib"); rm.type = "button"; rm.tabIndex = -1; rm.innerHTML = CROSS;
-    rm.setAttribute("aria-label", `Remove ${name}`); setTip(rm, `Remove ${name}`);
-    rm.addEventListener("click", () => { const next = rows()[rows().indexOf(gear) + 1]; removeIndicatorById(inst.id); renderAll(); say(`${name} removed.`);
+    rm.setAttribute("aria-label", `移除 ${name}`); setTip(rm, `移除 ${name}`);
+    rm.addEventListener("click", () => { const next = rows()[rows().indexOf(gear) + 1]; removeIndicatorById(inst.id); renderAll(); say(`已移除 ${name}。`);
       (next && next.isConnected ? next : input).focus(); });
     gear.addEventListener("keydown", e => { if(e.key === "Delete"){ e.preventDefault(); rm.click(); } });
     row.append(gear, rm); onChartEl.append(row);
@@ -95,7 +95,7 @@ function renderList(){
   listEl.textContent = "";
   const groups = dialogGroups(input.value, state.indFavs), counts = new Map();
   for(const x of instancesOf(cm())) counts.set(x.kind, (counts.get(x.kind) || 0) + 1);
-  if(!groups.length){ listEl.append(el("p", "ind-none", `No indicator matches "${input.value.trim()}".`)); return; }
+  if(!groups.length){ listEl.append(el("p", "ind-none", `没有匹配“${input.value.trim()}”的指标。`)); return; }
   for(const g of groups){
     const sec = el("section", "ind-sec"), h = el("h3", "ind-h", g.label); h.id = "indG-" + g.id;
     sec.setAttribute("aria-labelledby", h.id); sec.append(h);
@@ -104,9 +104,9 @@ function renderList(){
       const add = el("button", "ind-nav ind-name"); add.type = "button"; add.dataset.kind = k.id;
       const n = counts.get(k.id) || 0;
       add.append(el("span", "ind-lbl", k.name), el("span", "ind-short", k.short));
-      if(n) add.append(el("span", "ind-count", `${n} on chart`));
-      add.setAttribute("aria-label", `Add ${k.name}${n ? ` (${n} on the chart)` : ""}`);
-      setTip(add, why || (k.anchored ? `${k.desc} Then click the bar to anchor it at` : `${k.desc} Adds one with its default settings; the gear on its legend row changes them`));
+      if(n) add.append(el("span", "ind-count", `${n} 个已在图表`));
+      add.setAttribute("aria-label", `添加 ${k.name}${n ? `（已有 ${n} 个在图表上）` : ""}`);
+      setTip(add, why || (k.anchored ? `${k.desc}然后点击K线将其锚定。` : `${k.desc}按默认参数添加一个；可通过图例行上的齿轮修改设置。`));
       if(why) add.setAttribute("aria-disabled", "true");
       add.addEventListener("click", () => {
         // item 36 part 2: an anchored VWAP needs its bar: the dialog closes and the next click on the chart anchors it
@@ -114,19 +114,19 @@ function renderList(){
         const inst = addIndicator(k.id);
         if(!inst) return;
         renderOnChart(); renderList();
-        say(`${instName(inst)} added.`);
+        say(`已添加 ${instName(inst)}。`);
         listEl.querySelector(`.ind-name[data-kind="${k.id}"]`)?.focus();
       });
       const fav = el("button", "ind-ib ind-fav"); fav.type = "button"; fav.tabIndex = -1; fav.innerHTML = STAR;
       const on = state.indFavs.includes(k.id);
       fav.setAttribute("aria-pressed", on ? "true" : "false");
-      fav.setAttribute("aria-label", on ? `Unpin ${k.name} from Favourites` : `Pin ${k.name} to Favourites`);
-      setTip(fav, on ? "Unpin from Favourites" : "Pin to Favourites (the top of this list)");
-      fav.addEventListener("click", () => { const pinned = toggleFavourite(k.id); renderList(); say(pinned ? `${k.name} pinned to Favourites.` : `${k.name} unpinned.`);
+      fav.setAttribute("aria-label", on ? `取消固定 ${k.name}` : `固定 ${k.name} 到收藏`);
+      setTip(fav, on ? "取消收藏" : "加入收藏（显示在列表顶部）");
+      fav.addEventListener("click", () => { const pinned = toggleFavourite(k.id); renderList(); say(pinned ? `${k.name} 已固定到收藏。` : `已取消固定 ${k.name}。`);
         listEl.querySelector(`.ind-name[data-kind="${k.id}"]`)?.focus(); });
       // the keyboard's way to the star: F on a row
       add.addEventListener("keydown", e => { if((e.key === "f" || e.key === "F") && !e.ctrlKey && !e.metaKey && !e.altKey){ e.preventDefault(); fav.click(); } });
-      add.setAttribute("aria-description", on ? "In Favourites; F unpins it" : "F pins it to Favourites");
+      add.setAttribute("aria-description", on ? "已在收藏中；按 F 取消收藏" : "按 F 加入收藏");
       row.append(add, fav); sec.append(row);
     }
     listEl.append(sec);
@@ -135,7 +135,7 @@ function renderList(){
 /** "Chart extras": the fixed toggles as checkboxes. */
 function renderExtras(){
   extrasEl.textContent = "";
-  const h = el("h3", "ind-h", "Chart extras"); h.id = "indExtH";
+  const h = el("h3", "ind-h", "图表附加项"); h.id = "indExtH";
   extrasEl.append(h);
   const q = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const defs = toggleDefs().filter(d => q.every(w => d.name.toLowerCase().split(/[^a-z0-9]+/).some(x => x.startsWith(w))));

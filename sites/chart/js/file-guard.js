@@ -7,9 +7,9 @@
   box.id = "fileNotice";
   box.setAttribute("role", "alert");
   /* the same guidance as offline.html (item 53), the page shown when the server is not running */
-  box.innerHTML = "<b>ChartDesk needs its local server.</b>" +
-    "<span>This page was opened as a file, and the app cannot run that way. " +
-    "Open ChartDesk from its desktop shortcut, or start it from the ChartDesk folder: " +
+  box.innerHTML = "<b>ChartDesk 需要其本地服务。</b>" +
+    "<span>此页面是以文件方式打开的，应用无法这样运行。" +
+    "请从桌面快捷方式打开 ChartDesk，或在其文件夹中启动：" +
     "double-click <code>Start ChartDesk (Windows).vbs</code> (it starts the server and opens the app), " +
     "or run <code>python start-server.py</code> there and open <code>http://127.0.0.1:8086/</code>.</span>";
   document.body.appendChild(box);

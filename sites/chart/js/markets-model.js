@@ -38,13 +38,13 @@ export const STRIP_DEFAULT = Object.freeze(["^GSPC", "^IXIC", "^DJI", "^RUT", "^
 export const STRIP_MAX = 20;
 /** Short names for well-known market symbols (the strip is slim); any other symbol shows itself. */
 export const SHORT_NAMES = Object.freeze({
-  "^GSPC": "S&P 500", "^IXIC": "Nasdaq", "^DJI": "Dow", "^RUT": "Russell", "^VIX": "VIX", "^NDX": "Nasdaq 100",
-  "^TNX": "10Y yield", "^IRX": "13W yield", "^FVX": "5Y yield", "^TYX": "30Y yield",
-  "DX-Y.NYB": "Dollar", "GC=F": "Gold", "SI=F": "Silver", "HG=F": "Copper", "CL=F": "Crude", "BZ=F": "Brent",
-  "NG=F": "Nat. gas", "ES=F": "S&P fut.", "NQ=F": "Nasdaq fut.", "YM=F": "Dow fut.", "RTY=F": "Russell fut.",
-  "BTC-USD": "Bitcoin", "ETH-USD": "Ether", "SOL-USD": "Solana",
+  "^GSPC": "S&P 500", "^IXIC": "纳指", "^DJI": "道指", "^RUT": "罗素 2000", "^VIX": "VIX", "^NDX": "纳斯达克 100",
+  "^TNX": "10 年期收益率", "^IRX": "13 周收益率", "^FVX": "5 年期收益率", "^TYX": "30 年期收益率",
+  "DX-Y.NYB": "美元指数", "GC=F": "黄金", "SI=F": "白银", "HG=F": "铜", "CL=F": "原油", "BZ=F": "布伦特原油",
+  "NG=F": "天然气", "ES=F": "标普期货", "NQ=F": "纳指期货", "YM=F": "道指期货", "RTY=F": "罗素期货",
+  "BTC-USD": "比特币", "ETH-USD": "以太坊", "SOL-USD": "Solana",
   "EURUSD=X": "EUR/USD", "GBPUSD=X": "GBP/USD", "JPY=X": "USD/JPY",
-  "^FTSE": "FTSE 100", "^GDAXI": "DAX", "^FCHI": "CAC 40", "^STOXX50E": "Euro Stoxx 50", "^N225": "Nikkei 225", "^HSI": "Hang Seng",
+  "^FTSE": "FTSE 100", "^GDAXI": "DAX", "^FCHI": "CAC 40", "^STOXX50E": "Euro Stoxx 50", "^N225": "日经 225", "^HSI": "恒生指数",
 });
 export const shortName = sym => SHORT_NAMES[K(sym)] || K(sym);
 /** settings.stripSymbols cleaned: symbols of the server's rule, upper case, no repeats, no ratio,
@@ -69,10 +69,10 @@ export function editStrip(list, op){
   const cur = normStripSymbols(list);
   if(op.add != null){
     const k = K(op.add);
-    if(!k) return { list: cur, error: "Type a symbol, e.g. ^N225 or SI=F" };
-    if(!SYMBOL_RE.test(k)) return { list: cur, error: "Not a symbol (letters, digits and ^ . = & - only)" };
-    if(cur.includes(k)) return { list: cur, error: `${k} is in the strip already` };
-    if(cur.length >= STRIP_MAX) return { list: cur, error: `The strip holds at most ${STRIP_MAX} symbols` };
+    if(!k) return { list: cur, error: "输入标的，例如 ^N225 或 SI=F" };
+    if(!SYMBOL_RE.test(k)) return { list: cur, error: "不是有效标的（只能包含字母、数字与 ^ . = & -）" };
+    if(cur.includes(k)) return { list: cur, error: `${k} 已在行情条中` };
+    if(cur.length >= STRIP_MAX) return { list: cur, error: `行情条最多容纳 ${STRIP_MAX} 个标的` };
     return { list: [...cur, k], error: "" };
   }
   const i = cur.indexOf(K(op.remove ?? op.move));
@@ -118,7 +118,7 @@ export function pickFigures({ row = null, chart = null, quotes = [], spark = nul
 export function changeWords(chg){
   if(!fin(chg)) return "";
   const v = Math.abs(chg).toFixed(2);
-  return v === "0.00" ? "unchanged" : `${chg > 0 ? "up" : "down"} ${v}%`;
+  return v === "0.00" ? "持平" : `${chg > 0 ? "上涨" : "下跌"} ${v}%`;
 }
 /** What one strip chip shows for `sym` with figures `fig` (pickFigures, or null). `quote` the v7
     quote held (its name and delay for the tooltip), `current` the chart's symbol, `noData` Yahoo
@@ -129,29 +129,29 @@ export function chipModel(sym, fig, { quote = null, current = false, noData = fa
   const price = c ? c.price : "—", chg = c ? c.chg : "";
   const name = cleanText(quote?.shortName || quote?.longName || fig?.name || "", 80);
   const tip = [label !== s ? `${s} · ${name || label}` : (name ? `${s} · ${name}` : s)];
-  if(fig?.src === "spark") tip.push("Price: last 5-minute close (quotes unavailable)");
+  if(fig?.src === "spark") tip.push("价格：最近 5 分钟线收盘（报价不可用）");
   const delay = fin(fig?.delay) && fig.delay > 0 ? fig.delay : 0;
-  if(delay) tip.push(`Delayed ${delay} min`);
-  if(!fig) tip.push(noData ? "Yahoo Finance has no data for this symbol" : "Waiting for its quote");
-  tip.push(current ? "On the chart" : "Click to open its chart");
-  const words = fig ? [label, price, changeWords(fig.chg)].filter(Boolean).join(", ") : `${label}, ${noData ? "no data" : "no price yet"}`;
-  return { sym: s, label, price, chg, cls: c ? c.cls : "", aria: words + (current ? ", on the chart" : ""), tip: tip.join("\n"), current: !!current };
+  if(delay) tip.push(`延迟 ${delay} 分钟`);
+  if(!fig) tip.push(noData ? "Yahoo Finance 没有该标的的数据" : "等待报价");
+  tip.push(current ? "已在图表上" : "点击打开图表");
+  const words = fig ? [label, price, changeWords(fig.chg)].filter(Boolean).join(", ") : `${label}，${noData ? "无数据" : "暂无价格"}`;
+  return { sym: s, label, price, chg, cls: c ? c.cls : "", aria: words + (current ? "，已在图表上" : ""), tip: tip.join("\n"), current: !!current };
 }
 
 /* ---------------- the sector heat row ---------------- */
 /** The 11 Select Sector SPDR ETFs (S&P 500 sectors), in the order Yahoo's sector pages list them. */
 export const SECTORS = Object.freeze([
-  { sym: "XLK", name: "Technology", short: "Tech" },
-  { sym: "XLF", name: "Financials", short: "Financials" },
-  { sym: "XLV", name: "Health Care", short: "Health" },
-  { sym: "XLY", name: "Consumer Discretionary", short: "Cons. Disc." },
-  { sym: "XLC", name: "Communication Services", short: "Comm." },
-  { sym: "XLI", name: "Industrials", short: "Industrials" },
-  { sym: "XLP", name: "Consumer Staples", short: "Staples" },
-  { sym: "XLE", name: "Energy", short: "Energy" },
-  { sym: "XLU", name: "Utilities", short: "Utilities" },
-  { sym: "XLRE", name: "Real Estate", short: "Real Estate" },
-  { sym: "XLB", name: "Materials", short: "Materials" },
+  { sym: "XLK", name: "信息技术", short: "科技" },
+  { sym: "XLF", name: "金融", short: "金融" },
+  { sym: "XLV", name: "医疗保健", short: "医疗" },
+  { sym: "XLY", name: "可选消费", short: "可选消费" },
+  { sym: "XLC", name: "通信服务", short: "通信" },
+  { sym: "XLI", name: "工业", short: "工业" },
+  { sym: "XLP", name: "必需消费", short: "必需消费" },
+  { sym: "XLE", name: "能源", short: "能源" },
+  { sym: "XLU", name: "公用事业", short: "公用事业" },
+  { sym: "XLRE", name: "房地产", short: "房地产" },
+  { sym: "XLB", name: "材料", short: "材料" },
 ]);
 export const SECTOR_SYMS = Object.freeze(SECTORS.map(s => s.sym));
 /** Heat level of a day change (%): direction "up" | "down" | "flat" | "none" (unknown) and a level
@@ -169,15 +169,15 @@ export function sectorTile(sec, fig){
   const chg = c && c.chg ? c.chg : "—";
   return { sym: sec.sym, label: sec.short, name: sec.name, chg, dir: h.dir, level: h.level,
            aria: `${sec.name} (${sec.sym}), ${fig ? changeWords(fig.chg) || "no change yet" : "no price yet"}`,
-           tip: `${sec.sym} · ${sec.name} Select Sector SPDR` + (c ? `\n${c.price} ${c.chg}` : "") + "\nClick to open its chart" };
+           tip: `${sec.sym} · ${sec.name} SPDR 行业 ETF` + (c ? `\n${c.price} ${c.chg}` : "") + "\n点击打开图表" };
 }
 
 /* ---------------- the movers lists ---------------- */
 export const MOVERS_LISTS = Object.freeze([
-  { id: "day_gainers", label: "Gainers", title: "Day gainers", tip: "US stocks up most today (Yahoo's screener)" },
-  { id: "day_losers", label: "Losers", title: "Day losers", tip: "US stocks down most today (Yahoo's screener)" },
-  { id: "most_actives", label: "Active", title: "Most active", tip: "US stocks with the most shares traded today" },
-  { id: "trending", label: "Trending", title: "Trending", tip: "The symbols most looked up on Yahoo Finance in the US right now" },
+  { id: "day_gainers", label: "涨幅榜", title: "今日涨幅榜", tip: "今日美股涨幅最大的股票（Yahoo 筛选器）" },
+  { id: "day_losers", label: "跌幅榜", title: "今日跌幅榜", tip: "今日美股跌幅最大的股票（Yahoo 筛选器）" },
+  { id: "most_actives", label: "活跃", title: "最活跃", tip: "今日美股成交量最大的股票" },
+  { id: "trending", label: "热搜", title: "热搜", tip: "当前 Yahoo Finance 美国站热搜标的" },
 ]);
 export const MOVERS_IDS = Object.freeze(MOVERS_LISTS.map(l => l.id));
 export const normMoversList = v => MOVERS_IDS.includes(v) ? v : MOVERS_IDS[0];
@@ -226,7 +226,7 @@ export function moverRows(items, { figuresOf, watch = [], chartSym = "", nameOf 
     const name = cleanText(q?.shortName || q?.longName || fig?.name || nameOf(sym) || "", 80);
     const inWatch = inList.has(sym), current = sym === cs;
     return { sym, name, price: c ? c.price : "—", chg: c ? c.chg : "", cls: c ? c.cls : "", inWatch, current,
-             aria: [sym, name, c ? c.price : "no price yet", fig ? changeWords(fig.chg) : ""].filter(Boolean).join(", "),
-             tip: (name ? `${sym} · ${name}` : sym) + (current ? "\nOn the chart" : "\nClick to open its chart") };
+             aria: [sym, name, c ? c.price : "暂无价格", fig ? changeWords(fig.chg) : ""].filter(Boolean).join(", "),
+             tip: (name ? `${sym} · ${name}` : sym) + (current ? "\n已在图表上" : "\n点击打开图表") };
   });
 }

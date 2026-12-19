@@ -21,3 +21,6 @@
   #btcDlg{max-height:92dvh; border-radius:var(--radius-4) var(--radius-4) 10px 10px}
   .btc-dlg-body{padding:0 14px 8px}
 }
+
+/* 在线版：不提供“获取桌面版”入口（本地服务与快捷方式说明不适用） */
+#desktopBtn{display:none!important}

@@ -6,7 +6,7 @@
 import { fmtDay, fmtNum } from "./format.js";
 import { dayNum, PERIODS, RISK_WINDOWS } from "./metrics.js";
 
-export const NA = "n/a";
+export const NA = "不适用";
 const fin = v => typeof v === "number" && Number.isFinite(v);
 /** A fraction as a percentage: "+12.34%", "-0.52%", "0.00%"; from 100% one decimal fewer
     ("+269.7%"), from 1,000% none ("+2,768%"), so the narrow table keeps its columns (judged on
@@ -44,22 +44,22 @@ export function spanText(a, b){
 export const signCls = v => !fin(v) ? "na" : v > 0 ? "up" : v < 0 ? "down" : "";
 
 export const RF_SOURCES = {
-  irx: "13-week T-bill (^IRX)",
-  "irx-fallback": "fallback: ^IRX unavailable",
+  irx: "13 周期国库券（^IRX）",
+  "irx-fallback": "备用：^IRX 不可用",
   fixed: "fixed",
   zero: "none",
 };
 /** The risk-free line under the risk rows. */
 export function rfText(rf){
   if(!rf || !fin(rf.rate)) return "";
-  return `Risk-free rate ${pctText(rf.rate, { sign: false })} · ${RF_SOURCES[rf.source] || rf.source || ""}`;
+  return `无风险利率 ${pctText(rf.rate, { sign: false })} · ${RF_SOURCES[rf.source] || rf.source || ""}`;
 }
 
 const STATUS_NOTE = {
   idle: "",
-  pending: "Loading the full daily history…",
-  failed: "Daily history unavailable right now. ChartDesk tries again in a minute.",
-  nodata: "Yahoo has no daily history for this symbol.",
+  pending: "正在加载全部日线历史…",
+  failed: "日线历史暂时不可用，ChartDesk 会在一分钟后重试。",
+  nodata: "Yahoo 没有该标的的日线历史。",
 };
 
 /** Fix round 1: does a history's return include dividends? Yes when Yahoo's data carries a
@@ -83,23 +83,23 @@ export function perfModel(src = {}){
   const win = RISK_WINDOWS.find(w => w.id === (m?.risk?.window || src.window)) || RISK_WINDOWS[0];
   const notes = [];
   const st = m ? "ok" : (src.status === "ok" ? "nodata" : src.status || "idle");
-  if(STATUS_NOTE[st]) notes.push(st === "nodata" ? `Yahoo has no daily history for ${sym}.` : STATUS_NOTE[st]);
+  if(STATUS_NOTE[st]) notes.push(st === "nodata" ? `Yahoo 没有以下标的的日线历史：${sym}.` : STATUS_NOTE[st]);
   if(m && bench && src.benchStatus !== "ok"){
-    if(src.benchStatus === "pending") notes.push(`Loading ${bench}'s history…`);
-    else if(src.benchStatus === "nodata") notes.push(`Yahoo has no daily history for the benchmark ${bench}.`);
-    else if(src.benchStatus === "failed") notes.push(`${bench}'s history is unavailable right now.`);
+    if(src.benchStatus === "pending") notes.push(`正在加载 ${bench} 的历史…`);
+    else if(src.benchStatus === "nodata") notes.push(`Yahoo 没有基准的日线历史：${bench}.`);
+    else if(src.benchStatus === "failed") notes.push(`${bench} 的历史暂时无法获取。`);
   }
-  const sub = m ? `${withDiv ? "Total return, dividends reinvested" : "Price return (no dividends in the data)"} · as of ${dayText(m.asOf)} · history from ${dayText(m.first)}` : "";
+  const sub = m ? `${withDiv ? "总回报（股息再投资）" : "价格回报（不含股息）"} · 截至 ${dayText(m.asOf)} · 历史起始 ${dayText(m.first)}` : "";
 
   const byId = new Map((m?.returns || []).map(r => [r.id, r]));
   const cell = v => pctText(v, { compact: true });        // the table's cells; the tooltip has the whole figure
   const rows = PERIODS.map(p => {
     const r = byId.get(p.id) || {};
-    const tip = !m ? "" : r.ret == null ? `${p.label}: n/a (the history starts ${dayText(m.first)})`
+    const tip = !m ? "" : r.ret == null ? `${p.label}：不适用（历史始于 ${dayText(m.first)})`
       : [`${p.label}: ${dayText(r.start)} → ${dayText(r.end)}`, `${retWord} ${pctText(r.ret)}`,
-         p.cagr ? `CAGR ${pctText(r.cagr)}` : null,
+         p.cagr ? `年化收益 ${pctText(r.cagr)}` : null,
          bench ? `${bench} ${pctText(r.bench)}` : null,
-         bench && r.excess != null ? `excess ${pctText(r.excess)}` : null].filter(Boolean).join(" · ");
+         bench && r.excess != null ? `超额 ${pctText(r.excess)}` : null].filter(Boolean).join(" · ");
     return {
       id: p.id, label: p.label, tip,
       ret: { text: m ? cell(r.ret) : "", cls: m ? signCls(r.ret) : "" },
@@ -110,52 +110,52 @@ export function perfModel(src = {}){
   });
 
   const rk = m?.risk || {}, dd = rk.maxDrawdown, cur = m?.current || {};
-  const span = m && rk.start ? `${dayText(rk.start)} → ${dayText(m.asOf)} (${rk.days} trading days)` : "";
+  const span = m && rk.start ? `${dayText(rk.start)} → ${dayText(m.asOf)} (${rk.days} 个交易日）` : "";
   const n = m?.perYear || 252;
   const risk = [
-    { id: "vol", label: "Volatility (annualised)", value: m ? pctText(rk.volatility, { digits: 1, sign: false }) : "",
-      tip: m ? `Standard deviation of daily log returns × √${n}${span ? ", " + span : ""}` : "" },
-    { id: "mdd", label: "Max drawdown", value: m ? pctText(dd ? dd.depth : null, { digits: 1 }) : "", cls: m ? signCls(dd ? dd.depth : null) : "",
-      tip: m && dd && dd.peak ? `From the close of ${dayText(dd.peak)} to ${dayText(dd.trough)}` : span },
-    { id: "mddDates", label: "Peak → trough", value: m ? (dd && dd.peak ? spanText(dd.peak, dd.trough) : dd ? "none" : NA) : "" },
-    { id: "recover", label: "Recovered", value: m ? (dd && dd.peak ? (dd.recovered ? `in ${dd.days} days` : "not yet") : NA) : "",
-      tip: m && dd && dd.recovered ? `Back at the peak's close on ${dayText(dd.recovered)}, ${dd.days} calendar days after the trough` : "" },
-    { id: "fromHigh", label: "From all-time high", value: m ? pctText(cur.fromHigh ? cur.fromHigh.value : null, { digits: 1 }) : "",
+    { id: "vol", label: "波动率（年化）", value: m ? pctText(rk.volatility, { digits: 1, sign: false }) : "",
+      tip: m ? `日对数收益率标准差 × √${n}${span ? ", " + span : ""}` : "" },
+    { id: "mdd", label: "最大回撤", value: m ? pctText(dd ? dd.depth : null, { digits: 1 }) : "", cls: m ? signCls(dd ? dd.depth : null) : "",
+      tip: m && dd && dd.peak ? `自收盘 ${dayText(dd.peak)} 至 ${dayText(dd.trough)}` : span },
+    { id: "mddDates", label: "峰值 → 谷底", value: m ? (dd && dd.peak ? spanText(dd.peak, dd.trough) : dd ? "无" : NA) : "" },
+    { id: "recover", label: "已修复", value: m ? (dd && dd.peak ? (dd.recovered ? `${dd.days} 天后` : "尚未") : NA) : "",
+      tip: m && dd && dd.recovered ? `回到前高收盘 ${dayText(dd.recovered)}, ${dd.days} 个自然日后（自谷底）` : "" },
+    { id: "fromHigh", label: "距历史高点", value: m ? pctText(cur.fromHigh ? cur.fromHigh.value : null, { digits: 1 }) : "",
       cls: m ? signCls(cur.fromHigh ? cur.fromHigh.value : null) : "",
-      tip: m && cur.fromHigh ? `Highest dividend-adjusted close: ${dayText(cur.fromHigh.high)}` : "" },
-    { id: "from52", label: "From 52-week high", value: m ? pctText(cur.from52w ? cur.from52w.value : null, { digits: 1 }) : "",
+      tip: m && cur.fromHigh ? `最高股息调整收盘：${dayText(cur.fromHigh.high)}` : "" },
+    { id: "from52", label: "距 52 周高点", value: m ? pctText(cur.from52w ? cur.from52w.value : null, { digits: 1 }) : "",
       cls: m ? signCls(cur.from52w ? cur.from52w.value : null) : "",
-      tip: m && cur.from52w ? `Highest dividend-adjusted close in the last 52 weeks: ${dayText(cur.from52w.high)}` : "" },
-    { id: "sharpe", label: "Sharpe ratio", value: m ? numText(rk.sharpe) : "", tip: m ? `Annualised mean daily excess return ÷ its standard deviation (${rfText(src.rf) || "risk-free rate 4.00%"})` : "" },
-    { id: "sortino", label: "Sortino ratio", value: m ? numText(rk.sortino) : "", tip: m ? "As Sharpe, over the downside deviation (the days below the risk-free rate)" : "" },
-    { id: "best", label: "Best day", value: m ? (rk.best ? `${pctText(rk.best.r)} · ${dayText(rk.best.t)}` : NA) : "", cls: m && rk.best ? "up" : "" },
-    { id: "worst", label: "Worst day", value: m ? (rk.worst ? `${pctText(rk.worst.r)} · ${dayText(rk.worst.t)}` : NA) : "", cls: m && rk.worst ? "down" : "" },
+      tip: m && cur.from52w ? `近 52 周最高股息调整收盘：${dayText(cur.from52w.high)}` : "" },
+    { id: "sharpe", label: "夏普比率", value: m ? numText(rk.sharpe) : "", tip: m ? `年化日均超额收益 ÷ 其标准差（${rfText(src.rf) || "risk-free rate 4.00%"})` : "" },
+    { id: "sortino", label: "索提诺比率", value: m ? numText(rk.sortino) : "", tip: m ? "类似夏普比率，但以下行偏差（低于无风险利率的交易日）计算" : "" },
+    { id: "best", label: "最佳单日", value: m ? (rk.best ? `${pctText(rk.best.r)} · ${dayText(rk.best.t)}` : NA) : "", cls: m && rk.best ? "up" : "" },
+    { id: "worst", label: "最差单日", value: m ? (rk.worst ? `${pctText(rk.worst.r)} · ${dayText(rk.worst.t)}` : NA) : "", cls: m && rk.worst ? "down" : "" },
   ];
 
   const v = m?.vs || null;
   const vsRows = [
-    { id: "beta", label: "Beta", value: m ? numText(v?.beta) : "", tip: m && v ? `On ${v.days} aligned daily returns` : "" },
-    { id: "corr", label: "Correlation", value: m ? numText(v?.corr) : "" },
-    { id: "up", label: "Up capture", value: m ? pctText(v?.up, { digits: 1, sign: false }) : "",
-      tip: m ? `The symbol's mean daily return on ${bench}'s up days, as a share of ${bench}'s` : "" },
-    { id: "down", label: "Down capture", value: m ? pctText(v?.down, { digits: 1, sign: false }) : "",
-      tip: m ? `The same on ${bench}'s down days (under 100% falls less)` : "" },
+    { id: "beta", label: "Beta", value: m ? numText(v?.beta) : "", tip: m && v ? `在 ${v.days} 个对齐交易日` : "" },
+    { id: "corr", label: "相关性", value: m ? numText(v?.corr) : "" },
+    { id: "up", label: "上涨捕获率", value: m ? pctText(v?.up, { digits: 1, sign: false }) : "",
+      tip: m ? `该标的在 ${bench} 上涨日的平均日回报，占 ${bench}'s` : "" },
+    { id: "down", label: "下跌捕获率", value: m ? pctText(v?.down, { digits: 1, sign: false }) : "",
+      tip: m ? `同一指标在 ${bench} 下跌日的同一指标（低于 100% 表示跌得较少）` : "" },
   ];
 
   const tr = m?.trend || {};
   const cross = tr.cross;
   const crossText = !m ? "" : !cross ? NA
-    : `${cross.state === "golden" ? "Golden" : "Death"} ${cross.since ? "since " + dayText(cross.since) : "since before " + dayText(cross.from)}`;
+    : `${cross.state === "golden" ? "金叉" : "死叉"} ${cross.since ? "始于 " + dayText(cross.since) : "早于 " + dayText(cross.from)}`;
   const trend = [
-    { id: "vs50", label: "vs 50-day average", value: m ? pctText(tr.vs50) : "", cls: m ? signCls(tr.vs50) : "",
-      tip: m && fin(tr.sma50) ? `50-day average ${fmtNum(tr.sma50, 2)}` : "" },
-    { id: "vs200", label: "vs 200-day average", value: m ? pctText(tr.vs200) : "", cls: m ? signCls(tr.vs200) : "",
-      tip: m && fin(tr.sma200) ? `200-day average ${fmtNum(tr.sma200, 2)}` : "" },
-    { id: "atr", label: "ATR 14 (% of price)", value: m ? pctText(tr.atrPct, { sign: false }) : "" },
+    { id: "vs50", label: "相对 50 日均线", value: m ? pctText(tr.vs50) : "", cls: m ? signCls(tr.vs50) : "",
+      tip: m && fin(tr.sma50) ? `50 日均线 ${fmtNum(tr.sma50, 2)}` : "" },
+    { id: "vs200", label: "相对 200 日均线", value: m ? pctText(tr.vs200) : "", cls: m ? signCls(tr.vs200) : "",
+      tip: m && fin(tr.sma200) ? `200 日均线 ${fmtNum(tr.sma200, 2)}` : "" },
+    { id: "atr", label: "ATR 14（占价格 %）", value: m ? pctText(tr.atrPct, { sign: false }) : "" },
     { id: "rsi", label: "RSI 14", value: m ? (fin(tr.rsi) ? tr.rsi.toFixed(1) : NA) : "" },
-    { id: "cross", label: "50/200-day cross", value: crossText, cls: m && cross ? (cross.state === "golden" ? "up" : "down") : "",
-      tip: m && cross ? (cross.state === "golden" ? "The 50-day average is above the 200-day average" : "The 50-day average is below the 200-day average")
-        + (cross.since ? `; they crossed on ${dayText(cross.since)}` : `; no cross since the averages begin (${dayText(cross.from)})`) : "" },
+    { id: "cross", label: "50/200 日均线交叉", value: crossText, cls: m && cross ? (cross.state === "golden" ? "up" : "down") : "",
+      tip: m && cross ? (cross.state === "golden" ? "50 日均线在 200 日均线上方" : "50 日均线在 200 日均线下方")
+        + (cross.since ? `；交叉日期 ${dayText(cross.since)}` : `；均线起始以来未交叉（${dayText(cross.from)})`) : "" },
   ];
   // every missing figure reads n/a in the quiet style
   for(const r of [...risk, ...vsRows, ...trend]) if(r.value === NA) r.cls = "na";
@@ -163,13 +163,13 @@ export function perfModel(src = {}){
   const points = m ? m.drawdown : [];
   return {
     sym, bench, window: win.id, windowLabel: win.label, status: st, notes, sub,
-    returns: { benchLabel: bench || "Bench", rows,
-               caption: `${withDiv ? "Total" : "Price"} returns of ${sym} by period, with ${bench}'s over the same dates and the difference`,
-               benchTip: `${bench}'s ${benchWithDiv ? "total return (dividends reinvested)" : "price return"} over the same dates` },
-    risk, riskTitle: `Risk (${win.label})`, rf: rfText(src.rf),
-    vs: { title: `Versus ${bench || "benchmark"} (${win.label})`, rows: vsRows },
-    trend, trendTitle: "Trend (prices as traded)",
-    drawdown: { title: `Drawdown (${win.label})`, points,
-                empty: m && !points.length ? `n/a: the history starts ${dayText(m.first)}, inside the ${win.label} window` : "" },
+    returns: { benchLabel: bench || "基准", rows,
+               caption: `${withDiv ? "总回报" : "价格回报"}收益率：${sym}，按周期，对比 ${bench} 在相同日期的表现及差值`,
+               benchTip: `${bench}'s ${benchWithDiv ? "total return (dividends reinvested)" : "price return"}（相同日期）` },
+    risk, riskTitle: `风险（${win.label})`, rf: rfText(src.rf),
+    vs: { title: `对比 ${bench || "benchmark"} (${win.label})`, rows: vsRows },
+    trend, trendTitle: "趋势（按未复权价格）",
+    drawdown: { title: `回撤（${win.label})`, points,
+                empty: m && !points.length ? `不适用：历史始于 ${dayText(m.first)}，位于 ${win.label} 窗口内` : "" },
   };
 }

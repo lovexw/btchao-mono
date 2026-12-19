@@ -20,13 +20,13 @@ export const NOTE_MAX = 4000, PIN_MAX = 280, THESIS_MAX = 4000, TARGET_MAX = 200
 export const NOTE_PAGE = 50;
 /** The thesis fields, in order: their key, label and placeholder. */
 export const THESIS_FIELDS = [
-  { key: "text", label: "Why I own or watch it", placeholder: "The thesis: what has to be true", max: THESIS_MAX, rows: 3 },
-  { key: "target", label: "Target", placeholder: "A price, a date, an event", max: TARGET_MAX, rows: 1 },
-  { key: "exit", label: "Exit conditions", placeholder: "What would make me sell, or stop watching", max: THESIS_MAX, rows: 2 },
+  { key: "text", label: "为什么持有或关注它", placeholder: "投资逻辑：必须成立的条件", max: THESIS_MAX, rows: 3 },
+  { key: "target", label: "目标", placeholder: "价格、日期或事件", max: TARGET_MAX, rows: 1 },
+  { key: "exit", label: "退出条件", placeholder: "什么情况下会卖出或不再关注", max: THESIS_MAX, rows: 2 },
 ];
 
 /** What a price of an extended session is called after it ("at 195.00 after hours"). */
-export const EXT_WORDS = { pre: "pre-market", post: "after hours" };
+export const EXT_WORDS = { pre: "pre-market", post: "盘后" };
 const extOf = v => v === "pre" || v === "post" ? v : null;
 
 const DAY = 86400;
@@ -199,8 +199,8 @@ export function setThesis(doc, sym, patch, now){
 /** How much a symbol has, in words ("3 notes", "A thesis", "A thesis and 1 note"); "" for nothing. */
 export function noteWords(doc, sym){
   const k = noteSym(sym), l = notesOf(doc)[k], n = Array.isArray(l) ? l.length : 0, th = hasThesis(thesesOf(doc)[k]);
-  const notes = n ? `${n} note${n === 1 ? "" : "s"}` : "";
-  return th ? "A thesis" + (n ? ` and ${notes}` : "") : notes;
+  const notes = n ? `${n} 笔记${n === 1 ? "" : "s"}` : "";
+  return th ? "投资逻辑" + (n ? ` 与 ${notes}` : "") : notes;
 }
 /** The journal of every symbol, newest first, filtered by `q` (every word of it in the symbol or the
     text, any case): {entries: [{sym, entry}], total (all of them), theses: [{sym, thesis}] (those that
@@ -230,8 +230,8 @@ export function thesisText(t){
 let whenFmt = null;
 /** "Nov 23, 2026, 2:41 PM" (epoch s); "Date unknown" for an entry without a time. */
 export function whenText(ts){
-  if(!fin(ts) || ts <= 0) return "Date unknown";
-  if(!whenFmt) whenFmt = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  if(!fin(ts) || ts <= 0) return "日期未知";
+  if(!whenFmt) whenFmt = new Intl.DateTimeFormat("zh-CN", { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   return whenFmt.format(new Date(ts * 1000)).replace(/\u202f/g, " ");
 }
 /** Is the pin `t` an intraday bar's (it has a time of day)? */
@@ -253,9 +253,9 @@ export function pinFrom(value, was, today){
   if(!v) return { pin: null };
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
   const t = m ? dayToEpoch(v) : NaN;
-  if(!fin(t) || dateStr(t) !== v || v < "1900-01-01") return { error: "Choose a date" };
+  if(!fin(t) || dateStr(t) !== v || v < "1900-01-01") return { error: "选择日期" };
   if(was && fin(was.t) && dateStr(was.t) === v) return { pin: { t: was.t } };
-  if(today && v > today) return { error: "That day has not come yet" };
+  if(today && v > today) return { error: "该日期尚未到来" };
   return { pin: { t } };
 }
 /** The events.js items (kind "note") of a symbol's pinned entries, oldest first. Item 37 part 2: not the hidden ones

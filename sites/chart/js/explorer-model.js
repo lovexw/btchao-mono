@@ -14,11 +14,11 @@ export function selectRows(table, { scope = "all", visible = null, from = "", to
   let rows = table.rows, error = "";
   if(scope === "view"){
     rows = visible ? rows.slice(visible.from, visible.to + 1) : [];
-    if(!rows.length) error = "No bars in view. Choose All to see loaded history.";
+    if(!rows.length) error = "当前视图没有K线。选择「全部」查看已加载的历史。";
   }else if(scope === "dates"){
-    if(from && to && from > to) error = "Choose an end date on or after the start date.";
+    if(from && to && from > to) error = "结束日期需不早于开始日期。";
     rows = error ? [] : rows.filter(row => (!from || dayKey(row) >= from) && (!to || dayKey(row) <= to));
-    if(!rows.length && !error) error = "No rows in these dates. Choose All to reset.";
+    if(!rows.length && !error) error = "该日期范围内没有数据。选择「全部」重置。";
   }
   return { header: table.header, primary:table.primary, rows, error };
 }

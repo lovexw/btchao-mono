@@ -36,7 +36,7 @@ export function createSettingsRegistry(){
     /** Add (or replace, by id) a section. Returns the stored spec. */
     addSection(spec){
       if(!spec || !ID_RE.test(spec.id || "")) throw new Error("settings: a section needs an id");
-      if(typeof spec.label !== "string" || !spec.label) throw new Error(`settings: section ${spec.id} needs a label`);
+      if(typeof spec.label !== "string" || !spec.label) throw new Error(`settings: section ${spec.id} 需要名称`);
       const prev = sections.get(spec.id);
       const s = { order: 100, ...spec, seq: prev ? prev.seq : seq++ };
       sections.set(s.id, s); version++;
@@ -47,7 +47,7 @@ export function createSettingsRegistry(){
     addRow(spec){
       if(!spec || !ID_RE.test(spec.id || "") || !ID_RE.test(spec.section || "")) throw new Error("settings: a row needs a section and an id");
       if(!ROW_KINDS.includes(spec.kind)) throw new Error(`settings: row ${spec.id} has an unknown kind ${spec.kind}`);
-      if(typeof spec.label !== "string" || !spec.label) throw new Error(`settings: row ${spec.id} needs a label`);
+      if(typeof spec.label !== "string" || !spec.label) throw new Error(`settings: row ${spec.id} 需要名称`);
       if(spec.kind === "action"){ if(typeof spec.run !== "function") throw new Error(`settings: action ${spec.id} needs run()`); }
       else if(spec.kind === "custom"){ if(typeof spec.render !== "function") throw new Error(`settings: custom row ${spec.id} needs render()`); }
       else if(typeof spec.get !== "function" || typeof spec.set !== "function") throw new Error(`settings: row ${spec.id} needs get() and set()`);
@@ -96,25 +96,25 @@ export const optionsOf = row => typeof row.options === "function" ? row.options(
 /* ---------------- Data & backup: the server health readout (GET /api/health) ---------------- */
 const fmtBytes = n => !Number.isFinite(n) ? "" : n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : n >= 1024 ? `${Math.round(n / 1024)} KB` : `${n} B`;
 const SESSION_TEXT = {
-  ok: "Connected: quotes, watchlist prices and fundamentals available",
-  acquiring: "Connecting…",
-  none: "Not connected yet (it connects at the first quote)",
+  ok: "已连接：报价、自选价格与基本面数据可用",
+  acquiring: "连接中…",
+  none: "尚未连接（首次获取报价时连接）",
 };
 /** The readout's rows [[label, text, warn?]] from a /api/health answer (null: the server did not
     answer). Pure; every value goes into the page as text. */
 export function healthRows(h){
-  if(!h || h.ok !== true) return [["Server", "Not answering: ChartDesk's local server isn't running. Open ChartDesk from its desktop shortcut to start it.", true]];
-  const rows = [["Server", `Running${h.version ? ` · version ${h.version}` : ""}${h.edition === "guest" ? " · guest edition" : ""}`]];
+  if(!h || h.ok !== true) return [["服务", "无响应：ChartDesk 本地服务未运行。请从桌面快捷方式启动 ChartDesk。", true]];
+  const rows = [["服务", `运行中${h.version ? ` · 版本 ${h.version}` : ""}${h.edition === "guest" ? " · btchao 在线版" : ""}`]];
   const st = h.crumbState;
   if(st === "crumbless"){
-    const why = h.crumbReason ? ` (${h.crumbReason})` : "";
-    const again = h.crumbRetryIn ? `; trying again in ${h.crumbRetryIn} s` : "";
-    rows.push(["Yahoo session", `Not available${why}${again}. Charts work; quotes and fundamentals are limited.`, true]);
-  } else rows.push(["Yahoo session", SESSION_TEXT[st] || (h.crumb ? SESSION_TEXT.ok : SESSION_TEXT.none)]);
-  if(Number.isFinite(h.cacheEntries)) rows.push(["Cache", `${h.cacheEntries} answer${h.cacheEntries === 1 ? "" : "s"}${Number.isFinite(h.cacheBytes) ? ` · ${fmtBytes(h.cacheBytes)}` : ""}`]);
-  if(Number.isFinite(h.upstreamCalls)) rows.push(["Calls to Yahoo", `${h.upstreamCalls} since the server started${Number.isFinite(h.lastUpstreamMs) ? ` · the last took ${Math.round(h.lastUpstreamMs)} ms` : ""}`]);
-  if(h.http) rows.push(["Connection library", h.http === "requests" ? "requests (connections reused)" : h.http]);
-  rows.push(["Data folder", h.userdata === false ? "Off: this server was started without a data folder, so nothing is saved" : "On", h.userdata === false]);
-  if(h.testMode) rows.push(["Test mode", String(h.testMode), true]);
+    const why = h.crumbReason ? `（${h.crumbReason}）` : "";
+    const again = h.crumbRetryIn ? `；${h.crumbRetryIn} 秒后重试` : "";
+    rows.push(["Yahoo 会话", `不可用${why}${again}。图表仍可用；报价与基本面数据受限。`, true]);
+  } else rows.push(["Yahoo 会话", SESSION_TEXT[st] || (h.crumb ? SESSION_TEXT.ok : SESSION_TEXT.none)]);
+  if(Number.isFinite(h.cacheEntries)) rows.push(["缓存", `${h.cacheEntries} 条缓存${Number.isFinite(h.cacheBytes) ? ` · ${fmtBytes(h.cacheBytes)}` : ""}`]);
+  if(Number.isFinite(h.upstreamCalls)) rows.push(["Yahoo 请求数", `自服务启动以来 ${h.upstreamCalls} 次请求${Number.isFinite(h.lastUpstreamMs) ? ` · 最近一次耗时 ${Math.round(h.lastUpstreamMs)} ms` : ""}`]);
+  if(h.http) rows.push(["网络库", h.http === "requests" ? "请求数（复用连接）" : h.http]);
+  rows.push(["数据目录", h.userdata === false ? "关闭：服务启动时未指定数据目录，不会保存任何内容" : "开", h.userdata === false]);
+  if(h.testMode) rows.push(["测试模式", String(h.testMode), true]);
   return rows;
 }

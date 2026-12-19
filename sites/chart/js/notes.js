@@ -145,7 +145,7 @@ function exchangeZone(sym){
 function pinClock(sym, t){
   if(!pinTimed(t)) return { wall: t, mark: "" };
   const ex = exchangeZone(sym), mode = normTz(state.timezone);
-  if(!ex) return { wall: t, mark: "exchange time" };
+  if(!ex) return { wall: t, mark: "交易所时间" };
   const ts = instantOf(t, s => tzOffsetAt(s, ex));
   return { wall: convertsBars(mode) ? wallAt(ts, mode) : t,
            mark: mode === "local" ? "" : zoneAbbrev(zoneFor(mode, { exchangeTimezoneName: ex }), ts * 1000) };
@@ -179,11 +179,11 @@ function deleteNote(sym, id){
   const d = getDoc(), e = d ? removeEntry(d, sym, id) : null;
   if(!e) return;
   saved();
-  toast(`Note on ${sym} deleted`, 10000, { id: "nt-del", action: { label: "Undo", run: () => {
+  toast(`笔记：${sym} 已删除`, 10000, { id: "nt-del", action: { label: "撤销", run: () => {
     const dd = getDoc(); if(!dd) return;
     putEntry(dd, sym, e);
     saved();
-    announce(`Note on ${sym} is back`);
+    announce(`笔记：${sym} 已恢复`);
   } } });
 }
 
@@ -234,7 +234,7 @@ export function unpinNote(sym, id){
   const was = { ...e.pin };
   if(!editEntry(d, k, id, { pin: null, now: nowS() })) return false;
   saved();
-  toast(`Note taken off the chart (it stays in the journal)`, 8000, { id: "nt-unpin", action: { label: "Undo", run: () => {
+  toast(`笔记已从图表移除（仍保留在笔记中）`, 8000, { id: "nt-unpin", action: { label: "撤销", run: () => {
     const dd = getDoc(), x = dd ? findEntry(dd, k, id) : null; if(!x) return;
     x.pin = was; saved();
   } } });
@@ -247,7 +247,7 @@ export function moveNotePin(sym, id, t){
   const was = { ...e.pin };
   if(!editEntry(d, k, id, { pin: { t }, now: nowS() })){ syncChart(); return false; }
   saved();
-  toast(`Note moved to ${pinWords(k, t)}`, 6000, { id: "nt-move", action: { label: "Undo", run: () => {
+  toast(`笔记已移至 ${pinWords(k, t)}`, 6000, { id: "nt-move", action: { label: "撤销", run: () => {
     const dd = getDoc(), x = dd ? findEntry(dd, k, id) : null; if(!x) return;
     x.pin = was; saved();
   } } });
@@ -368,13 +368,13 @@ const setText = (e, t) => { if(e && e.textContent !== t){ e.textContent = t; wro
 const setAttr = (e, k, v) => { if(e && e.getAttribute(k) !== v){ e.setAttribute(k, v); wrote(); } };
 const setHidden = (e, h) => { if(e && e.hidden !== !!h){ e.hidden = !!h; wrote(); } };
 const PIN_ICON = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-4 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path></svg>';
-const SCOPES = [{ id: "symbol", label: "Symbol", tip: "The chart symbol's thesis and journal" },
-                { id: "journal", label: "Journal", tip: "Every symbol's entries, newest first, with a search" }];
+const SCOPES = [{ id: "symbol", label: "标的", tip: "当前图表标的的投资逻辑与笔记" },
+                { id: "journal", label: "笔记", tip: "所有标的的条目，最新在前，可搜索" }];
 let uid = 0;
 function mount(panel){
   panel.classList.add("dt-tab", "nt-tab");
-  const head = el("div", "dt-head"); head.append(el("span", "t", "Notes"));
-  const wins = el("div", "pf-win"); wins.setAttribute("role", "group"); wins.setAttribute("aria-label", "Notes of");
+  const head = el("div", "dt-head"); head.append(el("span", "t", "笔记"));
+  const wins = el("div", "pf-win"); wins.setAttribute("role", "group"); wins.setAttribute("aria-label", "笔记：");
   const btns = new Map();
   for(const s of SCOPES){
     const b = el("button", "pf-wbtn", s.label); b.type = "button"; b.setAttribute("aria-pressed", "false"); setTip(b, s.tip);
@@ -383,7 +383,7 @@ function mount(panel){
   }
   head.append(wins);
   const scroll = el("div", "dt-scroll nt-scroll");
-  scroll.setAttribute("role", "region"); scroll.setAttribute("aria-label", "Notes"); scroll.tabIndex = 0;
+  scroll.setAttribute("role", "region"); scroll.setAttribute("aria-label", "笔记"); scroll.tabIndex = 0;
   const sym = mountSymbol(), jr = mountJournal();
   scroll.append(sym.box, jr.box);
   panel.append(head, scroll);
@@ -394,7 +394,7 @@ function mountSymbol(){
   const title = el("div", "dt-title"), name = el("span", "dt-name"), sub = el("span", "dt-sub");
   title.append(name, sub);
   // the thesis
-  const tg = el("section", "dt-group nt-thesis"), thead = el("div", "pf-gh"), h = el("h3", null, "Thesis"), st = el("span", "nt-status");
+  const tg = el("section", "dt-group nt-thesis"), thead = el("div", "pf-gh"), h = el("h3", null, "投资逻辑"), st = el("span", "nt-status");
   h.id = "ntThH"; tg.setAttribute("aria-labelledby", h.id);
   thead.append(h, st); tg.append(thead);
   for(const f of THESIS_FIELDS){
@@ -409,22 +409,22 @@ function mountSymbol(){
     th.inputs.set(f.key, inp);
   }
   // the journal: the new entry's box, the entries
-  const jg = el("section", "dt-group nt-journal"), jh = el("h3", null, "Journal");
+  const jg = el("section", "dt-group nt-journal"), jh = el("h3", null, "笔记");
   jh.id = "ntJrH"; jg.setAttribute("aria-labelledby", jh.id);
   const form = el("form", "nt-new"); form.noValidate = true;
-  const lab = el("label", "sr-only", "New journal entry"), ta = el("textarea", "pfo-in nt-ta nt-add");
-  ta.id = "ntNew"; lab.htmlFor = ta.id; ta.rows = 2; ta.maxLength = NOTE_MAX; ta.placeholder = "Write a dated entry";
-  const bar = el("div", "nt-bar"), btn = el("button", "btn nt-addbtn", "Add entry"), hint = el("span", "nt-hint");
+  const lab = el("label", "sr-only", "新建笔记条目"), ta = el("textarea", "pfo-in nt-ta nt-add");
+  ta.id = "ntNew"; lab.htmlFor = ta.id; ta.rows = 2; ta.maxLength = NOTE_MAX; ta.placeholder = "写一条带日期的条目";
+  const bar = el("div", "nt-bar"), btn = el("button", "btn nt-addbtn", "添加条目"), hint = el("span", "nt-hint");
   btn.type = "submit"; hint.id = "ntNewHint"; ta.setAttribute("aria-describedby", hint.id);
-  setTip(btn, "Add the entry (Ctrl+Enter in the box)");
+  setTip(btn, "添加条目（输入框内 Ctrl+Enter）");
   bar.append(btn, hint);
   form.append(lab, ta, bar);
   ta.addEventListener("input", () => { setDraft(th.sym, ta.value); if(dom) paintHint(); });
   const submit = () => {
     const s = th.sym || cur(), e = addNote(s, ta.value);
-    if(!e){ setText(hint, "Write something first"); announce("Write something first"); ta.focus(); return; }
+    if(!e){ setText(hint, "请先写点内容"); announce("请先写点内容"); ta.focus(); return; }
     ta.value = ""; setDraft(s, "");
-    announce(`Entry added to the journal of ${s}`);
+    announce(`已添加日志条目：${s}`);
     ta.focus();
     renderNotes();
   };
@@ -439,21 +439,21 @@ function mountSymbol(){
 }
 function mountJournal(){
   const box = el("div", "nt-jr-view"); box.hidden = true;
-  const lab = el("label", "sr-only", "Search the journal"), q = el("input", "pfo-in nt-q");
-  q.type = "search"; q.id = "ntQ"; lab.htmlFor = q.id; q.placeholder = "Search symbols, entries and theses"; q.autocomplete = "off"; q.spellcheck = false;
+  const lab = el("label", "sr-only", "搜索笔记"), q = el("input", "pfo-in nt-q");
+  q.type = "search"; q.id = "ntQ"; lab.htmlFor = q.id; q.placeholder = "搜索标的、条目与投资逻辑"; q.autocomplete = "off"; q.spellcheck = false;
   q.addEventListener("input", () => { query = q.value; limit = NOTE_PAGE; renderNotes(); });
   const count = el("p", "fn-small nt-count"); count.setAttribute("role", "status");
-  const thH = el("h3", "nt-h3", "Theses"); thH.id = "ntJthH";
+  const thH = el("h3", "nt-h3", "投资逻辑"); thH.id = "ntJthH";
   const ths = el("ul", "nt-list nt-theses"); ths.setAttribute("aria-labelledby", thH.id);
-  const enH = el("h3", "nt-h3", "Entries"); enH.id = "ntJenH";
-  const list = el("ul", "nt-list"); list.setAttribute("aria-label", "Journal entries");
+  const enH = el("h3", "nt-h3", "条目"); enH.id = "ntJenH";
+  const list = el("ul", "nt-list"); list.setAttribute("aria-label", "笔记条目");
   const more = moreBtn(list, () => { limit += NOTE_PAGE; }), empty = el("div", "nt-empty");
   ths.addEventListener("click", onListClick); list.addEventListener("click", onListClick);
   box.append(lab, q, count, thH, ths, enH, list, more, empty);
   return { box, q, count, thH, ths, enH, list, more, empty, rows: new Map(), thRows: new Map(), emptySig: null };
 }
 function moreBtn(list, grow){
-  const b = el("button", "dt-more nt-more", "Show more"); b.type = "button"; b.hidden = true;
+  const b = el("button", "dt-more nt-more", "显示更多"); b.type = "button"; b.hidden = true;
   b.addEventListener("click", () => {
     const n = list.children.length, had = document.activeElement === b;
     grow();
@@ -518,7 +518,7 @@ function paintSymbol(){
     // words being typed are never replaced, nor a space just typed at their end
     if(!th.dirty.has(f.key) && cleanText(inp.value, f.max) !== t[f.key]){ inp.value = t[f.key]; wrote(); }
   }
-  setText(d.st, hasThesis(t) && t.updatedAt ? `Edited ${whenText(t.updatedAt)}` : "Saved as you type");
+  setText(d.st, hasThesis(t) && t.updatedAt ? `已编辑 ${whenText(t.updatedAt)}` : "输入即自动保存");
   paintHint();
   const all = entriesOf(doc, sym);
   paintEntries(d, d.list, d.rows, all.slice(0, symLimit).map(entry => ({ sym, entry })), false);
@@ -532,17 +532,17 @@ function paintSymbol(){
 /** The line under the new entry's box: the price that goes with it. */
 function paintHint(){
   const sym = th.sym || cur(), p = priceText(sym, quoteNow(sym));
-  setText(dom.sym.hint, p ? `with the price, ${p}` : "no price for it yet");
+  setText(dom.sym.hint, p ? `，价格 ${p}` : "暂无价格");
 }
 function paintMore(b, left){
   setHidden(b, !(left > 0));
-  if(left > 0) setText(b, `Show ${Math.min(left, NOTE_PAGE)} more`);
+  if(left > 0) setText(b, `显示 ${Math.min(left, NOTE_PAGE)} 更多`);
 }
 function paintJournal(){
   const d = dom.jr, doc = getDoc(), v = journalView(doc, query), q = query.trim();
   if(d.q.value !== query) d.q.value = query;
   const n = v.entries.length, plural = (k, one, many) => `${k} ${k === 1 ? one : many}`;
-  setText(d.count, !v.total && !v.theses.length ? "" : q ? `${n} of ${plural(v.total, "entry", "entries")}` + (v.theses.length ? `, ${plural(v.theses.length, "thesis", "theses")}` : "")
+  setText(d.count, !v.total && !v.theses.length ? "" : q ? `${n} 的 ${plural(v.total, "entry", "entries")}` + (v.theses.length ? `, ${plural(v.theses.length, "thesis", "theses")}` : "")
                                           : plural(v.total, "entry", "entries"));
   setHidden(d.count, !d.count.textContent);
   setHidden(d.thH, !v.theses.length); setHidden(d.ths, !v.theses.length);
@@ -602,8 +602,8 @@ function paintSym(r, sym){
   if(r.shown.on === on) return;
   r.shown.on = on;
   if(on) r.sym.setAttribute("aria-current", "true"); else r.sym.removeAttribute("aria-current");
-  r.sym.setAttribute("aria-label", on ? `${sym}, the chart's symbol` : `Open the ${sym} chart`);
-  setTip(r.sym, on ? `${sym} is on the chart` : `Open ${sym}`);
+  r.sym.setAttribute("aria-label", on ? `${sym}，图表当前标的` : `打开 ${sym} 图表`);
+  setTip(r.sym, on ? `${sym} 已在图表上` : `打开 ${sym}`);
   wrote();
 }
 function paintEntryRow(r, { sym, entry: n }){
@@ -613,22 +613,22 @@ function paintEntryRow(r, { sym, entry: n }){
   if(n.ts > 0) setAttr(r.when, "datetime", new Date(n.ts * 1000).toISOString());
   setText(r.at, price ? `at ${price}` : ""); setHidden(r.at, !price);
   setHidden(r.ed, !n.edited);
-  if(n.edited && r.shown.ed !== n.edited){ r.shown.ed = n.edited; setTip(r.ed, `Edited ${whenText(n.edited)}`); }
-  setHidden(r.pin, !pin); setText(r.pinT, pin ? `Pinned to ${pin}` : "");
+  if(n.edited && r.shown.ed !== n.edited){ r.shown.ed = n.edited; setTip(r.ed, `已编辑 ${whenText(n.edited)}`); }
+  setHidden(r.pin, !pin); setText(r.pinT, pin ? `固定于 ${pin}` : "");
   setText(r.text, n.text);
-  const words = `the note on ${sym} of ${when}`;
+  const words = `the note on ${sym} 的 ${when}`;
   if(r.shown.words !== words){
     r.shown.words = words;
-    setAttr(r.edit, "aria-label", `Edit ${words}`); setTip(r.edit, "Edit");
-    setAttr(r.del, "aria-label", `Delete ${words}`); setTip(r.del, "Delete");
+    setAttr(r.edit, "aria-label", `编辑 ${words}`); setTip(r.edit, "编辑");
+    setAttr(r.del, "aria-label", `删除 ${words}`); setTip(r.del, "删除");
   }
 }
 function paintThesisRow(r, { sym, thesis: t }){
   paintSym(r, sym);
-  setText(r.when, t.updatedAt ? `Edited ${whenText(t.updatedAt)}` : "Thesis");
+  setText(r.when, t.updatedAt ? `已编辑 ${whenText(t.updatedAt)}` : "投资逻辑");
   setHidden(r.at, true); setHidden(r.ed, true); setHidden(r.pin, true);
   setText(r.text, thesisText(t));
-  if(r.shown.words !== sym){ r.shown.words = sym; setAttr(r.edit, "aria-label", `Edit the thesis of ${sym}`); setTip(r.edit, "Edit the thesis"); }
+  if(r.shown.words !== sym){ r.shown.words = sym; setAttr(r.edit, "aria-label", `编辑投资逻辑：${sym}`); setTip(r.edit, "编辑投资逻辑"); }
 }
 
 /* ---------------- the dialog ---------------- */
@@ -642,7 +642,7 @@ function buildDialog(){
   dlg.setAttribute("role", "dialog"); dlg.setAttribute("aria-modal", "true"); dlg.setAttribute("aria-labelledby", "ntTitle");
   const head = el("div", "dlg-head");
   titleEl = el("h2", null, ""); titleEl.id = "ntTitle";
-  const x = el("button", "dlg-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Close"); setTip(x, "Close (Esc)");
+  const x = el("button", "dlg-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "关闭"); setTip(x, "关闭（Esc）");
   x.addEventListener("click", () => closeNoteDialog());
   head.append(titleEl, x);
   body = el("div", "dlg-body pfo-body");
@@ -706,29 +706,29 @@ export function openNoteDialog({ symbol = null, entry = null, pin = null, return
   ta._was = edit ? orig.text : "";
   ta.value = unsent.get(dlgKey) ?? ta._was;
   dlgText = ta;
-  const fText = field(form, { id: "text", label: "Note", input: ta });
+  const fText = field(form, { id: "text", label: "笔记", input: ta });
   const today = () => { const n = new Date(Date.now()); return dateStr(n.getTime() / 1000 - n.getTimezoneOffset() * 60 + 86400); };   // (an exchange may be a day ahead)
   const day = el("input", "pfo-in"); day.type = "date"; day.min = "1900-01-01"; day.max = today();
   day.value = pin0 ? dateStr(pin0.t) : "";
-  const fPin = field(form, { id: "pin", label: "Pin to the bar of (optional)", input: day });
+  const fPin = field(form, { id: "pin", label: "固定到K线时间（可选）", input: day });
   // a date half typed or cleared in part ("mm/03/2026") reads as "" like an empty box: it is no date, not "unpinned"
-  const dayPin = () => day.validity?.badInput ? { error: "Choose a date" } : pinFrom(day.value, pin0, today());
+  const dayPin = () => day.validity?.badInput ? { error: "选择日期" } : pinFrom(day.value, pin0, today());
   const pinHint = () => {
     const r = dayPin(), t = r.pin?.t, wall = r.pin ? pinClock(sym, t).wall : null;
     // (a 24-hour market's bar may fall on another date of the display time zone than its own day in the box)
-    const own = r.pin && dateStr(wall) !== dateStr(t) ? ` (${fmtDay(t)} on the exchange)` : "";
-    fPin.hint(r.error ? "" : !r.pin ? "Empty: not on the chart" : `A speech bubble over the bar of ${pinWords(sym, t)}${own}`);
+    const own = r.pin && dateStr(wall) !== dateStr(t) ? ` (${fmtDay(t)}，交易所）` : "";
+    fPin.hint(r.error ? "" : !r.pin ? "空：不在图表上" : `K线上的气泡：${pinWords(sym, t)}${own}`);
     if(!r.error) fPin.error("");
   };
   const info = el("p", "pfo-sum");
   const paintInfo = () => {
     const p = edit ? "" : priceText(sym, quoteNow(sym));
-    setText(info, edit ? `Written ${whenText(orig.ts)}${fin(orig.price) ? ` at ${priceText(sym, orig)}` : ""}; its date and price stay.`
-      : p ? `Saved with the price now, ${p}.` : "There is no price for it yet.");
+    setText(info, edit ? `写于 ${whenText(orig.ts)}${fin(orig.price) ? ` at ${priceText(sym, orig)}` : ""}；日期与价格保持不变。`
+      : p ? `按现价保存，${p}.` : "暂无价格。");
   };
   const acts = el("div", "pfo-acts");
-  const save = el("button", "btn primary", edit ? "Save changes" : pin0 ? "Pin note" : "Add note"); save.type = "submit";
-  const cancel = el("button", "btn", "Cancel"); cancel.type = "button"; cancel.addEventListener("click", () => closeNoteDialog({ drop: true }));
+  const save = el("button", "btn primary", edit ? "保存修改" : pin0 ? "固定笔记" : "添加笔记"); save.type = "submit";
+  const cancel = el("button", "btn", "取消"); cancel.type = "button"; cancel.addEventListener("click", () => closeNoteDialog({ drop: true }));
   acts.append(save, cancel);
   form.append(info, acts);
   body.append(form);
@@ -738,7 +738,7 @@ export function openNoteDialog({ symbol = null, entry = null, pin = null, return
   ta.addEventListener("input", () => fText.error(""));
   const submit = () => {
     const text = cleanText(ta.value, max), r = dayPin();
-    fText.error(text.trim() ? "" : "Write something first");
+    fText.error(text.trim() ? "" : "请先写点内容");
     fPin.error(r.error || "");
     if(!text.trim()){ ta.focus(); return; }
     if(r.error){ day.focus(); return; }
@@ -749,10 +749,10 @@ export function openNoteDialog({ symbol = null, entry = null, pin = null, return
       if(!findEntry(d, sym, orig.id)) putEntry(d, sym, orig);
       editEntry(d, sym, orig.id, { text, pin: r.pin, now: nowS(), max });
       saved();
-      done = "Note saved";
+      done = "笔记已保存";
     } else {
       addNote(sym, text, { pin: r.pin, max });
-      done = r.pin ? `Note pinned to ${sym}'s bar of ${pinWords(sym, r.pin.t)}` : `Note added to ${sym}'s journal`;
+      done = r.pin ? `笔记已固定到 ${sym} 的K线 ${pinWords(sym, r.pin.t)}` : `笔记已添加到 ${sym} 的日志`;
     }
     closeNoteDialog({ drop: true });
     toast(done);
@@ -777,11 +777,11 @@ export function initNotes(){
   if(started) return;
   started = true;
   drafts = cleanDrafts(store.get(DRAFTS, {}));
-  registerSidebarTab({ id: "notes", label: "Notes", icon: ICON, order: 80, mount,
+  registerSidebarTab({ id: "notes", label: "笔记", icon: ICON, order: 80, mount,
     onShow(){ shown = true; renderNotes(); },
     onHide(){ flushAll(); shown = false; } });
   setRowNotes(sym => noteWords(getDoc(), sym));
-  registerRowAction({ id: "note", order: 35, label: "Add note…", run: sym => openNoteDialog({ symbol: sym, returnTo: rowOf(sym) }) });
+  registerRowAction({ id: "note", order: 35, label: "添加笔记…", run: sym => openNoteDialog({ symbol: sym, returnTo: rowOf(sym) }) });
   setToolHandler("note", ({ time, symbol }) => openNoteDialog({ symbol, pin: { t: time } }));
   // item 37 part 2: a mouse on a bubble: the drawing engine takes the press (a click opens the note, a drag moves it)
   setNoteHooks({
@@ -790,8 +790,8 @@ export function initNotes(){
     drop: (inst, id, t) => { if(!moveNotePin(my(inst).sentSym || inst.model.symbol, id, t)) previewPin(inst, id, null); },
     click: (inst, id) => showEntry(my(inst).sentSym, id),
   });
-  registerChartMenuItem({ id: "note", order: 20, label: () => "Pin a note here…",
-    disabled: ctx => toLocalEpoch(timeAt(ctx)) == null ? "Right-click on a bar" : "",
+  registerChartMenuItem({ id: "note", order: 20, label: () => "在此固定笔记…",
+    disabled: ctx => toLocalEpoch(timeAt(ctx)) == null ? "右键点击K线" : "",
     run: ctx => { const t = toLocalEpoch(timeAt(ctx)); if(t != null) openNoteDialog({ symbol: ctx.symbol, pin: { t } }); } });
   onRowFigures(sym => { if(shown && dom && scope() === "symbol" && K(sym) === th.sym) paintHint(); }, "notes");
   // what is being typed is saved before the page goes (in the capture phase: before sync.js sends what is unsent)

@@ -211,9 +211,9 @@ const setText = (el, t) => { if(el && el.textContent !== t){ el.textContent = t;
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; };
 function mountSection(host){
   const sec = mk("section", "dt-group dt-outlook"); sec.dataset.g = "outlook"; sec.hidden = true;
-  const h = mk("h3", null, "Technical outlook"); h.id = "dtH-outlook";
+  const h = mk("h3", null, "技术面展望"); h.id = "dtH-outlook";
   sec.setAttribute("aria-labelledby", h.id);
-  const badges = mk("ul", "ol-badges"); badges.setAttribute("aria-label", "Outlook by term");
+  const badges = mk("ul", "ol-badges"); badges.setAttribute("aria-label", "各周期展望");
   const rows = mk("dl", "dt-rows ol-rows");
   const src = mk("p", "ol-src");
   sec.append(h, badges, rows, src);

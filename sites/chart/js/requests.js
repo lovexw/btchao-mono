@@ -130,7 +130,7 @@ export async function getJson(fetchImpl, url, timeout, outer, onAnswer = null){
       ...(["api", "csv", "csv-fallback"].includes(fred) ? { fred } : {}) };
   }catch(e){
     if(outer?.aborted) throw abortError();                  // superseded: not a feed failure
-    if(t.timedOut()){ const te = new Error(`timeout after ${timeout} ms`); te.timeout = true; throw te; }
+    if(t.timedOut()){ const te = new Error(`请求超时（${timeout} ms）`); te.timeout = true; throw te; }
     throw e;
   } finally { t.cleanup(); }
 }
@@ -231,7 +231,7 @@ export function createSource(deps){
   async function viaProbe(req, signal){
     if(req.api && await apiUp(signal)) return resolved(await dedupe.get(API_PREFIX + req.api, signal), "local server");
     if(req.yahoo) return { ...(await dedupe.get(LOCAL_PREFIX + req.yahoo, signal)), source: "local proxy" };
-    const e = new Error("needs ChartDesk server v2 (/api is not answering)");
+    const e = new Error("需要 ChartDesk 服务 v2（/api 无响应）");
     e.status = 503;
     throw e;
   }

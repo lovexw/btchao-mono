@@ -11,17 +11,17 @@ import { withAlpha } from "./color.js";
 
 /* id, the menu's name, the top-bar button's shorter name, whether the type draws open / high / low */
 export const TYPES = Object.freeze([
-  { id: "candles",  name: "Candles",           short: "Candles",     ohlc: true },
-  { id: "hollow",   name: "Hollow candles",    short: "Hollow",      ohlc: true },
-  { id: "ha",       name: "Heikin-Ashi",       short: "Heikin",      ohlc: true },
-  { id: "bars",     name: "Bars",              short: "Bars",        ohlc: true },
-  { id: "hlc",      name: "HLC bars",          short: "HLC",         ohlc: true },
-  { id: "line",     name: "Line",              short: "Line",        ohlc: false },
-  { id: "markers",  name: "Line with markers", short: "Markers",     ohlc: false },
-  { id: "step",     name: "Step line",         short: "Step",        ohlc: false },
-  { id: "area",     name: "Area",              short: "Area",        ohlc: false },
-  { id: "baseline", name: "Baseline",          short: "Baseline",    ohlc: false },
-  { id: "columns",  name: "Columns",           short: "Columns",     ohlc: false },
+  { id: "candles",  name: "K线",           short: "K线",     ohlc: true },
+  { id: "hollow",   name: "空心K线",    short: "空心",      ohlc: true },
+  { id: "ha",       name: "平均K线",       short: "平均K",      ohlc: true },
+  { id: "bars",     name: "美国线",              short: "美国线",        ohlc: true },
+  { id: "hlc",      name: "HLC 线",          short: "HLC",         ohlc: true },
+  { id: "line",     name: "折线图",              short: "折线图",        ohlc: false },
+  { id: "markers",  name: "带标记折线", short: "标记",     ohlc: false },
+  { id: "step",     name: "阶梯线",         short: "Step",        ohlc: false },
+  { id: "area",     name: "面积图",              short: "面积图",        ohlc: false },
+  { id: "baseline", name: "基准线",          short: "基准线",    ohlc: false },
+  { id: "columns",  name: "柱线图",           short: "柱线图",     ohlc: false },
 ].map(Object.freeze));
 export const TYPE_IDS = Object.freeze(TYPES.map(t => t.id));
 export const typeById = id => TYPES.find(t => t.id === id) || TYPES[0];
@@ -48,8 +48,8 @@ export function haBars(bars){
 /** What an up bar is: "open" = it closed at or above its own open (the default), "prev" = at or above
     the previous bar's close (the first bar: its own open). */
 export const CANDLE_BASES = Object.freeze([
-  { id: "open", label: "Its open", hint: "Up when the bar closed at or above its own open" },
-  { id: "prev", label: "The previous close", hint: "Up when the bar closed at or above the bar before it" },
+  { id: "open", label: "以其开盘价", hint: "收盘不低于自身开盘价时视为上涨" },
+  { id: "prev", label: "以前一收盘价", hint: "收盘不低于前一根K线时视为上涨" },
 ]);
 export const barUp = (b, prev, basis = "open") => basis === "prev" && prev ? b.close >= prev.close : b.close >= b.open;
 /** The basis a type's colours follow: hollow candles always show the previous close by their colour

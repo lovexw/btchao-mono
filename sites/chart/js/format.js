@@ -149,7 +149,7 @@ function dateFmt(zone, year){
   if(!f){
     const o = { month: "short", day: "numeric", timeZone: zone || "UTC" };
     if(year) o.year = "numeric";
-    try{ f = new Intl.DateTimeFormat("en-US", o); }catch(e){ f = new Intl.DateTimeFormat("en-US", { ...o, timeZone: "UTC" }); }
+    try{ f = new Intl.DateTimeFormat("zh-CN", o); }catch(e){ f = new Intl.DateTimeFormat("zh-CN", { ...o, timeZone: "UTC" }); }
     DATE_FMT.set(k, f);
   }
   return f;
@@ -165,9 +165,9 @@ export function fmtDayKey(day, { weekday = true, year = false } = {}){
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(day ?? ""));
   if(!m) return DASH;
   const ts = Date.UTC(+m[1], +m[2] - 1, +m[3]) / 1000;
-  return (weekday ? WEEKDAYS[((Math.floor(ts / 86400) + 4) % 7 + 7) % 7] + ", " : "") + fmtDay(ts, { year });   // 1970-01-01 was a Thursday
+  return (weekday ? WEEKDAYS[((Math.floor(ts / 86400) + 4) % 7 + 7) % 7] + " " : "") + fmtDay(ts, { year });   // 1970-01-01 was a Thursday
 }
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
 export function fmtTime(t){
   if(typeof t === "string") return t;
   const d = new Date(t*1000);

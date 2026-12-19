@@ -193,11 +193,11 @@ export async function cacheSize(){ return store ? store.size() : null; }
 export async function clearCache(){ pending.clear(); memo = null; return store ? store.clear() : false; }
 /** "12 symbols · 31 charts · 4.2 MB" (or why there is none). */
 export function sizeText(s){
-  if(!s) return "Not available in this browser (the charts load from the network)";
-  if(!s.symbols && !s.fred) return "Empty";
+  if(!s) return "此浏览器不可用（图表从网络加载）";
+  if(!s.symbols && !s.fred) return "空";
   const mb = s.bytes / (1024 * 1024);
   const size = mb >= 10 ? `${Math.round(mb)} MB` : mb >= 0.1 ? `${mb.toFixed(1)} MB` : `${Math.max(1, Math.round(s.bytes / 1024))} KB`;
-  const parts = [`${s.symbols} symbol${s.symbols === 1 ? "" : "s"}`, `${s.records} chart${s.records === 1 ? "" : "s"}`];
-  if(s.fred) parts.push(`${s.fred} FRED series`);
-  return `${parts.join(" · ")} · about ${size}`;
+  const parts = [`${s.symbols} 个标的`, `${s.records} 张图表`];
+  if(s.fred) parts.push(`${s.fred} 个 FRED 序列`);
+  return `${parts.join(" · ")} · 约 ${size}`;
 }

@@ -26,5 +26,5 @@ export function telegramHint(provider){
   if(!provider) return "Each alert this tab fires, to your own Telegram chat. Set the bot in Settings > Keys & connections first";
   if(!provider.configured) return "Set your Telegram bot and chat id in Settings > Keys & connections first";
   if(provider.status === "error") return "Telegram is set but its last test failed (Settings > Keys & connections)";
-  return "Each alert, to your own Telegram chat through the bot set in Keys & connections (sent from this computer)";
+  return "通过「密钥与连接」中设置的机器人，将每条提醒发送到您的 Telegram（由本机发送）";
 }

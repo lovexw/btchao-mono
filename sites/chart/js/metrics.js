@@ -30,9 +30,9 @@ import { quoteTradeDay } from "./candles.js";           // final audit A10 fix r
 
 export const PERIODS = [
   { id: "1d", label: "1D" }, { id: "1w", label: "1W" }, { id: "1m", label: "1M" }, { id: "3m", label: "3M" },
-  { id: "6m", label: "6M" }, { id: "ytd", label: "YTD" },
+  { id: "6m", label: "6M" }, { id: "ytd", label: "今年" },
   { id: "1y", label: "1Y", cagr: true }, { id: "3y", label: "3Y", cagr: true }, { id: "5y", label: "5Y", cagr: true },
-  { id: "10y", label: "10Y", cagr: true }, { id: "max", label: "Max", cagr: true },
+  { id: "10y", label: "10Y", cagr: true }, { id: "max", label: "最大", cagr: true },
 ];
 export const PERIOD_IDS = PERIODS.map(p => p.id);
 /** The risk windows the tab offers. */

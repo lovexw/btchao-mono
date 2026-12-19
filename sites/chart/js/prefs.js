@@ -122,9 +122,9 @@ export const PREF_KEYS = Object.keys(PREF_DEFAULTS);
 export const BENCH_RE = /^[A-Za-z0-9^.=&\-]{1,20}$/;
 export const normBenchmark = v => typeof v === "string" && BENCH_RE.test(v.trim()) ? v.trim().toUpperCase() : PREF_DEFAULTS.benchmark;
 export const RISK_FREE = [
-  { id: "irx", label: "13-week T-bill", hint: "^IRX's last price ÷ 100 (4% while it cannot be read)" },
-  { id: "fixed", label: "Fixed 4%" },
-  { id: "zero", label: "None (0%)" },
+  { id: "irx", label: "13 周期国库券", hint: "^IRX 最新价 ÷ 100（读取不到时按 4%）" },
+  { id: "fixed", label: "固定 4%" },
+  { id: "zero", label: "无（0%）" },
 ];
 export const RISK_WINDOW_IDS = ["1y", "3y", "5y"];
 /** Item 15: the Financials tab's bars (= financials-model.js FIN_PERIOD_IDS; a test checks). */
@@ -145,33 +145,33 @@ export const MACRO_RANGE_IDS = ["1y", "5y", "10y", "max"];
 
 /* the choices the dialog lists ({id, label, hint?}) */
 export const WATERMARKS = [
-  { id: "off", label: "Off" },
-  { id: "symbol", label: "Symbol" },
-  { id: "symbol-interval", label: "Symbol and interval" },
+  { id: "off", label: "已关闭" },
+  { id: "symbol", label: "标的" },
+  { id: "symbol-interval", label: "标的与周期" },
 ];
 export const GRIDS = [
-  { id: "both", label: "Both" },
-  { id: "horz", label: "Horizontal" },
-  { id: "vert", label: "Vertical" },
-  { id: "none", label: "None" },
+  { id: "both", label: "两者" },
+  { id: "horz", label: "水平" },
+  { id: "vert", label: "垂直" },
+  { id: "none", label: "无" },
 ];
 export const CROSSHAIRS = [
-  { id: "normal", label: "Normal", hint: "Follows the pointer" },
-  { id: "magnet", label: "Magnet", hint: "Snaps to the bar's close" },
+  { id: "normal", label: "正常", hint: "跟随指针" },
+  { id: "magnet", label: "磁吸", hint: "吸附到K线收盘价" },
 ];
 export const OPEN_WITH = [
-  { id: "last", label: "The last chart", hint: "Symbol, interval and range as you left them" },
-  { id: "default", label: "The default interval", hint: "The last symbol, at the interval and range below" },
+  { id: "last", label: "上次的图表", hint: "恢复上次的标的、周期与区间" },
+  { id: "default", label: "默认周期", hint: "上次的标的，使用下方设定的周期与区间" },
 ];
 export const POLL_MODES = [
-  { id: "auto", label: "Auto", hint: "Follows each market's session: every 10 s on an intraday chart in session, nothing while a market is closed" },
-  { id: "fast", label: "Fast", hint: "Twice as often while markets trade (not under 5 s)" },
-  { id: "slow", label: "Slow", hint: "A third as often (at most every 5 min)" },
-  { id: "manual", label: "Manual", hint: "No polling: data is fetched when you open a chart, come back to the window or click the feed pill" },
+  { id: "auto", label: "自动", hint: "跟随各市场交易时段：分钟级图表在交易时段每 10 秒一次，休市时不轮询" },
+  { id: "fast", label: "频繁", hint: "交易时段频率加倍（不低于 5 秒）" },
+  { id: "slow", label: "较慢", hint: "频率降为三分之一（最多每 5 分钟一次）" },
+  { id: "manual", label: "手动", hint: "不轮询：打开图表、回到窗口或点击状态栏行情标识时才拉取" },
 ];
-export const RANGE_LABELS = { "1d": "1 day", "5d": "5 days", "1mo": "1 month", "3mo": "3 months", "6mo": "6 months",
-                              ytd: "Year to date", "1y": "1 year", "2y": "2 years", "3y": "3 years", "5y": "5 years", "10y": "10 years",
-                              max: "All the history" };
+export const RANGE_LABELS = { "1d": "1 天", "5d": "5 天", "1mo": "1 个月", "3mo": "3 个月", "6mo": "6 个月",
+                              ytd: "年初至今", "1y": "1 年", "2y": "2 年", "3y": "3 年", "5y": "5 年", "10y": "10 年",
+                              max: "全部历史" };
 /** The ranges each interval can open with: item 18, the range buttons whose window it can show (history-model.js
     canShow: Yahoo's history limits for the interval, and at least MIN_BARS of its bars; YTD as of mid-year, so the
     list does not change with the calendar). */

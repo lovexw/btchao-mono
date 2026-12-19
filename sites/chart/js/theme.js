@@ -12,15 +12,15 @@
 import { normColor, withAlpha } from "./color.js";
 
 export const THEMES = [
-  { id: "dark",     label: "Dark" },
-  { id: "light",    label: "Light" },
-  { id: "midnight", label: "Midnight", hint: "True black, for OLED screens" },
-  { id: "gold",     label: "Gold",     hint: "Gold on dark" },
+  { id: "dark",     label: "深色" },
+  { id: "light",    label: "浅色" },
+  { id: "midnight", label: "午夜", hint: "纯黑（适合 OLED 屏幕）" },
+  { id: "gold",     label: "金色",     hint: "暗金" },
 ];
 export const SCHEMES = [
-  { id: "green-red",   label: "Green / red" },
-  { id: "blue-orange", label: "Blue / orange", hint: "Colour-blind safe" },
-  { id: "mono",        label: "Monochrome",    hint: "Hollow up, filled down" },
+  { id: "green-red",   label: "绿 / 红" },
+  { id: "blue-orange", label: "蓝 / 橙", hint: "色盲友好" },
+  { id: "mono",        label: "单色",    hint: "涨空心、跌实心" },
 ];
 export const THEME_IDS = THEMES.map(t => t.id);
 export const SCHEME_IDS = SCHEMES.map(s => s.id);

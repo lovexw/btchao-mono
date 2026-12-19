@@ -21,8 +21,8 @@ import { isGuest } from "./welcome-model.js";
 export const STOP_ROUTE = "/api/shutdown";
 /** The BroadcastChannel the windows of this browser tell each other on (not sync.js's "chartdesk"). */
 export const STOP_CHANNEL = "chartdesk-server";
-export const STOP_LABEL = "Stop ChartDesk";
-export const STOP_COMMAND = "Stop ChartDesk (shut down its local server)";
+export const STOP_LABEL = "停止 ChartDesk";
+export const STOP_COMMAND = "停止 ChartDesk（关闭本地服务）";
 /** The save is waited for at most this long before the stop is asked for. */
 export const FLUSH_WAIT_MS = 4000;
 export const PLATFORMS = Object.freeze(["windows", "macos", "linux"]);
@@ -38,7 +38,7 @@ export const START_WORDS = Object.freeze({
     linux: "Open ChartDesk from its <b>desktop shortcut</b>, or start it from the ChartDesk folder: run <code>python3 launch/launch.py</code> there.",
   }),
   guest: Object.freeze({
-    windows: "Open ChartDesk from its <b>desktop shortcut</b>, or start it from the ChartDesk folder: double-click <code>Start ChartDesk (Windows).vbs</code>.",
+    windows: "请从<b>桌面快捷方式</b>打开 ChartDesk，或在其文件夹中启动：双击 <code>Start ChartDesk (Windows).vbs</code>。",
     macos: "Open <b>ChartDesk</b> from your Applications folder if you added it there, or start it from the ChartDesk folder: in Terminal, type <code>sh </code> and drag <code>Start ChartDesk (Mac).command</code> into the window.",
     linux: "Open ChartDesk from its <b>desktop shortcut</b>, or start it from the ChartDesk folder: run <code>sh start.sh</code> there.",
   }),
@@ -69,24 +69,24 @@ export const startAgainHtml = (platform, edition) => "To start it again, " + low
 export function stopQuestion({ platform = null, edition = "owner", dirty = false, checker = false, error = "", status = "", busy = false } = {}){
   const lines = [
     "This shuts down ChartDesk's local server on this computer. Until it is started again, charts, live prices and the alerts checked in open ChartDesk windows stop.",
-    dirty ? "Your data is saved: the latest change first." : "Your data is saved.",
+    dirty ? "数据已保存：先保存最新更改。" : "数据已保存。",
   ];
-  if(checker && edition !== "guest") lines.push("The background alert checker is a separate program: it keeps running.");
-  return { state: "ask", title: "Stop ChartDesk?", lines, how: startAgainHtml(platform, edition), note: "", error, status, busy,
-           actions: [{ id: "stop", label: STOP_LABEL, primary: true, danger: true }, { id: "cancel", label: "Cancel" }] };
+  if(checker && edition !== "guest") lines.push("后台提醒检查程序是独立进程，会继续运行。");
+  return { state: "ask", title: "停止 ChartDesk？", lines, how: startAgainHtml(platform, edition), note: "", error, status, busy,
+           actions: [{ id: "stop", label: STOP_LABEL, primary: true, danger: true }, { id: "cancel", label: "取消" }] };
 }
 
 /** The page once it is stopped: the "server isn't running" guidance. `by`: "here" (this window stopped it),
     "elsewhere" (another ChartDesk window did), "gone" (the stop got no answer: it is not running);
     `unsaved`: this window still has changes the data folder does not have. */
 export function stoppedPage({ platform = null, edition = "owner", by = "here", unsaved = false, status = "" } = {}){
-  const who = by === "elsewhere" ? "It was stopped from another ChartDesk window."
-            : by === "gone" ? "It is not answering."
-            : "You stopped it with Stop ChartDesk.";
-  const data = unsaved ? "Changes this window could not save yet are kept in this browser and saved when ChartDesk starts again."
-                       : "Your data is saved.";
+  const who = by === "elsewhere" ? "已在另一个 ChartDesk 窗口中停止。"
+            : by === "gone" ? "它没有响应。"
+            : "您已通过“停止 ChartDesk”将其停止。";
+  const data = unsaved ? "本窗口尚未保存的更改会暂存在此浏览器中，待 ChartDesk 再次启动时保存。"
+                       : "数据已保存。";
   return { state: "stopped", title: SERVER_DOWN.title, lines: [`${who} ${data}`], how: startAgainHtml(platform, edition),
-           note: SERVER_DOWN.reconnect, error: "", status, busy: false, actions: [{ id: "retry", label: "Retry", primary: true }] };
+           note: SERVER_DOWN.reconnect, error: "", status, busy: false, actions: [{ id: "retry", label: "重试", primary: true }] };
 }
 
 /** Why a stop was refused, in a few words (`r`: {status, data}). */
@@ -146,11 +146,11 @@ export function createStopFlow(deps = {}){
     async confirm(){
       if(state !== "ask" || busy) return false;
       busy = true;
-      show(ask({ status: "Saving your changes…", busy: true }));
+      show(ask({ status: "正在保存更改…", busy: true }));
       try{ await Promise.race([Promise.resolve().then(() => d.flush()), d.wait(FLUSH_WAIT_MS)]); }catch{ /* said below */ }
       if(state !== "ask") return state === "stopped";            // another window stopped it meanwhile
       const unsaved = !!d.dirty();
-      show(ask({ status: "Stopping ChartDesk…", busy: true }));
+      show(ask({ status: "正在停止 ChartDesk…", busy: true }));
       let r = null;
       try{ r = await d.post(); }
       catch{

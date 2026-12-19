@@ -24,7 +24,7 @@ export const ATR_N = 14;
 /** The target a position without one is drawn with, as a multiple of its risk. */
 export const DEFAULT_RR = 2;
 export const SIDES = ["long", "short"];
-export const sideWord = side => side === "short" ? "Short" : "Long";
+export const sideWord = side => side === "short" ? "做空" : "做多";
 
 /* ---------------- the settings (prefs.js: sizeFrom, sizeAccount, ...) ---------------- */
 export const RISK_MODES = ["pct", "usd"];
@@ -87,21 +87,21 @@ export const sideOf = (entry, stop) => fin(entry) && fin(stop) && entry !== stop
     that is no number. */
 export function sizeErrors({ account = null, riskMode = "pct", risk = null, entry = null, stop = null, target = null } = {}){
   const e = {}, bad = v => v != null && !fin(v);
-  if(bad(account)) e.account = "Enter an amount.";
-  else if(account != null && account <= 0) e.account = "Enter an amount above zero.";
-  if(bad(risk)) e.risk = riskMode === "usd" ? "Enter an amount." : "Enter a percentage.";
-  else if(risk != null && risk <= 0) e.risk = "Enter a risk above zero.";
-  else if(risk != null && riskMode === "pct" && risk > 100) e.risk = "At most 100%.";
-  else if(risk != null && riskMode === "usd" && fin(account) && account > 0 && risk > account) e.risk = "More than the account size.";
-  if(bad(entry)) e.entry = "Enter a price.";
-  else if(entry != null && entry <= 0) e.entry = "Enter a price above zero.";
-  if(bad(stop)) e.stop = "Enter a price.";
-  else if(stop != null && stop <= 0) e.stop = "Enter a price above zero.";
-  else if(fin(entry) && fin(stop) && entry === stop) e.stop = "The stop is the entry price.";
-  if(bad(target)) e.target = "Enter a price.";
-  else if(target != null && target <= 0) e.target = "Enter a price above zero.";
+  if(bad(account)) e.account = "请输入金额。";
+  else if(account != null && account <= 0) e.account = "请输入大于 0 的金额。";
+  if(bad(risk)) e.risk = riskMode === "usd" ? "请输入金额。" : "请输入百分比。";
+  else if(risk != null && risk <= 0) e.risk = "请输入大于 0 的风险金额。";
+  else if(risk != null && riskMode === "pct" && risk > 100) e.risk = "最多 100%。";
+  else if(risk != null && riskMode === "usd" && fin(account) && account > 0 && risk > account) e.risk = "超过账户资金。";
+  if(bad(entry)) e.entry = "请输入价格。";
+  else if(entry != null && entry <= 0) e.entry = "请输入大于 0 的价格。";
+  if(bad(stop)) e.stop = "请输入价格。";
+  else if(stop != null && stop <= 0) e.stop = "请输入大于 0 的价格。";
+  else if(fin(entry) && fin(stop) && entry === stop) e.stop = "止损等于入场价。";
+  if(bad(target)) e.target = "请输入价格。";
+  else if(target != null && target <= 0) e.target = "请输入大于 0 的价格。";
   else if(fin(target) && fin(entry) && fin(stop) && entry !== stop && (target - entry) * (entry - stop) <= 0)
-    e.target = stop < entry ? "The stop is below the entry: the target goes above it." : "The stop is above the entry: the target goes below it.";
+    e.target = stop < entry ? "止损在入场价下方：目标价应在其上方。" : "止损在入场价上方：目标价应在其下方。";
   return e;
 }
 
@@ -240,12 +240,12 @@ export function positionLabels(d, f, { unit = null, dec = 2, fmt = (v, n) => v.t
   const money = !priv && fin(f.qty) && !f.tooSmall;
   const amount = (v, sign) => amountText(v, u.currency, { sign, fmt });
   const entry = [`${sideWord(d.side)} ${fmt(d.entry, dec)}`, `R:R ${ratioText(f.rr)}`];
-  if(money) entry.push(qtyWords(f.qty, u, fmt, { short: true }), `risk ${amount(f.risk)}`);
-  else if(!priv && f.tooSmall) entry.push(`risk under 1 ${u.one}`);
+  if(money) entry.push(qtyWords(f.qty, u, fmt, { short: true }), `风险 ${amount(f.risk)}`);
+  else if(!priv && f.tooSmall) entry.push(`风险不足 1 ${u.one}`);
   return {
-    target: `Target ${fmt(d.target, dec)} (${pctWords(f.targetPct)})` + (money ? ` · ${amount(f.reward, true)}` : ""),
+    target: `目标 ${fmt(d.target, dec)} (${pctWords(f.targetPct)})` + (money ? ` · ${amount(f.reward, true)}` : ""),
     entry: entry.join(" · "),
-    stop: `Stop ${fmt(d.stop, dec)} (${pctWords(f.stopPct)})` + (money ? ` · ${amount(-f.risk)}` : ""),
+    stop: `止损 ${fmt(d.stop, dec)} (${pctWords(f.stopPct)})` + (money ? ` · ${amount(-f.risk)}` : ""),
   };
 }
 

@@ -331,7 +331,7 @@ async function boot(){
   renderSymbolButton();                 // item 43 fix round 1: text and badges together
   // item 44: the sidebar's tabs (only the ones whose feature exists; later items register theirs
   // the same way), its saved width / tab / open state, then the sub-pane splitters and heights
-  registerSidebarTab({ id: "watch", label: "Watchlist", icon: WATCH_ICON, order: 0, panel: $("#watch") });
+  registerSidebarTab({ id: "watch", label: "自选", icon: WATCH_ICON, order: 0, panel: $("#watch") });
   initKeyStats();                       // item 12: the key-stats strip and the Details tab (order 10)
   initInsights();                       // item 23: the Details tab's Technical outlook; Auto levels / Analyst targets lines
   initOptions();                        // item 24: the Details tab's Options section, the implied move's band

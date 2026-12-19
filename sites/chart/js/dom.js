@@ -64,8 +64,8 @@ export function toast(msg, ms = 2600, opts = null){
   if(sticky){
     t.classList.add("sticky");
     const x = document.createElement("button"); x.type = "button"; x.className = "toast-x"; x.textContent = "✕";
-    x.setAttribute("aria-label", opts.dismissLabel || "Dismiss");
-    x.dataset.tip = opts.dismissLabel || "Dismiss";
+    x.setAttribute("aria-label", opts.dismissLabel || "关闭");
+    x.dataset.tip = opts.dismissLabel || "关闭";
     x.addEventListener("click", () => {
       const back = t.contains(document.activeElement) ? t._returnTo : null;
       t.remove();

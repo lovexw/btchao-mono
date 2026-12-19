@@ -28,7 +28,7 @@ export const RESERVED = Object.freeze([
   "F1", "F3", "F5", "F6", "F7", "F10", "F11", "F12", "Tab", "Shift+Tab", "Enter", " ",
 ]);
 /** The help overlay's groups, in its order (a group not listed comes after them). */
-export const GROUPS = Object.freeze(["Everywhere", "Symbol", "Interval", "Chart", "Drawings", "View", "Sidebar tabs", "Watchlist", "Notes", "Menus and dialogs", "Mouse and touch"]);   // item 37: Drawings
+export const GROUPS = Object.freeze(["全局", "标的", "周期", "图表", "画线", "视图", "侧边栏标签", "自选", "笔记", "菜单与对话框", "鼠标与触屏"]);   // item 37: Drawings
 
 const MODS = ["Ctrl", "Alt", "Shift"];
 /** "Ctrl+ArrowLeft" -> { ctrl, alt, shift, key }, or null when it is not a combination. */
@@ -75,7 +75,7 @@ export function matchCombo(c, e){
   return e.key === p.key;
 }
 
-const NAMES = { ArrowLeft: "←", ArrowRight: "→", ArrowUp: "↑", ArrowDown: "↓", Escape: "Esc", Delete: "Del", " ": "Space", ContextMenu: "Menu key" };
+const NAMES = { ArrowLeft: "←", ArrowRight: "→", ArrowUp: "↑", ArrowDown: "↓", Escape: "Esc", Delete: "Del", " ": "空格", ContextMenu: "菜单键" };
 /** The key caps of a combination: ["Ctrl", "←"]. */
 export function comboParts(c){
   const p = typeof c === "string" ? parseCombo(c) : c;
@@ -84,12 +84,12 @@ export function comboParts(c){
 }
 export const comboText = c => comboParts(c).join("+");
 /** How a screen reader should hear a key cap it would say wrongly, or "". */
-export const CAP_WORDS = Object.freeze({ "←": "Left arrow", "→": "Right arrow", "↑": "Up arrow", "↓": "Down arrow", ",": "Comma", ".": "Full stop", "?": "Question mark",
+export const CAP_WORDS = Object.freeze({ "←": "← 方向键", "→": "→ 方向键", "↑": "↑ 方向键", "↓": "↓ 方向键", ",": "逗号", ".": "句号键", "?": "问号键",
                                          Esc: "Escape", Del: "Delete", Ctrl: "Control" });
 /** The aria-keyshortcuts value of a command's keys ("" when it has none: a typed code is a sequence,
     which that attribute cannot say). */
-export const ariaKeys = cmd => (cmd?.keys || []).map(k => { const p = parseCombo(k); return p ? (p.ctrl ? "Control+" : "") + (p.alt ? "Alt+" : "") + (p.shift ? "Shift+" : "") + (letter(p.key) ? p.key.toUpperCase() : p.key === " " ? "Space" : p.key) : ""; }).filter(Boolean).join(" ");
-export const typedText = code => `${code} then Enter`;
+export const ariaKeys = cmd => (cmd?.keys || []).map(k => { const p = parseCombo(k); return p ? (p.ctrl ? "Control+" : "") + (p.alt ? "Alt+" : "") + (p.shift ? "Shift+" : "") + (letter(p.key) ? p.key.toUpperCase() : p.key === " " ? "空格" : p.key) : ""; }).filter(Boolean).join(" ");
+export const typedText = code => `${code} 然后回车`;
 /** A command's keys in words, as a tooltip shows them: "Alt+I", "5 then Enter" ("" when it has none).
     Each command's first one: a tooltip is short. */
 export const keysText = cmd => !cmd ? "" : cmd.keys && cmd.keys.length ? comboText(cmd.keys[0]) : cmd.typed && cmd.typed.length ? typedText(cmd.typed[0]) : "";
@@ -119,9 +119,9 @@ export function createRegistry(){
     /** Add (or replace, by id) a command. Returns it as stored. Throws on a broken spec. */
     register(spec){
       if(!spec || !ID_RE.test(spec.id || "")) throw new Error("shortcuts: a command needs an id");
-      if(typeof spec.label !== "string" || !spec.label || typeof spec.group !== "string" || !spec.group) throw new Error(`shortcuts: ${spec.id} needs a label and a group`);
-      if(spec.run != null && typeof spec.run !== "function") throw new Error(`shortcuts: ${spec.id}: run() is not a function`);
-      for(const k of spec.keys || []) if(!parseCombo(k)) throw new Error(`shortcuts: ${spec.id}: "${k}" is not a key`);
+      if(typeof spec.label !== "string" || !spec.label || typeof spec.group !== "string" || !spec.group) throw new Error(`快捷键：${spec.id} needs a label and a group`);
+      if(spec.run != null && typeof spec.run !== "function") throw new Error(`快捷键：${spec.id}: run() is not a function`);
+      for(const k of spec.keys || []) if(!parseCombo(k)) throw new Error(`快捷键：${spec.id}: "${k}”不是有效按键`);
       const prev = cmds.get(spec.id);
       const c = { order: 100, scope: "page", keys: [], typed: [], ...spec, seq: prev ? prev.seq : seq++ };
       c.parsed = c.keys.map(parseCombo);
@@ -156,19 +156,19 @@ export function createRegistry(){
       for(const c of this.list()){
         for(const p of c.parsed){
           const id = comboId(p), at = `${c.scope}|${id}`;
-          if(c.scope === "page" && RESERVED_IDS.has(id)) out.push(`${c.id}: ${id} is the browser's`);
-          if(seen.has(at)) out.push(`${c.id} and ${seen.get(at)} both take ${id}`);
+          if(c.scope === "page" && RESERVED_IDS.has(id)) out.push(`${c.id}: ${id} 是浏览器自带的`);
+          if(seen.has(at)) out.push(`${c.id} 与 ${seen.get(at)} both take ${id}`);
           else seen.set(at, c.id);
         }
         for(const t of c.typed){
           const code = typedCode(t);
-          if(!code) out.push(`${c.id}: "${t}" is not a code`);
-          else if(codes.has(code) && codes.get(code) !== c.id) out.push(`${c.id} and ${codes.get(code)} both take the code ${t}`);
+          if(!code) out.push(`${c.id}: "${t}”不是有效按键码`);
+          else if(codes.has(code) && codes.get(code) !== c.id) out.push(`${c.id} 与 ${codes.get(code)} both take the code ${t}`);
           else codes.set(code, c.id);
         }
       }
       for(const c of this.list()) for(const p of c.parsed)
-        if(c.scope === "page" && isLetterKey(p) && codes.has(typedCode(p.key))) out.push(`${c.id}: the letter ${p.key} is ${codes.get(typedCode(p.key))}'s code`);
+        if(c.scope === "page" && isLetterKey(p) && codes.has(typedCode(p.key))) out.push(`${c.id}：字母 ${p.key} is ${codes.get(typedCode(p.key))} 的按键码`);
       return out;
     },
     /** The help overlay: [{ group, rows: [{ id, label, caps: [[cap, ...], ...], typed: [code], gesture }] }]. */

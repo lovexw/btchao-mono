@@ -172,9 +172,9 @@ function openSymbol(sym){
 const showAll = () => setPrefs({ calEarnings: true, calDividends: true });
 function mount(panel){
   panel.classList.add("dt-tab", "cal-tab");
-  const head = el("div", "dt-head"); head.append(el("span", "t", "Calendar"));
+  const head = el("div", "dt-head"); head.append(el("span", "t", "日历"));
   const scroll = el("div", "dt-scroll cal-scroll");
-  scroll.setAttribute("role", "region"); scroll.setAttribute("aria-label", "Earnings and dividend calendar"); scroll.tabIndex = 0;
+  scroll.setAttribute("role", "region"); scroll.setAttribute("aria-label", "财报与股息日历"); scroll.tabIndex = 0;
   const bar = el("div", "cal-bar");
   const chips = new Map();
   const group = (label, items) => {
@@ -186,18 +186,18 @@ function mount(panel){
     }
     bar.append(g);
   };
-  group("Symbols", CAL_SCOPES.map(s => ({ id: s.id, label: s.label, tip: s.tip, run: () => setPrefs({ calScope: s.id }) })));
-  group("Events", [
-    { id: "earnings", label: "Earnings", tip: "Show or hide the earnings dates", run: () => setPrefs({ calEarnings: !pref("calEarnings") }) },
-    { id: "dividends", label: "Dividends", tip: "Show or hide the ex-dividend and pay dates", run: () => setPrefs({ calDividends: !pref("calDividends") }) },
+  group("标的", CAL_SCOPES.map(s => ({ id: s.id, label: s.label, tip: s.tip, run: () => setPrefs({ calScope: s.id }) })));
+  group("事件", [
+    { id: "earnings", label: "财报", tip: "显示或隐藏财报日期", run: () => setPrefs({ calEarnings: !pref("calEarnings") }) },
+    { id: "dividends", label: "股息", tip: "显示或隐藏除息日与派息日", run: () => setPrefs({ calDividends: !pref("calDividends") }) },
   ]);
   const sub = el("p", "fn-small cal-sub");
   const note = el("p", "dt-note cal-note"); note.setAttribute("role", "status"); note.hidden = true;
-  const loading = el("p", "fn-small cal-loading", "Loading…"); loading.hidden = true;
+  const loading = el("p", "fn-small cal-loading", "加载中…"); loading.hidden = true;
   const list = el("div", "cal-list"); list.setAttribute("data-tip-beside", "");    // the rows' tooltips open beside the list, not over the next row
   const emptyHost = el("div", "cal-empty");
-  const foot = el("p", "pf-rf cal-foot", "Dates from Yahoo Finance. “est.” is an estimate: Yahoo's own for an earnings date, projected from last year's payments for a holding's dividend. "
-    + "Ex-dividend dates and EPS estimates show for your holdings, and for another symbol once its chart was opened.");
+  const foot = el("p", "pf-rf cal-foot", "日期来自 Yahoo Finance。“预计”表示估算：财报日期为 Yahoo 的预估，持仓股息按去年派息时间推算。"
+    + "除息日和 EPS 预期会显示你的持仓，其他标的在打开过图表后也会显示。");
   scroll.append(bar, sub, note, loading, list, emptyHost, foot);
   panel.append(head, scroll);
   list.addEventListener("click", onClick);
@@ -227,7 +227,7 @@ function makeRow(){
   const li = el("li", "cal-row");
   const open = el("button", "cal-open"); open.type = "button";
   const mark = el("span", "cal-mark"), main = el("span", "cal-main"), l1 = el("span", "cal-l1"), l2 = el("span", "cal-l2");
-  const sym = el("span", "cal-sym"), name = el("span", "cal-name"), title = el("span", "cal-title"), est = el("span", "cal-est", "est."), rest = el("span", "cal-rest");
+  const sym = el("span", "cal-sym"), name = el("span", "cal-name"), title = el("span", "cal-title"), est = el("span", "cal-est", "预计"), rest = el("span", "cal-rest");
   mark.setAttribute("aria-hidden", "true");
   l1.append(sym, name); l2.append(title, est, rest);
   main.append(l1, l2); open.append(mark, main);
@@ -241,23 +241,23 @@ function paintRow(r, ev, clock, current, rem){
   setText(r.mark, TYPE_LETTER[ev.type]); setAttr(r.mark, "data-t", ev.type);
   setText(r.sym, ev.sym); setText(r.name, ev.name);
   setText(r.title, w.title); setHidden(r.est, !w.est); setText(r.rest, w.parts.length ? w.parts.join(" · ") : "");
-  setAttr(r.open, "aria-label", w.aria + (current ? ", on the chart" : ""));
+  setAttr(r.open, "aria-label", w.aria + (current ? "，已在图表上" : ""));
   if(current) setAttr(r.open, "aria-current", "true"); else if(r.open.getAttribute("aria-current") != null){ r.open.removeAttribute("aria-current"); wrote(); }
   if(r.tip !== w.tip){ r.tip = w.tip; setTip(r.open, w.tip); wrote(); }
   // the reminder: made (on; for its old date: moved), possible, or too late
   const have = rem?.alert || null, moved = !!rem?.moved, can = have ? null : reminderFor(ev, clock), off = !have && !can.ok;
   const what = `${ev.sym} ${EVENT_WORDS[ev.type].noun}`, old = moved ? fmtDayKey(have.params.eventDay) : "";
-  const label = moved ? `Reminder for ${what} on ${fmtDayKey(have.params.day)} was set for the old date, ${old}: change it`
-    : have ? `Reminder for ${what} on ${fmtDayKey(have.params.day)}: change it`
-    : can.ok ? `Add alert one day before ${what} (${fmtDayKey(can.day)})` : `${can.why}: no alert one day before ${what}`;
+  const label = moved ? `提醒：${what} 在 ${fmtDayKey(have.params.day)} 仍设为旧日期 ${old}：请修改`
+    : have ? `提醒：${what} 在 ${fmtDayKey(have.params.day)}：请修改`
+    : can.ok ? `提前一天提醒 ${what} (${fmtDayKey(can.day)})` : `${can.why}：无法提前一天提醒 ${what}`;
   setCls(r.bell, "cal-bell" + (moved ? " on moved" : have ? " on" : ""));
   if(r.bell.getAttribute("aria-disabled") !== (off ? "true" : null)){ if(off) r.bell.setAttribute("aria-disabled", "true"); else r.bell.removeAttribute("aria-disabled"); wrote(); }
   if(r.label !== label){
     r.label = label;
     setAttr(r.bell, "aria-label", label);
-    setTip(r.bell, moved ? `Reminder set for the old date, ${old} (${fmtDayKey(have.params.day)}, ${clockWords(ALERT_RULES.kinds.date.fromMin)}): change it`
-      : have ? `Reminder set for ${fmtDayKey(have.params.day)}, ${clockWords(ALERT_RULES.kinds.date.fromMin)}`
-      : can.ok ? `Add alert one day before: ${fmtDayKey(can.day)}, ${clockWords(ALERT_RULES.kinds.date.fromMin)}` : can.why);
+    setTip(r.bell, moved ? `提醒仍设为旧日期 ${old} (${fmtDayKey(have.params.day)}, ${clockWords(ALERT_RULES.kinds.date.fromMin)}）：请修改`
+      : have ? `已设提醒：${fmtDayKey(have.params.day)}, ${clockWords(ALERT_RULES.kinds.date.fromMin)}`
+      : can.ok ? `提前一天提醒：${fmtDayKey(can.day)}, ${clockWords(ALERT_RULES.kinds.date.fromMin)}` : can.why);
   }
 }
 /** Which symbols' dates are not known yet: {pending (a quote still to come), out (it cannot be had: no
@@ -275,9 +275,9 @@ function paint(cal, listed){
   setAttr(d.chips.get("earnings"), "aria-pressed", f.earnings ? "true" : "false");
   setAttr(d.chips.get("dividends"), "aria-pressed", f.dividends ? "true" : "false");
   const n = countWithin(listed), m = missing(cal, f.scope);
-  setText(d.sub, listed.length ? `${n ? n : "No"} event${n === 1 ? "" : "s"} in the next ${BADGE_DAYS} days, ${listed.length} by ${fmtDayKey(cal.end)}` : "");
+  setText(d.sub, listed.length ? `${n ? n : "No"} 个事件${n === 1 ? "" : "s"}，未来 ${BADGE_DAYS} 天内，${listed.length} 之前${fmtDayKey(cal.end)}` : "");
   setHidden(d.sub, !listed.length);
-  const note = m.out ? `Yahoo's quotes are unavailable right now, so ${listed.length ? "some dates are missing" : "no dates are known"}.` : "";
+  const note = m.out ? `Yahoo 报价暂不可用，${listed.length ? "some dates are missing" : "no dates are known"}.` : "";
   setText(d.note, note); setHidden(d.note, !note);
   // focus inside the list survives a repaint (rows are keyed); a focused row that goes hands it on
   const a = document.activeElement, had = !!a && d.list.contains(a);
@@ -333,7 +333,7 @@ const ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke
 export function initCalendar(){
   if(started) return;
   started = true;
-  tab = registerSidebarTab({ id: "calendar", label: "Calendar", icon: ICON, order: 70, mount,
+  tab = registerSidebarTab({ id: "calendar", label: "日历", icon: ICON, order: 70, mount,
     onShow(){ shown = true; quoteSymbolsChanged(); renderCalendar(); lookNow(); },
     onHide(){ shown = false; } });
   addQuoteSymbols("calendar", quoteSyms);

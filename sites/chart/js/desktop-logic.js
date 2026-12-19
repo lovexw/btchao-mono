@@ -120,7 +120,7 @@ const COPY = {
     promptHelp: "Your browser asks you to confirm, then adds ChartDesk to the Start menu and the desktop.",
     installedToast: "ChartDesk is installed. Open it from the Start menu, the desktop or the taskbar; start ChartDesk's server first (the desktop shortcut does that for you).",
     inApp: "You are using the ChartDesk desktop app. To open it again later, use its desktop shortcut or the Start menu.",
-    tip: "Get the desktop app: a desktop shortcut, or install from the browser",
+    tip: "获取桌面版：创建桌面快捷方式，或从浏览器安装",
     about: "Open ChartDesk in its own window from a desktop shortcut, or install it from the browser.",
   },
   macos: {
@@ -135,7 +135,7 @@ const COPY = {
     promptHelp: "Your browser asks you to confirm, then adds ChartDesk to your Applications folder and Launchpad.",
     installedToast: "ChartDesk is installed. Open it from Launchpad or the Applications folder; start ChartDesk's server first (ChartDesk in Applications does that for you).",
     inApp: "You are using the ChartDesk desktop app. To open it again later, double-click ChartDesk in Applications or on the Desktop.",
-    tip: "Get the desktop app: add ChartDesk to Applications, or install from the browser",
+    tip: "获取桌面版：将 ChartDesk 添加到「应用程序」，或从浏览器安装",
     about: "Open ChartDesk in its own window from your Applications folder or the Desktop, or install it from the browser.",
   },
 };
@@ -269,7 +269,7 @@ export function hasShortcut(status){
 
 /** The sentence for an /api/desktop-shortcut answer that failed ({status, data}), or null when it did not. */
 export function shortcutError(res){
-  if(!res) return "The ChartDesk server is not answering.";
+  if(!res) return "ChartDesk 服务没有响应。";
   if(res.status === 200) return null;
   const d = res.data || {};
   if(res.status === 409 && d.error === "not_ours") return d.detail || "A different file called ChartDesk is in the way.";

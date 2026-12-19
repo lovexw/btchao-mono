@@ -189,16 +189,16 @@ function place(side, ctx){
   if(!times.length) return;
   const bar = times.includes(ctx.barTime) ? ctx.barTime : times[times.length - 1], f = inst.view.factorAt(bar) || 1;
   const dec = priceDec(inst, ctx.price), entry = roundTo(ctx.price / f, dec);
-  if(!(entry > 0)){ toast("Click at a price above zero"); return; }
+  if(!(entry > 0)){ toast("请在高于 0 的价位点击"); return; }
   const H = inst.view.plotSize()?.height ?? 0;
   const at = defaultLevels({ side, entry, atr: atrNow(inst), mult: pref("sizeAtrMult"), dec });
   const stop = fitLevel(inst, at.stop, entry, f, H, dec), target = fitLevel(inst, at.target, entry, f, H, dec);
   const lv = levelsOk(side, entry, stop, target) ? { stop, target } : at;
   if(!addPosition(inst, { side, entry, ...lv, bar })) return;
   dropSecondPress(document);                               // placed by a double click: its second press is no click on the new entry line
-  const word = `${sideWord(side)} position`;
-  if(accountNow().size == null && riskNeedsAccount()) toast(`${word}: set your account size to see the share count`, 8000, { id: "pos", action: { label: "Set it", run: () => opener?.(null) } });
-  else toast(`${word}: drag its stop, target or entry line; click one for the calculator`, 5000, { id: "pos" });
+  const word = `${sideWord(side)}仓位`;
+  if(accountNow().size == null && riskNeedsAccount()) toast(`${word}：设置账户规模后即可查看股数`, 8000, { id: "pos", action: { label: "设置", run: () => opener?.(null) } });
+  else toast(`${word}：拖动止损、目标或入场线；点击任一条可打开计算器`, 5000, { id: "pos" });
 }
 const riskNeedsAccount = () => pref("sizeRiskMode") !== "usd" && !pref("privacy");
 /** Add a position drawing to chart `inst`'s symbol (an entry on bar `bar`, default the last): its id, or
@@ -296,7 +296,7 @@ export function initPositionTool(){
   if(started) return;
   started = true;
   registerDrawingType(POSITION, {
-    paint, name: (d, inst) => `${sideWord(d.side).toLowerCase()} position at ${fmtPrice(d.entry, priceDec(inst, d.entry))}`,
+    paint, name: (d, inst) => `${sideWord(d.side).toLowerCase()} 仓位，入场价 ${fmtPrice(d.entry, priceDec(inst, d.entry))}`,
     offScreen: (inst, d) => isViewReady(inst) && !positionBox(inst, d),
     // the portfolio's value is followed while one is on a chart (not in privacy: no share count then)
     shown: (n, inst) => { my(inst).shownCount = n; queueMicrotask(syncWant); },

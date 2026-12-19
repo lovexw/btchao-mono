@@ -83,7 +83,7 @@ function showHint(ch, cmd){
   }
   hintEl.textContent = "";
   const k = document.createElement("kbd"); k.textContent = ch;
-  const s = document.createElement("span"); s.textContent = `${cmd.label} · keep typing for a symbol`;
+  const s = document.createElement("span"); s.textContent = `${cmd.label} · 继续输入可按标的代码搜索`;
   hintEl.append(k, s);
   hintEl.hidden = false;
 }

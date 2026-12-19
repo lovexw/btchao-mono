@@ -151,7 +151,7 @@ export async function loadOlder(inst, { target = null } = {}){
     // a 4xx is Yahoo saying the window has no data it will give (beyond its limit): the start; else try later
     if(e && e.status >= 400 && e.status < 500 && e.status !== 429){ cur.start = true; return 0; }
     cur.failedAt = Date.now(); historyStats.failed++;
-    toast("Couldn't load earlier bars. Scroll again to retry.", 4000, { id: "history" });
+    toast("未能加载更早的K线，再次滚动可重试。", 4000, { id: "history" });
     return 0;
   }finally{
     if(seq === L.cur.seq){ L.cur.busy = false; paintNote(inst); }
@@ -211,16 +211,16 @@ export async function goToStart(inst){
   }
   inst.view.jumpTo("first");
   const b = inst.model.candles[0], s = startWords(inst, v);
-  if(b) announceSoon("history", L.cur.start ? `${s.lead}: ${s.day}${s.tail}.` : `First bar loaded: ${dayWords(b)}.`, 300);
+  if(b) announceSoon("history", L.cur.start ? `${s.lead}: ${s.day}${s.tail}.` : `已加载首根K线：${dayWords(b)}.`, 300);
   return true;
 }
 /** Go to day `day` ("YYYY-MM-DD") on chart `inst`: centred on it at the same zoom, older bars asked first where
     needed. Resolves {ok, note}: note says when the day was outside the data. */
 export async function goToDate(inst, day){
-  const L = my(inst), m = inst.model, v = viewShown(inst); if(!v) return { ok: false, note: "No chart on screen" };
+  const L = my(inst), m = inst.model, v = viewShown(inst); if(!v) return { ok: false, note: "屏幕上没有图表" };
   const k = keyOf(v);
   let t = dateTarget(day, m.candles, v.interval);
-  if(!t) return { ok: false, note: "Not a date" };
+  if(!t) return { ok: false, note: "不是有效日期" };
   const mine = ++L.placeSeq;
   const r0 = inst.view.visibleLogicalRange(), width = r0 ? r0.to - r0.from : 100;
   if(t.before){
@@ -230,26 +230,26 @@ export async function goToDate(inst, day){
     // fix round 2: the older bars did not come (a failure, a 429, a chunk still out after the wait): the window stays
     // and the note says so, never that the data starts at the first bar loaded
     if(!got && t.before && !L.cur.start)
-      return { ok: false, note: L.cur.busy ? "Earlier bars are still loading. Try again in a moment." : "Couldn't load earlier bars. Try again in a moment." };
+      return { ok: false, note: L.cur.busy ? "更早的K线仍在加载，请稍后再试。" : "未能加载更早的K线，请稍后再试。" };
   }
   let note = "";
   // (here the older bars came, or the start was known: Yahoo had none before the first bar since the target)
   if(t.before){ t = { at: 0 }; const s = startWords(inst, v); note = `${s.lead}: ${s.day}${s.tail}`; }
-  else if(t.after) note = `The last bar is ${dayWords(m.candles[m.candles.length - 1])}`;
+  else if(t.after) note = `最后一根K线${dayWords(m.candles[m.candles.length - 1])}`;
   inst.view.placeWindow(centreOn(t.at, inst.view.visibleLogicalRange() || r0, m.candles.length));
   L.userMoved = false;
   return { ok: true, note };
 }
 const dayWords = b => !b ? "" : fmtDayKey(typeof b.time === "string" ? b.time : dateStr(b.time), { weekday: false, year: true });
-const limitWords = iv => HISTORY_DAYS[iv] ? ` (${IV_WORDS[iv] || ivLabel(iv)} bars go back ${HISTORY_DAYS[iv]} days)` : "";
+const limitWords = iv => HISTORY_DAYS[iv] ? ` (${IV_WORDS[iv] || ivLabel(iv)} 根K线，可追溯 ${HISTORY_DAYS[iv]} 天）` : "";
 /** Fix round 2: the words for the first bar on screen as the start: "Start of available data" (with an intraday
     interval's limit), or, for M bars that start well after the symbol's first trade (Yahoo's monthly series reaches
     1985 at the earliest: history-model.js monthlyCut), "Start of monthly bars" and how far D and W go back. */
 function startWords(inst, v){
   const b = inst.model.candles[0], ft = inst.model.meta?.firstTradeDate;
   if(b && monthlyCut({ interval: v.interval, firstTs: b.ts, firstTrade: ft }))
-    return { lead: "Start of monthly bars", day: dayWords(b), tail: ` (daily and weekly bars go back to ${fmtDayKey(dateStr(ft), { weekday: false, year: true })})` };
-  return { lead: "Start of available data", day: dayWords(b), tail: limitWords(v.interval) };
+    return { lead: "月线起点", day: dayWords(b), tail: `（日线与周线可追溯到 ${fmtDayKey(dateStr(ft), { weekday: false, year: true })}）` };
+  return { lead: "可用数据起点", day: dayWords(b), tail: limitWords(v.interval) };
 }
 
 /* ---- the note in a chart's main pane ---- */
@@ -258,7 +258,7 @@ function noteText(inst){
   if(!v || !inst.view.hasSeries() || !inst.model.candles.length) return "";
   const r = inst.view.visibleLogicalRange();
   if(!r || r.from > 0.5) return "";                                  // the first bar is not in view
-  if(cur.busy) return "Loading earlier bars…";
+  if(cur.busy) return "正在加载更早的K线…";
   if(!cur.start) return "";
   if(isFred(v.symbol)) return "";                                     // (the series' own first value; nothing more exists)
   const s = startWords(inst, v);
@@ -268,11 +268,12 @@ function paintNote(inst){
   const el = inst.host("histNote"); if(!el) return;
   const L = my(inst), t = noteText(inst);
   if(t === L.noteShown) return;
-  const wasStart = L.noteShown.startsWith("Start");
+  const isStartNote = s => s.startsWith("可用数据起点") || s.startsWith("月线起点");
+  const wasStart = isStartNote(L.noteShown);
   L.noteShown = t;
   el.textContent = t;
   el.hidden = !t;
-  if(t.startsWith("Start") && !wasStart) announceSoon("history", `${t.replace(" · ", ": ")}.`, 600);
+  if(isStartNote(t) && !wasStart) announceSoon("history", `${t.replace(" · ", ": ")}.`, 600);
 }
 
 /* ---- go to a date: the dialog (the page's; `target` the chart it goes to a date on) ---- */
@@ -284,21 +285,21 @@ function build(){
   wrap = el("div", "pfo-wrap goto-wrap"); wrap.id = "gotoWrap"; wrap.hidden = true;
   dlg = el("div", "pfo-dlg goto-dlg"); dlg.id = "gotoDlg";
   dlg.setAttribute("role", "dialog"); dlg.setAttribute("aria-modal", "true"); dlg.setAttribute("aria-labelledby", "gotoTitle");
-  const head = el("div", "dlg-head"), title = el("h2", null, "Go to a date"); title.id = "gotoTitle";
-  const x = el("button", "dlg-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Close"); setTip(x, "Close (Esc)");
+  const head = el("div", "dlg-head"), title = el("h2", null, "跳转到日期"); title.id = "gotoTitle";
+  const x = el("button", "dlg-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "关闭"); setTip(x, "关闭（Esc）");
   x.addEventListener("click", () => closeGoto());
   head.append(title, x);
   const body = el("div", "dlg-body pfo-body");
   const form = el("form", "pfo-form goto-form"); form.noValidate = true;
-  const row = el("div", "pfo-field"), lab = el("label", "pfo-lab", "Date");
+  const row = el("div", "pfo-field"), lab = el("label", "pfo-lab", "日期");
   input = el("input", "pfo-in"); input.type = "date"; input.id = "gotoDate"; lab.htmlFor = "gotoDate";
   hint = el("p", "pfo-hint"); hint.id = "gotoHint";
   err = el("p", "pfo-err"); err.id = "gotoErr"; err.hidden = true;
   input.setAttribute("aria-describedby", "gotoHint");
   row.append(lab, input, hint, err);
   const acts = el("div", "pfo-acts");
-  const go = el("button", "btn primary", "Go"); go.type = "submit";
-  const cancel = el("button", "btn", "Cancel"); cancel.type = "button"; cancel.addEventListener("click", () => closeGoto());
+  const go = el("button", "btn primary", "前往"); go.type = "submit";
+  const cancel = el("button", "btn", "取消"); cancel.type = "button"; cancel.addEventListener("click", () => closeGoto());
   acts.append(go, cancel);
   form.append(row, acts); body.append(form); dlg.append(head, body); wrap.append(dlg);
   document.body.append(wrap);
@@ -332,8 +333,8 @@ export function openGoto(inst = activeChart()){
   input.value = dayInView(inst);
   input.max = today; input.min = "1900-01-01";
   const first = inst.model.candles[0];
-  hint.textContent = my(inst).cur.start ? `${ivLabel(v.interval)} bars from ${dayWords(first)}${startWords(inst, v).tail}`
-                   : `Loaded from ${dayWords(first)}; older bars are asked for when needed${limitWords(v.interval)}`;
+  hint.textContent = my(inst).cur.start ? `${ivLabel(v.interval)} 根K线，自 ${dayWords(first)}${startWords(inst, v).tail}`
+                   : `加载自 ${dayWords(first)}；更早的K线按需请求${limitWords(v.interval)}`;
   showErr("");
   wrap.hidden = false;
   modalOpened(wrap);
@@ -350,13 +351,13 @@ export function closeGoto(){
 }
 async function submit(){
   const day = input.value;
-  if(!day || input.validity?.badInput || !/^\d{4}-\d{2}-\d{2}$/.test(day)){ showErr("Choose a date"); input.focus(); return; }
+  if(!day || input.validity?.badInput || !/^\d{4}-\d{2}-\d{2}$/.test(day)){ showErr("选择日期"); input.focus(); return; }
   closeGoto();
   const inst = target && !target.disposed ? target : activeChart();
   if(!inst) return;
   const res = await goToDate(inst, day);
   if(res.note) toast(res.note, 4500, { id: "history" });
-  if(res.note || res.ok) announceSoon("history", res.note || `Centred on ${fmtDayKey(day, { weekday: false, year: true })}.`, 300);
+  if(res.note || res.ok) announceSoon("history", res.note || `居中于 ${fmtDayKey(day, { weekday: false, year: true })}.`, 300);
 }
 
 /* ---- the time axis: a click opens the dialog, a double click puts the range's window back ---- */

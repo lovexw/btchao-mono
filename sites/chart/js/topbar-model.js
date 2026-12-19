@@ -5,8 +5,8 @@ import { fmtPrice, fmtChg, pricePrec } from "./format.js";
 import { fredKind } from "./fred-model.js";             // item 25
 
 /** Yahoo's instrumentType -> the short type badge on the symbol button. */
-const TYPE_BADGE = { EQUITY: "Stock", ETF: "ETF", MUTUALFUND: "Fund", INDEX: "Index", CRYPTOCURRENCY: "Crypto",
-                     FUTURE: "Futures", CURRENCY: "FX", OPTION: "Option", MONEYMARKET: "Fund" };
+const TYPE_BADGE = { EQUITY: "股票", ETF: "ETF", MUTUALFUND: "基金", INDEX: "指数", CRYPTOCURRENCY: "加密货币",
+                     FUTURE: "期货", CURRENCY: "外汇", OPTION: "期权", MONEYMARKET: "基金" };
 /** Exchange names that say nothing a type badge does not (Yahoo's "CCC" for crypto, "CCY" for FX). */
 const EXCH_HIDDEN = new Set(["CCC", "CCY"]);
 const EXCH_SHORT = { SNP: "S&P" };
@@ -19,7 +19,7 @@ export function symbolBadges(meta, symbol){
   if(!m.symbol || (symbol && String(m.symbol).toUpperCase() !== String(symbol).toUpperCase()))
     return { exch: "", type: "", title: "" };
   // item 25: the symbol itself says FRED; "Macro" in the exchange's place (which a narrow bar leaves out)
-  if(m.fred) return { exch: "Macro", type: "", title: [m.fred.title, fredKind(m.fred), "FRED, Federal Reserve Bank of St. Louis"].filter(Boolean).join(" · ") };
+  if(m.fred) return { exch: "宏观", type: "", title: [m.fred.title, fredKind(m.fred), "FRED，圣路易斯联储"].filter(Boolean).join(" · ") };
   const raw = String(m.fullExchangeName || m.exchangeName || "").trim();
   const exch = EXCH_HIDDEN.has(raw) ? "" : (EXCH_SHORT[raw] || raw);
   const type = TYPE_BADGE[String(m.instrumentType || "").toUpperCase()] || "";
@@ -29,10 +29,10 @@ export function symbolBadges(meta, symbol){
 
 /** The session badge: quote.js marketStatus's {label, cls} as the short word the badge shows
     (Open / Pre / After / Closed) with the full label kept for its tooltip. */
-const SHORT = { "Market open": "Open", "Pre-market": "Pre", "After hours": "After", "Market closed": "Closed", "Open 24/7": "Open" };
+const SHORT = { "Market open": "开盘", "Pre-market": "盘前", "After hours": "盘后", "Market closed": "已收盘", "Open 24/7": "开盘" };
 export function sessionBadge(st){
   const label = st && st.label || "";
-  return { text: st?.short ?? SHORT[label] ?? label, cls: st && st.cls || "closed", title: label === "Open 24/7" ? "Open 24/7 (crypto)" : label };
+  return { text: st?.short ?? SHORT[label] ?? label, cls: st && st.cls || "closed", title: label === "7×24 小时交易" ? "7×24 小时交易（加密货币）" : label };
 }
 
 /** The extended-hours line under the price (item 12 fills it from the quote feed: marketState PRE
@@ -45,7 +45,7 @@ export function extLine(info, timeText = () => ""){
   if(!info || !Number.isFinite(info.price) || (info.session !== "pre" && info.session !== "post")) return null;
   const prec = pricePrec(info.price, info.hint);      // item 12: the quote's priceHint, as the price above it
   const chg = Number.isFinite(info.change) ? fmtChg(info.change, info.changePct, prec) : "";
-  const label = info.session === "pre" ? "Pre-market" : "After hours";
+  const label = info.session === "pre" ? "盘前" : "盘后";
   return { label, short: SHORT[label], price: fmtPrice(info.price, prec), chg,
            time: Number.isFinite(info.time) ? timeText(info.time) : "",
            cls: !Number.isFinite(info.change) ? "" : info.change >= 0 ? "up" : "down" };

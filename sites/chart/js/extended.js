@@ -20,13 +20,13 @@
    Fix round 1: the toggle keeps the user's zoom and pan (extToggleRange), as TR, log and % do. */
 
 /** Label of an extended session for the legend ("Pre-market" / "After hours"). */
-export const EXT_LABELS = Object.freeze({ pre: "Pre-market", post: "After hours" });
+export const EXT_LABELS = Object.freeze({ pre: "盘前", post: "盘后" });
 /** The EXT button on a daily or longer interval (tooltip) and when clicked there (toast). */
-export const EXT_DAILY_TIP = "Extended hours: intraday intervals only (D, W and M bars cover the regular session)";
-export const EXT_DAILY_TOAST = "Extended hours need an intraday interval; D, W and M bars are regular-session";
+export const EXT_DAILY_TIP = "延长时段：仅分钟级周期可用（日、周、月K线只含常规交易时段）";
+export const EXT_DAILY_TOAST = "延长时段需要分钟级周期；日、周、月K线只含常规交易时段";
 /** The EXT button on an intraday interval, off and on. */
-export const EXT_OFF_TIP = "Extended hours: show pre-market and after-hours bars, shaded (stocks and ETFs)";
-export const EXT_ON_TIP = "Extended hours on: pre-market and after-hours bars shown and shaded (click for the regular session only)";
+export const EXT_OFF_TIP = "延长时段：显示盘前盘后K线并加底色（股票与 ETF）";
+export const EXT_ON_TIP = "延长时段已开启：显示盘前盘后K线并加底色（点击切换为仅常规时段）";
 
 const DAY = 86400;
 const validP = p => !!p && Number.isFinite(p.start) && Number.isFinite(p.end) && p.end > p.start;

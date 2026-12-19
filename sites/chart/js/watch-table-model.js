@@ -24,24 +24,24 @@ import { sortSymbols, seedKind } from "./watchlists-model.js";
 const fin = v => typeof v === "number" && Number.isFinite(v);
 const sgn = v => !fin(v) ? "" : Number(Math.abs(v * 100).toFixed(2)) === 0 ? "" : v > 0 ? "up" : "down";
 
-const PRICE_NOTE = "price change from daily closes, dividends not included";
+const PRICE_NOTE = "按日线收盘计算的涨跌，不含股息";
 /** The columns, in order: {id, label, tip, num (right aligned, numeric sort)}. */
 export const TABLE_COLUMNS = Object.freeze([
-  { id: "sym", label: "Symbol", tip: "Symbol and name", num: false },
-  { id: "price", label: "Price", tip: "Last price (the watchlist row's)", num: true },
-  { id: "day", label: "Day", tip: "Today's change (the watchlist row's)", num: true },
-  { id: "w1", label: "1W", tip: `One week: ${PRICE_NOTE}`, num: true },
-  { id: "m1", label: "1M", tip: `One month: ${PRICE_NOTE}`, num: true },
-  { id: "ytd", label: "YTD", tip: `Year to date: ${PRICE_NOTE}`, num: true },
-  { id: "y1", label: "1Y", tip: `One year: ${PRICE_NOTE}`, num: true },
-  { id: "rsi", label: "RSI 14", tip: "14-day RSI (Wilder) of the daily closes", num: true },
-  { id: "vs50", label: "vs 50D", tip: "Price against the 50-day average (the Details tab's)", num: true },
-  { id: "vs200", label: "vs 200D", tip: "Price against the 200-day average (the Details tab's)", num: true },
-  { id: "high", label: "52W high", tip: "Price against the 52-week high", num: true },
-  { id: "pe", label: "P/E", tip: "Price / earnings, trailing 12 months", num: true },
-  { id: "yield", label: "Yield", tip: "Dividend yield (stocks: forward; funds: distribution yield)", num: true },
-  { id: "mcap", label: "Mkt cap", tip: "Market capitalisation", num: true },
-  { id: "earn", label: "Earnings", tip: "Next earnings date (est. = estimated)", num: true },
+  { id: "sym", label: "标的", tip: "标的与名称", num: false },
+  { id: "price", label: "价格", tip: "最新价（取自自选行）", num: true },
+  { id: "day", label: "当日", tip: "当日涨跌（取自自选行）", num: true },
+  { id: "w1", label: "1W", tip: `一周：${PRICE_NOTE}`, num: true },
+  { id: "m1", label: "1M", tip: `一月：${PRICE_NOTE}`, num: true },
+  { id: "ytd", label: "今年", tip: `年初至今：${PRICE_NOTE}`, num: true },
+  { id: "y1", label: "1Y", tip: `一年：${PRICE_NOTE}`, num: true },
+  { id: "rsi", label: "RSI 14", tip: "日线收盘的 14 日 RSI（Wilder）", num: true },
+  { id: "vs50", label: "相对 50 日", tip: "价格相对 50 日均线（取自「详情」）", num: true },
+  { id: "vs200", label: "相对 200 日", tip: "价格相对 200 日均线（取自「详情」）", num: true },
+  { id: "high", label: "52周高", tip: "价格相对 52 周高点", num: true },
+  { id: "pe", label: "P/E", tip: "市盈率（过去 12 个月）", num: true },
+  { id: "yield", label: "收益率", tip: "股息率（股票为预期股息率，基金为分配率）", num: true },
+  { id: "mcap", label: "市值", tip: "市值", num: true },
+  { id: "earn", label: "财报", tip: "下次财报日期（预计 = 估算）", num: true },
 ]);
 export const TABLE_COL_IDS = TABLE_COLUMNS.map(c => c.id);
 /** The history the table asks for: one /api/spark call (range, interval) for every symbol. */
@@ -112,8 +112,8 @@ export function tableRow({ sym, row = null, quote = null, meta = null, summary =
     pe: cell(pe, fmtNum(pe)),
     yield: cell(fin(yld) ? yld : null, fmtPct(yld)),
     mcap: cell(fin(f.mcap) ? f.mcap : null, fmtBig(f.mcap)),
-    earn: cell(earn ? earn.ts : null, earn ? fmtDay(earn.ts, { zone: f.zone }) + (earn.est ? " est." : "") : DASH, "",
-               earn ? `Next earnings ${fmtDay(earn.ts, { zone: f.zone, year: true })}${earn.est ? " (estimated date)" : ""}` : ""),
+    earn: cell(earn ? earn.ts : null, earn ? fmtDay(earn.ts, { zone: f.zone }) + (earn.est ? " 预计" : "") : DASH, "",
+               earn ? `下次财报 ${fmtDay(earn.ts, { zone: f.zone, year: true })}${earn.est ? " (estimated date)" : ""}` : ""),
   };
   return { sym, name: f.name || row?.name || "", kind: f.kind, prec, cells, hasHistory: !!b };
 }
@@ -134,7 +134,7 @@ export function nextTableSort(cur, key){
 
 /* ---------------- the heatmap ---------------- */
 export const HEAT_PERIODS = Object.freeze([
-  { id: "day", label: "Day" }, { id: "w1", label: "1W" }, { id: "m1", label: "1M" }, { id: "ytd", label: "YTD" }, { id: "y1", label: "1Y" },
+  { id: "day", label: "当日" }, { id: "w1", label: "1W" }, { id: "m1", label: "1M" }, { id: "ytd", label: "今年" }, { id: "y1", label: "1Y" },
 ]);
 export const HEAT_IDS = HEAT_PERIODS.map(p => p.id);
 /** The tint steps (in %) of each period: a day's 0.5 / 1.5 (the sector tiles'), wider for longer periods. */
@@ -228,7 +228,7 @@ export function heatTile(row, period){
   const pct = tileChange(row, period), h = heatFor(pct, period);
   const label = HEAT_PERIODS.find(p => p.id === period)?.label || period;
   const chg = fin(pct) ? fmtPct(pct, { sign: true, ratio: false }) : DASH;
-  const words = !fin(pct) ? "no figure yet" : h.dir === "flat" ? "unchanged" : `${pct > 0 ? "up" : "down"} ${fmtPct(Math.abs(pct), { ratio: false })}`;
+  const words = !fin(pct) ? "暂无数据" : h.dir === "flat" ? "unchanged" : `${pct > 0 ? "up" : "down"} ${fmtPct(Math.abs(pct), { ratio: false })}`;
   return { sym: row.sym, chg, dir: h.dir, level: h.level, aria: `${row.sym}${row.name ? " (" + row.name + ")" : ""}, ${label} ${words}`,
            tip: `${row.sym}${row.name ? " · " + row.name : ""}\n${label} ${chg}` };
 }

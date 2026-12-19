@@ -20,11 +20,11 @@ const K = s => String(s ?? "").toUpperCase();
 
 /** The line sets the scale menu offers: id, the setting that turns it on, its name there. */
 export const LINE_SETS = Object.freeze([
-  { id: "prev",   pref: "linePrev",   label: "Previous close" },
-  { id: "day",    pref: "lineDay",    label: "Day high and low" },
-  { id: "pre",    pref: "linePre",    label: "Pre-market high and low" },
-  { id: "year",   pref: "lineYear",   label: "52-week high and low" },
-  { id: "bidask", pref: "lineBidAsk", label: "Bid and ask" },
+  { id: "prev",   pref: "linePrev",   label: "昨收" },
+  { id: "day",    pref: "lineDay",    label: "当日最高最低" },
+  { id: "pre",    pref: "linePre",    label: "盘前最高最低" },
+  { id: "year",   pref: "lineYear",   label: "52 周最高与最低" },
+  { id: "bidask", pref: "lineBidAsk", label: "买卖价" },
 ].map(Object.freeze));
 export const LINE_PREFS = Object.freeze(LINE_SETS.map(s => s.pref));
 
@@ -67,25 +67,25 @@ export function chartLines({ on, sym, meta, quote = null, live = false, bars = [
     const rmt = meta?.regularMarketTime;
     prev = prevDayClose(bars, interval, fin(rmt) ? localDateStr(rmt, offsetFnFor(meta)) : null);
   }
-  add("prev", "prev", prev, "Prev close");
-  add("day", "dayHi", f.dayHi, "Day high"); add("day", "dayLo", f.dayLo, "Day low");
+  add("prev", "prev", prev, "昨收");
+  add("day", "dayHi", f.dayHi, "当日最高"); add("day", "dayLo", f.dayLo, "当日最低");
   const pre = on.pre ? preMarketRange(bars) : null;
-  if(pre){ add("pre", "preHi", pre.hi, "Pre high"); add("pre", "preLo", pre.lo, "Pre low"); }
-  add("year", "yrHi", f.w52Hi, "52W high"); add("year", "yrLo", f.w52Lo, "52W low");
+  if(pre){ add("pre", "preHi", pre.hi, "盘前高"); add("pre", "preLo", pre.lo, "盘前低"); }
+  add("year", "yrHi", f.w52Hi, "52周高"); add("year", "yrLo", f.w52Lo, "52周低");
   if(live && quote && K(quote.symbol) === K(sym)){
-    if(quote.bid > 0) add("bidask", "bid", quote.bid, "Bid");
-    if(quote.ask > 0) add("bidask", "ask", quote.ask, "Ask");
+    if(quote.bid > 0) add("bidask", "bid", quote.bid, "买价");
+    if(quote.ask > 0) add("bidask", "ask", quote.ask, "卖价");
   }
   return out;
 }
 /** Why a set draws nothing now (the menu's hint). extends: the symbol has extended hours at all; live: its
     quote is of a trading moment (and has no bid or ask then). */
 export function lineWhy(id, { intraday = false, ext = false, extends: hasExt = true, live = false, isRatio = false, isFred = false } = {}){
-  if(isFred) return "Not for a FRED series";                // item 25
-  if(isRatio) return "Not for a ratio";
-  if(id === "pre") return !hasExt ? "Not for this symbol" : !intraday ? "On an intraday chart with extended hours (EXT)" : !ext ? "Needs extended hours (EXT)" : "No pre-market bars today";
-  if(id === "bidask") return live ? "Not known for this symbol" : "Shown while the market trades";
-  return "Not known for this symbol";
+  if(isFred) return "不适用于 FRED 序列";                // item 25
+  if(isRatio) return "不适用于比值";
+  if(id === "pre") return !hasExt ? "不适用于该标的" : !intraday ? "需在开启盘前盘后的分钟级图表上" : !ext ? "需要开启盘前盘后" : "今日没有盘前K线";
+  if(id === "bidask") return live ? "该标的数据未知" : "交易时段显示";
+  return "该标的数据未知";
 }
 
 /* ---- labels ---- */

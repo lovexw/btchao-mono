@@ -31,7 +31,7 @@ export function startAnchoring(inst = activeChart(), id = null){
   const sheet = typeof document !== "undefined" ? document.querySelector?.("#moreSheet") : null;
   if(sheet && sheet.hidden && sheet.contains?.(document.activeElement)) (inst?.host?.("col") || document.querySelector("#chartCol"))?.focus?.();
   setTool(AVWAP_TOOL);
-  toast(id ? "Click the bar to anchor the VWAP at (Esc keeps it where it is)" : "Click a bar to anchor the VWAP at (Esc cancels)", 6000, { id: "avwap" });
+  toast(id ? "点击K线把 VWAP 锚定在该处（Esc 保持原位）" : "点击一根K线，将 VWAP 锚定在该处（Esc 取消）", 6000, { id: "avwap" });
   return true;
 }
 export const isAnchoring = () => !!pending;
@@ -51,6 +51,6 @@ export function initAnchorTool(){
   setToolHandler(AVWAP_TOOL, ({ time, chart }) => {
     const p = pending; pending = null;
     const n = anchorAt(chart || p?.chart || activeChart(), time, p?.id);
-    if(n) toast(`${instName(n)}: the VWAP from that bar`, 3000, { id: "avwap" });
+    if(n) toast(`${instName(n)}：从该 K 线起算的 VWAP`, 3000, { id: "avwap" });
   }, { cancel(){ pending = null; } });
 }

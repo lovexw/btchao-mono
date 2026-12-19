@@ -43,7 +43,7 @@ function build(){
   dlg.setAttribute("role", "dialog"); dlg.setAttribute("aria-modal", "true"); dlg.setAttribute("aria-labelledby", "pfoTitle");
   const head = el("div", "dlg-head");
   titleEl = el("h2", null, ""); titleEl.id = "pfoTitle";
-  const x = el("button", "dlg-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Close"); setTip(x, "Close (Esc)");
+  const x = el("button", "dlg-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "关闭"); setTip(x, "关闭（Esc）");
   x.addEventListener("click", () => closePortfolioDialog());
   head.append(titleEl, x);
   body = el("div", "dlg-body pfo-body");
@@ -104,23 +104,23 @@ const numText = v => v == null || v === "" || !Number.isFinite(v) ? "" : trimNum
 export function openTxDialog({ tx = null, prefill = {} } = {}){
   if(!cb) return;
   const edit = !!tx;
-  open(edit ? "Edit transaction" : "Add transaction", "tx");
+  open(edit ? "编辑交易" : "添加交易", "tx");
   const t = normTx(edit ? tx : { type: "buy", date: cb.today(), ...prefill });
   const form = el("form", "pfo-form"); form.noValidate = true;
   const grid = el("div", "pfo-grid");
   const type = el("select", "pfo-in");
   for(const k of TX_TYPES){ const o = el("option", null, TX_LABEL[k]); o.value = k; type.append(o); }
   type.value = t.type || "buy";
-  const fType = field(grid, { id: "type", label: "Type", input: type });
+  const fType = field(grid, { id: "type", label: "类型", input: type });
   const date = el("input", "pfo-in"); date.type = "date"; date.max = cb.today(); date.value = t.date || cb.today(); date.required = true;
-  const fDate = field(grid, { id: "date", label: "Date", input: date });
+  const fDate = field(grid, { id: "date", label: "日期", input: date });
   // symbol: typed, or picked with the search (the app's own: its results and its Enter rule)
   const symWrap = el("div", "pfo-sym");
   const sym = textInput("pfo-in pfo-symin"); sym.value = t.symbol || ""; sym.maxLength = 20; sym.placeholder = "AAPL";
-  const find = el("button", "btn pfo-find", "Search…"); find.type = "button"; find.setAttribute("aria-haspopup", "dialog");
-  setTip(find, "Find the symbol with the search (a name works too)");
+  const find = el("button", "btn pfo-find", "搜索…"); find.type = "button"; find.setAttribute("aria-haspopup", "dialog");
+  setTip(find, "用搜索查找标的（也可以搜名称）");
   symWrap.append(sym, find);
-  const fSym = field(grid, { id: "symbol", label: "Symbol", input: sym });
+  const fSym = field(grid, { id: "symbol", label: "标的", input: sym });
   fSym.row.querySelector(".pfo-lab").after(symWrap); symWrap.prepend(sym);
   sym.addEventListener("input", () => { const u = sym.value.toUpperCase(); if(u !== sym.value){ const p = sym.selectionStart; sym.value = u; try{ sym.setSelectionRange(p, p); }catch(e){} } });
   // fix round 1: the symbol in the box comes along selected, so a typed name replaces it (was
@@ -128,48 +128,48 @@ export function openTxDialog({ tx = null, prefill = {} } = {}){
   find.addEventListener("click", () => openSearch("portfolio", sym.value.trim(), { select: true }));
   pickTarget = s => { sym.value = s; showErr(fSym, ""); (qty.offsetParent ? qty : price).focus(); };
   const qty = textInput("pfo-in num", "decimal"); qty.value = numText(t.qty || null);
-  const fQty = field(grid, { id: "qty", label: "Shares", input: qty });
+  const fQty = field(grid, { id: "qty", label: "股数", input: qty });
   // a split's ratio: [new] for [old]
   const ratioBox = el("div", "pfo-ratio");
   const rNew = textInput("pfo-in num", "decimal"), rOld = textInput("pfo-in num", "decimal");
-  rNew.setAttribute("aria-label", "New shares"); rOld.setAttribute("aria-label", "for this many old shares");
+  rNew.setAttribute("aria-label", "新股数"); rOld.setAttribute("aria-label", "对应这么多旧股");
   if(t.type === "split" && t.qty > 0){ if(t.qty >= 1){ rNew.value = numText(t.qty); rOld.value = "1"; } else { rNew.value = "1"; rOld.value = numText(1 / t.qty); } }
   else { rNew.value = ""; rOld.value = "1"; }
   ratioBox.append(rNew, el("span", "pfo-for", "for"), rOld);
-  const fRatio = field(grid, { id: "ratio", label: "Split ratio", input: ratioBox, hint: "New shares for each old one: 4 for 1, or 1 for 10 (a reverse split)" });
+  const fRatio = field(grid, { id: "ratio", label: "拆股比例", input: ratioBox, hint: "每 1 股旧股换得的新股数：1 拆 4 填 4，10 合 1（反向拆股）填 0.1" });
   ratioBox.removeAttribute("id");
   fRatio.lab.htmlFor = rNew.id = nextId("pfo-rnew-"); rNew.setAttribute("aria-describedby", fRatio.row.querySelector(".pfo-hint").id);
   fRatio.err.id = rNew.id + "-err"; fRatio.input = rNew;          // its error is told on the first box
   const price = textInput("pfo-in num", "decimal"); price.value = numText(edit || prefill.price != null ? t.price : null);
-  const fPrice = field(grid, { id: "price", label: "Price", input: price });
+  const fPrice = field(grid, { id: "price", label: "价格", input: price });
   const fees = textInput("pfo-in num", "decimal"); fees.value = numText(t.fees || null); fees.placeholder = "0";
-  const fFees = field(grid, { id: "fees", label: "Fees", input: fees });
+  const fFees = field(grid, { id: "fees", label: "费用", input: fees });
   // account: the list, and "New account…" with its name box
   const acctBox = el("div", "pfo-acct");
   const acct = el("select", "pfo-in");
-  const newName = textInput("pfo-in"); newName.placeholder = "Account name"; newName.maxLength = ACCOUNT_NAME_MAX; newName.hidden = true;
-  newName.setAttribute("aria-label", "New account's name");
+  const newName = textInput("pfo-in"); newName.placeholder = "账户名称"; newName.maxLength = ACCOUNT_NAME_MAX; newName.hidden = true;
+  newName.setAttribute("aria-label", "新账户名称");
   const fillAccounts = sel => {
     acct.textContent = "";
     const list = cb.accounts();
     for(const a of list){ const o = el("option", null, a.name); o.value = a.id; acct.append(o); }
-    const o = el("option", null, list.length ? "New account…" : "Brokerage (new)"); o.value = "__new"; acct.append(o);
+    const o = el("option", null, list.length ? "新账户…" : "券商（新账户）"); o.value = "__new"; acct.append(o);
     acct.value = sel && list.some(a => a.id === sel) ? sel : list[0]?.id || "__new";
     newName.hidden = acct.value !== "__new" || !list.length;
   };
   fillAccounts(t.account || cb.lastAccount?.());
   acct.addEventListener("change", () => { newName.hidden = acct.value !== "__new" || !cb.accounts().length; if(!newName.hidden) newName.focus(); });
   acctBox.append(acct, newName);
-  const fAcct = field(grid, { id: "account", label: "Account", input: acctBox });
+  const fAcct = field(grid, { id: "account", label: "账户", input: acctBox });
   acctBox.removeAttribute("id");
   fAcct.lab.htmlFor = acct.id = nextId("pfo-acct-");
   fAcct.err.id = acct.id + "-err"; fAcct.input = acct;
   const note = el("textarea", "pfo-in pfo-note"); note.rows = 2; note.maxLength = 500; note.value = t.note || "";
-  const fNote = field(grid, { id: "note", label: "Note", input: note });
+  const fNote = field(grid, { id: "note", label: "备注", input: note });
   const preview = el("p", "pfo-sum"); preview.setAttribute("aria-live", "polite");
   const acts = el("div", "pfo-acts");
-  const save = el("button", "btn primary", edit ? "Save changes" : "Add"); save.type = "submit";
-  const cancel = el("button", "btn", "Cancel"); cancel.type = "button"; cancel.addEventListener("click", () => closePortfolioDialog());
+  const save = el("button", "btn primary", edit ? "保存修改" : "添加"); save.type = "submit";
+  const cancel = el("button", "btn", "取消"); cancel.type = "button"; cancel.addEventListener("click", () => closePortfolioDialog());
   acts.append(save, cancel);
   form.append(grid, preview, acts);
   body.append(form);
@@ -184,10 +184,10 @@ export function openTxDialog({ tx = null, prefill = {} } = {}){
     show(fRatio, k === "split");
     show(fPrice, k !== "split");
     show(fFees, k !== "split");
-    fQty.lab.textContent = k === "dividend" ? "Shares (optional)" : "Shares";
+    fQty.lab.textContent = k === "dividend" ? "股数（可选）" : "股数";
     const perShare = k === "dividend" && parseNumber(qty.value) > 0;
-    fPrice.lab.textContent = k === "buy" || k === "sell" ? "Price per share" : k === "dividend" ? (perShare ? "Dividend per share" : "Amount received") : "Amount";
-    fFees.lab.textContent = k === "dividend" ? "Tax withheld" : "Fees";
+    fPrice.lab.textContent = k === "buy" || k === "sell" ? "每股价格" : k === "dividend" ? (perShare ? "每股股息" : "到账金额") : "金额";
+    fFees.lab.textContent = k === "dividend" ? "预扣税" : "费用";
     summary();
   }
   /** The transaction the fields describe now (the type's fields only). */
@@ -208,12 +208,12 @@ export function openTxDialog({ tx = null, prefill = {} } = {}){
     const c = cashOf(x);
     const fmt = (v, d) => fmtNum(v, d);
     let text = "";
-    if(x.type === "buy" && x.qty > 0) text = `Costs ${money(-c, { fmt })} (${trimNum(x.qty)} × ${fmtNum(x.price, 2)}${x.fees ? ` + ${fmtNum(x.fees, 2)} fees` : ""})`;
-    else if(x.type === "sell" && x.qty > 0) text = `Brings in ${money(c, { fmt })}`;
-    else if(x.type === "dividend" && x.price > 0) text = `Brings in ${money(c, { fmt })}`;
-    else if(x.type === "deposit" && x.price > 0) text = `Adds ${money(c, { fmt })} cash`;
-    else if(x.type === "withdrawal" && x.price > 0) text = `Takes out ${money(-c, { fmt })}`;
-    else if(x.type === "split" && x.qty > 0 && x.qty !== 1) text = `Each share becomes ${trimNum(x.qty, 6)}`;
+    if(x.type === "buy" && x.qty > 0) text = `扣款 ${money(-c, { fmt })} (${trimNum(x.qty)} × ${fmtNum(x.price, 2)}${x.fees ? ` + ${fmtNum(x.fees, 2)} fees` : ""})`;
+    else if(x.type === "sell" && x.qty > 0) text = `带入 ${money(c, { fmt })}`;
+    else if(x.type === "dividend" && x.price > 0) text = `带入 ${money(c, { fmt })}`;
+    else if(x.type === "deposit" && x.price > 0) text = `入账 ${money(c, { fmt })} 现金`;
+    else if(x.type === "withdrawal" && x.price > 0) text = `取出 ${money(-c, { fmt })}`;
+    else if(x.type === "split" && x.qty > 0 && x.qty !== 1) text = `每股变为 ${trimNum(x.qty, 6)}`;
     if(preview.textContent !== text) preview.textContent = text;
   }
   type.addEventListener("change", layout);
@@ -225,11 +225,11 @@ export function openTxDialog({ tx = null, prefill = {} } = {}){
     const x = read();
     for(const f of Object.values(fields)) showErr(f, "");
     const errs = [];
-    for(const k of ["qty", "price", "fees"]) if(Number.isNaN(x[k])) errs.push({ field: k, msg: "A number, such as 12.5" });
+    for(const k of ["qty", "price", "fees"]) if(Number.isNaN(x[k])) errs.push({ field: k, msg: "数字，例如 12.5" });
     let accountId = acct.value;
     if(accountId === "__new"){
-      const name = (newName.hidden ? "Brokerage" : newName.value).trim();
-      if(!name) errs.push({ field: "account", msg: "Name the new account" });
+      const name = (newName.hidden ? "券商" : newName.value).trim();
+      if(!name) errs.push({ field: "account", msg: "输入新账户名称" });
     }
     const check = { ...x, account: accountId === "__new" ? "" : accountId };
     // every field's error at once: the model's rules on the numbers that could be read
@@ -250,7 +250,7 @@ export function openTxDialog({ tx = null, prefill = {} } = {}){
       (first?.row.querySelector("input, select, textarea") || type).focus();
       return;
     }
-    if(accountId === "__new") accountId = cb.addAccount((newName.hidden ? "Brokerage" : newName.value).trim());
+    if(accountId === "__new") accountId = cb.addAccount((newName.hidden ? "券商" : newName.value).trim());
     const ok = cb.save({ ...check, account: accountId }, edit ? tx.id : null);
     if(ok === false) return;
     formStats.saved++;
@@ -264,29 +264,29 @@ let pickTarget = null;
 /** Open the import dialog (step 1: a file or pasted text). */
 export function openImportDialog(){
   if(!cb) return;
-  open("Import transactions (CSV)", "import");
-  const intro = el("p", "pfo-intro", "A CSV file from your broker or a spreadsheet: one row per transaction with a date, an action (buy, sell, dividend, split, deposit, withdrawal), a symbol, a quantity and a price. Rows already in your portfolio are found and left out.");
+  open("导入交易（CSV）", "import");
+  const intro = el("p", "pfo-intro", "来自券商或表格的 CSV 文件：每行一笔交易，含日期、类型（buy 买入、sell 卖出、dividend 股息、split 拆股、deposit 入金、withdrawal 出金）、标的、数量和价格。组合中已有的行会自动识别并跳过。");
   const pick = el("div", "pfo-pick");
   const file = el("input", "pfo-file"); file.type = "file"; file.accept = ".csv,.txt,text/csv,text/plain"; file.id = nextId("pfo-file-");
-  const fl = el("label", "pfo-lab", "CSV file"); fl.htmlFor = file.id;
-  const or = el("span", "pfo-or", "or paste its text:");
+  const fl = el("label", "pfo-lab", "CSV 文件"); fl.htmlFor = file.id;
+  const or = el("span", "pfo-or", "或粘贴其文本：");
   pick.append(fl, file, or);
   const paste = el("textarea", "pfo-in pfo-paste"); paste.rows = 5; paste.spellcheck = false;
-  paste.setAttribute("aria-label", "CSV text"); paste.placeholder = "Date,Action,Symbol,Quantity,Price,Fees\n2026-03-02,Buy,AAPL,10,310.25,0";
-  const next = el("button", "btn", "Next: columns"); next.type = "button";
+  paste.setAttribute("aria-label", "CSV 文本"); paste.placeholder = "Date,Action,Symbol,Quantity,Price,Fees\n2026-03-02,Buy,AAPL,10,310.25,0";
+  const next = el("button", "btn", "下一步：列映射"); next.type = "button";
   const status = el("p", "pfo-err"); status.hidden = true; status.setAttribute("role", "alert");
   const acts = el("div", "pfo-acts"); acts.append(next);
   body.append(intro, pick, paste, status, acts);
   const go = text => {
     const rows = parseCsv(text);
-    if(rows.length < 2){ status.textContent = "Nothing to import: the text needs a header row and at least one row under it."; status.hidden = false; return; }
+    if(rows.length < 2){ status.textContent = "没有可导入的内容：文本需要一行表头及至少一行数据。"; status.hidden = false; return; }
     mappingStep(rows);
   };
   file.addEventListener("change", () => {
     const f = file.files && file.files[0];
     if(!f) return;
-    if(f.size > 5 * 1024 * 1024){ status.textContent = "That file is over 5 MB: is it the right one?"; status.hidden = false; return; }
-    f.text().then(go, () => { status.textContent = "The file could not be read."; status.hidden = false; });
+    if(f.size > 5 * 1024 * 1024){ status.textContent = "该文件超过 5 MB，确定是它吗？"; status.hidden = false; return; }
+    f.text().then(go, () => { status.textContent = "无法读取该文件。"; status.hidden = false; });
   });
   next.addEventListener("click", () => go(paste.value));
   file.focus();
@@ -297,36 +297,36 @@ function mappingStep(rows){
   // the header: the first row with at least two cells filled (a preamble line above it is skipped)
   let header = rows.findIndex(r => r.filter(x => x).length >= 2);
   if(header < 0) header = 0;
-  const heads = rows[header].map((h, i) => h || `Column ${i + 1}`);
+  const heads = rows[header].map((h, i) => h || `第 ${i + 1}`);
   const sig = headerSig(rows[header]);
   const memo = (cb.mappings() || []).find(m => m && m.sig === sig) || null;
   const map = { ...guessMapping(rows[header]), ...(memo?.mapping || {}) };
-  const intro = el("p", "pfo-intro", `${rows.length - header - 1} row${rows.length - header - 1 === 1 ? "" : "s"} under the header. Choose the column for each field${memo ? " (as last time for this layout)" : ""}; the preview below follows.`);
+  const intro = el("p", "pfo-intro", `${rows.length - header - 1} 行${rows.length - header - 1 === 1 ? "" : "s"} 行位于表头下。请为每个字段选择对应列${memo ? " (as last time for this layout)" : ""}；下方预览会同步更新。`);
   const grid = el("div", "pfo-grid pfo-map");
   const sels = {};
   for(const f of IMPORT_FIELDS){
     const s = el("select", "pfo-in");
-    const none = el("option", null, f.need ? "Choose…" : "(none)"); none.value = "-1"; s.append(none);
+    const none = el("option", null, f.need ? "选择…" : "无"); none.value = "-1"; s.append(none);
     heads.forEach((h, i) => { const o = el("option", null, h.slice(0, 40)); o.value = String(i); s.append(o); });
     s.value = String(map[f.id] ?? -1);
-    field(grid, { id: "map-" + f.id, label: f.label + (f.need ? "" : " (optional)"), input: s });
+    field(grid, { id: "map-" + f.id, label: f.label + (f.need ? "" : "（可选）"), input: s });
     sels[f.id] = s;
   }
   const dfmt = el("select", "pfo-in");
   for(const d of DATE_FORMATS){ const o = el("option", null, d.label); o.value = d.id; dfmt.append(o); }
   dfmt.value = memo?.dateFormat || "auto";
-  field(grid, { id: "map-datefmt", label: "Date order", input: dfmt, hint: "For dates such as 03/02/2026" });
+  field(grid, { id: "map-datefmt", label: "日期顺序", input: dfmt, hint: "适用于 03/02/2026 这类日期" });
   const acct = el("select", "pfo-in");
   const list = cb.accounts();
   for(const a of list){ const o = el("option", null, a.name); o.value = a.id; acct.append(o); }
-  if(!list.length){ const o = el("option", null, "Brokerage (new)"); o.value = "__new"; acct.append(o); }
+  if(!list.length){ const o = el("option", null, "券商（新账户）"); o.value = "__new"; acct.append(o); }
   acct.value = memo?.account && list.some(a => a.id === memo.account) ? memo.account : (list[0]?.id || "__new");
-  field(grid, { id: "map-account", label: "Into account", input: acct, hint: "Rows with an Account column go to the account of that name (made when new)" });
+  field(grid, { id: "map-account", label: "计入账户", input: acct, hint: "含 Account 列的行归入同名账户（不存在时新建）" });
   const sum = el("p", "pfo-sum"); sum.setAttribute("aria-live", "polite");
   const tableBox = el("div", "pfo-prev");
   const acts = el("div", "pfo-acts");
-  const doIt = el("button", "btn primary", "Import"); doIt.type = "button";
-  const back = el("button", "btn", "Back"); back.type = "button"; back.addEventListener("click", () => openImportDialog());
+  const doIt = el("button", "btn primary", "导入"); doIt.type = "button";
+  const back = el("button", "btn", "上一步"); back.type = "button"; back.addEventListener("click", () => openImportDialog());
   acts.append(doIt, back);
   body.append(intro, grid, sum, tableBox, acts);
   let marked = [];
@@ -340,7 +340,7 @@ function mappingStep(rows){
     // its cells' names and the import made an empty account of each)
     newAccounts.clear();
     if(missing.length){
-      sum.textContent = `Choose the column for: ${missing.join(", ")}.`;
+      sum.textContent = `选择对应列：${missing.join(", ")}.`;
       doIt.disabled = true; marked = []; return;
     }
     const accounts = cb.accounts();
@@ -375,25 +375,25 @@ function mappingStep(rows){
     marked = mapped;
     const nRec = ok.filter(r => r.rec).length, nRep = ok.filter(r => r.rep).length, nNew = ok.filter(r => !r.dup && !r.rec && !r.rep).length;
     const nDup = ok.length - nNew - nRec - nRep, nSkip = mapped.length - ok.length, nIn = nNew + nRep;
-    sum.textContent = `${nNew} new · ` + (nRep ? `${nRep} replacing ${nRep === 1 ? "a dividend" : "dividends"} added here · ` : "") + `${nDup} already in your portfolio · `
-                      + (nRec ? `${nRec} dividend${nRec === 1 ? "" : "s"} already recorded · ` : "") + `${nSkip} skipped`;
+    sum.textContent = `${nNew} 新增 · ` + (nRep ? `${nRep} 替换 ${nRep === 1 ? "a dividend" : "dividends"} 此处添加 · ` : "") + `${nDup} 已在组合中 · `
+                      + (nRec ? `${nRec} 股息${nRec === 1 ? "" : "s"} 已记录 · ` : "") + `${nSkip} 已跳过`;
     doIt.disabled = !nIn;
-    doIt.textContent = nIn ? `Import ${nIn} transaction${nIn === 1 ? "" : "s"}` : "Nothing new to import";
+    doIt.textContent = nIn ? `导入 ${nIn} 交易${nIn === 1 ? "" : "s"}` : "没有可导入的新内容";
     const t = el("table", "wt pfo-ptable");
-    const cap = el("caption", "sr-only", "Preview of the rows"); t.append(cap);
+    const cap = el("caption", "sr-only", "行预览"); t.append(cap);
     const hr = el("tr");
-    for(const h of ["Line", "Status", "Date", "Type", "Symbol", "Qty", "Price", "Fees"]){ const th = el("th", null, h); th.scope = "col"; hr.append(th); }
+    for(const h of ["行", "状态", "日期", "类型", "标的", "数量", "价格", "费用"]){ const th = el("th", null, h); th.scope = "col"; hr.append(th); }
     const th = el("thead"); th.append(hr); t.append(th);
     const tb = el("tbody");
     for(const r of mapped.slice(0, IMPORT_PREVIEW_MAX)){
       const tr = el("tr", r.tx ? (r.dup || r.rec ? "dup" : "new") : "skip");
-      const st = r.tx ? (r.dup ? "Duplicate" : r.rec ? "Recorded" : r.rep ? "Replaces" : "New") : "Skipped";
+      const st = r.tx ? (r.dup ? "重复" : r.rec ? "已记录" : r.rep ? "替换" : "新增") : "已跳过";
       tr.append(el("td", "num", String(r.line)));
-      const sc = el("td", "pfo-st", st); if(!r.tx) setTip(sc, r.error || "Skipped");
-      if(r.rec) setTip(sc, `${r.tx.symbol}'s dividend of ex-date ${r.rec.ex} is already recorded by the one added from the Dividend income section ` +
-                           `(${r.rec.by.date}, ${money(cashOf(r.rec.by), { fmt: (v, d) => fmtNum(v, d) })}): not imported, so it is not counted twice. Delete that one first to import this row instead.`);
-      if(r.rep) setTip(sc, `${r.tx.symbol}'s dividend of ex-date ${r.rep.ex} was added from the Dividend income section dated ${r.rep.by.date} ` +
-                           `(${money(cashOf(r.rep.by), { fmt: (v, d) => fmtNum(v, d) })}): this row is the payment as received, its day and amount, so it is imported and replaces that one (counted once, when it was paid).`);
+      const sc = el("td", "pfo-st", st); if(!r.tx) setTip(sc, r.error || "已跳过");
+      if(r.rec) setTip(sc, `${r.tx.symbol} 的股息（除息日 ${r.rec.ex} 已由“股息收入”部分添加的记录登记` +
+                           `（${r.rec.by.date}，${money(cashOf(r.rec.by), { fmt: (v, d) => fmtNum(v, d) })}）：不导入，以免重复计算。请先删除那条记录，再导入本行。`);
+      if(r.rep) setTip(sc, `${r.tx.symbol} 的股息（除息日 ${r.rep.ex} 由“股息收入”部分添加，日期为 ${r.rep.by.date} ` +
+                           `（${money(cashOf(r.rep.by), { fmt: (v, d) => fmtNum(v, d) })}）：本行是实际收到的付款（日期与金额），因此导入并替换那条记录（只计一次，按支付时计）。`);
       tr.append(sc);
       if(r.tx){
         for(const v of [r.tx.date, TX_LABEL[r.tx.type], r.tx.symbol || "—", trimNum(r.tx.qty), fmtNum(r.tx.price, 2), fmtNum(r.tx.fees, 2)]) tr.append(el("td", null, v));
@@ -403,7 +403,7 @@ function mappingStep(rows){
       tb.append(tr);
     }
     t.append(tb); tableBox.append(t);
-    if(mapped.length > IMPORT_PREVIEW_MAX) tableBox.append(el("p", "pfo-hint", `The first ${IMPORT_PREVIEW_MAX} of ${mapped.length} rows are shown; all are imported.`));
+    if(mapped.length > IMPORT_PREVIEW_MAX) tableBox.append(el("p", "pfo-hint", `前 ${IMPORT_PREVIEW_MAX} 的 ${mapped.length} 行已显示；全部都会导入。`));
   }
   for(const s of [...Object.values(sels), dfmt, acct]) s.addEventListener("change", refresh);
   doIt.addEventListener("click", () => {
@@ -422,7 +422,7 @@ function mappingStep(rows){
 /** Register the callbacks (js/portfolio.js) and the search's "portfolio" mode. */
 export function initPortfolioForms(callbacks){
   cb = callbacks;
-  registerSearchMode("portfolio", { title: "Find the transaction's symbol", stay: true, empty: "searchTx", emptyFailed: "searchFailedTx",
+  registerSearchMode("portfolio", { title: "查找交易的标的", stay: true, empty: "searchTx", emptyFailed: "searchFailedTx",
     pick: s => { if(pickTarget && isPortfolioDialogOpen()) pickTarget(String(s).toUpperCase()); } });
 }
 /** Tests. */

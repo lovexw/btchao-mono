@@ -247,8 +247,8 @@ function makeCol(){
 }
 function mount(panel){
   panel.classList.add("dt-tab", "fn-tab");
-  const head = el("div", "dt-head"); head.append(el("span", "t", "Financials"));
-  const wins = el("div", "pf-win"); wins.setAttribute("role", "group"); wins.setAttribute("aria-label", "Period");
+  const head = el("div", "dt-head"); head.append(el("span", "t", "财报"));
+  const wins = el("div", "pf-win"); wins.setAttribute("role", "group"); wins.setAttribute("aria-label", "期间");
   const periodBtns = new Map();
   for(const p of FIN_PERIODS){
     const b = el("button", "pf-wbtn", p.label); b.type = "button"; b.dataset.p = p.id;
@@ -260,7 +260,7 @@ function mount(panel){
   const scroll = el("div", "dt-scroll");
   // nothing inside is a Tab stop (the charts are images with their figures in aria-label), so the
   // scrolling body itself takes focus: keyboard users scroll it with the arrow keys
-  scroll.tabIndex = 0; scroll.setAttribute("role", "region"); scroll.setAttribute("aria-label", "Financial figures");
+  scroll.tabIndex = 0; scroll.setAttribute("role", "region"); scroll.setAttribute("aria-label", "财务数据");
   const title = el("div", "dt-title"), name = el("b", "dt-name"), sub = el("span", "dt-sub");
   title.append(name, sub);
   const note = el("p", "dt-note"); note.setAttribute("role", "status"); note.hidden = true;
@@ -273,7 +273,7 @@ function mount(panel){
     const last = el("span", "fn-last"), lv = el("b", "num"), lg = el("span", "fn-g");
     last.append(lv, lg); g.head.append(last);
     const bars = el("div", "fn-bars"); bars.setAttribute("role", "img");
-    const empty = el("p", "fn-small", "No figures from Yahoo."); empty.hidden = true;
+    const empty = el("p", "fn-small", "Yahoo 没有数据。"); empty.hidden = true;
     g.sec.append(bars, empty);
     charts.set(s.id, { ...g, lv, lg, bars, empty });
   }
@@ -281,7 +281,7 @@ function mount(panel){
   scroll.append(yoy);
 
   // trailing P/E with its median
-  const pg = group(scroll, "pe", "Valuation · trailing P/E");
+  const pg = group(scroll, "pe", "估值 · 滚动市盈率（TTM）");
   const pLast = el("span", "fn-last"), pLv = el("b", "num"); pLast.append(pLv); pg.head.append(pLast);
   const peBox = el("div", "fn-pechart"); peBox.setAttribute("role", "img");
   const svg = svgEl("svg"); svg.setAttribute("viewBox", "0 0 100 100"); svg.setAttribute("preserveAspectRatio", "none"); svg.setAttribute("aria-hidden", "true");
@@ -295,15 +295,15 @@ function mount(panel){
   const axis = el("div", "fn-axis"), a0 = el("span"), a1 = el("span"); axis.append(a0, a1);
   const peInfo = el("p", "fn-small");
   // final audit DOCS fix round 1: no reason guessed (Yahoo also sends none for profitable companies at times)
-  const peEmpty = el("p", "fn-small", "No P/E history from Yahoo for this symbol."); peEmpty.hidden = true;
+  const peEmpty = el("p", "fn-small", "Yahoo 没有该标的的市盈率历史。"); peEmpty.hidden = true;
   pg.sec.append(peBox, axis, peInfo, peEmpty);
 
   // earnings record
-  const eg = group(scroll, "earn", "Earnings record");
+  const eg = group(scroll, "earn", "财报记录");
   const eNote = el("p", "fn-small");
-  const table = el("table", "pf-table fn-etable"), cap = el("caption", "sr-only", "The last four reports: EPS against the analysts' estimate");
+  const table = el("table", "pf-table fn-etable"), cap = el("caption", "sr-only", "最近四次财报：EPS 对比分析师预期");
   const thead = el("thead"), hr = el("tr");
-  for(const [t, c] of [["Quarter", "fn-q"], ["Reported", "fn-rep"], ["EPS", null], ["Est.", null], ["Surprise", null]]){
+  for(const [t, c] of [["季度", "fn-q"], ["实际", "fn-rep"], ["EPS", null], ["预期", null], ["意外幅度", null]]){
     const th = el("th", c, t); th.scope = "col"; hr.append(th);
   }
   thead.append(hr);
@@ -313,10 +313,10 @@ function mount(panel){
   eg.sec.append(eNote, table, nextRows);
 
   // analysts
-  const ag = group(scroll, "analysts", "Analysts");
+  const ag = group(scroll, "analysts", "分析师");
   const aLast = el("span", "fn-last fn-rating"); ag.head.append(aLast);
   const aNote = el("p", "fn-small");
-  const recH = el("h4", "fn-sub", "Recommendations");
+  const recH = el("h4", "fn-sub", "分析师评级");
   const rec = el("div", "fn-rec"); rec.setAttribute("role", "img");
   const legend = el("ul", "fn-legend");
   const legendItems = new Map();
@@ -325,14 +325,14 @@ function mount(panel){
     li.append(sw, document.createTextNode(k.label + " "), b); legend.append(li);
     legendItems.set(k.id, b);
   }
-  const tH = el("h4", "fn-sub", "Price target");
+  const tH = el("h4", "fn-sub", "目标价");
   const target = el("div", "fn-target"); target.setAttribute("role", "img");
   const track = el("div", "fn-track"), range = el("i", "fn-range"), mean = el("i", "fn-mean"), price = el("i", "fn-price");
   track.append(range, mean, price); target.append(track);
   const tLabels = el("div", "fn-tlabels"), tLow = el("span"), tMean = el("span", "fn-tmean"), tHigh = el("span");
   tLabels.append(tLow, tMean, tHigh);
   const tInfo = el("p", "fn-small");
-  const uH = el("h4", "fn-sub", "Rating changes");
+  const uH = el("h4", "fn-sub", "评级变动");
   const upg = el("ol", "fn-upg");
   ag.sec.append(aNote, recH, rec, legend, tH, target, tLabels, tInfo, uH, upg);
 
@@ -383,9 +383,9 @@ function paintPe(m){
   setAttr(r.medLine, "y1", String(m.medianY)); setAttr(r.medLine, "y2", String(m.medianY));
   setVar(r.dot, "--x", m.last.x); setVar(r.dot, "--y", m.last.y);
   setVar(r.medLabel, "--y", m.medianY);
-  setText(r.medLabel, `median ${m.medianText}`);
+  setText(r.medLabel, `中位数 ${m.medianText}`);
   setText(r.a0, m.from); setText(r.a1, m.to);
-  setText(r.info, `Now ${m.last.text} · median ${m.medianText} · range ${m.rangeText} · ${m.count} points`);
+  setText(r.info, `现价 ${m.last.text} · 中位数 ${m.medianText} · 区间 ${m.rangeText} · ${m.count} 个数据点`);
 }
 function paintEarnings(e){
   const r = dom.earn;
@@ -420,7 +420,7 @@ function paintAnalysts(a){
   setHidden(r.note, !a.note);
   const hasTrend = a.trend.length > 0;
   setHidden(r.recH, !hasTrend); setHidden(r.rec, !hasTrend); setHidden(r.legend, !hasTrend);
-  setAttr(r.rec, "aria-label", hasTrend ? "Analyst recommendations by month: " + a.trend.map(t => t.tip).join("; ") : "");
+  setAttr(r.rec, "aria-label", hasTrend ? "按月的分析师评级分布：" + a.trend.map(t => t.tip).join("; ") : "");
   keepChildren(r.rec, a.trend.length, () => {
     const row = el("div", "fn-recrow"), m = el("span", "fn-m"), stack = el("div", "fn-stack"), n = el("span", "fn-n num");
     for(const k of REC_KEYS){ const seg = el("i", "fn-seg " + k.cls); seg.dataset.k = k.id; stack.append(seg); }
@@ -447,9 +447,9 @@ function paintAnalysts(a){
     setVar(r.mean, "--x", t.pos.mean);
     setHidden(r.price, t.pos.price == null);
     if(t.pos.price != null) setVar(r.price, "--x", t.pos.price);
-    setText(r.tLow, `Low ${t.lowText}`); setText(r.tMean, `Mean ${t.meanText}`); setText(r.tHigh, `High ${t.highText}`);
-    const info = [t.price ? `Price ${t.priceText}` : null, t.upside != null ? `${t.upsideText} to the mean` : null,
-                  t.median != null ? `median ${t.medianText}` : null, t.n ? `${t.n} analysts` : null].filter(Boolean).join(" · ");
+    setText(r.tLow, `最低 ${t.lowText}`); setText(r.tMean, `均值 ${t.meanText}`); setText(r.tHigh, `最高 ${t.highText}`);
+    const info = [t.price ? `现价 ${t.priceText}` : null, t.upside != null ? `${t.upsideText} 至均值` : null,
+                  t.median != null ? `中位数 ${t.medianText}` : null, t.n ? `${t.n} 位分析师` : null].filter(Boolean).join(" · ");
     setText(r.tInfo, info);
     setTip(r.target, info);
   }
@@ -486,8 +486,8 @@ function paint(m){
   }
   setHidden(d.yoy, !ok);
   setText(d.yoy, m.period === "annual"
-    ? "Growth: each fiscal year against the one before it (— where Yahoo's data has no year before it)."
-    : "Growth: each quarter against the same quarter a year earlier (— where Yahoo's data has no quarter a year earlier).");
+    ? "增长：每个财年对比上一财年（Yahoo 无上一财年数据时显示“—”）。"
+    : "增长：每个季度对比去年同季（Yahoo 无去年同季数据时显示“—”）。");
   setHidden(d.pe.sec, !ok);
   if(ok) paintPe(m.pe);
   // fix round 2: waiting for a chart that could not load: the note only (nothing will come yet)
@@ -508,7 +508,7 @@ export function initFinancials(){
   const kind = kindNow();
   hiddenNow = kind != null ? !finTabApplies(kind) : state.sidebarTab !== "financials";
   tab = registerSidebarTab({
-    id: "financials", label: "Financials", icon: FIN_ICON, order: 30, hidden: hiddenNow,
+    id: "financials", label: "财报", icon: FIN_ICON, order: 30, hidden: hiddenNow,
     mount,
     onShow(){ shown = true; ensureSym = null; renderFinancials(); },
     onHide(){ shown = false; if(settleTimer){ clearTimeout(settleTimer); settleTimer = null; } ensureSym = null; clearRetry(); },

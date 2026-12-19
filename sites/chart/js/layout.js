@@ -343,7 +343,7 @@ function renderMoreViews(items){
     host.textContent = "";
     if(items.length){
       const box = document.createElement("section"); box.className = "more-group"; box.dataset.group = "views";
-      const h = document.createElement("h3"); h.id = "moreH-views"; h.textContent = "Views";
+      const h = document.createElement("h3"); h.id = "moreH-views"; h.textContent = "视图";
       const list = document.createElement("div"); list.className = "more-items"; list.setAttribute("role", "group"); list.setAttribute("aria-labelledby", h.id);
       for(const i of items){
         const b = document.createElement("button"); b.type = "button"; b.className = "tb-btn more-view"; b.dataset.id = i.id;
@@ -398,5 +398,5 @@ function syncCharts(){
   }catch(e){ /* no chart yet */ }
 }
 /** The More button's tooltip: what the panel holds in this layout. */
-function moreTip(){ return mode.phone ? "More: chart type, indicators, drawing tools, display options, theme, settings"
-                                      : "More: chart type, indicators, chart image, theme, settings, sidebar"; }
+function moreTip(){ return mode.phone ? "更多：图表类型、指标、画线工具、显示选项、主题、设置"
+                                      : "更多：图表类型、指标、图表图片、主题、设置、侧边栏"; }

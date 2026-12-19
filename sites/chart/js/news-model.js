@@ -100,8 +100,8 @@ export function tickerList(arr){
 
 /* ---------------- what is asked ---------------- */
 /** Coins whose name is not known from a quote or chart meta (no crumb, never loaded), by base. */
-export const CRYPTO_NAMES = Object.freeze({ BTC: "Bitcoin", ETH: "Ethereum", SOL: "Solana", XRP: "XRP", DOGE: "Dogecoin",
-  ADA: "Cardano", LTC: "Litecoin", AVAX: "Avalanche", DOT: "Polkadot", LINK: "Chainlink", BNB: "BNB", TRX: "TRON" });
+export const CRYPTO_NAMES = Object.freeze({ BTC: "比特币", ETH: "Ethereum", SOL: "Solana", XRP: "瑞波币", DOGE: "狗狗币",
+  ADA: "艾达币", LTC: "莱特币", AVAX: "Avalanche", DOT: "波卡", LINK: "Chainlink", BNB: "币安币", TRX: "波场" });
 const CRYPTO_RE = /^([A-Z0-9]{2,12})-(USD|USDT|USDC|EUR|GBP|JPY|CAD|AUD|BTC|ETH)$/;
 /** The query word for a crypto pair: the first word of its name ("Bitcoin USD" -> "Bitcoin"),
     else the built-in name of its base, else null (asked by symbol). */
@@ -255,10 +255,10 @@ function partsIn(zone, ms){
 export function relTime(ts, nowMs, zone = "UTC"){
   if(!fin(ts)) return "";
   const s = Math.floor((nowMs - ts * 1000) / 1000);
-  if(s < 60) return "just now";
-  if(s < 3600) return `${Math.floor(s / 60)}m ago`;
-  if(s < 86400) return `${Math.floor(s / 3600)}h ago`;
-  if(s < 7 * 86400) return `${Math.floor(s / 86400)}d ago`;
+  if(s < 60) return "刚刚";
+  if(s < 3600) return `${Math.floor(s / 60)} 分钟前`;
+  if(s < 86400) return `${Math.floor(s / 3600)} 小时前`;
+  if(s < 7 * 86400) return `${Math.floor(s / 86400)} 天前`;
   const p = partsIn(zone, ts * 1000), n = partsIn(zone, nowMs);
   return `${p.month} ${p.day}` + (p.year !== n.year ? `, ${p.year}` : "");
 }
@@ -274,7 +274,7 @@ export const isoTime = ts => fin(ts) ? new Date(ts * 1000).toISOString().replace
 export function updatedText(at, nowMs){
   if(!fin(at) || at <= 0) return "";
   const r = relTime(Math.floor(at / 1000), nowMs);
-  return r === "just now" ? "Updated just now" : `Updated ${r}`;
+  return r === "刚刚" ? "刚刚更新" : `更新于 ${r}`;
 }
 
 /** A headline's chips: [{sym, current}] (at most CHIPS_MAX) and `more` (the rest). In the symbol
@@ -306,8 +306,8 @@ export function entryStatus(e){
   if(e.inflight) return "pending";
   return e.status || "pending";
 }
-const FAIL_NOTE = "Headlines unavailable right now; tries again in a minute.";
-const RECHECK_LINE = "No headlines yet; tries again in a minute.";
+const FAIL_NOTE = "新闻标题暂时不可用，一分钟后重试。";
+const RECHECK_LINE = "暂无新闻标题，一分钟后重试。";
 /** What the tab paints. src = {scope, sym (chart symbol), name, syms (newsSymbols), entries
     (Map SYM -> entry), watch, zone, now, thumbs, settling, waiting}. ->
     {title, sub, status: "ok" | "pending" | "failed" | "empty" | "waiting", notes, loading,
@@ -318,7 +318,7 @@ export function newsModel(src){
           now = Date.now(), thumbs = false, settling = false, waiting = false } = src || {};
   const S = K(sym);
   const watchView = scope === "watchlist";
-  const title = watchView ? `Watchlist · ${syms.length} symbol${syms.length === 1 ? "" : "s"}` : (name ? `${S} · ${name}` : S);
+  const title = watchView ? `自选 · ${syms.length} 个标的${syms.length === 1 ? "" : "s"}` : (name ? `${S} · ${name}` : S);
   const out = { title, sub: "", status: "pending", notes: [], loading: "", empty: null, items: [], count: 0, at: 0 };
   if(!watchView && isFred(S)){                               // item 25
     out.status = "empty"; out.empty = { id: "newsFred", vars: { sym: S }, action: "watchlist" };
@@ -332,7 +332,7 @@ export function newsModel(src){
     out.status = "empty"; out.empty = { id: "newsWatchEmpty", vars: { sym: S }, action: S && !isQuoteless(S) ? "symbol" : null };
     return out;
   }
-  if(!watchView && !S){ out.status = "empty"; out.empty = { id: "news", vars: { sym: "this symbol" } }; return out; }
+  if(!watchView && !S){ out.status = "empty"; out.empty = { id: "news", vars: { sym: "该标的" } }; return out; }
   const list = syms.map(s => entries.get(s));
   const st = list.map(entryStatus);
   const held = list.filter(e => e && e.items && e.items.length);
@@ -349,13 +349,13 @@ export function newsModel(src){
   if(items.length){
     out.status = "ok";
     out.sub = [updatedText(out.at, now), "Yahoo Finance"].filter(Boolean).join(" · ");
-    if(watchView && pending && !settling) out.loading = `Loading ${done + failed} of ${syms.length} symbols…`;
-    if(watchView && lastFailed) out.notes.push(`Headlines for ${lastFailed} of ${syms.length} symbols could not be read; tries again in a minute.`);
-    else if(!watchView && lastFailed) out.notes.push("Could not refresh the headlines; tries again in a minute.");
+    if(watchView && pending && !settling) out.loading = `正在加载 ${done + failed} / ${syms.length} 个标的…`;
+    if(watchView && lastFailed) out.notes.push(`新闻标题：${lastFailed} 的 ${syms.length} 个标的的新闻无法读取；一分钟后重试。`);
+    else if(!watchView && lastFailed) out.notes.push("无法刷新新闻标题，一分钟后重试。");
   } else if(waiting){
-    out.status = "waiting"; out.notes.push("Waiting for the chart to load.");
+    out.status = "waiting"; out.notes.push("正在等待图表加载。");
   } else if(pending || settling){
-    out.status = "pending"; out.loading = watchView && done + failed ? `Loading ${done + failed} of ${syms.length} symbols…` : "Loading headlines…";
+    out.status = "pending"; out.loading = watchView && done + failed ? `正在加载 ${done + failed} / ${syms.length} 个标的…` : "正在加载新闻标题…";
   } else if(failed){
     out.status = "failed"; out.notes.push(FAIL_NOTE);
   } else if(recheck){

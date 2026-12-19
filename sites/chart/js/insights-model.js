@@ -23,11 +23,11 @@ export const SETTLE_MS = 400;
 /** The instrument kinds Yahoo has insights for (keystats-model.js instrumentKind): the others
     (crypto, index, futures, FX) answer empty, so they are never asked. */
 export const INSIGHT_KINDS = ["equity", "etf", "fund"];
-export const DISCLAIMER = "Third-party opinion, not advice.";
+export const DISCLAIMER = "第三方观点，不构成建议。";
 /** The Indicators menu's tooltips for the two toggles (toolbar.js). */
 export const LEVEL_TIPS = {
-  levels: "Trading Central's support, resistance and stop-loss levels for this stock or ETF, as dashed grey lines. " + DISCLAIMER,
-  targets: "The analysts' low, mean and high price targets for this stock (Yahoo), as dashed grey lines. " + DISCLAIMER,
+  levels: "Trading Central 给出的该股票或 ETF 的支撑位、阻力位与止损位，以灰色虚线表示。" + DISCLAIMER,
+  targets: "分析师对该股票的目标价下限、均值与上限（Yahoo），以灰色虚线表示。" + DISCLAIMER,
 };
 
 const fin = v => typeof v === "number" && Number.isFinite(v);
@@ -40,9 +40,9 @@ const sentence = s => { const t = String(s).replace(/_/g, " ").trim().toLowerCas
 /** The three terms (the answer's field names). Their horizons are Trading Central's and are not in
     the answer (Yahoo's quote page no longer shows them either, checked 2026-11-22), so none is stated. */
 export const TERMS = [
-  { id: "short", key: "shortTerm", label: "Short", long: "Short term" },
-  { id: "mid",   key: "midTerm",   label: "Mid",   long: "Mid term" },
-  { id: "long",  key: "longTerm",  label: "Long",  long: "Long term" },
+  { id: "short", key: "shortTerm", label: "短期", long: "短期" },
+  { id: "mid",   key: "midTerm",   label: "中期",   long: "中期" },
+  { id: "long",  key: "longTerm",  label: "长期",  long: "长期" },
 ];
 const DIR_WORD = { up: "up", down: "down", neutral: "neutral" };
 
@@ -118,34 +118,34 @@ export function outlookModel(p, prec){
   const badges = (p.outlook?.terms || []).map(t => {
     const term = TERMS.find(x => x.id === t.id);
     const word = DIR_WORD[t.dir] || "neutral";
-    return { id: t.id, label: term.label, dir: t.dir, sr: ` term outlook: ${word}`,
-             tip: `${term.long} outlook: ${word}${t.dir === "neutral" ? " (no clear signal)" : ""} · ${p.outlook.provider || tc}` };
+    return { id: t.id, label: term.label, dir: t.dir, sr: ` 期限展望：${word}`,
+             tip: `${term.long}展望：${word}${t.dir === "neutral" ? "（无明确信号）" : ""} · ${p.outlook.provider || tc}` };
   });
   const rows = [];
   const vt = valuationText(p.valuation);
   if(vt){
     const raw = [p.valuation.description, p.valuation.discount, p.valuation.relative].filter(Boolean).join(", ");
-    rows.push({ id: "valuation", label: "Valuation", value: vt, tip: `${p.valuation.provider || tc}: ${raw}` });
+    rows.push({ id: "valuation", label: "估值", value: vt, tip: `${p.valuation.provider || tc}: ${raw}` });
   }
   const lv = p.levels;
   if(lv){
-    const tip = `${lv.provider || tc}'s key technical level. Indicators › Auto levels draws it on the chart.`;
-    if(lv.support != null) rows.push({ id: "support", label: "Support", value: P(lv.support), tip });
-    if(lv.resistance != null) rows.push({ id: "resistance", label: "Resistance", value: P(lv.resistance), tip });
-    if(lv.stopLoss != null) rows.push({ id: "stop", label: "Stop loss", value: P(lv.stopLoss), tip });
+    const tip = `${lv.provider || tc} 给出的关键技术位。可在“指标 › 自动关键位”中画到图表上。`;
+    if(lv.support != null) rows.push({ id: "support", label: "支撑位", value: P(lv.support), tip });
+    if(lv.resistance != null) rows.push({ id: "resistance", label: "阻力位", value: P(lv.resistance), tip });
+    if(lv.stopLoss != null) rows.push({ id: "stop", label: "止损位", value: P(lv.stopLoss), tip });
   }
   const rt = p.rating;
   if(rt){
-    const value = [rt.rating ? sentence(rt.rating) : null, rt.target != null ? `target ${P(rt.target)}` : null].filter(Boolean).join(" · ");
-    rows.push({ id: "rating", label: rt.provider || "Analyst rating", value,
-                tip: `${rt.provider || "The provider"}'s rating${rt.target != null ? " and price target" : ""}` });
+    const value = [rt.rating ? sentence(rt.rating) : null, rt.target != null ? `目标价 ${P(rt.target)}` : null].filter(Boolean).join(" · ");
+    rows.push({ id: "rating", label: rt.provider || "分析师评级", value,
+                tip: `${rt.provider || "分析师"}评级${rt.target != null ? "与目标价" : ""}` });
   }
   if(!badges.length && !rows.length) return null;
   // the providers named, in the order their figures are shown
   const named = [];
   if(p.outlook || p.levels || p.valuation) named.push(tc);
   if(rt && rt.provider && !named.includes(rt.provider)) named.push(rt.provider);
-  return { badges, rows, source: named.length ? `Source: ${named.join(", ")}.` : "", note: DISCLAIMER };
+  return { badges, rows, source: named.length ? `来源：${named.join(", ")}.` : "", note: DISCLAIMER };
 }
 
 /** The chart's third-party lines: Auto levels (insights `p`.levels, while `levelsOn`) and Analyst
@@ -155,13 +155,13 @@ export function chartLevels({ insights = null, summary = null, levelsOn = false,
   const out = [];
   const lv = levelsOn ? insights?.levels : null;
   if(lv){
-    if(lv.support != null) out.push({ key: "support", price: lv.support, title: "Support", group: "levels" });
-    if(lv.resistance != null) out.push({ key: "resistance", price: lv.resistance, title: "Resistance", group: "levels" });
-    if(lv.stopLoss != null) out.push({ key: "stop", price: lv.stopLoss, title: "Stop loss", group: "levels" });
+    if(lv.support != null) out.push({ key: "support", price: lv.support, title: "支撑位", group: "levels" });
+    if(lv.resistance != null) out.push({ key: "resistance", price: lv.resistance, title: "阻力位", group: "levels" });
+    if(lv.stopLoss != null) out.push({ key: "stop", price: lv.stopLoss, title: "止损位", group: "levels" });
   }
   const fd = targetsOn ? obj(obj(summary)?.financialData) : null;
   if(fd){
-    const t = [["tlow", fd.targetLowPrice, "Target low"], ["tmean", fd.targetMeanPrice, "Target mean"], ["thigh", fd.targetHighPrice, "Target high"]];
+    const t = [["tlow", fd.targetLowPrice, "目标价下限"], ["tmean", fd.targetMeanPrice, "目标价均值"], ["thigh", fd.targetHighPrice, "目标价上限"]];
     for(const [key, v, title] of t) if(pos(v) != null) out.push({ key, price: v, title, group: "targets" });
   }
   return out;

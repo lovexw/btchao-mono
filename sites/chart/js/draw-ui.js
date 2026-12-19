@@ -81,13 +81,13 @@ function makeBar(inst){
   if(R.bar && R.bar.parentNode === pane) return R;
   R.bar?.remove();
   const bar = el("div", "draw-bar"); bar.setAttribute("role", "toolbar"); bar.hidden = true;
-  const color = btn("db-btn db-color", "Colour", "Colour"), sw = el("span", "db-sw"); sw.setAttribute("aria-hidden", "true"); color.append(sw);
-  const width = btn("db-btn db-width", "Line width", "Line width"), style = btn("db-btn db-style", "Line style", "Line style");
-  const tf = btn("db-btn db-tf", "Timeframes", "The timeframes it shows on"), tfTxt = el("span", "db-tft"); tf.append(tfTxt);
-  const lock = btn("db-btn db-lock", "Lock", "Lock: it can be selected, not moved"); lock.setAttribute("aria-pressed", "false");
-  const edit = btn("db-btn db-edit", "Edit in the calculator", "Edit in the position size calculator"); edit.innerHTML = ICONS.edit;
-  const more = btn("db-btn db-more", "More", "Duplicate, hide, alert, …"); more.innerHTML = ICONS.more;
-  const del = btn("db-btn db-del", "Delete", "Delete"); del.dataset.cmd = "draw.delete"; del.innerHTML = ICONS.del;
+  const color = btn("db-btn db-color", "颜色", "颜色"), sw = el("span", "db-sw"); sw.setAttribute("aria-hidden", "true"); color.append(sw);
+  const width = btn("db-btn db-width", "线宽", "线宽"), style = btn("db-btn db-style", "线型", "线型");
+  const tf = btn("db-btn db-tf", "周期", "显示该画线的周期"), tfTxt = el("span", "db-tft"); tf.append(tfTxt);
+  const lock = btn("db-btn db-lock", "锁定", "已锁定：可选中，不可移动"); lock.setAttribute("aria-pressed", "false");
+  const edit = btn("db-btn db-edit", "在仓位计算器中编辑", "在仓位计算器中编辑"); edit.innerHTML = ICONS.edit;
+  const more = btn("db-btn db-more", "更多", "复制、隐藏、提醒…"); more.innerHTML = ICONS.more;
+  const del = btn("db-btn db-del", "删除", "删除"); del.dataset.cmd = "draw.delete"; del.innerHTML = ICONS.del;
   for(const b of [color, width, style, tf, more]){ b.setAttribute("aria-haspopup", "menu"); b.setAttribute("aria-expanded", "false"); b.dataset.menubtn = ""; }
   style.innerHTML = STYLE_ICON.solid;
   bar.append(color, width, style, tf, lock, edit, more, del);
@@ -97,10 +97,10 @@ function makeBar(inst){
   color.addEventListener("click", () => { const s = sel(); if(s) pick(color, colorChoices(inst, s.d)); });
   // (item 37 part 2: a text label's width is its size)
   width.addEventListener("click", () => { const s = sel(); if(s) pick(width, DRAW_WIDTHS.map(w => s.d.type === "text"
-    ? { label: TEXT_SIZE_NAMES[w], checked: widthOf(s.d) === w, run: () => styleDrawing(inst, s.id, { width: w }, "changed the size of") }
-    : { label: `${w} px`, checked: widthOf(s.d) === w, run: () => styleDrawing(inst, s.id, { width: w }, "changed the width of") })); });
+    ? { label: TEXT_SIZE_NAMES[w], checked: widthOf(s.d) === w, run: () => styleDrawing(inst, s.id, { width: w }, "调整了大小") }
+    : { label: `${w} px`, checked: widthOf(s.d) === w, run: () => styleDrawing(inst, s.id, { width: w }, "调整了宽度") })); });
   style.addEventListener("click", () => { const s = sel(); if(s) pick(style, DRAW_STYLES.map(x => ({ label: styleName(x), checked: (s.d.style || "solid") === x,
-    run: () => styleDrawing(inst, s.id, { style: x === "solid" ? undefined : x }, "changed the style of") }))); });
+    run: () => styleDrawing(inst, s.id, { style: x === "solid" ? undefined : x }, "调整了样式") }))); });
   tf.addEventListener("click", () => { const s = sel(); if(s) pick(tf, tfChoices(inst, s.d)); });
   lock.addEventListener("click", () => { const s = sel(); if(s) toggleLock(inst, s.d); });
   edit.addEventListener("click", () => { const s = sel(); if(!s) return; if(s.d.type === "text") editText(inst, s.id); else drawingType(s.d.type)?.edit?.(inst, s.d); });
@@ -121,16 +121,16 @@ function makeBar(inst){
 }
 function colorChoices(inst, d){
   const own = isThemeColor(d.color) ? null : String(d.color).toLowerCase(), ink = T().draw;
-  return [{ label: "Theme colour", hint: "Follows the theme", swatch: ink, checked: !own,
+  return [{ label: "跟随主题色", hint: "跟随主题", swatch: ink, checked: !own,
             run: () => styleDrawing(inst, d.id, { color: d.type === "hline" ? DRAW_COLOR : undefined }, "recoloured") },
           ...DRAW_SWATCHES.map(([name, hex]) => ({ label: name, swatch: hex, checked: own === hex.toLowerCase(),
             run: () => styleDrawing(inst, d.id, { color: hex }, "recoloured") }))];
 }
 function tfChoices(inst, d){
   const iv = inst.model.interval, only = typeof d.tf === "string" && d.tf.startsWith("this:");
-  return [{ label: "Every timeframe", checked: !only, run: () => styleDrawing(inst, d.id, { tf: undefined }, "showed on every timeframe") },
-          { label: `Only ${ivWord(only ? d.tf.slice(5) : iv)}`, hint: only ? "The timeframe it is kept for" : "This chart's timeframe", checked: only,
-            run: () => styleDrawing(inst, d.id, { tf: "this:" + (only ? d.tf.slice(5) : iv) }, `kept to ${ivWord(only ? d.tf.slice(5) : iv)}`) }];
+  return [{ label: "所有周期", checked: !only, run: () => styleDrawing(inst, d.id, { tf: undefined }, "设为所有周期显示") },
+          { label: `仅限 ${ivWord(only ? d.tf.slice(5) : iv)}`, hint: only ? "仅显示该画线的周期" : "当前图表周期", checked: only,
+            run: () => styleDrawing(inst, d.id, { tf: "this:" + (only ? d.tf.slice(5) : iv) }, `仅保留于 ${ivWord(only ? d.tf.slice(5) : iv)}`) }];
 }
 function toggleLock(inst, d){
   styleDrawing(inst, d.id, { locked: d.locked ? undefined : true }, d.locked ? "unlocked" : "locked");
@@ -158,29 +158,29 @@ function syncBar(inst){
   if(sig === R.sig && !R.bar.hidden) return;
   R.sig = sig;
   const name = drawingTitle(d, ownWords(d, inst));
-  R.bar.setAttribute("aria-label", `${name}: drawing tools`);
+  R.bar.setAttribute("aria-label", `${name}：画线工具`);
   const lines = styled(d), isText = d.type === "text";
   for(const b of [P.color, P.width]) b.hidden = !lines;
   P.style.hidden = !lines || !dashed(d);
   P.edit.hidden = !drawingType(d.type)?.edit && !isText;
   // item 37 part 2: a text label's Edit writes its text; its width is its size
-  P.edit.setAttribute("aria-label", isText ? "Edit the text" : "Edit in the calculator");
-  setTip(P.edit, isText ? "Edit the text (or double-click it)" : "Edit in the position size calculator");
+  P.edit.setAttribute("aria-label", isText ? "编辑文字" : "在仓位计算器中编辑");
+  setTip(P.edit, isText ? "编辑文字（或双击）" : "在仓位计算器中编辑");
   if(lines){
     const ink = inkOf(d, T().draw);
     P.sw.style.background = ink;
-    P.color.setAttribute("aria-label", `Colour: ${colorName(d.color)}`);
+    P.color.setAttribute("aria-label", `颜色：${colorName(d.color)}`);
     P.width.innerHTML = widthIcon(widthOf(d));
-    P.width.setAttribute("aria-label", isText ? `Text size: ${TEXT_SIZE_NAMES[widthOf(d)]}` : `Line width: ${widthOf(d)} px`);
-    setTip(P.width, isText ? "Text size" : "Line width");
-    if(!P.style.hidden){ P.style.innerHTML = STYLE_ICON[d.style || "solid"] || STYLE_ICON.solid; P.style.setAttribute("aria-label", `Line style: ${styleName(d.style)}`); }
+    P.width.setAttribute("aria-label", isText ? `文字大小：${TEXT_SIZE_NAMES[widthOf(d)]}` : `线宽：${widthOf(d)} px`);
+    setTip(P.width, isText ? "字号" : "线宽");
+    if(!P.style.hidden){ P.style.innerHTML = STYLE_ICON[d.style || "solid"] || STYLE_ICON.solid; P.style.setAttribute("aria-label", `线型：${styleName(d.style)}`); }
   }
   const only = typeof d.tf === "string" && d.tf.startsWith("this:");
-  P.tfTxt.textContent = only ? ivWord(d.tf.slice(5)) : "All";
-  P.tf.setAttribute("aria-label", only ? `Shown only on ${ivWord(d.tf.slice(5))}` : "Shown on every timeframe");
+  P.tfTxt.textContent = only ? ivWord(d.tf.slice(5)) : "全部";
+  P.tf.setAttribute("aria-label", only ? `仅显示于 ${ivWord(d.tf.slice(5))}` : "已在所有周期显示");
   P.lock.innerHTML = d.locked ? ICONS.lock : ICONS.unlock;
   P.lock.setAttribute("aria-pressed", d.locked ? "true" : "false");
-  P.lock.setAttribute("aria-label", d.locked ? "Locked (press to unlock)" : "Lock");
+  P.lock.setAttribute("aria-label", d.locked ? "已锁定（点击解锁）" : "锁定");
   P.lock.classList.toggle("on", !!d.locked);
   R.bar.classList.toggle("db-bottom", phone);
   R.bar.style.right = (phone ? "" : right + "px");
@@ -202,10 +202,10 @@ function openTextEditor(inst, job){
   if(R.job) finishText(inst, true, false);
   if(!R.box || R.box.parentNode !== pane){
     R.box?.remove();
-    const box = el("div", "dt-edit"); box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "Text label"); box.hidden = true;
+    const box = el("div", "dt-edit"); box.setAttribute("role", "dialog"); box.setAttribute("aria-label", "文字标注"); box.hidden = true;
     const ta = document.createElement("textarea"); ta.className = "dt-ta"; ta.rows = 2; ta.maxLength = TEXT_MAX;
-    ta.setAttribute("aria-label", "The label's text"); ta.placeholder = "Text";
-    const hint = el("p", "dt-hint", "Enter: done · Shift+Enter: new line · Esc: cancel");
+    ta.setAttribute("aria-label", "标注文字"); ta.placeholder = "文本";
+    const hint = el("p", "dt-hint", "回车完成 · Shift+回车换行 · Esc 取消");
     box.append(ta, hint); pane.append(box);
     ta.addEventListener("keydown", e => {
       e.stopPropagation();                                   // neither the shortcuts nor the page's Escape
@@ -250,24 +250,24 @@ const listSig = () => { const c = activeChart(); return c ? JSON.stringify([c.mo
 let paintedSig = null;
 function mount(panel){
   panel.classList.add("dt-tab", "dw-tab");
-  const head = el("div", "dt-head"), title = el("span", "t", "Drawings");
-  const all = el("button", "btn dw-all", "Remove all"); all.type = "button";
-  setTip(all, "Remove every drawing on this symbol (every timeframe); Undo puts them back");
+  const head = el("div", "dt-head"), title = el("span", "t", "画线");
+  const all = el("button", "btn dw-all", "全部移除"); all.type = "button";
+  setTip(all, "移除该标的的全部画线（所有周期）；撤销可恢复");
   all.addEventListener("click", () => { confirmOpen = true; paint(); dom.confirmNo.focus(); });
   head.append(title, all);
-  const scroll = el("div", "dt-scroll dw-scroll"); scroll.setAttribute("role", "region"); scroll.setAttribute("aria-label", "Drawings"); scroll.tabIndex = 0;
+  const scroll = el("div", "dt-scroll dw-scroll"); scroll.setAttribute("role", "region"); scroll.setAttribute("aria-label", "画线"); scroll.tabIndex = 0;
   const note = el("p", "dt-note dw-note");
   const confirm = el("div", "dw-confirm"); confirm.setAttribute("role", "group"); confirm.hidden = true;
-  const confirmTxt = el("p", "dw-confirm-t"), confirmYes = el("button", "btn danger dw-yes", "Remove all"), confirmNo = el("button", "btn dw-no", "Cancel");
+  const confirmTxt = el("p", "dw-confirm-t"), confirmYes = el("button", "btn danger dw-yes", "全部移除"), confirmNo = el("button", "btn dw-no", "取消");
   confirmYes.type = confirmNo.type = "button";
   confirm.append(confirmTxt, confirmYes, confirmNo);
   // (the list is empty then: its scroll region keeps the focus, the toast's Undo is Alt+N away)
   confirmYes.addEventListener("click", () => { confirmOpen = false; const c = activeChart(); if(c) clearDrawings(c); paint(); (dom.all.hidden ? scroll : dom.all).focus(); });
   confirmNo.addEventListener("click", () => { confirmOpen = false; paint(); dom.all.focus(); });
   confirm.addEventListener("keydown", e => { if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); confirmOpen = false; paint(); dom.all.focus(); } });
-  const list = el("ul", "dw-list"); list.setAttribute("aria-label", "Drawings on the chart's symbol");
+  const list = el("ul", "dw-list"); list.setAttribute("aria-label", "当前图表标的的画线");
   // item 37 part 2: the notes pinned to bars (item 34), after the drawings
-  const pinsHead = el("p", "dw-pins-h", "Notes pinned to bars"); pinsHead.id = "dwPinsH"; pinsHead.hidden = true;
+  const pinsHead = el("p", "dw-pins-h", "固定在K线上的笔记"); pinsHead.id = "dwPinsH"; pinsHead.hidden = true;
   const pins = el("ul", "dw-list dw-pins"); pins.setAttribute("aria-labelledby", "dwPinsH");
   const emptyHost = el("div", "dw-empty");
   scroll.append(note, confirm, list, pinsHead, pins, emptyHost);
@@ -281,15 +281,15 @@ function mount(panel){
 const dayOf = t => trendSpan({ t1: t, t2: t }).split(" → ")[0] || "";
 /** The list's title of drawing `d`: a price line or a horizontal ray with its price, a text with its words. */
 function kindTitle(inst, d, own){
-  if(d.type === "hline") return `Price line ${fmtPrice(d.price, prec(inst, d.price))}`;
-  if(d.type === "hray") return `Horizontal ray ${fmtPrice(d.price, prec(inst, d.price))}`;
-  if(d.type === "text") return `Text “${textExcerpt(d.text, 28)}”`;
+  if(d.type === "hline") return `价格线 ${fmtPrice(d.price, prec(inst, d.price))}`;
+  if(d.type === "hray") return `水平射线 ${fmtPrice(d.price, prec(inst, d.price))}`;
+  if(d.type === "text") return `文字“${textExcerpt(d.text, 28)}”`;
   return drawingTitle(d, own);
 }
 /** A trend line's two points in words for its buttons' names: "from 2026-03-18 at 512.30 to 2026-06-17 at 560.10". */
 function trendWords(inst, d){
   const [a, b] = trendSpan(d).split(" → "), p = x => Number.isFinite(x) ? fmtPrice(x, prec(inst, x)) : "";
-  return `from ${a} at ${p(d.p1)} to ${b} at ${p(d.p2)}`;
+  return `自 ${a} @ ${p(d.p1)} 至 ${b} @ ${p(d.p2)}`;
 }
 function rowFor(inst, d){
   const sel = selectedDrawing()?.id === d.id, here = visibleOn(d, inst.model.interval);
@@ -299,21 +299,21 @@ function rowFor(inst, d){
   const own = ownWords(d, inst), title = kindTitle(inst, d, own), form = KIND_FORM[d.type];
   // item 37 part 2: a two-point kind's two days, a horizontal ray's / vertical line's / text's day
   const sub = [form === "two" || form === "channel" ? trendSpan(d) : form === "one" || form === "time" ? dayOf(d.t) : "",
-               typeof d.tf === "string" && d.tf.startsWith("this:") ? `only ${ivWord(d.tf.slice(5))}` : "",
-               d.locked ? "locked" : "", d.hidden ? "hidden" : ""].filter(Boolean).join(" · ");
+               typeof d.tf === "string" && d.tf.startsWith("this:") ? `仅 ${ivWord(d.tf.slice(5))}` : "",
+               d.locked ? "已锁定" : "", d.hidden ? "已隐藏" : ""].filter(Boolean).join(" · ");
   const name = el("button", "dw-name"); name.type = "button";
   name.append(el("span", "dw-t", title));
   if(sub) name.append(el("span", "dw-sub", sub));
   name.setAttribute("aria-pressed", sel ? "true" : "false");
-  setTip(name, d.hidden ? "Hidden: show it first" : !here ? `Drawn for ${ivWord(d.tf.slice(5))} only` : "Select it on the chart");
+  setTip(name, d.hidden ? "已隐藏：请先显示" : !here ? `仅绘制于 ${ivWord(d.tf.slice(5))} 仅此` : "在图表上选中它");
   // fix round 1: the row's buttons say which drawing they act on (a trend line by its two points: two lines of the same
   // days, a copy, still differ by their prices)
   const which = form === "two" || form === "channel" ? `${title} ${trendWords(inst, d)}` : form === "one" || form === "time" ? `${title} ${d.type === "hray" ? "from" : "at"} ${dayOf(d.t)}` : title;
-  const eye = btn("pfo-ib dw-eye", `${d.hidden ? "Show" : "Hide"} ${which}`, d.hidden ? "Show" : "Hide"); eye.innerHTML = d.hidden ? ICONS.eyeOff : ICONS.eye;
+  const eye = btn("pfo-ib dw-eye", `${d.hidden ? "Show" : "Hide"} ${which}`, d.hidden ? "显示" : "隐藏"); eye.innerHTML = d.hidden ? ICONS.eyeOff : ICONS.eye;
   eye.setAttribute("aria-pressed", d.hidden ? "true" : "false");
-  const lock = btn("pfo-ib dw-lock", `${d.locked ? "Unlock" : "Lock"} ${which}`, d.locked ? "Unlock" : "Lock (no moving)"); lock.innerHTML = d.locked ? ICONS.lock : ICONS.unlock;
+  const lock = btn("pfo-ib dw-lock", `${d.locked ? "Unlock" : "Lock"} ${which}`, d.locked ? "解锁" : "锁定（不可移动）"); lock.innerHTML = d.locked ? ICONS.lock : ICONS.unlock;
   lock.setAttribute("aria-pressed", d.locked ? "true" : "false");
-  const del = btn("pfo-ib dw-del", `Delete ${which}`, "Delete (Undo puts it back)"); del.textContent = "✕";
+  const del = btn("pfo-ib dw-del", `删除 ${which}`, "删除（撤销可恢复）"); del.textContent = "✕";
   li.append(ic, name, eye, lock, del);
   return li;
 }
@@ -323,14 +323,14 @@ function paint(){
   paintedSig = listSig();
   if(!inst){ dom.list.textContent = ""; return; }
   const sym = inst.model.symbol, all = symbolDrawings(inst);
-  dom.title.textContent = all.length ? `Drawings · ${sym} (${all.length})` : `Drawings · ${sym}`;
+  dom.title.textContent = all.length ? `画线 · ${sym} (${all.length})` : `画线 · ${sym}`;
   dom.all.hidden = !all.length;
   const away = all.filter(d => !visibleOn(d, inst.model.interval)).length, hidden = all.filter(d => d.hidden).length;
   dom.note.hidden = !(away || hidden);
-  dom.note.textContent = [hidden ? `${hidden} hidden` : "", away ? `${away} kept for another timeframe` : ""].filter(Boolean).join(" · ");
+  dom.note.textContent = [hidden ? `${hidden} 个已隐藏` : "", away ? `${away} 个仅保留在其他周期` : ""].filter(Boolean).join(" · ");
   if(confirmOpen && !all.length) confirmOpen = false;
   dom.confirm.hidden = !confirmOpen;
-  dom.confirmTxt.textContent = `Remove all ${all.length === 1 ? "1 drawing" : all.length + " drawings"} on ${sym}? Undo puts them back.`;
+  dom.confirmTxt.textContent = `移除全部 ${all.length === 1 ? "1 drawing" : all.length + " drawings"} 在 ${sym}？撤销可恢复。`;
   const focused = document.activeElement, fRow = focused?.closest?.(".dw-row"), fId = fRow?.dataset.id, fCls = focused?.className;
   dom.list.textContent = "";
   for(const d of all.slice().reverse()) dom.list.append(rowFor(inst, d));
@@ -355,11 +355,11 @@ function pinRow(p){
   const li = el("li", "dw-row dw-note" + (p.hidden ? " off" : "")); li.dataset.note = p.id;
   const ic = el("span", "dw-ic"); ic.setAttribute("aria-hidden", "true"); ic.innerHTML = TOOL_ICONS.note;
   const name = el("button", "dw-name"); name.type = "button";
-  name.append(el("span", "dw-t", `Note · ${p.when}`), el("span", "dw-sub", [textExcerpt(p.text, 40), p.hidden ? "hidden" : ""].filter(Boolean).join(" · ")));
-  setTip(name, "Open it in the Notes tab");
-  const eye = btn("pfo-ib dw-eye", `${p.hidden ? "Show" : "Hide"} the note of ${p.when}`, p.hidden ? "Show its bubble" : "Hide its bubble"); eye.innerHTML = p.hidden ? ICONS.eyeOff : ICONS.eye;
+  name.append(el("span", "dw-t", `笔记 · ${p.when}`), el("span", "dw-sub", [textExcerpt(p.text, 40), p.hidden ? "hidden" : ""].filter(Boolean).join(" · ")));
+  setTip(name, "在「笔记」标签中打开");
+  const eye = btn("pfo-ib dw-eye", `${p.hidden ? "Show" : "Hide"} 的笔记 ${p.when}`, p.hidden ? "显示气泡" : "隐藏气泡"); eye.innerHTML = p.hidden ? ICONS.eyeOff : ICONS.eye;
   eye.setAttribute("aria-pressed", p.hidden ? "true" : "false");
-  const del = btn("pfo-ib dw-del", `Take the note of ${p.when} off the chart`, "Take it off the chart (it stays in the journal)"); del.textContent = "✕";
+  const del = btn("pfo-ib dw-del", `移除 ${p.when} 的图表笔记`, "从图表移除（仍保留在笔记中）"); del.textContent = "✕";
   li.append(ic, name, eye, del);
   return li;
 }
@@ -377,11 +377,11 @@ function onListClick(e){
   if(e.target.closest(".dw-eye")){ if(!d.hidden && selectedDrawing()?.id === id) deselectDrawings(); styleDrawing(inst, id, { hidden: d.hidden ? undefined : true }, d.hidden ? "showed" : "hid"); return; }
   if(e.target.closest(".dw-lock")){ toggleLock(inst, d); return; }
   if(e.target.closest(".dw-name")){
-    if(d.hidden){ toast("It is hidden: show it with its eye first"); return; }
-    if(!visibleOn(d, inst.model.interval)){ toast(`It shows only on ${ivWord(d.tf.slice(5))}`); return; }
+    if(d.hidden){ toast("已隐藏：请先点眼睛图标显示"); return; }
+    if(!visibleOn(d, inst.model.interval)){ toast(`仅在以下周期显示：${ivWord(d.tf.slice(5))}`); return; }
     if(selectedDrawing()?.id === id){ deselectDrawings(); return; }
     selectDrawing(inst, id);
-    announceSoon("draw", `${drawingTitle(d, ownWords(d, inst))} selected: Delete removes it, Ctrl+D duplicates it.`, 100);
+    announceSoon("draw", `${drawingTitle(d, ownWords(d, inst))} 已选中：Delete 删除，Ctrl+D 复制。`, 100);
   }
 }
 
@@ -389,34 +389,34 @@ function onListClick(e){
 function registerMenu(){
   const R = (spec) => registerChartMenuItem(spec);
   // the chart's own (no drawing under the pointer)
-  R({ id: "draw-hline", order: 15, label: ctx => `Draw horizontal line at ${fmtPrice(ctx.price, prec(ctx.chart, ctx.price))}`,
+  R({ id: "draw-hline", order: 15, label: ctx => `在所选价位画水平线 ${fmtPrice(ctx.price, prec(ctx.chart, ctx.price))}`,
       run: ctx => { const inst = ctx.chart || activeChart(); if(!inst) return; const id = addDrawing(inst, { type: "hline", price: ctx.price, color: DRAW_COLOR }); rebuildPriceLines(inst); selectDrawing(inst, id); } });
-  R({ id: "copy-price", order: 40, label: ctx => `Copy price ${fmtPrice(ctx.price, prec(ctx.chart, ctx.price))}`,
+  R({ id: "copy-price", order: 40, label: ctx => `复制价格 ${fmtPrice(ctx.price, prec(ctx.chart, ctx.price))}`,
       run: ctx => { const t = fmtPrice(ctx.price, prec(ctx.chart, ctx.price)).replace(/,/g, "");
         const ok = navigator.clipboard?.writeText ? navigator.clipboard.writeText(t).then(() => true, () => false) : Promise.resolve(false);
-        ok.then(done => toast(done ? `Copied ${t}` : "The clipboard is not available here")); } });
-  R({ id: "reset-view", order: 50, label: () => "Reset view", hint: () => "The range's window, the price scale fitted",
+        ok.then(done => toast(done ? `已复制 ${t}` : "此处无法使用剪贴板")); } });
+  R({ id: "reset-view", order: 50, label: () => "重置视图", hint: () => "回到该区间的窗口并适配价格轴",
       run: ctx => { const inst = ctx.chart || activeChart(); if(!inst) return; showRange(inst, inst.model.range); inst.view.fitPrice?.(); } });
-  R({ id: "chart-settings", order: 60, label: () => "Chart settings…", run: () => openSettings("chart") });
+  R({ id: "chart-settings", order: 60, label: () => "图表设置…", run: () => openSettings("chart") });
   // a drawing's own (ctx.drawing)
   const D = (id, order, label, run, more = {}) => R({ id: "dw-" + id, order, scope: "drawing", label: ctx => label(ctx, drawingById(ctx.chart, ctx.drawing)),
     run: ctx => { const d = drawingById(ctx.chart, ctx.drawing); if(d) run(ctx.chart, d, ctx); }, ...more });
-  D("edit", 1, (ctx, d) => d && drawingType(d.type)?.edit ? "Edit in the calculator…" : d?.type === "text" ? "Edit text…" : "Edit…", (inst, d) => {
+  D("edit", 1, (ctx, d) => d && drawingType(d.type)?.edit ? "在计算器中编辑…" : d?.type === "text" ? "编辑文字…" : "编辑…", (inst, d) => {
     const own = drawingType(d.type);
     if(own?.edit){ own.edit(inst, d); return; }
     if(d.type === "text"){ editText(inst, d.id); return; }      // item 37 part 2
     selectDrawing(inst, d.id); syncBar(inst);
     rec(inst).parts?.color?.focus?.();                     // the toolbar's colour, width and style
-  }, { hint: (ctx) => { const d = drawingById(ctx.chart, ctx.drawing); return d && drawingType(d.type)?.edit ? "" : "Its colour, width and style on the toolbar"; } });
-  D("dup", 10, () => "Duplicate", (inst, d) => duplicateDrawing(inst, d.id), { hint: () => "Ctrl+D" });
-  D("lock", 20, (ctx, d) => d?.locked ? "Unlock" : "Lock", (inst, d) => toggleLock(inst, d));
+  }, { hint: (ctx) => { const d = drawingById(ctx.chart, ctx.drawing); return d && drawingType(d.type)?.edit ? "" : "颜色、线宽与样式在工具条上设置"; } });
+  D("dup", 10, () => "复制", (inst, d) => duplicateDrawing(inst, d.id), { hint: () => "Ctrl+D" });
+  D("lock", 20, (ctx, d) => d?.locked ? "解锁" : "锁定", (inst, d) => toggleLock(inst, d));
   // fix round 2: its toast is its own (no other drawing toast closes it) and goes when the hiding is undone
-  D("hide", 30, () => "Hide", (inst, d) => { deselectDrawings(); styleDrawing(inst, d.id, { hidden: true }, "hid"); toastLastAction(inst, `Hidden: the Drawings tab shows it again`, 4000, { id: "draw-hide", action: { label: "Show", run: () => styleDrawing(inst, d.id, { hidden: undefined }, "showed") } }); });
-  D("tf", 40, (ctx, d) => typeof d?.tf === "string" && d.tf.startsWith("this:") ? "Show on every timeframe" : `Show only on ${ivWord(ctx.chart.model.interval)}`,
-    (inst, d) => { const only = typeof d.tf === "string" && d.tf.startsWith("this:"); styleDrawing(inst, d.id, { tf: only ? undefined : "this:" + inst.model.interval }, only ? "showed on every timeframe" : `kept to ${ivWord(inst.model.interval)}`); });
-  D("alert", 50, () => "Add alert on this line…", (inst, d) => openAlertDialog({ symbol: inst.model.symbol, kind: "line", drawing: d.id }),
+  D("hide", 30, () => "隐藏", (inst, d) => { deselectDrawings(); styleDrawing(inst, d.id, { hidden: true }, "hid"); toastLastAction(inst, `已隐藏：可在「画线」标签重新显示`, 4000, { id: "draw-hide", action: { label: "显示", run: () => styleDrawing(inst, d.id, { hidden: undefined }, "showed") } }); });
+  D("tf", 40, (ctx, d) => typeof d?.tf === "string" && d.tf.startsWith("this:") ? "在所有周期显示" : `仅在以下周期显示：${ivWord(ctx.chart.model.interval)}`,
+    (inst, d) => { const only = typeof d.tf === "string" && d.tf.startsWith("this:"); styleDrawing(inst, d.id, { tf: only ? undefined : "this:" + inst.model.interval }, only ? "设为所有周期显示" : `仅保留于 ${ivWord(inst.model.interval)}`); });
+  D("alert", 50, () => "为此线添加提醒…", (inst, d) => openAlertDialog({ symbol: inst.model.symbol, kind: "line", drawing: d.id }),
     { shown: ctx => lineKind(drawingById(ctx.chart, ctx.drawing)) });
-  D("delete", 90, () => "Delete", (inst, d) => deleteDrawing(inst, d.id), { hint: () => "Delete key" });
+  D("delete", 90, () => "删除", (inst, d) => deleteDrawing(inst, d.id), { hint: () => "Delete 键" });
 }
 
 /** The object list shown (the rail's button; the palette's "draw.list": js/commands.js). */
@@ -429,7 +429,7 @@ const offs = [];
 export function initDrawingUI(){
   if(started) return;
   started = true;
-  tab = registerSidebarTab({ id: "drawings", label: "Drawings", icon: LIST_ICON, order: 95, mount, onShow(){ paint(); } });
+  tab = registerSidebarTab({ id: "drawings", label: "画线", icon: LIST_ICON, order: 95, mount, onShow(){ paint(); } });
   registerMenu();
   // a right click on a drawing is the drawing's menu (it is selected)
   setMenuTarget((inst, x, y) => drawingAt(inst, x, y)?.d?.id || null, (inst, id) => selectDrawing(inst, id));
@@ -446,8 +446,8 @@ function paintRail(){
   const c = activeChart(), h = c ? historyInfo(c.model.symbol) : null;
   const u = $("#undoDraw"), r = $("#redoDraw");
   // (fix round 1: an empty history undoes nothing, the drawings of an earlier session stay)
-  if(u) setTip(u, h?.next ? `Undo: ${h.next}` : "Undo (nothing to undo)");
-  if(r) setTip(r, h?.nextRedo ? `Redo: ${h.nextRedo}` : "Redo (nothing to redo)");
+  if(u) setTip(u, h?.next ? `撤销：${h.next}` : "撤销（无可撤销）");
+  if(r) setTip(r, h?.nextRedo ? `重做：${h.nextRedo}` : "重做（无可重做）");
 }
 /** What the toolbar and the list show now (tests, the checker). */
 export function drawUiInfo(){

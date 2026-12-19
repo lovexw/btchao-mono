@@ -18,8 +18,8 @@ export const ACCESS_KEY = "chartdesk.access";
 export const ACCESS_HEADER = "X-ChartDesk-Token";
 export const TICKET_PREFIX = "#cd-ticket=";
 export const UNLOCK_ROUTE = "/api/access/unlock";
-export const LOCKED_TEXT = "This browser is not unlocked for this copy of ChartDesk, so nothing is read from or saved to "
-  + "the data folder. Close this tab and start ChartDesk the usual way (its Start file or its shortcut): it opens unlocked.";
+export const LOCKED_TEXT = "此浏览器未获得此 ChartDesk 副本的解锁权限，因此不会从"
+  + "数据文件夹读取或向其保存任何内容。请关闭此标签页，按常规方式启动 ChartDesk（其启动文件或快捷方式），启动后即已解锁。";
 
 const TOKEN_RE = /^[A-Za-z0-9_-]{32,128}$/;
 const TICKET_RE = /^[A-Za-z0-9_-]{16,128}$/;

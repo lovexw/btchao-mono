@@ -50,7 +50,7 @@ import { renderLegend } from "./legend.js";
 import { setTip } from "./tooltip.js";
 import { instancesOf, instName } from "./indicator-model.js";     // item 36
 
-const NAMES = { rsi: "RSI", macd: "MACD", rs: "relative strength" };
+const NAMES = { rsi: "RSI", macd: "MACD", rs: "相对强弱" };
 /** Item 36: a pane's name for its splitter: its instance's ("RSI 14", "MACD 12 26 9"), else the old names. */
 const nameOf = (key, inst = null) => { const x = inst ? instancesOf(inst.model).find(i => i.id === key) : null; return x ? instName(x) : NAMES[key] || key.toUpperCase(); };
 /** Measurement hook: layouts run, height writes, library drags kept, follows of the library's layout. */
@@ -100,8 +100,8 @@ function makeSplit(key){
 function nameSplit(s, name){
   if(s._cdName === name) return;
   s._cdName = name;
-  s.setAttribute("aria-label", `Resize the ${name} pane`);
-  setTip(s, `Drag to resize the ${name} pane; double-click (or Enter) to reset; arrow keys move it`);
+  s.setAttribute("aria-label", `调整${name}副图大小`);
+  setTip(s, `拖动调整${name}副图大小；双击（或回车）恢复默认，方向键调整大小`);
 }
 /** A splitter right above every sub-pane host of chart `inst` (created once per key, moved back if a host moved).
     Item 36: a pane host that went (its instance removed) takes its splitter with it. */

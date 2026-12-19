@@ -62,7 +62,7 @@ export function roleOf(el){
     case "SELECT": return el.multiple || el.size > 1 ? "listbox" : "combobox";
     case "TEXTAREA": return "textbox";
     case "IMG": return el.getAttribute("alt") === "" ? "presentation" : "img";
-    case "NAV": return "navigation";
+    case "净值（NAV）": return "navigation";
     case "MAIN": return "main";
     case "ASIDE": return "complementary";
     case "DIALOG": return "dialog";

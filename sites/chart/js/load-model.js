@@ -28,16 +28,16 @@ export const HEALTH_PROBE_MS = 5000;
 /** offline.html's words (item 53), shared by the in-app full-pane message. `how*` are HTML (fixed
     text, no data in them): the same markup offline.html has. */
 export const SERVER_DOWN = Object.freeze({
-  title: "ChartDesk's local server isn't running",
-  intro: "ChartDesk gets its charts from a small server on this computer, and it is not answering.",
-  howWindows: "Open ChartDesk from its <b>desktop shortcut</b>, or start it from the ChartDesk folder: double-click <code>Start ChartDesk (Windows).vbs</code>.",
-  howPosix: "Open ChartDesk from its <b>desktop shortcut</b> (on a Mac, <b>ChartDesk</b> in Applications), or start it from the ChartDesk folder: on a Mac, in Terminal, type <code>sh </code> and drag <code>Start ChartDesk (Mac).command</code> into the window; on Linux, run <code>sh start.sh</code> there.",
-  reconnect: "This window reconnects by itself as soon as the server is back.",
-  checking: "Checking…",
-  back: "The server is back. Loading the chart…",
+  title: "ChartDesk 的本地服务未运行",
+  intro: "ChartDesk 的图表来自本机的一个小服务，但该服务没有响应。",
+  howWindows: "请从<b>桌面快捷方式</b>打开 ChartDesk，或在其文件夹中启动：双击 <code>Start ChartDesk (Windows).vbs</code>。",
+  howPosix: "请从<b>桌面快捷方式</b>打开 ChartDesk（Mac 上为“应用程序”中的 <b>ChartDesk</b>），或在其文件夹中启动：Mac 上打开“终端”，输入 <code>sh </code> 并把 <code>Start ChartDesk (Mac).command</code> 拖进窗口；Linux 上在该文件夹运行 <code>sh start.sh</code>。",
+  reconnect: "服务恢复后，此窗口会自动重新连接。",
+  checking: "检查中…",
+  back: "服务已恢复，正在加载图表…",
 });
 /** offline.html's status line after a failed check (its own wording; `clock` = the local time). */
-export const stillDownText = clock => `Still not running (checked ${clock}). Trying again every few seconds.`;
+export const stillDownText = clock => `仍未运行（已检查 ${clock}）。每隔几秒重试。`;
 /** offline.html's rule for the launcher sentence: macOS, Linux and ChromeOS get howPosix (the Mac's
     starter by its Terminal steps, as the manual says; Linux runs launch.py). */
 export const posixLauncher = ua => /Mac OS X|Macintosh/.test(ua) || /Linux|X11|CrOS/.test(ua) && !/Windows/.test(ua);
@@ -80,23 +80,23 @@ export function yahooWords(text){
 export function loadFailReason(kind, e, { symbolChanged = true, fred = false } = {}){
   const who = fred ? "FRED" : "Yahoo Finance";
   switch(kind){
-    case "server": return "the local ChartDesk server is not answering";
+    case "server": return "ChartDesk 本地服务没有响应";
     case "upstream":
-      if(e?.timeout) return `${who} did not answer in time`;
-      if(e?.status === 429) return `${who} is limiting requests; try again in a minute`;
-      if(e?.code === "upstream_unreachable") return `the ChartDesk server cannot reach ${who} (is this computer online?)`;
-      return `${who} answered with an error (HTTP ${e?.status ?? "?"})`;
+      if(e?.timeout) return `${who} 未及时响应`;
+      if(e?.status === 429) return `${who} 请求过于频繁，请一分钟后再试`;
+      if(e?.code === "upstream_unreachable") return `ChartDesk 服务无法连接 ${who}（这台电脑联网了吗？）`;
+      return `${who} 返回错误（HTTP ${e?.status ?? "?"}）`;
     case "nodata": {
-      if(fred && (e?.status === 404 || e?.description)) return e.status === 404 ? "FRED has no series with this id" : String(e.description);
-      if(e?.noBars) return "Yahoo Finance has no bars for this interval and range";
+      if(fred && (e?.status === 404 || e?.description)) return e.status === 404 ? "FRED 没有该编号的序列" : String(e.description);
+      if(e?.noBars) return "Yahoo Finance 没有该周期与区间的K线";
       // a 404 is Yahoo's "No data found, symbol may be delisted": said plainly; any other refusal
       // (a 422, a 200 with chart.error) in Yahoo's own words
       const said = e?.status === 404 ? "" : yahooWords(e?.description);
       if(said) return said;
-      return symbolChanged ? "Yahoo Finance has no data for this symbol" : "Yahoo Finance has no data for this interval and range";
+      return symbolChanged ? "Yahoo Finance 没有该标的的数据" : "Yahoo Finance 没有该周期与区间的数据";
     }
-    case "invalid": return "it is not a symbol ChartDesk can look up";
-    default: return String(e?.message || e || "unknown error");
+    case "invalid": return "这不是 ChartDesk 能查到的标的";
+    default: return String(e?.message || e || "未知错误");
   }
 }
 
@@ -112,11 +112,11 @@ export function failLabel(attempted, shown){
   if(iv && rg) return `${sym} ${ivLabel(attempted.interval)} · ${rangeLabel(attempted.range)}`;
   if(iv) return `${sym} ${ivLabel(attempted.interval)}`;
   if(rg) return `${sym} ${rangeLabel(attempted.range)}`;
-  if(!!shown.prepost !== !!attempted.prepost) return `${sym} ${attempted.prepost ? "with" : "without"} extended hours`;
+  if(!!shown.prepost !== !!attempted.prepost) return `${sym}（${attempted.prepost ? "含" : "不含"}盘前盘后）`;
   return sym;
 }
 /** "Couldn't load XYZ: reason" */
-export const failToastText = (label, reason) => `Couldn't load ${label}: ${reason}`;
+export const failToastText = (label, reason) => `无法加载 ${label}: ${reason}`;
 const isIntradayIv = iv => !DAILY_INTERVALS.includes(iv);
 /** After a failed load of `attempted` while `shown` stays on screen: the state's view goes back to
     the one on screen ({symbol, interval, range, prepost}). `prepost` is the EXT toggle now
@@ -150,17 +150,17 @@ export function failPane(kind, { label = "", reason = "", e = null, posix = fals
              note: SERVER_DOWN.reconnect, status: checked ? stillDownText(checked) : "", actions: ["retry"], primary: "retry" };
   if(kind === "upstream"){
     const unreachable = e?.code === "upstream_unreachable";
-    const line = unreachable ? `The ChartDesk server on this computer is running, but it cannot reach ${who}. Check this computer's internet connection.`
-      : e?.status === 429 ? `${who} is limiting requests from this computer for a while.`
-      : e?.timeout ? `The ChartDesk server on this computer is running, but ${who} did not answer in time.`
-      : `The ChartDesk server on this computer is running, but ${who} answered with an error (HTTP ${e?.status ?? "?"}).`;
-    return { kind, title: unreachable ? `ChartDesk can't reach ${who}` : `${who} isn't answering`, lines: [line], how: null,
-             note: `The chart loads by itself as soon as ${who} answers.`,
-             status: checked ? `${RETRY_HINT} Last try ${checked}.` : RETRY_HINT, actions: ["retry"], primary: "retry" };
+    const line = unreachable ? `本机 ChartDesk 服务正在运行，但无法连接 ${who}。请检查本机网络连接。`
+      : e?.status === 429 ? `${who} 暂时限制了本机请求。`
+      : e?.timeout ? `本机 ChartDesk 服务正在运行，但 ${who} 未及时响应。`
+      : `本机 ChartDesk 服务正在运行，但 ${who} 返回错误（HTTP ${e?.status ?? "?"}）。`;
+    return { kind, title: unreachable ? `ChartDesk 无法连接 ${who}` : `${who} 无响应`, lines: [line], how: null,
+             note: `图表会自动加载：${who} 恢复响应后。`,
+             status: checked ? `${RETRY_HINT} 上次尝试：${checked}。` : RETRY_HINT, actions: ["retry"], primary: "retry" };
   }
   const lines = [`${upperFirst(reason)}.`];
-  if(kind === "nodata" || kind === "invalid") lines.push("Pick another symbol: click the symbol at the top left, or just start typing.");
-  return { kind, title: `Couldn't load ${label}`, lines, how: null, note: "", status: "", actions: ["search", "retry"],
+  if(kind === "nodata" || kind === "invalid") lines.push("换一个标的：点左上角的标的按钮，或直接输入代码。");
+  return { kind, title: `无法加载 ${label}`, lines, how: null, note: "", status: "", actions: ["search", "retry"],
            primary: kind === "other" ? "retry" : "search" };
 }
 

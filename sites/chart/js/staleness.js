@@ -47,9 +47,9 @@ export function isFeedFailure(e){
     answer and the server sent its last good copy, `ageS` seconds old (X-CD-Age). Status 503, so
     it counts like the 5xx it replaced. */
 export function servedStaleError(ageS){
-  const age = typeof ageS === "number" && Number.isFinite(ageS) ? ` (${fmtAge(ageS * 1000)} old)` : "";
+  const age = typeof ageS === "number" && Number.isFinite(ageS) ? ` (${fmtAge(ageS * 1000)} 旧）` : "";
   // "sent", not "showing": a copy older than the screen is not shown (fix round 2)
-  const e = new Error(`Yahoo is not answering; the server sent its last good copy${age}`);
+  const e = new Error(`Yahoo 无响应；服务器返回了上一次的有效副本${age}`);
   e.status = 503;
   e.stale = true;
   return e;
@@ -131,8 +131,8 @@ export function streamDataAt(s){
 export function isNoAnswer(e){
   return !!e && !e.timeout && typeof e.status !== "number" && e.name === "TypeError";
 }
-export const SERVER_DOWN_HINT = "The local ChartDesk server is not answering; start it again and the chart reloads on its own (or press Retry).";
-export const RETRY_HINT = "Retrying automatically.";
+export const SERVER_DOWN_HINT = "ChartDesk 本地服务没有响应；重新启动后图表会自动加载（或点击重试）。";
+export const RETRY_HINT = "正在自动重试。";
 /** The sentence after a failed load's message in the error box (fix round 2):
       ""               the request was answered (a 200 with no bars or chart.error) or the server
                        answered with a 4xx (unknown symbol): polling cannot fix it;
@@ -330,8 +330,8 @@ export function chartStreamActive(view, health, channel = "chart"){
   return chartViewLoaded(view) || health.channel(channel).lastOutcome === "failure";
 }
 
-const NAMES = { chart: "Chart", watch: "Watchlist" };
-const attempts = n => `${n} failed attempt${n === 1 ? "" : "s"}`;
+const NAMES = { chart: "图表", watch: "自选" };
+const attempts = n => `${n} 次失败尝试${n === 1 ? "" : "s"}`;
 /** Local clock time of `t`; with the date when it is not the same local day as `now`
     (and the year when that differs too). */
 export function clockAt(t, now){
@@ -440,33 +440,33 @@ export function feedView(health, opts){
   if(quiet(worst)){ text = quiet(worst).text; cls = worst.kind; }
   else switch(worst.kind){
     // item 26: the chart's crypto pair moves with Coinbase's trades (js/stream.js) while every stream is live
-    case "live":    text = stream && stream.live ? "LIVE · Coinbase stream" : `LIVE · ${src || "local proxy"}`; cls = "ok"; break;
-    case "closed":  text = `CLOSED · as of ${shortWall(worst.lastOkAt)}`; cls = "closed"; break;
-    case "manual":  text = `MANUAL · as of ${shortWall(worst.lastOkAt)}`; cls = "manual"; break;
+    case "live":    text = stream && stream.live ? "实时 · Coinbase 推送" : `实时 · ${src || "local proxy"}`; cls = "ok"; break;
+    case "closed":  text = `已收盘 · 截至 ${shortWall(worst.lastOkAt)}`; cls = "closed"; break;
+    case "manual":  text = `手动 · 截至 ${shortWall(worst.lastOkAt)}`; cls = "manual"; break;
     case "cached":  text = "cached → live"; cls = "cached"; break;
-    case "delayed": text = `DELAYED ${worst.delayMin}m`; cls = "warn"; break;
-    case "stale":   text = `STALE ${fmtAge(worst.age)}`; cls = "warn"; break;
-    case "offline": text = "OFFLINE"; cls = "bad"; break;
-    default:        text = "connecting…"; cls = "";
+    case "delayed": text = `延迟 ${worst.delayMin}m`; cls = "warn"; break;
+    case "stale":   text = `过期 ${fmtAge(worst.age)}`; cls = "warn"; break;
+    case "offline": text = "离线"; cls = "bad"; break;
+    default:        text = "连接中…"; cls = "";
   }
-  const lines = [`Source: ${src || "—"}`];
+  const lines = [`来源：${src || "—"}`];
   if(stream && stream.line) lines.push(stream.line);             // item 26: the Coinbase stream (live, lost, unlisted…)
   for(const [name, v] of Object.entries(per)){
-    let l = `${NAMES[name]}: ` + (v.kind === "closed" ? (quiet(v) ? quiet(v).line + " · " : "market closed, data current as of the close · ") : "")
-      + (v.kind === "manual" ? "polling is manual (Settings, Data) · " : "")
-      + (v.kind === "cached" ? "cached copy shown while it is refreshed · " : "")
-      + (v.copy ? "saved copy shown, the local server is not answering · " : "")
-      + (v.lastOkAt == null ? "no data yet" : `last update ${wall(v.lastOkAt)} (${fmtAge(v.age)} ago)`);
+    let l = `${NAMES[name]}: ` + (v.kind === "closed" ? (quiet(v) ? quiet(v).line + " · " : "已收盘，数据截至收盘 · ") : "")
+      + (v.kind === "manual" ? "手动刷新（设置 > 数据） · " : "")
+      + (v.kind === "cached" ? "正在刷新，暂时显示缓存副本 · " : "")
+      + (v.copy ? "本地服务无响应，显示已保存副本 · " : "")
+      + (v.lastOkAt == null ? "暂无数据" : `上次更新 ${wall(v.lastOkAt)} (${fmtAge(v.age)} 前）`);
     if(v.failures) l += ` · ${attempts(v.failures)}`;
     // each stream that is behind says when it is tried next (its own backoff, not the other's)
-    if((v.kind === "stale" || v.kind === "offline") && nextIn[name] != null && Number.isFinite(nextIn[name])) l += ` · next try in ${fmtAge(nextIn[name])}`;
+    if((v.kind === "stale" || v.kind === "offline") && nextIn[name] != null && Number.isFinite(nextIn[name])) l += ` · 下次重试 ${fmtAge(nextIn[name])}`;
     if(notes[name]) l += ` · ${notes[name]}`;
     lines.push(l);
   }
-  if(lastAnswer != null) lines.push(`Last answer from the feed: ${wall(lastAnswer)} (${fmtAge(now - lastAnswer)} ago)`);
+  if(lastAnswer != null) lines.push(`上次推送响应：${wall(lastAnswer)} (${fmtAge(now - lastAnswer)} 前）`);
   lines.push(cacheLine(per.chart));
-  if(online === false) lines.push("Browser reports no network connection");
-  else if(worst.lastError && worst.failures) lines.push(`Last error: ${worst.lastError}`);
+  if(online === false) lines.push("浏览器显示无网络连接");
+  else if(worst.lastError && worst.failures) lines.push(`上次错误：${worst.lastError}`);
   const qualifies = name => !!per[name] && per[name].failures >= BANNER_AFTER;
   let pick = qualifies(bannerStream) ? bannerStream : null;
   if(!pick) for(const name of FEED_STREAMS)
@@ -479,25 +479,25 @@ export function feedView(health, opts){
     "Cache: stale (served copy 3m old)", "Cache: n/a" (no answer yet, or the /yahoo/ fallback). */
 export function cacheLine(p){
   const c = p?.cache, age = p?.cacheAge;
-  if(!c) return "Cache: n/a";
+  if(!c) return "缓存：无";
   const old = typeof age === "number" && Number.isFinite(age) ? fmtAge(age * 1000) : null;
-  if(!old || c === "miss") return `Cache: ${c}`;
-  return c === "stale" ? `Cache: stale (served copy ${old} old)` : `Cache: ${c} (${old} old)`;
+  if(!old || c === "miss") return `缓存：${c}`;
+  return c === "stale" ? `缓存：过期（使用副本 ${old} 旧）` : `缓存：${c} (${old} 旧）`;
 }
 
-const BANNER_NOUN = { chart: "Chart data is", watch: "Watchlist quotes are" };
+const BANNER_NOUN = { chart: "图表数据", watch: "自选报价" };
 /** The banner sentence for a feedView result: the count belongs to the stream it names, another
     failing stream gets its own count, the last update carries its age (and its date when it is
     not today). `nextInMs` = time to the banner stream's next attempt. "" when there is no banner. */
 export function bannerText(v, now, nextInMs, clock = 0){           // final audit A3: `clock` as feedView's
   const b = v.banner;
   if(!b) return "";
-  const since = b.since == null ? "no data received yet"
-    : `last update ${clockAt(b.since + clock, now + clock)}, ${fmtAge(now - b.since)} ago`;
-  let t = `${BANNER_NOUN[b.stream]} not updating: ${attempts(b.failures)} in a row (${since}).`;
+  const since = b.since == null ? "尚未收到数据"
+    : `上次更新 ${clockAt(b.since + clock, now + clock)}, ${fmtAge(now - b.since)} 前`;
+  let t = `${BANNER_NOUN[b.stream]} 未更新：${attempts(b.failures)} 次连续失败（${since}).`;
   for(const [name, p] of Object.entries(v.per || {}))
     if(name !== b.stream && p.failures > 0) t += ` ${NAMES[name]}: ${attempts(p.failures)}.`;
-  if(nextInMs != null && Number.isFinite(nextInMs)) t += ` Next try in ${fmtAge(nextInMs)}.`;
+  if(nextInMs != null && Number.isFinite(nextInMs)) t += ` 下次重试 ${fmtAge(nextInMs)}.`;
   return t;
 }
 
@@ -507,10 +507,10 @@ export function bannerText(v, now, nextInMs, clock = 0){           // final audi
     when the one it named recovers while the other is still failing (feedView's bannerStream). */
 export function feedAnnouncement(v){
   if(v.kind === "connecting") return "";
-  let t = v.say ? v.say : v.kind === "closed" ? "Market closed; the chart shows data as of the close."
-    : v.kind === "cached" ? "Showing cached chart data while it refreshes."
-    : v.kind === "manual" ? "Automatic updates are off; the feed pill refreshes the data." : `Data feed ${v.kind}.`;
-  if(v.banner) t += ` ${BANNER_NOUN[v.banner.stream]} not updating; Retry is above the chart.`;
+  let t = v.say ? v.say : v.kind === "closed" ? "已收盘；图表显示截至收盘的数据。"
+    : v.kind === "cached" ? "刷新期间显示缓存的图表数据。"
+    : v.kind === "manual" ? "自动更新已关闭；点击行情标识可刷新数据。" : `数据源 ${v.kind}.`;
+  if(v.banner) t += ` ${BANNER_NOUN[v.banner.stream]} 未更新；请点图表上方的重试。`;
   return t;
 }
 

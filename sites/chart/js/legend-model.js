@@ -81,7 +81,7 @@ export function legendTitle(symbol, meta, intervalLabel, tr = null, ext = null){
            tr: tr && tr.shown ? trNote(!!tr.adjusted) : "" };
 }
 /** Item 19: the legend title's note while extended-hours bars are shown. */
-export const EXT_TITLE = "Extended hours";
+export const EXT_TITLE = "盘前盘后";
 
 /** The legend's strings for `bar`, which is bar `i` on screen (i = -1: a bar that is not on
     screen, which has no indicator values); `prevBar` is the bar before it (none for the first).

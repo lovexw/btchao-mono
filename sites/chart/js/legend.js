@@ -54,7 +54,7 @@ const putTitle = (s, v) => { if(s.tt !== v){ setTip(s.el, v); s.tt = v; } };
 const make = (tag, cls) => { const e = document.createElement(tag); if(cls) e.className = cls; return e; };
 /** Item 20 fix round 1: what a price-scale overlay's row adds while the scale is in percent mode; item 38:
     while it is indexed to 100. */
-export const PCT_NOTE = "not drawn in %", IDX_NOTE = "not drawn when indexed";
+export const PCT_NOTE = "百分比坐标下不绘制", IDX_NOTE = "指数化时不绘制";
 
 /* ---- item 43: the row controls ---- */
 const ICONS = {
@@ -90,26 +90,26 @@ function button(act, key, label){
     MACD's name as "MA…" at 375 px; elsewhere it is not shown. */
 function actions(key, name, pane, gear = true){
   const box = make("span", "lg-acts");          // fix round 1: not "acts" (the dialogs' button rows)
-  const eye = button("eye", key, `Hide ${name}`);
+  const eye = button("eye", key, `隐藏 ${name}`);
   box.append(eye);
   if(pane && settingsHandler && gear){
-    const more = button("plmore", key, `${name}: settings and fold`);
+    const more = button("plmore", key, `${name}：设置与折叠`);
     more.setAttribute("aria-haspopup", "menu"); more.setAttribute("aria-expanded", "false"); more.setAttribute("aria-controls", "chartMenu");
     more.dataset.menubtn = "";                  // (closeMenus says it is closed)
     box.classList.add("has-more"); box.append(more);
   }
-  if(settingsHandler && gear) box.append(button("gear", key, `${name} settings`));
+  if(settingsHandler && gear) box.append(button("gear", key, `${name} 设置`));
   let mx = null, fd = null;
   if(pane){
-    fd = button("fold", key, `Fold the ${name} pane`); box.append(fd);          // item 44
-    mx = button("max", key, `Maximise the ${name} pane`); box.append(mx);
+    fd = button("fold", key, `折叠 ${name} 副图`); box.append(fd);          // item 44
+    mx = button("max", key, `最大化 ${name} 副图`); box.append(mx);
   }
-  box.append(button("remove", key, `Remove ${name}`));
+  box.append(button("remove", key, `移除 ${name}`));
   return { box, eye: slot(eye), max: mx && slot(mx), fold: fd && slot(fd) };
 }
 /** The eye's label and pressed state for a hidden / shown indicator (written only on a change). */
 function paintEye(s, name, hidden){
-  const tip = hidden ? `Show ${name}` : `Hide ${name}`;
+  const tip = hidden ? `显示 ${name}` : `隐藏 ${name}`;
   putAttr(s, "aria-pressed", hidden ? "true" : "false");
   putAttr(s, "aria-label", tip); putTitle(s, tip);
 }
@@ -146,7 +146,7 @@ function buildOhlc(inst){
   const cell = label => { const s = make("span"), b = make("b", "num"); s.append(label + " ", b); box.append(s); return { s, b }; };
   const o = cell("O"), h = cell("H"), l = cell("L"), c = cell("C"), ha = cell("HA");   // item 38: the Heikin-Ashi close beside the real one
   const chgCell = make("span", "num"), chg = make("b"); chgCell.append(chg); box.append(chgCell);
-  const vol = cell("Vol");
+  const vol = cell("成交量");
   const time = make("span", "num time"); box.append(time);     // item 42: --text-3 (app.css)
   my(inst).ohlc = { box: slot(box), o: slot(o.b), h: slot(h.b), l: slot(l.b), c: slot(c.b),
            cLabel: { ...slot(c.s.firstChild), t: "C " }, oneCells: [o, h, l].map(x => ({ ...slot(x.s), c: "" })), ha: slot(ha.b), haCell: slot(ha.s), chgCell: slot(chgCell), chg: slot(chg),
@@ -217,7 +217,7 @@ function buildLabels(inst, layout, sig){
   if(rsHost){
     rsHost.textContent = "";
     const [rld, rl] = value("rs", null), [rad, ra] = value("rsAvg", null);
-    const acts = actions("rs", "Relative strength", true, false);
+    const acts = actions("rs", "相对强弱", true, false);
     const nm = make("span", "pl-name"), args = make("span", "pl-args");
     nm.append("RS", args, " ");
     rsHost.append(nm, rld, rl, " ", rad, ra, acts.box);
@@ -272,7 +272,7 @@ function renderTitle(inst, nRows){
   const folded = legendFolded(inst);
   putClass(title.chev, nRows ? (folded ? "lg-btn lg-chev folded" : "lg-btn lg-chev") : "lg-btn lg-chev off");
   putAttr(title.chev, "aria-expanded", folded ? "false" : "true");
-  const tip = folded ? `Show the indicator values (${nRows})` : "Hide the indicator values";
+  const tip = folded ? `显示指标数值（${nRows}）` : "隐藏指标数值";
   putAttr(title.chev, "aria-label", tip); putTitle(title.chev, tip);
 }
 /** Item 43: the legend's rows folded or hidden. `n` = the rows shown at this bar (fix round 1: a
@@ -284,7 +284,7 @@ function renderRowState(inst, n){
   const f = legendFold(n, L.expanded);
   if(rows.more){
     putClass(rows.more, !folded && f.more ? "lg-line lg-more" : "lg-line lg-more off");
-    put(rows.more, f.fold ? `+${f.more} more` : "Show less");
+    put(rows.more, f.fold ? `还有 ${f.more} 项` : "收起");
     putAttr(rows.more, "aria-expanded", f.fold ? "false" : "true");
   }
   return f.limit;
@@ -336,17 +336,17 @@ function renderAt(inst, i, bar){
     }
     if(labels.rs){                                      // item 20
       putClass(labels.rs.box, "pane-label" + (hidden.rs ? " hid" : "") + (mx === "rs" ? " max" : "") + (fo.rs ? " folded" : ""));
-      paintEye(labels.rs.eye, "Relative strength", !!hidden.rs);
+      paintEye(labels.rs.eye, "相对强弱", !!hidden.rs);
       put(labels.rs.args, " " + rsArgsText(inst));
-      maxes.push([labels.rs.max, "rs", "relative strength"]); folds.push([labels.rs.fold, "rs", "relative strength"]);
+      maxes.push([labels.rs.max, "rs", "相对强弱"]); folds.push([labels.rs.fold, "rs", "相对强弱"]);
     }
     for(const [s, key, nm] of maxes){
-      const on = mx === key, tip = on ? `Restore the ${nm} pane` : `Maximise the ${nm} pane`;
+      const on = mx === key, tip = on ? `恢复 ${nm} 副图` : `最大化 ${nm} 副图`;
       putAttr(s, "aria-pressed", on ? "true" : "false"); putAttr(s, "aria-label", tip); putTitle(s, tip);
     }
     // item 44: the fold button (pressed while the pane is folded to its label)
     for(const [s, key, nm] of folds){
-      const on = !!fo[key], tip = on ? `Unfold the ${nm} pane` : `Fold the ${nm} pane`;
+      const on = !!fo[key], tip = on ? `展开 ${nm} 副图` : `折叠 ${nm} 副图`;
       putAttr(s, "aria-pressed", on ? "true" : "false"); putAttr(s, "aria-label", tip); putTitle(s, tip);
     }
   }
@@ -470,9 +470,9 @@ function act(inst, btn){
 function paneMore(inst, btn, key){
   if(isMenuOpen() && btn.getAttribute("aria-expanded") === "true"){ closeMenus(); return; }
   const name = my(inst).labels?.panes?.get(key)?.name || key, folded = isPaneFolded(inst, key);
-  const list = [{ label: `${name} settings`, run: () => { if(settingsHandler) settingsHandler(key, btn, inst); } }];
+  const list = [{ label: `${name} 设置`, run: () => { if(settingsHandler) settingsHandler(key, btn, inst); } }];
   if(inst.view.maximised() !== key)
-    list.push({ label: folded ? `Unfold the ${name} pane` : `Fold the ${name} pane`, run: () => { togglePaneFolded(inst, key); renderLast(inst); } });
+    list.push({ label: folded ? `展开 ${name} 副图` : `折叠 ${name} 副图`, run: () => { togglePaneFolded(inst, key); renderLast(inst); } });
   openListMenu(list, btn);
 }
 /** Wire chart `inst`'s legend and pane labels' controls (one delegated listener on its column). initLegend attaches

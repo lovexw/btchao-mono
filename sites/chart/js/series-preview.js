@@ -46,7 +46,7 @@ export function renderPlot(work, table, col){
   const data = plotData(rows,col);
   const plot = node("div", "dx-plot num");
   if(!data.path){
-    work.replaceChildren(node("div","dx-empty","No values for this column in the selected dates."));
+    work.replaceChildren(node("div","dx-empty","所选日期范围内该列没有数值。"));
     return;
   }
   const head = node("div", "dx-line dx-readout");
@@ -66,13 +66,13 @@ export function renderPlot(work, table, col){
   const slider = node("input","dx-slider");
   slider.type = "range"; slider.min = "0"; slider.max = String(rows.length-1);
   slider.value = slider.max;
-  slider.setAttribute("aria-label",label+" by observation, oldest to newest. Use arrow keys to inspect values.");
+  slider.setAttribute("aria-label",label+"（按观测顺序，最早到最新）。可用方向键查看数值。");
   const read = () => {
     const i = Number(slider.value), row = rows[i], n = num(row[col]);
     cursor.style.left = data.x(i)/10+"%";
     point.hidden = n == null;
     if(!point.hidden) point.style.top = data.y(n)+"%";
-    value.textContent = row[col] || "Missing";
+    value.textContent = row[col] || "缺失";
     stamp.textContent = row[0];
     slider.setAttribute("aria-valuetext",row[0]+", "+label+" "+value.textContent);
   };

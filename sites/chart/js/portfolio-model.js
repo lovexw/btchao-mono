@@ -36,12 +36,12 @@
 import { dayNum, dayStr, addMonths } from "./metrics.js";
 
 export const TX_TYPES = ["buy", "sell", "dividend", "split", "deposit", "withdrawal"];
-export const TX_LABEL = { buy: "Buy", sell: "Sell", dividend: "Dividend", split: "Split", deposit: "Deposit", withdrawal: "Withdrawal" };
+export const TX_LABEL = { buy: "买入", sell: "卖出", dividend: "股息", split: "拆股", deposit: "入金", withdrawal: "出金" };
 /** Types that belong to a symbol (the others are cash only). */
 export const SYMBOL_TYPES = new Set(["buy", "sell", "dividend", "split"]);
 /** The order of the types within one day (see the header). */
 const DAY_ORDER = { split: 0, deposit: 1, buy: 2, sell: 3, dividend: 4, withdrawal: 5 };
-export const TAX_NOTE = "Informational, check your broker's 1099";
+export const TAX_NOTE = "仅供参考，请以券商的税务单据为准";
 export const NOTE_MAX = 500;
 export const MAPPINGS_MAX = 10;
 /** The server's /api symbol rule (= userdata.js SYMBOL_RE; a test checks). */
@@ -70,35 +70,35 @@ export function normTx(raw){
 export function txErrors(raw, { today = null, accounts = null } = {}){
   const t = normTx(raw), out = [];
   const bad = (field, msg) => out.push({ field, msg });
-  if(!t.type) bad("type", "Choose a type");
-  if(!isDay(t.date)) bad("date", "A date such as 2026-03-02");
-  else if(today && t.date > today) bad("date", "Not after today");
+  if(!t.type) bad("type", "选择类型");
+  if(!isDay(t.date)) bad("date", "日期，如 2026-03-02");
+  else if(today && t.date > today) bad("date", "不能晚于今天");
   if(t.type && SYMBOL_TYPES.has(t.type)){
-    if(!t.symbol) bad("symbol", "A symbol is needed");
-    else if(!TX_SYMBOL_RE.test(t.symbol)) bad("symbol", "Letters, digits and ^ . = & - only, at most 20");
+    if(!t.symbol) bad("symbol", "需要填写标的");
+    else if(!TX_SYMBOL_RE.test(t.symbol)) bad("symbol", "只能包含字母、数字与 ^ . = & -，最多 20 个字符");
   }
   const raws = raw && typeof raw === "object" ? raw : {};
   const given = k => raws[k] !== undefined && raws[k] !== null && raws[k] !== "";
-  for(const k of ["qty", "price", "fees"]) if(given(k) && num(raws[k]) == null) bad(k, "A number");
-  if(t.fees < 0) bad("fees", "Not below 0");
+  for(const k of ["qty", "price", "fees"]) if(given(k) && num(raws[k]) == null) bad(k, "数字");
+  if(t.fees < 0) bad("fees", "不能小于 0");
   switch(t.type){
     case "buy": case "sell":
-      if(!(t.qty > 0)) bad("qty", "More than 0 shares");
-      if(t.price < 0) bad("price", "Not below 0");
+      if(!(t.qty > 0)) bad("qty", "股数大于 0");
+      if(t.price < 0) bad("price", "不能小于 0");
       break;
     case "dividend":
-      if(t.qty < 0) bad("qty", "Not below 0");
-      if(!(t.price > 0)) bad("price", t.qty > 0 ? "More than 0 per share" : "More than 0");
+      if(t.qty < 0) bad("qty", "不能小于 0");
+      if(!(t.price > 0)) bad("price", t.qty > 0 ? "每股大于 0" : "大于 0");
       break;
     case "split":
-      if(!(t.qty > 0)) bad("qty", "A ratio such as 4 (for 4:1) or 0.5 (for 1:2)");
-      else if(Math.abs(t.qty - 1) < EPS) bad("qty", "A ratio other than 1");
+      if(!(t.qty > 0)) bad("qty", "比例：1 拆 4 填 4，2 合 1 填 0.5");
+      else if(Math.abs(t.qty - 1) < EPS) bad("qty", "不等于 1 的比例");
       break;
     case "deposit": case "withdrawal":
-      if(!(t.price > 0)) bad("price", "More than 0");
+      if(!(t.price > 0)) bad("price", "大于 0");
       break;
   }
-  if(accounts && t.account && !accounts.some(a => a.id === t.account)) bad("account", "Not one of the accounts");
+  if(accounts && t.account && !accounts.some(a => a.id === t.account)) bad("account", "不在账户列表中");
   return out;
 }
 /** The cash a transaction moves into its account (negative: out), fees included. */
@@ -195,7 +195,7 @@ export function createLedger(){
           lot.cost -= c; lot.qty -= take; left -= take;
           if(lot.qty <= EPS) list.shift();
         }
-        if(left > EPS) issues.set(t.id, `Sells ${trimNum(left)} more ${s} than the account held on ${t.date}; only ${trimNum(matched)} counted`);
+        if(left > EPS) issues.set(t.id, `卖出 ${trimNum(left)} 股 ${s}，超出账户在 ${t.date} 的持有量；仅计入 ${trimNum(matched)} 股`);
         realized.push({ txId: t.id, date: t.date, sym: s, account: a, qty: matched, proceeds: proceeds * (matched / t.qty), cost, gain, st, lt });
         notePrice(a, s, t.price);
         break;
@@ -207,7 +207,7 @@ export function createLedger(){
       }
       case "split": {
         const list = lots.get(key(a, s)) || [];
-        if(!list.length) issues.set(t.id, `No ${s} held in the account on ${t.date}: nothing to split`);
+        if(!list.length) issues.set(t.id, `没有 ${s} 账户当时持有 ${t.date}：无可拆分`);
         for(const lot of list) lot.qty *= t.qty;
         const lp = lastPrice.get(key(a, s)); if(lp) lp.price /= t.qty;          // this account's only
         break;
@@ -353,10 +353,10 @@ export function portfolioView(book, figOf, { year = null } = {}){
 }
 /** The sortable columns of the positions table: id -> {label, value(row), text?}. */
 export const POSITION_COLUMNS = [
-  { id: "sym", label: "Symbol" }, { id: "shares", label: "Shares" }, { id: "avgCost", label: "Avg cost" },
-  { id: "last", label: "Last" }, { id: "value", label: "Market value" }, { id: "dayPL", label: "Day P/L" },
-  { id: "totalPL", label: "Total P/L" }, { id: "totalPct", label: "Total P/L %" }, { id: "weight", label: "Weight" },
-  { id: "spark", label: "30 days", sort: false },
+  { id: "sym", label: "标的" }, { id: "shares", label: "股数" }, { id: "avgCost", label: "平均成本" },
+  { id: "last", label: "最新价" }, { id: "value", label: "市值" }, { id: "dayPL", label: "当日盈亏" },
+  { id: "totalPL", label: "总盈亏" }, { id: "totalPct", label: "总盈亏 %" }, { id: "weight", label: "权重" },
+  { id: "spark", label: "30 天", sort: false },
 ];
 export const SORT_IDS = POSITION_COLUMNS.filter(c => c.sort !== false).map(c => c.id);
 /** "value:desc" -> {key, dir}; anything else the default (market value, largest first). */
@@ -383,11 +383,11 @@ export function sortRows(rows, sort){
 }
 
 /* ---------------- allocation ---------------- */
-export const ALLOC_VIEWS = [{ id: "position", label: "Position" }, { id: "type", label: "Type" }, { id: "sector", label: "Sector" }];
-const TYPE_WORDS = { EQUITY: "Stocks", ETF: "ETFs", MUTUALFUND: "Funds", CRYPTOCURRENCY: "Crypto", FUTURE: "Futures",
-                     CURRENCY: "FX", INDEX: "Indices", OPTION: "Options" };
+export const ALLOC_VIEWS = [{ id: "position", label: "持仓" }, { id: "type", label: "类型" }, { id: "sector", label: "板块" }];
+const TYPE_WORDS = { EQUITY: "股票", ETF: "ETF", MUTUALFUND: "基金", CRYPTOCURRENCY: "加密货币", FUTURE: "期货",
+                     CURRENCY: "外汇", INDEX: "指数", OPTION: "期权" };
 /** A v7 quoteType in words ("Stocks", "ETFs", "Crypto"…); "Other" for one not known. */
-export const typeWord = qt => TYPE_WORDS[String(qt || "").toUpperCase()] || "Other";
+export const typeWord = qt => TYPE_WORDS[String(qt || "").toUpperCase()] || "其他";
 export const ALLOC_MAX = 8;
 /** The donut's slices: [{label, value, pct, key}] largest first, at most ALLOC_MAX (the smallest
     beyond that summed as "Other"), plus Cash when there is some. Rows without a price are left out.
@@ -402,16 +402,16 @@ export function allocation(rows, cash, by = "position", { typeOf = () => null, s
     else if(by === "sector"){
       const qt = String(typeOf(r.sym) || "").toUpperCase();
       const sec = sectorOf(r.sym);
-      label = sec ? String(sec) : qt && qt !== "EQUITY" ? typeWord(qt) : "Sector not known";
+      label = sec ? String(sec) : qt && qt !== "EQUITY" ? typeWord(qt) : "行业未知";
     }
     groups.set(label, (groups.get(label) || 0) + r.value);
   }
   let list = [...groups.entries()].map(([label, value]) => ({ label, value, key: label })).sort((a, b) => b.value - a.value || (a.label < b.label ? -1 : 1));
   if(list.length > ALLOC_MAX){
     const keep = list.slice(0, ALLOC_MAX - 1), rest = list.slice(ALLOC_MAX - 1);
-    list = [...keep, { label: `Other (${rest.length})`, value: rest.reduce((s, x) => s + x.value, 0), key: "__other" }];
+    list = [...keep, { label: `其他（${rest.length})`, value: rest.reduce((s, x) => s + x.value, 0), key: "__other" }];
   }
-  if(fin(cash) && cash > EPS) list.push({ label: "Cash", value: cash, key: "__cash" });
+  if(fin(cash) && cash > EPS) list.push({ label: "现金", value: cash, key: "__cash" });
   const total = list.reduce((s, x) => s + x.value, 0);
   for(const x of list) x.pct = total > 0 ? x.value / total * 100 : 0;
   return list;
@@ -650,9 +650,9 @@ export function tradeItems(txs, sym, { accountName = id => id } = {}){
     price (the chart's precision), `feeFmt` the fees: money, two decimals (fix round 1: they went
     through the price's formatter, so $0.50 read "0.5000"). */
 export function tradeTip(x, fmt = v => String(v), feeFmt = v => v.toFixed(2)){
-  const verb = x.kind === "buy" ? "Bought" : "Sold";
+  const verb = x.kind === "buy" ? "买入" : "卖出";
   const main = `${verb} ${trimNum(x.qty)} @ ${fmt(x.price)} · ${x.day}`;
-  const sub = [x.fees > 0 ? `Fees ${feeFmt(x.fees)}` : "", x.account || ""].filter(Boolean).join(" · ");
+  const sub = [x.fees > 0 ? `费用 ${feeFmt(x.fees)}` : "", x.account || ""].filter(Boolean).join(" · ");
   return { main, sub };
 }
 /** A signed percentage with one decimal ("+14.8%", "-3.0%", "0.0%"). */
@@ -665,7 +665,7 @@ export function signedPct(v, digits = 1){
 export function avgCostLine(pos, last, fmt = v => String(v)){
   if(!pos || !fin(pos.avgCost) || !(pos.shares > 0)) return null;
   const pct = fin(last) && pos.avgCost > 0 ? (last - pos.avgCost) / pos.avgCost * 100 : null;
-  return { price: pos.avgCost, title: `Avg cost ${fmt(pos.avgCost)}` + (pct != null ? ` · ${signedPct(pct)}` : "") };
+  return { price: pos.avgCost, title: `平均成本 ${fmt(pos.avgCost)}` + (pct != null ? ` · ${signedPct(pct)}` : "") };
 }
 /** A money amount: "$1,234.56", "-$12.00", "+$3.10" with `sign`. `fmt` groups the digits. */
 export function money(v, { sign = false, fmt = (x, d) => x.toFixed(d), digits = 2 } = {}){
@@ -678,7 +678,7 @@ export function money(v, { sign = false, fmt = (x, d) => x.toFixed(d), digits = 
     (+13.4%)", cls: "up" | "down" | "", text: the whole line}, or null. */
 export function positionReadout(pos, last, { fmt = (x, d) => x.toFixed(d), prec = 2 } = {}){
   if(!pos || !(pos.shares > 0)) return null;
-  const lead = `Position ${trimNum(pos.shares, 4)} sh · avg ${fmt(pos.avgCost, prec)}`;
+  const lead = `持仓 ${trimNum(pos.shares, 4)} 股 · 均价 ${fmt(pos.avgCost, prec)}`;
   if(!fin(last)) return { lead, pl: "", cls: "", text: lead };
   const v = pos.shares * last - pos.cost, pct = pos.cost > 0 ? v / pos.cost * 100 : null;
   const pl = `P/L ${money(v, { sign: true, fmt })} (${signedPct(pct)})`;
@@ -691,15 +691,15 @@ export { parseCsv } from "./csv.js";
 /** The fields a column can be mapped to (date, symbol, action, quantity and price are the plan's;
     amount, account and note are optional). */
 export const IMPORT_FIELDS = [
-  { id: "date", label: "Date", need: true },
-  { id: "symbol", label: "Symbol" },
-  { id: "action", label: "Action", need: true },
-  { id: "qty", label: "Quantity" },
-  { id: "price", label: "Price" },
-  { id: "fees", label: "Fees" },
-  { id: "amount", label: "Amount" },
-  { id: "account", label: "Account" },
-  { id: "note", label: "Note" },
+  { id: "date", label: "日期", need: true },
+  { id: "symbol", label: "标的" },
+  { id: "action", label: "类型", need: true },
+  { id: "qty", label: "数量" },
+  { id: "price", label: "价格" },
+  { id: "fees", label: "费用" },
+  { id: "amount", label: "金额" },
+  { id: "account", label: "账户" },
+  { id: "note", label: "备注" },
 ];
 const FIELD_NAMES = {
   date: [/^(trade |transaction |settlement |run |activity |process )?date( \(.*\))?$/, /^date ?time$/, /^when$/],
@@ -754,7 +754,7 @@ export function parseNumber(s){
 const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
 const pad2 = n => String(n).padStart(2, "0");
 const mk = (y, m, d) => { if(y < 100) y += 2000; const s = `${y}-${pad2(m)}-${pad2(d)}`; return isDay(s) ? s : null; };
-export const DATE_FORMATS = [{ id: "auto", label: "Detect" }, { id: "mdy", label: "Month/day/year" }, { id: "dmy", label: "Day/month/year" }, { id: "ymd", label: "Year-month-day" }];
+export const DATE_FORMATS = [{ id: "auto", label: "自动识别" }, { id: "mdy", label: "月/日/年" }, { id: "dmy", label: "日/月/年" }, { id: "ymd", label: "年-月-日" }];
 /** A day "YYYY-MM-DD" from CSV text, or null. fmt "mdy" | "dmy" | "ymd" decides numeric dates with
     slashes or dots; ISO dates (with a time after them), "20260302", "Mar 2, 2026" and "2 Mar 2026"
     are read whatever it is. */
@@ -815,13 +815,13 @@ export function mapRows(rows, mapping, { dateFormat = "auto", account = "", acco
     const line = header + k + 2;
     const skip = error => ({ line, tx: null, error });
     const date = parseDateText(col(r, "date"), fmt);
-    if(!date) return skip(col(r, "date") ? `Date not read: ${col(r, "date").slice(0, 30)}` : "No date");
+    if(!date) return skip(col(r, "date") ? `日期无法解析：${col(r, "date").slice(0, 30)}` : "无日期");
     const actText = col(r, "action");
     let type = actionOf(actText);
     const qRaw = parseNumber(col(r, "qty")), pRaw = parseNumber(col(r, "price")), aRaw = parseNumber(col(r, "amount"));
     const fRaw = parseNumber(col(r, "fees"));
     if(!type && mapping.action < 0 && qRaw != null) type = qRaw < 0 ? "sell" : "buy";
-    if(!type) return skip(actText ? `Action not a transaction type here: ${actText.slice(0, 30)}` : "No action");
+    if(!type) return skip(actText ? `操作不是可识别的交易类型：${actText.slice(0, 30)}` : "无操作");
     const qty = qRaw != null ? Math.abs(qRaw) : 0, fees = fRaw != null ? Math.abs(fRaw) : 0;
     let price = pRaw != null ? Math.abs(pRaw) : null;
     const amount = aRaw != null ? Math.abs(aRaw) : null;
@@ -845,7 +845,7 @@ export function mapRows(rows, mapping, { dateFormat = "auto", account = "", acco
     return { line, tx: normTx(tx), error: null };
   });
 }
-const fieldWord = f => ({ type: "Type", date: "Date", symbol: "Symbol", qty: "Quantity", price: "Price", fees: "Fees", account: "Account" }[f] || f);
+const fieldWord = f => ({ type: "类型", date: "日期", symbol: "标的", qty: "数量", price: "价格", fees: "费用", account: "账户" }[f] || f);
 /** What makes two transactions the same for duplicate detection (the note is not part of it). */
 export function txKey(tx){
   const t = normTx(tx);

@@ -234,7 +234,7 @@ function buildChip(c){
     if(p.t === "bar"){
       const b = el("span", "ks-bar"); b.setAttribute("aria-hidden", "true");
       const mark = el("i"); b.append(mark);
-      const sr = el("span", "sr-only", " to ");
+      const sr = el("span", "sr-only", " 至 ");
       root.append(b, sr);
       return { p: "bar", mark };
     }
@@ -307,7 +307,7 @@ let detailsSig = null, detailRefs = new Map(), descOpen = false, descSym = null;
 let descRO = null;             // fix round 2: watches the description's box (a narrower sidebar wraps it to more lines)
 function mountDetails(panel){
   panel.classList.add("dt-tab");
-  const head = el("div", "dt-head"); head.append(el("span", "t", "Details"));
+  const head = el("div", "dt-head"); head.append(el("span", "t", "详情"));
   const scroll = el("div", "dt-scroll");
   const title = el("div", "dt-title");
   const name = el("b", "dt-name"), sub = el("span", "dt-sub");
@@ -371,14 +371,14 @@ function buildDetails(model){
     if(g.id === "profile" && model.profile){
       const p = model.profile;
       if(p.website){
-        const wl = el("dl", "dt-rows"), row = el("div", "dt-row"), d1 = el("dt", null, "Website"), d2 = el("dd");
+        const wl = el("dl", "dt-rows"), row = el("div", "dt-row"), d1 = el("dt", null, "官网"), d2 = el("dd");
         const a = el("a", "dt-link"); a.target = "_blank"; a.rel = "noopener noreferrer";
         d2.append(a); row.append(d1, d2); wl.append(row); sec.append(wl);
         detailRefs.set("profile/website", { a });
       }
       if(p.description){
         const d = el("p", "dt-desc"); d.id = "dtDesc";
-        const more = el("button", "dt-more", "More"); more.type = "button";
+        const more = el("button", "dt-more", "更多"); more.type = "button";
         more.setAttribute("aria-controls", d.id); more.setAttribute("aria-expanded", "false"); more.hidden = true;
         // measured at once: "Less" on a text that now fits (opened narrow, the sidebar widened since)
         // keeps the same box size, so the observer would not report it and a dead "More" would stay
@@ -397,11 +397,11 @@ function buildDetails(model){
 function paintDesc(){
   const r = detailRefs.get("profile/desc"); if(!r) return;
   r.d.classList.toggle("open", descOpen);
-  setText(r.more, descOpen ? "Less" : "More");
+  setText(r.more, descOpen ? "收起" : "更多");
   const ex = descOpen ? "true" : "false";
   if(r.more.getAttribute("aria-expanded") !== ex) r.more.setAttribute("aria-expanded", ex);
   // its own name (the top bar's "More" button is another thing); it keeps the visible word
-  const name = descOpen ? "Less of the description" : "More of the description";
+  const name = descOpen ? "收起简介" : "展开完整简介";
   if(r.more.getAttribute("aria-label") !== name) r.more.setAttribute("aria-label", name);
 }
 /** "More" only when the description is longer than its four clamped lines (or while it is open). */
@@ -452,7 +452,7 @@ export function initKeyStats(){
   if(started) return;
   started = true;
   detailsTab = registerSidebarTab({
-    id: "details", label: "Details", icon: DETAILS_ICON, order: 10,
+    id: "details", label: "详情", icon: DETAILS_ICON, order: 10,
     mount: mountDetails,
     onShow(){
       detailsShown = true;

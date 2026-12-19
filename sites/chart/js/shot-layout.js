@@ -46,15 +46,15 @@ export function shotAsOf(meta, last, interval, timezone = "exchange"){
   if(interval === "1wk" || interval === "1mo"){
     const rmt = meta?.regularMarketTime;
     if(Number.isFinite(rmt) && !(Number.isFinite(last.ts) && rmt < last.ts))
-      return "as of " + localDateStr(rmt, offsetFnFor(meta));
+      return "截至 " + localDateStr(rmt, offsetFnFor(meta));
     const t = fmtTime(last.time);
-    return interval === "1wk" ? "week of " + t : "month of " + String(t).slice(0, 7);
+    return interval === "1wk" ? "周：" + t : "月份：" + String(t).slice(0, 7);
   }
-  if(typeof last.time !== "number") return "as of " + fmtTime(last.time);
+  if(typeof last.time !== "number") return "截至 " + fmtTime(last.time);
   const mode = convertsBars(timezone) ? timezone : "exchange";
   const zone = mode === "exchange" ? meta?.exchangeTimezoneName : zoneFor(mode, meta);
   const abbr = Number.isFinite(last.ts) && (zone || mode === "local") ? zoneAbbrev(zone, last.ts * 1000) : "";
-  return "as of " + barTimeText(last, mode) + (abbr ? " " + abbr : "");
+  return "截至 " + barTimeText(last, mode) + (abbr ? " " + abbr : "");
 }
 
 /** Header-band text for the image. Strings only; colours are the painter's job.
@@ -68,8 +68,8 @@ export function shotHeader({ symbol, meta, candles, range, intervalLabel, interv
   const last = cs.length ? cs[cs.length - 1] : null;
   const q = quoteFigures(m, cs, range, quote);       // item 13: the header's figures (the held quote too)
   // item 19: "Extended hours" while pre-market / after-hours bars are drawn
-  const detail = [intervalLabel, m.fullExchangeName || m.exchangeName, m.currency || m.fred?.units, totalReturn ? "Total return" : "",
-                  extended ? "Extended hours" : "", shotAsOf(m, last, interval, timezone)].filter(Boolean).join(" · ");
+  const detail = [intervalLabel, m.fullExchangeName || m.exchangeName, m.currency || m.fred?.units, totalReturn ? "总回报" : "",
+                  extended ? "盘前盘后" : "", shotAsOf(m, last, interval, timezone)].filter(Boolean).join(" · ");
   return {
     symbol: String(symbol || ""),
     name: String(m.shortName || m.longName || ""),
@@ -95,10 +95,10 @@ export function shotFileName(symbol, intervalLabel, date = new Date()){
   return `${safe(symbol)}_${safe(intervalLabel)}_${localDay(date)}.png`;
 }
 
-export const SHOT_CREDIT = "ChartDesk · Yahoo Finance data · Charts: TradingView Lightweight Charts";
+export const SHOT_CREDIT = "ChartDesk · Yahoo Finance 数据 · 图表：TradingView Lightweight Charts";
 export const SHOT_CREDIT_SHORT = "ChartDesk · Yahoo Finance · TradingView Lightweight Charts";
 /** Item 25: a FRED series' image names its own source. */
-export const FRED_CREDITS = ["ChartDesk · FRED (St. Louis Fed) data · Charts: TradingView Lightweight Charts", "ChartDesk · FRED · TradingView Lightweight Charts"];
+export const FRED_CREDITS = ["ChartDesk · FRED（圣路易斯联储）数据 · 图表：TradingView Lightweight Charts", "ChartDesk · FRED · TradingView Lightweight Charts"];
 
 /** Footer strings that fit side by side in `width` CSS px (12 px padding each side, 12 px gap).
     Prefers the full credit plus the stamp, then the short credit plus the stamp; when neither
@@ -116,9 +116,9 @@ export function shotFooter(width, stamp, measure, pad = 12, gap = 12, [long, sho
     failed) state.symbol already names the new view but the chart, candles and meta are still
     the previous one's, so an image would label one symbol's chart with another's name. */
 export function captureBlocker(st, errorShown){
-  if(errorShown) return "Chart data failed to load";
-  if(st.loadedSeq !== st.loadSeq) return "Chart is still loading";
-  if(!st.candles || !st.candles.length) return "No chart to capture";
+  if(errorShown) return "图表数据加载失败";
+  if(st.loadedSeq !== st.loadSeq) return "图表仍在加载";
+  if(!st.candles || !st.candles.length) return "没有可截取的图表";
   return null;
 }
 

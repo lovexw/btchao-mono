@@ -181,7 +181,7 @@ function paintTab(t){
   const closes = sel && openNow();
   // item 40 fix round 1: the keys beside it are those of what the tooltip says (the tab's own key only shows it)
   if(closes) b.dataset.tipCmd = "sidebar.toggle"; else delete b.dataset.tipCmd;
-  const tip = closes ? `${name}: click to ${mode === "docked" ? "collapse the sidebar" : "close it"}` : name;
+  const tip = closes ? `${name}：点击${mode === "docked" ? "收起侧边栏" : "关闭侧边栏"}` : name;
   setTip(b, tip);
   if(b.getAttribute("aria-label") !== name) b.setAttribute("aria-label", name);
   b.tabIndex = sel ? 0 : -1;                  // roving tab stop (ArrowUp / ArrowDown move along the rail)
@@ -283,7 +283,7 @@ function paintOpen(){
   const tg = $("#sideToggle");
   if(tg){
     tg.setAttribute("aria-expanded", open ? "true" : "false");
-    const tip = mode !== "docked" ? (open ? "Close the sidebar" : "Open the sidebar") : open ? "Collapse the sidebar" : "Expand the sidebar";
+    const tip = mode !== "docked" ? (open ? "关闭侧边栏" : "打开侧边栏") : open ? "收起侧边栏" : "展开侧边栏";
     tg.setAttribute("aria-label", tip); setTip(tg, tip);
   }
   // item 46: the overlay's scrim (a click on it closes the overlay, js/layout.js)

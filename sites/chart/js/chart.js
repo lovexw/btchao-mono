@@ -153,28 +153,28 @@ export const T = () => chartPalette(state.theme, state.scheme);
    indicator's colour is the theme token --ind-<key> (palette.ind[key]; CSS [data-ind] for the
    legend dots and menu swatches); item 36: its instance's tone, or the colour the user picked. */
 export const IND_DEFS = [
-  {key:"vol",   name:"Volume",            kind:"vol"},
+  {key:"vol",   name:"成交量",            kind:"vol"},
   {key:"sma20", name:"SMA 20",            kind:"line", calc:{kind:"sma", p:{n:20}}},
   {key:"sma50", name:"SMA 50",            kind:"line", calc:{kind:"sma", p:{n:50}}},
   {key:"sma200",name:"SMA 200",           kind:"line", calc:{kind:"sma", p:{n:200}}},
   {key:"ema9",  name:"EMA 9",             kind:"line", calc:{kind:"ema", p:{n:9}}},
   {key:"ema21", name:"EMA 21",            kind:"line", calc:{kind:"ema", p:{n:21}}},
-  {key:"bb",    name:"Bollinger (20, 2)", kind:"bb",   calc:{kind:"bb", p:{n:20, mult:2}}},
-  {key:"vwap",  name:"VWAP (intraday)",   kind:"line", calc:{kind:"vwap", p:{}}, intradayOnly:true},
+  {key:"bb",    name:"布林带 (20, 2)", kind:"bb",   calc:{kind:"bb", p:{n:20, mult:2}}},
+  {key:"vwap",  name:"VWAP（日内）",   kind:"line", calc:{kind:"vwap", p:{}}, intradayOnly:true},
   {key:"rsi",   name:"RSI (14)",          kind:"pane", calc:{kind:"rsi", p:{n:14}}},
   {key:"macd",  name:"MACD (12, 26, 9)",  kind:"pane", calc:{kind:"macd", p:{f:12, s:26, sig:9}}},
-  {key:"events",name:"Dividends & splits",kind:"events"},
-  {key:"earnings",name:"Earnings",kind:"events"},                  // item 16
+  {key:"events",name:"股息与拆股",kind:"events"},
+  {key:"earnings",name:"财报",kind:"events"},                  // item 16
   // item 21: "N" over the bar of each of the chart symbol's headlines (js/news.js hands them in
   // with setNews; off by default)
-  {key:"news",  name:"News",              kind:"events"},
+  {key:"news",  name:"新闻",              kind:"events"},
   // item 20: the chart symbol / the benchmark (settings.benchmark), rebased to 100 at the first bar in
   // view, with its 50-bar average; its data is the benchmark's bars handed in by js/compare.js
-  {key:"rs",    name:"Relative strength", kind:"pane"},
+  {key:"rs",    name:"相对强弱", kind:"pane"},
   // item 23: third-party price levels as dashed grey price lines on the main series (setLevels;
   // js/insights.js hands them in; off by default, never drawings)
-  {key:"levels",  name:"Auto levels",     kind:"levels"},
-  {key:"targets", name:"Analyst targets", kind:"levels"},
+  {key:"levels",  name:"自动价位",     kind:"levels"},
+  {key:"targets", name:"分析师目标价", kind:"levels"},
 ];
 /** The old fixed sub-panes in their stacking order (item 36: the panes are the instances' now, in their list's order,
     then the relative strength's; kept for the old ids). */

@@ -38,7 +38,7 @@ export const STORE_HEADERS = storeHeaders;
 const DEBOUNCE_MS = 800;
 const RETRY_MS = [2000, 5000, 15000, 30000, 60000];
 const BOOT_TIMEOUT_MS = 2500, REQ_TIMEOUT_MS = 10000, CHECK_GAP_MS = 1000, KEEPALIVE_MAX = 60000;
-const NEWER = "The data folder was saved by a newer ChartDesk. Changes made here are not saved to it.";
+const NEWER = "数据文件夹由更新版本的 ChartDesk 保存，此处的更改不会保存到其中。";
 
 const tabId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 let doc = null;            // the live document (normalized)
@@ -170,10 +170,10 @@ function schedulePush(ms){
 /* ---------------- talking to the data folder ---------------- */
 function offline(e){
   serverOk = false;
-  setStatus("offline", "The ChartDesk server is not answering. Changes are kept in this browser and saved to the data folder when it answers again.");
+  setStatus("offline", "ChartDesk 服务无响应。更改暂存在此浏览器，服务恢复后会保存到数据文件夹。");
   if(!offlineToasted && dirty()){
     offlineToasted = true;
-    toast("Couldn't save to the data folder. Your changes are kept in this browser until the server answers.", 6000);
+    toast("无法保存到数据文件夹。在服务恢复前，更改暂存在此浏览器。", 6000);
   }
   scheduleRetry();
 }
@@ -192,7 +192,7 @@ function scheduleRetry(){
 }
 function goLocalOnly(){
   localOnly = true;
-  setStatus("local", "This ChartDesk server does not save data to disk (an older version, or no data folder). Changes are kept in this browser only.");
+  setStatus("local", "此 ChartDesk 服务不把数据保存到磁盘（旧版本或未设置数据文件夹）。更改只保留在此浏览器中。");
 }
 function broadcast(msg){ try{ chan?.postMessage({ ...msg, tab: tabId }); }catch{} }
 
@@ -202,7 +202,7 @@ async function push(depth = 0){
   if(!doc || readOnly || localOnly || serverOk === false) return null;
   if(!dirty()){ setStatus("saved"); return null; }
   const body = JSON.stringify(doc);
-  if(body.length > MAX_DOC_BYTES){ setStatus("error", "Your data is larger than 5 MB, so it cannot be saved to the data folder."); return null; }
+  if(body.length > MAX_DOC_BYTES){ setStatus("error", "数据超过 5 MB，无法保存到数据文件夹。"); return null; }
   const units = unitsOf(doc), hash = contentHash(doc);
   setStatus("saving");
   let r;
@@ -226,7 +226,7 @@ async function push(depth = 0){
   if(r.status === 404 || (r.status === 503 && r.data?.error === "no_userdata")){ goLocalOnly(); return null; }
   if(r.status >= 500 || r.status === 429 || r.status === 408){ offline(new Error("HTTP " + r.status)); return null; }
   if(isLocked(r)){ locked(); return null; }
-  setStatus("error", "The data folder refused the save: " + (r.data?.detail || r.data?.error || "HTTP " + r.status));
+  setStatus("error", "数据文件夹拒绝了保存：" + (r.data?.detail || r.data?.error || "HTTP " + r.status));
   return null;
 }
 
@@ -237,7 +237,7 @@ async function postBackup(body, kind = "browser"){
     const r = await api("POST", API + "/backup?kind=" + kind, { body: JSON.stringify(body) });
     if(r.status === 200 && r.data?.name) return r.data.name;
     if(r.status >= 500 || r.status === 429 || r.status === 408) offline(new Error("HTTP " + r.status));
-    else setStatus("error", "The data folder refused a backup: " + (r.data?.detail || "HTTP " + r.status));
+    else setStatus("error", "数据文件夹拒绝了备份：" + (r.data?.detail || "HTTP " + r.status));
   }catch(e){ offline(e); }
   return null;
 }
@@ -249,9 +249,9 @@ async function settlePeer(){
   let peer = null;
   try{ peer = normalizeDoc(JSON.parse(ls().getItem(LS_PEER))); }catch{ peer = null; }
   if(peer && !sameContent(peer, doc) && !sameContent(peer, defaultDoc())){
-    const name = await postBackup(backupOf(peer, "another tab's copy, saved while the ChartDesk server was not answering"));
+    const name = await postBackup(backupOf(peer, "另一标签页在 ChartDesk 服务无响应时保存的副本"));
     if(!name) return false;
-    toast(`A copy another tab saved while the server was down was kept as backups/${name}.`, 8000);
+    toast(`另一标签页在服务无响应时保存的副本已保留为 backups/${name}。`, 8000);
   }
   try{ ls().removeItem(LS_PEER); }catch{}
   return true;
@@ -261,7 +261,7 @@ async function settlePeer(){
 async function settleLegacy(){
   const L = legacy;
   const snapshot = await postBackup(backupOf(L.doc,
-    "this browser's data from before ChartDesk saved to disk; the original cd.* values are under backup.legacy",
+    "此浏览器在 ChartDesk 改为存盘之前的数据；原始 cd.* 值在 backup.legacy 下",
     { legacy: L.raw }));
   if(!snapshot) return null;
   let hostName = null;
@@ -286,7 +286,7 @@ async function mergeFrom(raw, etag, depth = 0, mig = null){
     // this browser's copy is about to be replaced: it must be on disk first (the legacy snapshot
     // already is, unless it was edited since, e.g. while the server was not answering)
     kept = mig?.fromLegacy && sameContent(doc, mig.doc) ? mig.snapshot
-      : await postBackup(backupOf(doc, "this browser's copy differed from the data folder and was replaced by it"));
+      : await postBackup(backupOf(doc, "此浏览器的副本与数据文件夹不同，已被数据文件夹的版本替换"));
     if(!kept) return null;                     // could not keep it: replace nothing yet (retried)
   }
   if(res.conflicts.length){
@@ -294,7 +294,7 @@ async function mergeFrom(raw, etag, depth = 0, mig = null){
     // server's version on disk now: once base moves to it, a retry (after that PUT failed, or after
     // a reload) sees these units as changed by this tab only and would replace them with no copy.
     conflictCopy = await postBackup(backupOf(raw,
-      "the data folder's version, where another window changed the same data at the same time; this browser's version replaced it",
+      "数据文件夹中的版本，其中另一窗口同时修改了相同数据；已由此浏览器的版本替换",
       { units: res.conflicts }, "conflict"), "conflict");
     if(!conflictCopy) return null;             // could not keep it: replace nothing yet (retried)
   }
@@ -311,17 +311,17 @@ async function mergeFrom(raw, etag, depth = 0, mig = null){
   if(carried) carryPending = false;
   const uploaded = !!mig?.fromLegacy && res.action === "upload";
   if(kept) toast(carried && mig.fromLegacy
-    ? `Settings saved under localhost were kept as backups/${kept}, because the data folder already had different saved data. That is what is shown.`
-    : `This browser had different saved data. It was kept in the data folder as backups/${kept}; the data folder's copy is shown.`, 9000);
+    ? `在 localhost 下保存的设置已另存为 backups/${kept}，因为数据文件夹里已有不同的保存数据。当前显示的是数据文件夹中的版本。`
+    : `此浏览器中有不同的已保存数据，已作为 backups/${kept} 保留在数据文件夹中；当前显示的是数据文件夹里的版本。`, 9000);
   else if(uploaded) toast(carried
-    ? "Settings saved under localhost were brought over and are now saved in the data folder on this computer."
-    : "Your watchlist, drawings and settings are now saved in the data folder on this computer.", 6000);
+    ? "在 localhost 下保存的设置已迁移过来，现在保存在这台电脑的数据文件夹中。"
+    : "你的自选、画线和设置现在保存在这台电脑的数据文件夹中。", 6000);
   if(mig?.differs) toast(carried                      // (only when this browser already had a document)
-    ? `Settings saved under localhost were not applied, because this browser already had saved data. They were kept as backups/${mig.snapshot}.`
-    : `Older settings found in this browser were kept as backups/${mig.snapshot}.`, 8000);
-  else if(carried && !kept && !uploaded && sameContent(mig.doc, doc)) toast("Settings saved under localhost were brought over.");
-  if(mig?.hostName) toast(`Settings saved under localhost were kept as backups/${mig.hostName}.`, 8000);
-  if(conflictCopy) toast(`Another window changed the same data at the same time. Its version was kept as backups/${conflictCopy}.`, 9000);
+    ? `在 localhost 下保存的设置未应用，因为此浏览器已有保存的数据。它们已保留为 backups/${mig.snapshot}。`
+    : `在此浏览器中发现的旧设置已保留为 backups/${mig.snapshot}。`, 8000);
+  else if(carried && !kept && !uploaded && sameContent(mig.doc, doc)) toast("在 localhost 下保存的设置已迁移过来。");
+  if(mig?.hostName) toast(`在 localhost 下保存的设置已保留为 backups/${mig.hostName}。`, 8000);
+  if(conflictCopy) toast(`另一个窗口同时修改了相同的数据，其版本已保留为 backups/${conflictCopy}。`, 9000);
   if(res.action !== "upload"){ setStatus("saved"); return null; }
   return push(depth);
 }
@@ -339,11 +339,11 @@ async function syncWithServer(reason){
   if(r.status !== 200){
     if(r.status >= 500) return offline(new Error("HTTP " + r.status));
     if(isLocked(r)) return locked();
-    return setStatus("error", "The data folder refused the request: " + (r.data?.detail || r.data?.error || "HTTP " + r.status));
+    return setStatus("error", "数据文件夹拒绝了请求：" + (r.data?.detail || r.data?.error || "HTTP " + r.status));
   }
   online();
   const recovered = r.headers.get("X-CD-Recovered");
-  if(recovered) toast(`The data file could not be read, so it was set aside as backups/${recovered} (nothing in it was deleted).`, 9000);
+  if(recovered) toast(`数据文件无法读取，已移到 backups/${recovered} 备用（其中任何内容都未被删除）。`, 9000);
   if(isNewerSchema(r.data)){ readOnly = true; setStatus("error", NEWER); return; }
   const etag = r.etag || NONE_ETAG;
   if(reason === "boot") bootEmpty = etag === NONE_ETAG;
@@ -421,7 +421,7 @@ export async function initUserData({ carried = false } = {}){
   if(carryPending && legacy?.fromLegacy){
     // the data folder did not answer (or this server has none): the carried settings are what is shown
     carryPending = false;
-    toast("Settings saved under localhost were brought over.");
+    toast("在 localhost 下保存的设置已迁移过来。");
   }
   if(!doc){ doc = defaultDoc(); committed = contentHash(doc); }   // server not answering, nothing local
   fresh = !localDoc && !L.present && bootEmpty === true;
@@ -442,27 +442,27 @@ export function flush(){ clearTimeout(timer); timer = null; return serial(() => 
     -> the server's reply {backup, unsaved: name of that browser copy or null, ...}. */
 export function replaceAll(newDoc, kind){
   return serial(async () => {
-    if(localOnly) throw new Error("This server does not save data to disk, so nothing was replaced.");
+    if(localOnly) throw new Error("此服务不把数据保存到磁盘，因此未替换任何内容。");
     clearTimeout(timer); timer = null;
     const next = normalizeDoc(newDoc);
     next.updatedAt = iso();
     const body = JSON.stringify(next);
-    if(body.length > MAX_DOC_BYTES) throw new Error("This backup is larger than 5 MB.");
+    if(body.length > MAX_DOC_BYTES) throw new Error("此备份超过 5 MB。");
     let unsaved = null;
     if(dirty() && serverOk !== false && !readOnly) await push();       // a save still waiting: send it now
     if(dirty()){
       unsaved = await postBackup(backupOf(doc, kind === "before-reset"
-        ? "this browser's unsaved changes, replaced by Reset" : "this browser's unsaved changes, replaced by Import"));
-      if(!unsaved) throw new Error("Your latest changes are not in the data folder yet and could not be kept as a backup, so nothing was replaced.");
+        ? "此浏览器中未保存的更改（被重置替换）" : "此浏览器中未保存的更改（被导入替换）"));
+      if(!unsaved) throw new Error("你最新的更改尚未进入数据文件夹，也未能保存为备份，因此未替换任何内容。");
     }
     let etag = base?.etag ?? NONE_ETAG, r = null;
     for(let i = 0; i < 3; i++){
       try{ r = await api("PUT", API, { body, headers: { "If-Match": q(etag), "X-CD-Backup": kind } }); }
-      catch(e){ offline(e); throw new Error("The ChartDesk server is not answering, so nothing was replaced."); }
+      catch(e){ offline(e); throw new Error("ChartDesk 服务无响应，因此未替换任何内容。"); }
       if(r.status !== 412) break;
       etag = r.data?.etag ?? NONE_ETAG;
     }
-    if(r.status !== 200) throw new Error("The data folder refused it: " + (r.data?.detail || r.data?.error || "HTTP " + r.status));
+    if(r.status !== 200) throw new Error("数据文件夹拒绝了操作：" + (r.data?.detail || r.data?.error || "HTTP " + r.status));
     online(); readOnly = false;
     const prev = doc;
     doc = next;
@@ -497,10 +497,10 @@ export async function exportBackup(includeKeys){
     catch{ res = null; }
     if(res && res.ok){ const blob = await res.blob(); saveBlob(blob, name); return { name, source: "server", bytes: blob.size }; }
     if(includeKeys && !(res && res.status === 404))
-      throw new Error("Keys can only be exported while the ChartDesk server is running.");
+      throw new Error("只有在 ChartDesk 服务运行时才能导出密钥。");
   }
-  if(includeKeys) throw new Error(dirty() ? "Your latest changes are not saved to the data folder yet, so the keys cannot be added. Try again when the server answers."
-                                          : "Nothing is saved in the data folder yet. Change something first, then export with keys.");
+  if(includeKeys) throw new Error(dirty() ? "你最新的更改尚未保存到数据文件夹，无法加入密钥。请等服务恢复后重试。"
+                                          : "数据文件夹中还没有保存任何内容。请先做一处更改，再导出含密钥的备份。");
   const blob = new Blob([JSON.stringify(doc, null, 1)], { type: "application/json" });
   saveBlob(blob, name);
   return { name, source: "browser", bytes: blob.size };

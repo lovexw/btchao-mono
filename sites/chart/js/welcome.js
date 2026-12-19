@@ -66,10 +66,10 @@ export async function prepareWelcome(doc){
 export async function initWelcome(){
   if(!wired){
     wired = true;
-    registerSetting({ section: "about", id: "welcome", order: 20, label: "Welcome", kind: "action", action: "Show the welcome again",
+    registerSetting({ section: "about", id: "welcome", order: 20, label: "欢迎", kind: "action", action: "再次显示欢迎引导",
       hint: "上手指引：btchao 在线版说明与常用操作",
       run: () => { if(isSettingsOpen()) closeSettings(); openWelcome(); } });
-    registerCommand({ id: "app.welcome", group: "View", label: "Show the welcome again", keywords: "first run start intro keys desktop app",
+    registerCommand({ id: "app.welcome", group: "视图", label: "再次显示欢迎引导", keywords: "first run start intro keys desktop app",
                       run: () => openWelcome(), order: 200 });
     $("#welClose")?.addEventListener("click", () => closeWelcome());
     $("#welDlg")?.addEventListener("keydown", e => { if(e.key === "Escape"){ e.stopPropagation(); closeWelcome(); } });
@@ -138,10 +138,10 @@ function quickStart(){
     el("button", {type:"button", class:"wel-route", onclick:() => { closeWelcome(); open(); }},
       el("span",{},el("strong",{},label),el("span",{},description)),
       el("span",{"aria-hidden":"true"},"→"));
-  return el("div",{class:"wel-routes",role:"group","aria-label":"Start using ChartDesk"},
-    route("Find a symbol","Search by name, ticker or @ for a local match", () => runCommand("search.open")),
-    route("Screen your watchlist","Filter symbols and compare them in a heatmap",openWatchTable),
-    route("Explore data","Inspect chart values, saved history or a CSV file", () => runCommand("data.explore")));
+  return el("div",{class:"wel-routes",role:"group","aria-label":"开始使用"},
+    route("查找标的","按名称、代码搜索，或输入 @ 在本地查找", () => runCommand("search.open")),
+    route("筛选你的自选","筛选标的并用热力图对比",openWatchTable),
+    route("浏览数据","查看图表数值、已保存历史或 CSV 文件", () => runCommand("data.explore")));
 }
 
 function show(i){
@@ -151,7 +151,7 @@ function show(i){
   const body = $("#welBody"), title = $("#welTitle"), dots = $("#welSteps");
   title.textContent = s.title;
   dots.replaceChildren(...WELCOME_STEPS.map((x, j) => el("li", { class: j === i ? "on" : null, "aria-current": j === i ? "step" : null },
-    el("span", { class: "sr-only" }, `Step ${j + 1} of ${WELCOME_STEPS.length}: `), x.title)));
+    el("span", { class: "sr-only" }, `步骤 ${j + 1} 的 ${WELCOME_STEPS.length}: `), x.title)));
   const kids = s.lines.map(t => el("p", {}, t));
   if(s.id === "about"){
     kids.splice(1,0,quickStart());
@@ -168,7 +168,7 @@ function show(i){
   const primary = el("button", { class: "btn primary", id: "welPrimary", type: "button",
     onclick: () => { const n = stepAfter(step, 1); if(n == null) closeWelcome(); else show(n); } }, s.primary);
   const back = s.secondary ? el("button", { class: "btn", id: "welBack", type: "button", onclick: () => { const n = stepAfter(step, -1); if(n != null){ show(n); $("#welPrimary")?.focus(); } } }, s.secondary) : null;
-  const skip = s.id === "about" ? el("button", { class: "btn", id: "welSkipAll", type: "button", onclick: () => closeWelcome() }, "Close the welcome") : null;
+  const skip = s.id === "about" ? el("button", { class: "btn", id: "welSkipAll", type: "button", onclick: () => closeWelcome() }, "关闭欢迎页") : null;
   foot.replaceChildren(...[skip, back, primary].filter(Boolean));
   if(hadFocus) primary.focus();             // a step's button was pressed: focus stays in the panel
 }

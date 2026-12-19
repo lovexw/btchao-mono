@@ -26,11 +26,11 @@ import { dateStr, bucketStart, weekStart, projectAnchor, toLocalEpoch } from "./
 /** The Indicators menu's tooltips of the two marker toggles. Yahoo gives report dates for the last
     four quarters only, which the Earnings entry says (plan: "say so in the legend tooltip"). */
 export const MENU_TIPS = {
-  events: "D under the bar of each ex-dividend date (amount and the yield at the time on hover), S at each split",
-  earnings: "E at each of the last four reports Yahoo gives a date for (older ones it does not), green or red by the EPS surprise; the next date as a dashed line. Stocks only; needs the fundamentals feed",
+  events: "每个除息日的K线下方标 D（悬停显示金额与当时股息率），每次拆股标 S",
+  earnings: "Yahoo 给出日期的最近四次财报各标一个 E（更早的不提供日期），绿色或红色表示 EPS 超预期或不及预期；下一次财报用虚线表示。仅股票，需要基本面数据源",
   // item 21
   // final audit NEWS: the newest 50 (was 20)
-  news: "N over the bar of each headline the News tab lists for the chart symbol (Yahoo gives the newest 50: about the last day for a busy name, a week or more for a quieter one); the headlines on hover",
+  news: "新闻标签中该标的的每条标题在对应K线处标 N（Yahoo 只给最新 50 条：活跃标的约一天，冷门标的一周或更久）；悬停可看标题",
 };
 /** Above this many markers in the visible range the dividend markers are thinned (plan: ~60). */
 export const THIN_MAX = 60;
@@ -317,13 +317,13 @@ const surprisePct = v => (v > 0 ? "+" : v < 0 ? "-" : "") + Math.abs(v).toFixed(
 export function sessionWord(local, session = null){
   const s = ((local % DAY) + DAY) % DAY;
   const open = fin(session?.open) ? session.open : 34200, close = fin(session?.close) ? session.close : 57600;
-  return s >= close ? "after the close" : s < open ? "before the open" : "";
+  return s >= close ? "盘后" : s < open ? "盘前" : "";
 }
 /** Days from `nowLocal` to `local` (both exchange-local seconds) by the exchange's calendar. */
 export const daysUntil = (local, nowLocal) => Math.floor(local / DAY) - Math.floor(nowLocal / DAY);
 /** The chart's label of the next earnings date: "E today", "E in 12d". */
-export const earnLabel = days => days <= 0 ? "E today" : `E in ${days}d`;
-const inDays = d => d <= 0 ? "today" : d === 1 ? "tomorrow" : `in ${d}d`;
+export const earnLabel = days => days <= 0 ? "E 今天" : `财报 ${days} 天后`;
+const inDays = d => d <= 0 ? "今天" : d === 1 ? "明天" : `${d} 天后`;
 
 /** The tooltip line of one event: {main, sub?} (sub in the secondary colour). ctx = {currency,
     session ({open, close}: sessionWord), nowLocal (exchange-local seconds now: the next date's days),
@@ -337,23 +337,23 @@ export function tipLine(x, ctx = {}){
   const day = dateStr(x.local);
   switch(x.kind){
     case "div":
-      return { main: `Dividend ${money(x.amount, ctx.currency)} · ex-date ${day}` + (fin(x.yield) ? ` · yield at the time ${fmtYield(x.yield)}` : "") };
+      return { main: `股息 ${money(x.amount, ctx.currency)} · 除息日 ${day}` + (fin(x.yield) ? ` · 当时股息率 ${fmtYield(x.yield)}` : "") };
     case "split":
-      return { main: `Split ${x.ratio || "?"} · ${day}` };
+      return { main: `拆股 ${x.ratio || "?"} · ${day}` };
     case "earn": {
-      const when = [`Earnings ${day}`, sessionWord(x.local, ctx.session)].filter(Boolean).join(" ");
+      const when = [`财报 ${day}`, sessionWord(x.local, ctx.session)].filter(Boolean).join(" ");
       const sub = [when, x.fiscal].filter(Boolean).join(" · ");
-      if(!fin(x.eps)) return { main: `Earnings ${day}`, sub: x.fiscal || "" };
-      if(!fin(x.est)) return { main: `EPS ${eps(x.eps)} · no estimate`, sub };
-      return { main: `EPS ${eps(x.eps)} vs ${eps(x.est)} est` + (fin(x.surprise) ? ` · ${surprisePct(x.surprise)}` : ""), sub };
+      if(!fin(x.eps)) return { main: `财报 ${day}`, sub: x.fiscal || "" };
+      if(!fin(x.est)) return { main: `EPS ${eps(x.eps)} · 无预期`, sub };
+      return { main: `EPS ${eps(x.eps)} 对 ${eps(x.est)} 预期` + (fin(x.surprise) ? ` · ${surprisePct(x.surprise)}` : ""), sub };
     }
     case "next": {
       const nowL = fin(ctx.nowLocal) ? ctx.nowLocal : null;
-      if(nowL != null && x.local <= nowL) return { main: `Earnings ${day} · results not in yet` };
-      const range = x.end && x.end > x.ts ? ` to ${dateStr(x.end - x.ts + x.local)}` : "";
-      const main = `Next earnings ${day}${range}` + (nowL != null ? ` · ${inDays(daysUntil(x.local, nowL))}` : "");
-      const est = fin(x.epsAvg) ? `EPS est ${eps(x.epsAvg)}` + (fin(x.epsLow) && fin(x.epsHigh) ? ` (${eps(x.epsLow)}–${eps(x.epsHigh)})` : "") : "";
-      const when = x.estimated ? "Estimated date" : sessionWord(x.local, ctx.session);
+      if(nowL != null && x.local <= nowL) return { main: `财报 ${day} · 结果尚未公布` };
+      const range = x.end && x.end > x.ts ? ` 至 ${dateStr(x.end - x.ts + x.local)}` : "";
+      const main = `下次财报 ${day}${range}` + (nowL != null ? ` · ${inDays(daysUntil(x.local, nowL))}` : "");
+      const est = fin(x.epsAvg) ? `EPS 预期 ${eps(x.epsAvg)}` + (fin(x.epsLow) && fin(x.epsHigh) ? ` (${eps(x.epsLow)}–${eps(x.epsHigh)})` : "") : "";
+      const when = x.estimated ? "预计日期" : sessionWord(x.local, ctx.session);
       return { main, sub: [when ? when[0].toUpperCase() + when.slice(1) : "", est].filter(Boolean).join(" · ") };
     }
     case "news": {                                     // item 21: the headline, then its source and time
@@ -367,7 +367,7 @@ export function tipLine(x, ctx = {}){
       const s = ((w % DAY) + DAY) % DAY, p2 = n => String(n).padStart(2, "0");
       const text = String(x.text || "");
       return { main: text.length > NOTE_TIP_CHARS ? text.slice(0, NOTE_TIP_CHARS - 1).trimEnd() + "…" : text,
-               sub: `Note · ${dateStr(w)}${timed ? ` ${p2(Math.floor(s / 3600))}:${p2(Math.floor(s / 60) % 60)}` : ""}` };
+               sub: `笔记 · ${dateStr(w)}${timed ? ` ${p2(Math.floor(s / 3600))}:${p2(Math.floor(s / 60) % 60)}` : ""}` };
     }
     // item 28: the user's trade, worded by its feeder (portfolio-model.js tradeTip)
     case "buy": case "sell": return { main: String(x.main || ""), sub: String(x.sub || "") };
@@ -382,19 +382,19 @@ export function tipLines(groups, ctx = {}){
     if(g.kind === "news"){
       const xs = [...g.items].sort((a, b) => b.ts - a.ts);
       for(const x of xs.slice(0, NEWS_TIP_MAX)) out.push(tipLine(x, ctx));
-      if(xs.length > NEWS_TIP_MAX) out.push({ main: `+${xs.length - NEWS_TIP_MAX} more headline${xs.length - NEWS_TIP_MAX === 1 ? "" : "s"} in the News tab` });
+      if(xs.length > NEWS_TIP_MAX) out.push({ main: `+${xs.length - NEWS_TIP_MAX} 条更多标题${xs.length - NEWS_TIP_MAX === 1 ? "" : "s"}（新闻标签页）` });
       continue;
     }
     if(g.kind === "note"){                             // item 34: newest first
       const xs = [...g.items].sort((a, b) => b.ts - a.ts), more = xs.length - NOTE_TIP_MAX;
       for(const x of xs.slice(0, NOTE_TIP_MAX)) out.push(tipLine(x, ctx));
-      if(more > 0) out.push({ main: `+${more} more note${more === 1 ? "" : "s"} in the Notes tab` });
+      if(more > 0) out.push({ main: `+${more} 条更多笔记${more === 1 ? "" : "s"}（笔记标签页）` });
       continue;
     }
     if(g.kind === "buy" || g.kind === "sell"){         // item 28: a W / M bar can hold many trades
       for(const x of g.items.slice(0, TRADE_TIP_MAX)) out.push(tipLine(x, ctx));
       const more = g.items.length - TRADE_TIP_MAX;
-      if(more > 0) out.push({ main: `+${more} more ${g.kind === "buy" ? "buy" : "sell"}${more === 1 ? "" : "s"} in the Portfolio tab` });
+      if(more > 0) out.push({ main: `+${more} 笔${g.kind === "buy" ? "买入" : "卖出"}（组合标签页）` });
       continue;
     }
     for(const x of g.items) out.push(tipLine(x, ctx));

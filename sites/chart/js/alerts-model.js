@@ -82,26 +82,26 @@ export const ALERT_RULES = Object.freeze({
   repeats: ["once", "daily", "every"],
   cooldown: { min: 0, max: COOLDOWN_MAX, def: 15 },
   kinds: {
-    price:  { label: "Price crosses a level", needs: ["quote"], input: "price", ref: "value", test: "cross",
-              dirs: ["above", "below"], value: { label: "Level", min: 0, max: null, def: null, unit: "price" }, params: {} },
-    change: { label: "Day change beyond ±x%", needs: ["quote"], input: "changePct", ref: "value", test: "band", session: true,
-              dirs: ["either", "up", "down"], value: { label: "Change", min: 0.1, max: 100, def: 3, unit: "%" }, params: {} },
-    ma:     { label: "Price crosses a moving average", needs: ["quote", "daily"], input: "price", ref: "ma", test: "cross",
+    price:  { label: "价格穿越指定价位", needs: ["quote"], input: "price", ref: "value", test: "cross",
+              dirs: ["above", "below"], value: { label: "价位", min: 0, max: null, def: null, unit: "price" }, params: {} },
+    change: { label: "当日涨跌超过 ±x%", needs: ["quote"], input: "changePct", ref: "value", test: "band", session: true,
+              dirs: ["either", "up", "down"], value: { label: "涨跌幅", min: 0.1, max: 100, def: 3, unit: "%" }, params: {} },
+    ma:     { label: "价格穿越移动平均线", needs: ["quote", "daily"], input: "price", ref: "ma", test: "cross",
               dirs: ["above", "below", "either"], value: null,
               params: { type: { choices: ["sma", "ema"], def: "sma" }, n: { min: 2, max: 200, def: 50 } } },
-    rsi:    { label: "RSI crosses a level", needs: ["quote", "daily"], input: "rsi", ref: "value", test: "cross",
-              dirs: ["above", "below"], value: { label: "RSI level", min: 1, max: 99, def: 70, unit: "" },
+    rsi:    { label: "RSI 穿越指定水平", needs: ["quote", "daily"], input: "rsi", ref: "value", test: "cross",
+              dirs: ["above", "below"], value: { label: "RSI 水平", min: 1, max: 99, def: 70, unit: "" },
               params: { n: { min: 2, max: 50, def: 14 } } },
-    hilo:   { label: "New 52-week high or low", needs: ["quote", "daily"], input: "price", ref: "high52|low52", test: "beyond", session: true,
+    hilo:   { label: "创 52 周新高或新低", needs: ["quote", "daily"], input: "price", ref: "high52|low52", test: "beyond", session: true,
               dirs: ["high", "low"], value: null, params: {} },
-    volume: { label: "Volume above x× average", needs: ["quote"], input: "volume", ref: "avgVolume", test: "ratio", session: true,
-              dirs: ["above"], value: { label: "Times the average", min: 1.1, max: 50, def: 2, unit: "×" }, params: {} },
-    line:   { label: "Price within x% of a drawn line", needs: ["quote", "drawing"], input: "price", ref: "line", test: "near",
-              dirs: ["near"], value: { label: "Within", min: 0.05, max: 20, def: 0.5, unit: "%" },
+    volume: { label: "成交量超过均量 x 倍", needs: ["quote"], input: "volume", ref: "avgVolume", test: "ratio", session: true,
+              dirs: ["above"], value: { label: "均量的倍数", min: 1.1, max: 50, def: 2, unit: "×" }, params: {} },
+    line:   { label: "价格距所画线 ±x% 以内", needs: ["quote", "drawing"], input: "price", ref: "line", test: "near",
+              dirs: ["near"], value: { label: "幅度", min: 0.05, max: 20, def: 0.5, unit: "%" },
               params: { drawing: { id: true } } },
     // item 33: event / eventDay name what the reminder is for (the Calendar tab's); day is when it fires;
     // est (fix round 1): eventDay was an estimate when it was set
-    date:   { label: "On a date (a reminder)", needs: ["clock"], input: "today", ref: "day", test: "date", fromMin: 480,
+    date:   { label: "指定日期（提醒）", needs: ["clock"], input: "today", ref: "day", test: "date", fromMin: 480,
               dirs: ["on"], repeats: ["once"], immediate: true, value: null,
               params: { day: { date: true }, event: { choices: ["", "earnings", "ex", "pay"], def: "" }, eventDay: { date: true, optional: true },
                         est: { flag: true } } },
@@ -109,12 +109,12 @@ export const ALERT_RULES = Object.freeze({
 });
 export const KIND_IDS = Object.keys(ALERT_RULES.kinds);
 export const REPEATS = [
-  { id: "once", label: "Once", hint: "Then the alert turns itself off" },
-  { id: "daily", label: "Once per session", hint: "At most once a trading day; it re-arms at the next session" },
-  { id: "every", label: "Every time", hint: "Each crossing, once the condition was false again and the cooldown has passed" },
+  { id: "once", label: "仅一次", hint: "触发后自动关闭" },
+  { id: "daily", label: "每个交易日一次", hint: "每个交易日最多触发一次，下个交易日重新启用" },
+  { id: "every", label: "每次条件成立", hint: "每次穿越：条件先恢复不成立，且冷却期已过" },
 ];
-export const DIR_LABELS = { above: "Crosses above", below: "Crosses below", either: "Crosses either way", up: "Up", down: "Down",
-                            high: "New 52-week high", low: "New 52-week low", near: "Near", on: "On the day" };
+export const DIR_LABELS = { above: "上穿", below: "下穿", either: "双向穿越", up: "向上突破", down: "向下跌破",
+                            high: "创 52 周新高", low: "创 52 周新低", near: "接近", on: "当天" };
 export const MA_LABELS = { sma: "SMA", ema: "EMA" };
 /** The zones a firing enters, by kind and direction. */
 export function targetZones(kind, dir){
@@ -259,41 +259,41 @@ export function newAlertId(taken = [], now = Date.now(), rnd = Math.random){
 export function alertErrors(a, { drawings = [], today = null, minute = 0 } = {}){
   const e = {};
   const sym = K(a?.symbol);
-  if(!sym) e.symbol = "Type a symbol, e.g. AAPL or BTC-USD.";
-  else if(/^FRED:/.test(sym)) e.symbol = "Alerts need a live quote: not for a FRED series.";      // item 25
-  else if(sym.includes("/")) e.symbol = "Alerts work on one symbol, not a ratio.";
-  else if(!ALERT_SYMBOL_RE.test(sym)) e.symbol = "Letters, digits and ^ . = & - only, up to 20 characters.";
+  if(!sym) e.symbol = "请输入标的代码，例如 AAPL 或 BTC-USD。";
+  else if(/^FRED:/.test(sym)) e.symbol = "提醒需要实时行情，不适用于 FRED 序列。";      // item 25
+  else if(sym.includes("/")) e.symbol = "提醒只作用于单个标的，不适用于比值图。";
+  else if(!ALERT_SYMBOL_RE.test(sym)) e.symbol = "仅限字母、数字及 ^ . = & -，最多 20 个字符。";
   const rule = ALERT_RULES.kinds[a?.kind];
-  if(!rule){ e.kind = "Choose a condition."; return e; }
+  if(!rule){ e.kind = "请选择条件。"; return e; }
   const p = a.params || {};
-  if(!rule.dirs.includes(p.dir)) e.dir = "Choose a direction.";
+  if(!rule.dirs.includes(p.dir)) e.dir = "请选择方向。";
   if(rule.value){
     const v = typeof a.value === "string" && a.value.trim() !== "" ? Number(a.value) : a.value;
     const lim = rule.value;
-    if(!fin(v)) e.value = `Type a number for “${lim.label}”.`;
-    else if(lim.unit === "price" && !(v > 0)) e.value = "The level must be above 0.";
-    else if(lim.min != null && v < lim.min) e.value = `At least ${lim.min}${lim.unit === "%" ? "%" : lim.unit === "×" ? "×" : ""}.`;
-    else if(lim.max != null && v > lim.max) e.value = `At most ${lim.max}${lim.unit === "%" ? "%" : lim.unit === "×" ? "×" : ""}.`;
+    if(!fin(v)) e.value = `请为“${lim.label}”.`;
+    else if(lim.unit === "price" && !(v > 0)) e.value = "水平必须大于 0。";
+    else if(lim.min != null && v < lim.min) e.value = `至少为 ${lim.min}${lim.unit === "%" ? "%" : lim.unit === "×" ? "×" : ""}。`;
+    else if(lim.max != null && v > lim.max) e.value = `最多 ${lim.max}${lim.unit === "%" ? "%" : lim.unit === "×" ? "×" : ""}.`;
   }
   for(const [name, spec] of Object.entries(rule.params)){
     const v = p[name];
-    if(spec.choices && !spec.choices.includes(v)) e[name] = "Choose one.";
+    if(spec.choices && !spec.choices.includes(v)) e[name] = "请选择。";
     else if(spec.min != null){
       const n = typeof v === "string" && v.trim() !== "" ? Number(v) : v;
-      if(!fin(n) || Math.round(n) !== n) e[name] = "A whole number.";
-      else if(n < spec.min || n > spec.max) e[name] = `From ${spec.min} to ${spec.max}.`;
+      if(!fin(n) || Math.round(n) !== n) e[name] = "需为整数。";
+      else if(n < spec.min || n > spec.max) e[name] = `需在 ${spec.min} 至 ${spec.max} 之间。`;
     } else if(spec.id){
-      if(!v) e[name] = "Draw a line on the chart first (the price line or the trend line tool).";
-      else if(!drawings.some(d => d && d.id === v && ALERT_LINE_TYPES.includes(d.type))) e[name] = "That line is no longer on the chart.";
+      if(!v) e[name] = "请先在图表上画一条线（价格线或趋势线工具）。";
+      else if(!drawings.some(d => d && d.id === v && ALERT_LINE_TYPES.includes(d.type))) e[name] = "该线已不在图表上。";
     } else if(spec.date && !spec.optional){
-      if(!isDay(v)) e[name] = "Choose a day.";
-      else if(today && dayReached(a.kind, v, { today, minute })) e[name] = v < today ? "That day has passed." : `It is past ${clockWords(rule.fromMin)} on that day: choose a later one.`;
+      if(!isDay(v)) e[name] = "请选择日期。";
+      else if(today && dayReached(a.kind, v, { today, minute })) e[name] = v < today ? "该日期已过。" : `已过 ${clockWords(rule.fromMin)}（当天可选时间的起点），请选择更晚的时间。`;
     }
   }
   const cd = typeof a.cooldownMin === "string" && a.cooldownMin.trim() !== "" ? Number(a.cooldownMin) : a.cooldownMin;
-  if(a.repeat === "every" && (!fin(cd) || cd < 0 || cd > COOLDOWN_MAX || Math.round(cd) !== cd)) e.cooldownMin = `Whole minutes from 0 to ${COOLDOWN_MAX}.`;
-  if(!repeatsOf(a.kind).includes(a.repeat)) e.repeat = "Choose how often.";
-  if(typeof a.note === "string" && a.note.length > NOTE_MAX) e.note = `At most ${NOTE_MAX} characters.`;
+  if(a.repeat === "every" && (!fin(cd) || cd < 0 || cd > COOLDOWN_MAX || Math.round(cd) !== cd)) e.cooldownMin = `0 到 ${COOLDOWN_MAX}.`;
+  if(!repeatsOf(a.kind).includes(a.repeat)) e.repeat = "请选择触发频率。";
+  if(typeof a.note === "string" && a.note.length > NOTE_MAX) e.note = `最多 ${NOTE_MAX} 个字符。`;
   return e;
 }
 
@@ -737,7 +737,7 @@ const IV_SHORT = { "60m": "1h", "1h": "1h", "1d": "D", "1wk": "W", "1mo": "M" };
 export function lineAsDrawn(d){
   const on = d && d.type !== "hline" ? cleanDrawnOn(d.drawnOn) : null;
   if(!on) return "";
-  return `as drawn on ${IV_SHORT[on.iv] || on.iv}${on.log ? ", log scale" : ""}${on.f1 || on.f2 || on.fd ? ", total return" : ""}`;   // fix round 1: fd alone too
+  return `按所绘 ${IV_SHORT[on.iv] || on.iv}${on.log ? ", log scale" : ""}${on.f1 || on.f2 || on.fd ? ", total return" : ""}`;   // fix round 1: fd alone too
 }
 
 /* Fix round 2: which figures an alert reads. A quote is only as good as its last answer: while
@@ -777,7 +777,7 @@ export function pickSource({ held = null, spark = null, chart = null, stream = n
     -> {ok: true, zone, input, ref} | {ok: false, why} */
 export function measure(a, inp = {}){
   const rule = ALERT_RULES.kinds[a?.kind];
-  if(!rule) return { ok: false, why: "unknown condition" };
+  if(!rule) return { ok: false, why: "未知条件" };
   const dir = a.params?.dir;
   const price = inp.price;
   const cross = (x, ref) => {
@@ -787,33 +787,33 @@ export function measure(a, inp = {}){
   };
   switch(a.kind){
     case "price": {
-      if(!fin(price)) return { ok: false, why: "no price yet" };
+      if(!fin(price)) return { ok: false, why: "暂无价格" };
       return { ok: true, zone: cross(price, a.value), input: price, ref: a.value };
     }
     case "change": {
       const c = inp.changePct;
-      if(!fin(c)) return { ok: false, why: "no day change yet" };
+      if(!fin(c)) return { ok: false, why: "暂无当日涨跌" };
       const x = a.value, hit = dir === "up" ? c >= x : dir === "down" ? c <= -x : Math.abs(c) >= x;
       return { ok: true, zone: hit ? "in" : "out", input: c, ref: dir === "down" ? -x : x };
     }
     case "ma": {
-      if(!fin(price)) return { ok: false, why: "no price yet" };
-      if(!Array.isArray(inp.bars)) return { ok: false, why: "waiting for daily closes" };
+      if(!fin(price)) return { ok: false, why: "暂无价格" };
+      if(!Array.isArray(inp.bars)) return { ok: false, why: "等待日线收盘" };
       const ma = lastMa(inp.bars, a.params.type, a.params.n);
-      if(ma == null) return { ok: false, why: `fewer than ${a.params.n} daily closes` };
+      if(ma == null) return { ok: false, why: `少于 ${a.params.n} 个日线收盘` };
       return { ok: true, zone: cross(price, ma), input: price, ref: ma };
     }
     case "rsi": {
-      if(!Array.isArray(inp.bars)) return { ok: false, why: "waiting for daily closes" };
+      if(!Array.isArray(inp.bars)) return { ok: false, why: "等待日线收盘" };
       const r = lastRsi(inp.bars, a.params.n);
-      if(r == null) return { ok: false, why: `fewer than ${a.params.n + 1} daily closes` };
+      if(r == null) return { ok: false, why: `少于 ${a.params.n + 1} 个日线收盘` };
       return { ok: true, zone: cross(r, a.value), input: r, ref: a.value };
     }
     case "hilo": {
-      if(!fin(price)) return { ok: false, why: "no price yet" };
-      if(!Array.isArray(inp.bars)) return { ok: false, why: "waiting for daily closes" };
+      if(!fin(price)) return { ok: false, why: "暂无价格" };
+      if(!Array.isArray(inp.bars)) return { ok: false, why: "等待日线收盘" };
       const p = prior52(inp.bars);
-      if(!p) return { ok: false, why: "not enough daily history" };
+      if(!p) return { ok: false, why: "日线历史不足" };
       const ref = dir === "low" ? p.low : p.high;
       // beyond it, not at it: the bars are 32-bit floats (360.83 arrives as 360.82998657), so a
       // difference within 1e-6 of it is the same price (fix round 2)
@@ -822,25 +822,25 @@ export function measure(a, inp = {}){
     }
     case "volume": {
       const v = inp.volume, avg = inp.avgVolume;
-      if(!fin(v)) return { ok: false, why: "no volume for this symbol" };
-      if(!fin(avg) || avg <= 0) return { ok: false, why: "no average volume for this symbol" };
+      if(!fin(v)) return { ok: false, why: "该标的没有成交量" };
+      if(!fin(avg) || avg <= 0) return { ok: false, why: "该标的没有平均成交量" };
       return { ok: true, zone: v >= a.value * avg ? "in" : "out", input: v, ref: a.value * avg, ratio: v / avg };
     }
     case "line": {
-      if(!fin(price)) return { ok: false, why: "no price yet" };
-      if(inp.line === undefined) return { ok: false, why: "the drawn line is gone" };
-      if(!fin(inp.line) || inp.line <= 0) return { ok: false, why: "the line has no price now" };
+      if(!fin(price)) return { ok: false, why: "暂无价格" };
+      if(inp.line === undefined) return { ok: false, why: "所画线已删除" };
+      if(!fin(inp.line) || inp.line <= 0) return { ok: false, why: "该线当前无对应价格" };
       const dist = Math.abs(price - inp.line) / inp.line * 100;
       return { ok: true, zone: dist <= a.value ? "in" : "out", input: price, ref: inp.line, dist };
     }
     case "date": {
       const day = a.params?.day;
-      if(!isDay(day)) return { ok: false, why: "no day set" };
-      if(!isDay(inp.today) || !fin(inp.minute)) return { ok: false, why: "no clock" };
+      if(!isDay(day)) return { ok: false, why: "未设置日期" };
+      if(!isDay(inp.today) || !fin(inp.minute)) return { ok: false, why: "没有时钟" };
       return { ok: true, zone: dayReached("date", day, inp) ? "in" : "out", input: null, ref: null, days: dayNum(day) - dayNum(inp.today) };
     }
   }
-  return { ok: false, why: "unknown condition" };
+  return { ok: false, why: "未知条件" };
 }
 
 /** The time the stored zone of alert `a` (normalised) stands for: zoneAt, else (an alert stored
@@ -942,9 +942,9 @@ const pct = (v, d = 2) => (v >= 0 ? "+" : "") + v.toFixed(d) + "%";
 const trimN = (v, d = 2) => { const s = v.toFixed(d); return s.includes(".") ? s.replace(/0+$/, "").replace(/\.$/, "") : s; };
 /** Item 33: what a reminder of the Calendar tab is for. */
 export const EVENT_WORDS = {
-  earnings: { noun: "earnings", verb: "reports earnings on" },
-  ex: { noun: "ex-dividend date", verb: "goes ex-dividend on" },
-  pay: { noun: "dividend payment", verb: "pays its dividend on" },
+  earnings: { noun: "earnings", verb: "财报发布日" },
+  ex: { noun: "除息日", verb: "除息日" },
+  pay: { noun: "股息派发", verb: "分红派息日" },
 };
 /** The condition in words, without the symbol ("Crosses above 63,100.00"). `prec`: the price's
     decimals; `lineName(drawingId)`: a drawn line's words. */
@@ -952,15 +952,15 @@ export function condText(a, { prec = null, lineName = null } = {}){
   const p = a.params || {}, P = v => fmtPrice(v, prec ?? pricePrec(v, null));
   switch(a.kind){
     case "price": return `${p.dir === "below" ? "Crosses below" : "Crosses above"} ${P(a.value)}`;
-    case "change": return p.dir === "up" ? `Day change ≥ +${trimN(a.value)}%` : p.dir === "down" ? `Day change ≤ −${trimN(a.value)}%` : `Day change beyond ±${trimN(a.value)}%`;
-    case "ma": return `${DIR_LABELS[p.dir] || "Crosses"} ${MA_LABELS[p.type] || "SMA"} ${p.n} (daily)`;
-    case "rsi": return `RSI ${p.n} ${p.dir === "below" ? "crosses below" : "crosses above"} ${trimN(a.value)} (daily)`;
-    case "hilo": return p.dir === "low" ? "New 52-week low" : "New 52-week high";
-    case "volume": return `Volume ≥ ${trimN(a.value)}× its 3-month average`;
-    case "line": return `Within ${trimN(a.value)}% of ${lineName ? lineName(p.drawing) || "a drawn line" : "a drawn line"}`;
-    case "date": return `Reminder on ${fmtDayKey(p.day, { year: true })}` + (p.event && p.eventDay ? `: ${EVENT_WORDS[p.event].noun} ${fmtDayKey(p.eventDay)}${p.est ? " (est.)" : ""}` : "");
+    case "change": return p.dir === "up" ? `当日涨跌 ≥ +${trimN(a.value)}%` : p.dir === "down" ? `当日涨跌 ≤ −${trimN(a.value)}%` : `当日涨跌超出 ±${trimN(a.value)}%`;
+    case "ma": return `${DIR_LABELS[p.dir] || "Crosses"} ${MA_LABELS[p.type] || "SMA"} ${p.n}（日线）`;
+    case "rsi": return `RSI ${p.n} ${p.dir === "below" ? "下穿" : "上穿"} ${trimN(a.value)}（日线）`;
+    case "hilo": return p.dir === "low" ? "创 52 周新低" : "创 52 周新高";
+    case "volume": return `成交量 ≥ ${trimN(a.value)} 倍于 3 个月均值`;
+    case "line": return `在 ${lineName ? lineName(p.drawing) || "一条画线" : "一条画线"} 的 ${trimN(a.value)}% 处`;
+    case "date": return `提醒：${fmtDayKey(p.day, { year: true })}` + (p.event && p.eventDay ? `: ${EVENT_WORDS[p.event].noun} ${fmtDayKey(p.eventDay)}${p.est ? " (est.)" : ""}` : "");
   }
-  return "Alert";
+  return "提醒";
 }
 /** What happened, for the toast, the notification, the log and the live region:
     "BTC-USD crossed above 63,100.00 (63,112.40)". */
@@ -968,19 +968,19 @@ export function firedText(a, m, { prec = null, lineName = null } = {}){
   const p = a.params || {}, s = a.symbol, P = v => fmtPrice(v, prec ?? pricePrec(v, null));
   const at = m && fin(m.input) ? m.input : null;
   switch(a.kind){
-    case "price": return `${s} crossed ${p.dir === "below" ? "below" : "above"} ${P(a.value)}${at != null ? ` (${P(at)})` : ""}`;
-    case "change": return `${s} day change ${at != null ? pct(at) : ""} is beyond ${p.dir === "down" ? "−" : p.dir === "up" ? "+" : "±"}${trimN(a.value)}%`.replace("  ", " ");
+    case "price": return `${s} 穿越 ${p.dir === "below" ? "below" : "above"} ${P(a.value)}${at != null ? ` (${P(at)})` : ""}`;
+    case "change": return `${s} 当日涨跌 ${at != null ? pct(at) : ""} 超出 ${p.dir === "down" ? "−" : p.dir === "up" ? "+" : "±"}${trimN(a.value)}%`.replace("  ", " ");
     case "ma": {
       const side = m && m.zone === "below" ? "below" : "above";
-      return `${s} crossed ${side} its ${MA_LABELS[p.type] || "SMA"} ${p.n}${m && fin(m.ref) ? ` (${P(m.ref)})` : ""}${at != null ? ` at ${P(at)}` : ""}`;
+      return `${s} 穿越 ${side} 其 ${MA_LABELS[p.type] || "SMA"} ${p.n}${m && fin(m.ref) ? ` (${P(m.ref)})` : ""}${at != null ? ` at ${P(at)}` : ""}`;
     }
-    case "rsi": return `${s} RSI ${p.n} crossed ${p.dir === "below" ? "below" : "above"} ${trimN(a.value)}${at != null ? ` (${at.toFixed(1)})` : ""}`;
-    case "hilo": return `${s} made a new 52-week ${p.dir === "low" ? "low" : "high"}${at != null ? ` at ${P(at)}` : ""}${m && fin(m.ref) ? ` (${p.dir === "low" ? "below" : "above"} ${P(m.ref)})` : ""}`;
-    case "volume": return `${s} volume is ${m && fin(m.ratio) ? trimN(m.ratio, 1) : "?"}× its 3-month average (alert at ${trimN(a.value)}×)`;
-    case "line": return `${s} is within ${trimN(a.value)}% of ${lineName ? lineName(p.drawing) || "a drawn line" : "a drawn line"}${at != null ? ` (${P(at)})` : ""}`;
-    case "date": return p.event && p.eventDay ? `${s} ${EVENT_WORDS[p.event].verb} ${fmtDayKey(p.eventDay, { year: true })}${p.est ? " (an estimated date when set)" : ""}` : `${s} reminder for ${fmtDayKey(p.day, { year: true })}`;
+    case "rsi": return `${s} RSI ${p.n} ${p.dir === "below" ? "下穿" : "上穿"} ${trimN(a.value)}${at != null ? ` (${at.toFixed(1)})` : ""}`;
+    case "hilo": return `${s} 创下新的 52 周${p.dir === "low" ? "新低" : "新高"}${at != null ? ` (${P(at)})` : ""}${m && fin(m.ref) ? `（${p.dir === "low" ? "低于" : "高于"} ${P(m.ref)}）` : ""}`;
+    case "volume": return `${s} 成交量为 ${m && fin(m.ratio) ? trimN(m.ratio, 1) : "?"} 倍于 3 个月均值（提醒阈值 ${trimN(a.value)}×)`;
+    case "line": return `${s} 在 ${lineName ? lineName(p.drawing) || "一条画线" : "一条画线"} 的 ${trimN(a.value)}% 处${at != null ? ` (${P(at)})` : ""}`;
+    case "date": return p.event && p.eventDay ? `${s} ${EVENT_WORDS[p.event].verb} ${fmtDayKey(p.eventDay, { year: true })}${p.est ? "（设定时的预估日期）" : ""}` : `${s} 提醒日期 ${fmtDayKey(p.day, { year: true })}`;
   }
-  return `${s} alert`;
+  return `${s} 提醒`;
 }
 /** Where the measured value is now, in a few words for an alert's row ("RSI 46.4", "SMA 50 341.81",
     "0.20% from the line"), or "" (a price alert's row says its distance itself; no measurement). */
@@ -988,38 +988,38 @@ export function nowWords(a, m, { prec = null } = {}){
   if(!a || !m || !m.ok) return m && m.why ? m.why : "";
   const P = v => fmtPrice(v, prec ?? pricePrec(v, null)), p = a.params || {};
   switch(a.kind){
-    case "change": return `day ${pct(m.input)}`;
+    case "change": return `当日 ${pct(m.input)}`;
     case "ma": return `${MA_LABELS[p.type] || "SMA"} ${p.n} ${P(m.ref)}`;
     case "rsi": return `RSI ${m.input.toFixed(1)}`;
-    case "hilo": return `52-week ${p.dir === "low" ? "low" : "high"} ${P(m.ref)}`;
-    case "volume": return `volume ${trimN(m.ratio, 2)}× average`;
-    case "line": return `${m.dist.toFixed(2)}% from the line`;
-    case "date": return m.days > 1 ? `in ${m.days} days` : m.days === 1 ? "tomorrow" : m.days === 0 ? "today" : "";
+    case "hilo": return `52 周${p.dir === "low" ? "新低" : "新高"} ${P(m.ref)}`;
+    case "volume": return `成交量 ${trimN(m.ratio, 2)} 倍均值`;
+    case "line": return `${m.dist.toFixed(2)}% 距所画线`;
+    case "date": return m.days > 1 ? `${m.days} 天后` : m.days === 1 ? "明天" : m.days === 0 ? "今天" : "";
   }
   return "";
 }
 /** The alert's state in a few words for its row ({text, kind: "on" | "wait" | "off"}). */
 export function statusOf(a, now = Date.now()){
-  if(!a.enabled) return { text: a.repeat === "once" && a.lastFiredAt ? "Fired · off" : "Off", kind: "off" };
+  if(!a.enabled) return { text: a.repeat === "once" && a.lastFiredAt ? "已触发 · 已关闭" : "已关闭", kind: "off" };
   if(a.armed === false){
-    if(a.repeat === "daily") return { text: "Fired · re-arms next session", kind: "wait" };
+    if(a.repeat === "daily") return { text: "已触发 · 下个交易日重新启用", kind: "wait" };
     const left = a.lastFiredAt != null ? a.lastFiredAt + (a.cooldownMin || 0) * 60000 - now : 0;
-    if(left > 0) return { text: `Fired · re-arms in ${Math.ceil(left / 60000)} min`, kind: "wait" };
+    if(left > 0) return { text: `已触发 · 重新启用倒计时 ${Math.ceil(left / 60000)} 分钟`, kind: "wait" };
     // false again and cooled: the next crossing fires (fix round 2; stepAlert re-arms it on that evaluation)
-    if(!bidirectional(a) && a.zone != null && !targetZones(a.kind, a.params?.dir).includes(a.zone)) return { text: "Active", kind: "on" };
-    return { text: bidirectional(a) ? "Fired · waiting for the next cross" : "Fired · re-arms when false", kind: "wait" };
+    if(!bidirectional(a) && a.zone != null && !targetZones(a.kind, a.params?.dir).includes(a.zone)) return { text: "生效中", kind: "on" };
+    return { text: bidirectional(a) ? "已触发 · 等待下次穿越" : "已触发 · 条件不成立后重新启用", kind: "wait" };
   }
-  return { text: "Active", kind: "on" };
+  return { text: "生效中", kind: "on" };
 }
 /** Words for a drawn line ("price line 342.10", "trend line"). Final audit A1: a horizontal ray is named at the level
     the alert measures (rayLevel: as drawn under total return, `g` the dividends since: linePriceAt's). */
 export function lineWords(d, prec = null, g = 1){
   if(!d) return null;
-  if(d.type === "hline") return `the price line at ${fmtPrice(d.price, prec ?? pricePrec(d.price, null))}`;
-  if(d.type === "trend") return "the trend line";
-  if(d.type === "ray") return "the ray";                                   // item 37 part 2
-  if(d.type === "extended") return "the extended line";
-  if(d.type === "hray"){ const v = rayLevel(d, g); return `the horizontal ray at ${fmtPrice(v, prec ?? pricePrec(v, null))}`; }
+  if(d.type === "hline") return `价格线 ${fmtPrice(d.price, prec ?? pricePrec(d.price, null))}`;
+  if(d.type === "trend") return "趋势线";
+  if(d.type === "ray") return "射线";                                   // item 37 part 2
+  if(d.type === "extended") return "延长线";
+  if(d.type === "hray"){ const v = rayLevel(d, g); return `水平射线 ${fmtPrice(v, prec ?? pricePrec(v, null))}`; }
   return null;
 }
 /** Final audit A1: the price a horizontal ray's alert measures (its price as traded times the dividend factor it is

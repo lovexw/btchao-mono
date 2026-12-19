@@ -122,7 +122,7 @@ function buildDialog(){
   dlg.setAttribute("role", "dialog"); dlg.setAttribute("aria-modal", "true"); dlg.setAttribute("aria-labelledby", "rkTitle");
   const head = el("div", "dlg-head");
   titleEl = el("h2", null, ""); titleEl.id = "rkTitle";
-  const x = el("button", "dlg-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Close"); setTip(x, "Close (Esc)");
+  const x = el("button", "dlg-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "关闭"); setTip(x, "关闭（Esc）");
   x.addEventListener("click", () => closeRiskDialog());
   head.append(titleEl, x);
   body = el("div", "dlg-body pfo-body");
@@ -175,13 +175,13 @@ function buildForm(){
   const form = el("form", "pfo-form rk-form"); form.noValidate = true;
   form.addEventListener("submit", e => { e.preventDefault(); saveSettings(); paint(); });   // Enter: nothing is drawn by it
   const u = ui = { riskMode: riskNow().riskMode, accountTyped: false };
-  u.side = pair("Direction", [["long", "Long"], ["short", "Short"]], setSide);
+  u.side = pair("方向", [["long", "做多"], ["short", "做空"]], setSide);
   const top = el("div", "rk-top"); top.append(u.side.host);
   const grid = el("div", "pfo-grid rk-grid");
 
   // account size: the portfolio's value or an amount typed
-  u.account = numIn(); u.fAccount = field(grid, { id: "size", label: "Account size", input: u.account });
-  u.from = el("select", "pfo-in rk-from"); u.from.setAttribute("aria-label", "Account size from");
+  u.account = numIn(); u.fAccount = field(grid, { id: "size", label: "账户资金", input: u.account });
+  u.from = el("select", "pfo-in rk-from"); u.from.setAttribute("aria-label", "账户资金来源");
   u.fAccount.acts.append(u.from);
   u.account.addEventListener("input", () => { u.accountTyped = true; u.from.value = "typed"; paint(); });
   u.account.addEventListener("change", () => { saveSettings(); paint(); });
@@ -196,8 +196,8 @@ function buildForm(){
   });
 
   // risk per trade: a percentage of the account, or an amount
-  u.risk = numIn(); u.fRisk = field(grid, { id: "risk", label: "Risk per trade", input: u.risk });
-  u.mode = pair("Risk per trade as", [["pct", "%", "% of the account"], ["usd", "$", "$ amount"]], setRiskMode);
+  u.risk = numIn(); u.fRisk = field(grid, { id: "risk", label: "每笔风险", input: u.risk });
+  u.mode = pair("每笔风险表示方式", [["pct", "%", "占账户 %"], ["usd", "$", "金额（$）"]], setRiskMode);
   u.fRisk.line.append(u.mode.host);
   u.risk.addEventListener("input", () => paint());
   u.risk.addEventListener("change", () => { saveSettings(); paint(); });
@@ -206,13 +206,13 @@ function buildForm(){
   u.f = {};
   for(const part of LEVELS){
     const i = numIn();
-    u.f[part] = field(grid, { id: part, label: part === "entry" ? "Entry" : part === "stop" ? "Stop" : "Target (optional)", input: i });
+    u.f[part] = field(grid, { id: part, label: part === "entry" ? "入场价" : part === "stop" ? "止损" : "目标价（可选）", input: i });
     i.addEventListener("input", () => { draft[part] = i.value; if(part === "entry") draft.entryTyped = true; paint(); });
   }
-  u.lastBtn = btn("", "btn rk-b", () => { const p = lastPrice(); if(p != null){ setLevel("entry", p); draft.entryTyped = false; } paint(); }, "Use the current price as the entry");
+  u.lastBtn = btn("", "btn rk-b", () => { const p = lastPrice(); if(p != null){ setLevel("entry", p); draft.entryTyped = false; } paint(); }, "用当前价作为入场价");
   u.f.entry.acts.append(u.lastBtn);
-  u.atrBtn = btn("ATR stop", "btn rk-b", useAtr, "Put the stop this many ATRs from the entry");
-  u.mult = numIn(); u.mult.classList.add("rk-mult"); u.mult.setAttribute("aria-label", "ATR multiple"); u.mult.maxLength = 6;
+  u.atrBtn = btn("ATR 止损", "btn rk-b", useAtr, "止损设在距入场价这么多倍 ATR 处");
+  u.mult = numIn(); u.mult.classList.add("rk-mult"); u.mult.setAttribute("aria-label", "ATR 倍数"); u.mult.maxLength = 6;
   u.mult.addEventListener("change", () => {
     const v = readNum(u.mult.value);
     if(fin(v) && v > 0 && v <= ATR_MULT_MAX) setPrefs({ sizeAtrMult: v });
@@ -221,8 +221,8 @@ function buildForm(){
   });
   u.mult.addEventListener("input", () => paint());
   for(const part of LEVELS){
-    const b = btn("Pick on chart", "btn rk-b rk-pick", () => startPick(part), `Click the ${part} on the chart`);
-    b.setAttribute("aria-label", `Pick on chart: the ${part}`);
+    const b = btn("在图表上选取", "btn rk-b rk-pick", () => startPick(part), `点击图表上的${({entry:"入场线",stop:"止损线",target:"目标线"})[part]}`);
+    b.setAttribute("aria-label", `在图表上选取：${({entry:"入场线",stop:"止损线",target:"目标线"})[part]}`);
     u.f[part].acts.append(b);
   }
   const x = el("span", "rk-x", "×"); x.setAttribute("aria-hidden", "true");
@@ -233,9 +233,9 @@ function buildForm(){
   u.lead = el("p", "rk-lead"); u.lead.setAttribute("role", "status");
   u.dl = el("dl", "rk-dl");
   u.rows = {};
-  for(const [id, label, tip] of [["value", "Position value"], ["risk", "At risk"], ["stop", "Stop distance"], ["target", "Target distance"],
-                                 ["reward", "Profit at the target"], ["rr", "Reward to risk", "The target's distance from the entry ÷ the stop's"],
-                                 ["even", "Break-even win rate", "The share of such trades that must win for the wins to pay for the losses, before costs"]]){
+  for(const [id, label, tip] of [["value", "仓位价值"], ["risk", "风险金额"], ["stop", "止损距离"], ["target", "目标距离"],
+                                 ["reward", "目标价盈利"], ["rr", "盈亏比", "目标价到入场价的距离 ÷ 止损到入场价的距离"],
+                                 ["even", "盈亏平衡胜率", "在不计成本的情况下，这类交易需要达到的胜率，使盈利刚好覆盖亏损"]]){
     const row = el("div", "rk-row"), dt = el("dt", null, label), dd = el("dd", "num", "—");
     row.dataset.r = id;
     if(tip) setTip(dt, tip);
@@ -245,10 +245,10 @@ function buildForm(){
   u.out.append(u.lead, u.dl, u.notes);
 
   const acts = el("div", "pfo-acts");
-  u.draw = btn("Draw on chart", "btn primary", drawOnChart);
-  u.del = btn("Delete the drawing", "btn danger", deleteDrawing); u.del.hidden = true;
-  acts.append(u.draw, u.del, btn("Close", "btn", () => closeRiskDialog()));
-  const foot = el("p", "pfo-hint rk-foot", "Sizes only, before costs and slippage. ChartDesk never places orders.");
+  u.draw = btn("在图表上画出", "btn primary", drawOnChart);
+  u.del = btn("删除画线", "btn danger", deleteDrawing); u.del.hidden = true;
+  acts.append(u.draw, u.del, btn("关闭", "btn", () => closeRiskDialog()));
+  const foot = el("p", "pfo-hint rk-foot", "仅计算仓位，未计费用与滑点。ChartDesk 从不下单。");
   form.append(top, grid, u.out, acts, foot);
   body.append(form);
 }
@@ -256,7 +256,7 @@ function buildForm(){
 /* ---------------- what the fields show ---------------- */
 function fillAccount(force = false){
   const a = accountNow();
-  const opts = [...a.accounts.map(x => [x.id, x.id === "all" ? (a.accounts.length > 1 ? "Portfolio value (all accounts)" : "Portfolio value") : `${x.name} (portfolio)`]), ["typed", "Amount typed here"]];
+  const opts = [...a.accounts.map(x => [x.id, x.id === "all" ? (a.accounts.length > 1 ? "组合市值（全部账户）" : "组合市值") : `${x.name}（组合）`]), ["typed", "在此输入的金额"]];
   const sig = JSON.stringify(opts);
   if(ui.from.dataset.sig !== sig){
     ui.from.dataset.sig = sig;
@@ -288,17 +288,17 @@ function note(text, warn = false){ return { text, warn }; }
 /** The lines under the figures: what the reader should know about them. */
 function notesFor({ unit, f }){
   const out = [], a = accountNow(), one = unit.one;
-  if(draft.from) out.push(note(`The chart is on ${draft.symbol} now: the levels typed for ${draft.from} are not used.`, true));
-  if(!ui.accountTyped && a.unpriced) out.push(note(`${a.unpriced === 1 ? "1 position has" : a.unpriced + " positions have"} no price yet and ${a.unpriced === 1 ? "is" : "are"} not in the portfolio value.`, true));
-  if(f.tooSmall && fin(f.perUnit)) out.push(note(unit.kind === "coin" ? "The risk is too small for a position." : `Too small a risk: one ${one} risks ${money(f.perUnit)}.`, true));
-  if(f.over) out.push(note(`More than the account: at most ${qtyWords(f.maxQty, unit, fmtPrice)} without borrowing, risking ${money(f.maxRisk)}.`, true));
-  if(unit.kind === "contract") out.push(note(unit.known ? `One contract is ${fmtPrice(unit.mult, unit.mult < 1 ? 1 : 0)} × the price; its value is notional (futures trade on margin).`
-                                                        : "This contract's size is not known here: the figures are for 1 × the price."));
-  else if(unit.kind === "fx") out.push(note(`Counted in ${unit.many}; its value is notional (currencies trade on margin).`));
-  else if(unit.kind === "index") out.push(note("An index cannot be bought itself: use this as a guide for a fund or a future on it."));
-  else if(unit.kind === "ratio") out.push(note("A ratio cannot be bought itself."));
-  else if(unit.kind === "series") out.push(note("A FRED series cannot be bought: use this as a guide only."));      // item 25
-  if(unit.currency !== "USD") out.push(note(`Prices are in ${unit.currency}: the account size and every amount are taken as ${unit.currency} (nothing is converted).`));
+  if(draft.from) out.push(note(`图表当前为 ${draft.symbol} 现价：为 ${draft.from} 输入的关键价位未使用。`, true));
+  if(!ui.accountTyped && a.unpriced) out.push(note(`${a.unpriced === 1 ? "1 position has" : a.unpriced + " positions have"} 暂无价格，${a.unpriced === 1 ? "is" : "are"} 未计入组合市值。`, true));
+  if(f.tooSmall && fin(f.perUnit)) out.push(note(unit.kind === "coin" ? "风险金额太小，无法建立仓位。" : `风险过小：1 ${one} 的风险为 ${money(f.perUnit)}.`, true));
+  if(f.over) out.push(note(`超过账户资金：最多 ${qtyWords(f.maxQty, unit, fmtPrice)}（不借款），风险 ${money(f.maxRisk)}.`, true));
+  if(unit.kind === "contract") out.push(note(unit.known ? `1 张合约 = ${fmtPrice(unit.mult, unit.mult < 1 ? 1 : 0)} × 价格；其价值为名义价值（期货以保证金交易）。`
+                                                        : "此处未知该合约规模：数值按 1 × 价格计算。"));
+  else if(unit.kind === "fx") out.push(note(`计价货币：${unit.many}；其价值为名义价值（外汇以保证金交易）。`));
+  else if(unit.kind === "index") out.push(note("指数本身不可买入：可作为相关基金或期货的参考。"));
+  else if(unit.kind === "ratio") out.push(note("比值本身不可买入。"));
+  else if(unit.kind === "series") out.push(note("FRED 序列不可买入：仅作参考。"));      // item 25
+  if(unit.currency !== "USD") out.push(note(`计价货币为 ${unit.currency}：账户资金与所有金额均按 ${unit.currency} 计（不做换算）。`));
   return out;
 }
 function paintNotes(list){
@@ -312,7 +312,7 @@ function paintNotes(list){
 function paint(){
   if(!isRiskDialogOpen() || !ui) return;
   follow();                                                         // the chart moved on (a load, another window's Import)
-  setText(titleEl, `Position size · ${draft.symbol}`);            // with the figures: never another symbol's
+  setText(titleEl, `仓位计算 · ${draft.symbol}`);            // with the figures: never another symbol's
   const n = figuresNow(), { f, unit, wait } = n, dec = decNow(), errs = f.errors;
   const side = f.side || draft.side;
   if(f.side && draft.side !== f.side) draft.side = f.side;
@@ -321,33 +321,33 @@ function paint(){
   showErr(ui.fAccount, errs.account); showErr(ui.fRisk, errs.risk);
   for(const part of LEVELS) showErr(ui.f[part], errs[part]);
   setText(ui.fAccount.hint, "");
-  setText(ui.fRisk.hint, ui.riskMode === "pct" ? (fin(f.budget) ? `${money(f.budget)} of the account` : "Percent of the account")
-                                               : fin(f.budget) && fin(n.account) && n.account > 0 && !errs.account ? `${pctWords(f.budget / n.account * 100, { sign: false })} of the account` : `Amount in ${unit.currency}`);
+  setText(ui.fRisk.hint, ui.riskMode === "pct" ? (fin(f.budget) ? `${money(f.budget)} 的账户资金` : "占账户百分比")
+                                               : fin(f.budget) && fin(n.account) && n.account > 0 && !errs.account ? `${pctWords(f.budget / n.account * 100, { sign: false })} 的账户资金` : `金额（${unit.currency}`);
   const p = lastPrice();
-  setText(ui.lastBtn, p != null ? `Last ${fmtPrice(p, decOf(p))}` : "Last price");
+  setText(ui.lastBtn, p != null ? `最新 ${fmtPrice(p, decOf(p))}` : "最新价");
   if(ui.lastBtn.disabled !== (p == null)) ui.lastBtn.disabled = p == null;
   // the ATR of the bars on screen, at the chart's interval
   const av = atr(), mult = readNum(ui.mult.value), okMult = fin(mult) && mult > 0 && mult <= ATR_MULT_MAX;
   const iv = ivLabel(viewOnScreen(cm()).interval);
   const at = okMult ? atrStop({ entry: n.entry, atr: av, mult, side, dec }) : null;
-  setText(ui.f.stop.hint, wait ? "The chart is still loading" : av == null ? `ATR ${ATR_N} needs ${ATR_N} bars on the chart` : !okMult ? `ATR multiple: above 0, at most ${ATR_MULT_MAX}`
-                                      : `ATR ${ATR_N} (${iv} bars) ${fmtPrice(av, dec)}` + (at != null ? ` → ${fmtPrice(at, dec)}` : ""));
+  setText(ui.f.stop.hint, wait ? "图表仍在加载" : av == null ? `ATR ${ATR_N} 需要 ${ATR_N} 根K线` : !okMult ? `ATR 倍数：大于 0，最大 ${ATR_MULT_MAX}`
+                                      : `ATR ${ATR_N} (${iv} 根K线）${fmtPrice(av, dec)}` + (at != null ? ` → ${fmtPrice(at, dec)}` : ""));
   if(ui.atrBtn.disabled !== (at == null)) ui.atrBtn.disabled = at == null;
   // the result
-  const verb = side === "short" ? "to sell short" : "to buy";
+  const verb = side === "short" ? "可做空" : "可买";
   let lead = "";
-  if(wait) lead = `Loading ${draft.symbol}…`;
+  if(wait) lead = `正在加载 ${draft.symbol}…`;
   else if(fin(f.qty)) lead = `${qtyWords(f.qty, unit, fmtPrice)} ${unit.tradable ? verb : sideWord(side).toLowerCase()}`;
-  else if(errs.account || errs.risk || errs.entry || errs.stop) lead = "Check the numbers above";
-  else if(!fin(n.entry) || !fin(n.stop)) lead = "Enter the entry and the stop";
-  else if(!fin(n.risk)) lead = "Enter the risk per trade";
-  else lead = "Enter your account size";
+  else if(errs.account || errs.risk || errs.entry || errs.stop) lead = "请检查上方数值";
+  else if(!fin(n.entry) || !fin(n.stop)) lead = "请输入入场价与止损价";
+  else if(!fin(n.risk)) lead = "请输入每笔风险";
+  else lead = "请输入账户资金";
   setText(ui.lead, lead);
   ui.lead.classList.toggle("ok", fin(f.qty) && !f.tooSmall);
   const row = (id, text, show = true) => { setText(ui.rows[id].dd, text); if(ui.rows[id].row.hidden !== !show) ui.rows[id].row.hidden = !show; };
-  setText(ui.rows.value.dt, unit.margined ? "Position value (notional)" : "Position value");
-  row("value", fin(f.value) ? money(f.value) + (fin(f.valuePct) ? ` · ${pctWords(f.valuePct, { sign: false, digits: 1 })} of the account` : "") : "—");
-  row("risk", fin(f.risk) ? money(f.risk) + (fin(f.riskPct) ? ` · ${pctWords(f.riskPct, { sign: false })} of the account` : "") : "—");
+  setText(ui.rows.value.dt, unit.margined ? "仓位价值（名义）" : "仓位价值");
+  row("value", fin(f.value) ? money(f.value) + (fin(f.valuePct) ? ` · ${pctWords(f.valuePct, { sign: false, digits: 1 })} 的账户资金` : "") : "—");
+  row("risk", fin(f.risk) ? money(f.risk) + (fin(f.riskPct) ? ` · ${pctWords(f.riskPct, { sign: false })} 的账户资金` : "") : "—");
   row("stop", fin(f.stopPct) ? `${fmtPrice(Math.abs(n.entry - n.stop), dec)} (${pctWords(f.stopPct)})` : "—");
   const hasT = fin(f.rr);
   row("target", hasT ? `${fmtPrice(Math.abs(n.target - n.entry), dec)} (${pctWords(f.targetPct)})` : "—", hasT);
@@ -357,7 +357,7 @@ function paint(){
   paintNotes(notesFor({ ...n, f }));
   // the drawing
   const onDrawing = !!draft.drawing && !!chart() && !!drawingById(chart(), draft.drawing);
-  setText(ui.draw, onDrawing ? "Update the drawing" : "Draw on chart");
+  setText(ui.draw, onDrawing ? "更新画线" : "在图表上画出");
   if(ui.del.hidden === onDrawing) ui.del.hidden = !onDrawing;
   const can = fin(f.stopPct) && !errs.target && !!chart() && isViewReady(chart());
   if(ui.draw.disabled !== !can) ui.draw.disabled = !can;
@@ -424,13 +424,13 @@ function saveSettings(){
 function startPick(part){
   saveSettings();
   const inst = chart();
-  if(!inst?.view.hasSeries() || !isViewReady(inst)){ toast("The chart is still loading"); return; }
+  if(!inst?.view.hasSeries() || !isViewReady(inst)){ toast("图表仍在加载"); return; }
   picking = part;
   hideDialog();
   showChartView();                                         // a phone: the chart's view
   setTool("risk-pick");
-  toast(`Click the ${part} on the chart`, 0, { id: "risk-pick", sticky: true, dismissLabel: "Hide this message",
-    action: { label: "Cancel", run: () => setTool("cross") } });
+  toast(`点击图表上的${({entry:"入场线",stop:"止损线",target:"目标线"})[part]}`, 0, { id: "risk-pick", sticky: true, dismissLabel: "隐藏此提示",
+    action: { label: "取消", run: () => setTool("cross") } });
   activeColumn()?.focus?.({ preventScroll: true });
 }
 /** The click (drawings.js: one click, then the tool is put down): the level, snapped to a line drawn within 6 px. */
@@ -472,11 +472,11 @@ function drawOnChart(){
   const update = !!id;
   if(update) updateDrawing(inst, id, spec);
   else id = addPosition(inst, spec);
-  if(!id){ toast(target > 0 ? "The chart is still loading" : "A short's target must be above zero"); return; }
-  const word = `${sideWord(f.side)} position`;
+  if(!id){ toast(target > 0 ? "图表仍在加载" : "做空的目标价必须大于 0"); return; }
+  const word = `${sideWord(f.side)}仓位`;
   closeRiskDialog({ toChart: true });
-  const seen = positionInView(inst, id), done = `${word} ${update ? "updated" : "drawn"}`;
-  toast(seen === "all" ? done : `${done}; ${seen === "part" ? "part of it" : "it"} is outside the prices in view (drag the price axis to see it)`, 6000, { id: "pos" });
+  const seen = positionInView(inst, id), done = `${word}已${update ? "更新" : "画出"}`;
+  toast(seen === "all" ? done : `${done}; ${seen === "part" ? "part of it" : "it"} 超出当前可见价格区间（拖动价格轴查看）`, 6000, { id: "pos" });
 }
 function deleteDrawing(){
   if(follow()){ refresh(); return; }
@@ -485,7 +485,7 @@ function deleteDrawing(){
   if(d) removeDrawing(inst, id);
   closeRiskDialog({ toChart: true });
   draft = null;                                            // its numbers went with it
-  if(d) toast(`${sideWord(d.side)} position deleted`, 8000, { id: "pos-del-" + id, action: { label: "Undo", run: () => restoreDrawing(sym, d) } });   // its own: the way back outlives the other messages
+  if(d) toast(`${sideWord(d.side)} 仓位已删除`, 8000, { id: "pos-del-" + id, action: { label: "撤销", run: () => restoreDrawing(sym, d) } });   // its own: the way back outlives the other messages
 }
 
 /* ---------------- opening and closing ---------------- */
@@ -562,10 +562,10 @@ export function initRisk(){
   setToolHandler("risk-pick", picked, { needsBar: false, cancel: pickCancelled });
   onSizing(() => { if(isRiskDialogOpen()){ fillAccount(); paint(); } }, "risk");
   $("#riskBtn")?.addEventListener("click", () => openRiskDialog());
-  registerChartMenuItem({ id: "risk", order: 30, label: ctx => `Position size with the stop at ${fmtPrice(ctx.price, priceDec(ctx.chart || chart(), ctx.price))}…`,
+  registerChartMenuItem({ id: "risk", order: 30, label: ctx => `仓位计算，止损 ${fmtPrice(ctx.price, priceDec(ctx.chart || chart(), ctx.price))}…`,
     run: ctx => {
       const sym = chartSym();
-      if(ctx.symbol && K(ctx.symbol) !== sym) toast(`The chart is on ${sym} now`);      // another symbol's price
+      if(ctx.symbol && K(ctx.symbol) !== sym) toast(`图表当前已是 ${sym}`);      // another symbol's price
       else openRiskDialog({ stop: ctx.price });
     } });
 }

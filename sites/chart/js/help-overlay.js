@@ -21,8 +21,8 @@ function build(){
   wrap = el("div", "hlp-wrap"); wrap.id = "helpWrap"; wrap.hidden = true;
   const dlg = el("div", "hlp-dlg"); dlg.id = "helpDlg";
   dlg.setAttribute("role", "dialog"); dlg.setAttribute("aria-modal", "true"); dlg.setAttribute("aria-labelledby", "helpTitle");
-  const head = el("div", "dlg-head"), h = el("h2", null, "Keyboard shortcuts and gestures"); h.id = "helpTitle";
-  const x = el("button", "dlg-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.dataset.tip = "Close (Esc)";
+  const head = el("div", "dlg-head"), h = el("h2", null, "键盘快捷键与手势"); h.id = "helpTitle";
+  const x = el("button", "dlg-x", "✕"); x.type = "button"; x.setAttribute("aria-label", "关闭"); x.dataset.tip = "关闭（Esc）";
   x.addEventListener("click", () => closeHelp());
   head.append(h, x);
   body = el("div", "hlp-body"); body.id = "helpBody";
@@ -41,8 +41,8 @@ function build(){
 function keysCell(r){
   const td = el("th", "hlp-k"); td.setAttribute("scope", "row");
   if(r.gesture) td.append(el("span", "hlp-g", r.gesture));
-  r.caps.forEach((parts, i) => { if(i || r.gesture) td.append(el("span", "kplus", "or")); td.append(keyCaps(parts)); });
-  r.typed.forEach(code => { const c = keyCaps([code]); c.append(el("span", "kplus", "then")); keyCaps(["Enter"], c); td.append(c); });
+  r.caps.forEach((parts, i) => { if(i || r.gesture) td.append(el("span", "kplus", "或")); td.append(keyCaps(parts)); });
+  r.typed.forEach(code => { const c = keyCaps([code]); c.append(el("span", "kplus", "然后")); keyCaps(["Enter"], c); td.append(c); });
   return td;
 }
 function fill(){
@@ -61,9 +61,9 @@ function fill(){
   body.append(cols);
   const letters = shortcutRegistry.list().filter(c => c.run && c.parsed.some(isLetterKey)).map(c => c.keys[0]);
   if(letters.length) body.append(el("p", "hlp-note", normPrefs(state.prefs).letterKeys
-    ? `${letters.join(", ")}: press and pause; typing on searches for a symbol instead (T then Enter opens T). Settings > Chart turns them off.`
-    : `${letters.join(", ")} are off (Settings > Chart, "Single-letter shortcuts"): every letter starts the symbol search.`));
-  body.append(el("p", "hlp-note", "No shortcut works while you type in a box or a note, or while a dialog or a menu is open."));
+    ? `${letters.join(", ")}：按下并停顿；继续输入会在标的中搜索（按 T 再按 Enter 打开 T）。可在“设置 > 图表”中关闭。`
+    : `${letters.join(", ")} 已关闭（“设置 > 图表”中的“单字母快捷键”）：现在按任何字母都会开始搜索标的。`));
+  body.append(el("p", "hlp-note", "在输入框或笔记中输入时，或对话框、菜单打开时，快捷键不生效。"));
 }
 export function openHelp(){
   build();

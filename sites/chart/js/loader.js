@@ -142,7 +142,7 @@ function noteCopy(inst, text){
     server is not answering (every request fails then, and the pill says so: OFFLINE). */
 function copyFailNote(view, e, answered){
   const kind = loadFailKind(e, answered);
-  return kind === "server" ? null : `${failLabel(view, null)}: cached copy shown, not refreshed: ${loadFailReason(kind, e, { fred: isFred(view.symbol) })}`;
+  return kind === "server" ? null : `${failLabel(view, null)}：显示的是缓存副本，未能刷新：${loadFailReason(kind, e, { fred: isFred(view.symbol) })}`;
 }
 /** The active chart (the header, the strip, the panels, the watchlist's row and the saved view are its). */
 const isActive = inst => inst === activeChart();
@@ -1232,13 +1232,13 @@ export async function loadChart(fit=true, opts={}){
 /** Item 45: the request was answered, but Yahoo has nothing for it (chart.error, or no result):
     `description` is Yahoo's own words when it gave some. */
 function noDataError(description){
-  const e = new Error(description || "no data for this symbol/interval");
+  const e = new Error(description || "该标的/周期暂无数据");
   e.noData = true;
   if(description) e.description = String(description);
   return e;
 }
 function noBarsError(){
-  const e = new Error("Yahoo returned no bars for this range/interval");
+  const e = new Error("Yahoo 在该区间/周期没有返回K线");
   e.noData = true; e.noBars = true;
   return e;
 }
@@ -1285,7 +1285,7 @@ function loadFailed(inst, e, answered, view, place, again){
     // its Retry: that view again on this chart, and the other cells whose loads failed too (the same symbol chosen
     // with symbol sync on, the same interval with interval sync on: each its own view)
     if(!again) toast(failToastText(label, reason), FAIL_TOAST_MS,
-                     { id: "load", action: { label: "Retry", run: () => { retryFailedView(inst, view, place); cellHooks.retry?.(inst); } } });
+                     { id: "load", action: { label: "重试", run: () => { retryFailedView(inst, view, place); cellHooks.retry?.(inst); } } });
     return;
   }
   // (the full pane, the strip and the tabs are the active chart's; item 39 part 2: another cell says it in a note of

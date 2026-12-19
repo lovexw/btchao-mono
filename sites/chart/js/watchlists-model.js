@@ -26,10 +26,10 @@ const K = s => String(s ?? "").toUpperCase();
 
 /* ---------------- sections seeded from the quote type ---------------- */
 export const SECTION_SEEDS = Object.freeze([
-  { kind: "indices", name: "Indices" },
-  { kind: "stocks", name: "Stocks" },
-  { kind: "crypto", name: "Crypto" },
-  { kind: "futures-fx", name: "Futures & FX" },
+  { kind: "indices", name: "指数" },
+  { kind: "stocks", name: "股票" },
+  { kind: "crypto", name: "加密货币" },
+  { kind: "futures-fx", name: "期货与外汇" },
 ]);
 /** The seed section a symbol belongs in: from Yahoo's quoteType when known (INDEX, ETF and
     MUTUALFUND: Indices, as plan 4.3's example lists SPY and QQQ there; EQUITY: Stocks;
@@ -75,7 +75,7 @@ export const cleanName = s => String(s ?? "").replace(/\s+/g, " ").trim().slice(
 /** `base` made unique among `names` (case-insensitive): "Main", "Main 2", "Main 3", ... */
 export function uniqueName(base, names){
   const have = new Set([...names].map(n => String(n).toLowerCase()));
-  const b = cleanName(base) || "List";
+  const b = cleanName(base) || "列表";
   if(!have.has(b.toLowerCase())) return b;
   for(let n = 2; ; n++){ const c = `${b.slice(0, NAME_MAX - 4)} ${n}`; if(!have.has(c.toLowerCase())) return c; }
 }
@@ -87,7 +87,7 @@ export const activeOf = doc => listOf(doc, doc?.activeWatchlist) || doc?.watchli
 /** A new empty list named `name` (made unique), appended and made active. Returns it. */
 export function createList(doc, name){
   const id = newId("w", doc.watchlists.map(w => w.id));
-  const list = { id, name: uniqueName(name || "New list", doc.watchlists.map(w => w.name)), sections: [blankSection()],
+  const list = { id, name: uniqueName(name || "新建列表", doc.watchlists.map(w => w.name)), sections: [blankSection()],
                  sort: null, flags: {}, column: null, seeded: true };
   doc.watchlists.push(list);
   doc.activeWatchlist = id;
@@ -98,7 +98,7 @@ export function duplicateList(doc, id){
   const src = listOf(doc, id); if(!src) return null;
   const copy = JSON.parse(JSON.stringify(src));
   copy.id = newId("w", doc.watchlists.map(w => w.id));
-  copy.name = uniqueName(`${src.name} copy`, doc.watchlists.map(w => w.name));
+  copy.name = uniqueName(`${src.name} 副本`, doc.watchlists.map(w => w.name));
   copy.seeded = true;
   delete copy.auto;                      // item 28: a copy of Holdings is an ordinary list
   doc.watchlists.splice(doc.watchlists.indexOf(src) + 1, 0, copy);
@@ -117,7 +117,7 @@ export function syncHoldingsList(doc, symbols){
     if(!syms.length) return false;
     const ids = doc.watchlists.map(w => w.id);
     const id = ids.includes(HOLDINGS_ID) ? newId("w", ids) : HOLDINGS_ID;
-    list = { id, name: uniqueName("Holdings", doc.watchlists.map(w => w.name)), auto: "holdings",
+    list = { id, name: uniqueName("持仓", doc.watchlists.map(w => w.name)), auto: "holdings",
              sections: [blankSection()], sort: null, flags: {}, column: null, seeded: true };
     list.sections[0].symbols = syms;
     doc.watchlists.push(list);
@@ -229,8 +229,8 @@ export function stepTarget(shown, sym, dir){
 /** A new section named `name` (made unique), at the end. A flat list's own section gets a name
     first ("Symbols"), so no unnamed section sits beside a named one. Returns it. */
 export function addSection(list, name){
-  if(isFlat(list)) list.sections[0].name = "Symbols";
-  const sec = { id: newId("s", list.sections.map(s => s.id)), name: uniqueName(name || "New section", list.sections.map(s => s.name)),
+  if(isFlat(list)) list.sections[0].name = "标的";
+  const sec = { id: newId("s", list.sections.map(s => s.id)), name: uniqueName(name || "新建分组", list.sections.map(s => s.name)),
                 symbols: [], collapsed: false };
   list.sections.push(sec);
   list.seeded = true;
@@ -286,17 +286,17 @@ export function listLayout(list, watch){
 /* ---------------- sorting ---------------- */
 /** The watchlist's fourth column choices (list.column; null = none). */
 export const FOURTH = Object.freeze([
-  { id: "vol", label: "Vol", long: "Volume" },
-  { id: "rvol", label: "RVol", long: "Relative volume" },
-  { id: "ext", label: "Ext %", long: "Extended-hours change" },
-  { id: "w52", label: "52W", long: "52-week position" },
-  { id: "mcap", label: "Mkt cap", long: "Market cap" },
+  { id: "vol", label: "成交量", long: "成交量" },
+  { id: "rvol", label: "RVol", long: "相对成交量" },
+  { id: "ext", label: "盘前盘后 %", long: "盘前盘后涨跌" },
+  { id: "w52", label: "52周", long: "52 周位置" },
+  { id: "mcap", label: "市值", long: "市值" },
 ]);
 export const FOURTH_IDS = FOURTH.map(c => c.id);
 export const normColumn = v => FOURTH_IDS.includes(v) ? v : null;
 /** The sort keys of the list's header: symbol, last, change %, and the fourth column's. */
 export const SORT_KEYS = Object.freeze(["sym", "last", "chg", ...FOURTH_IDS]);
-export const SORT_LABELS = Object.freeze({ sym: "Symbol", last: "Last", chg: "Change %",
+export const SORT_LABELS = Object.freeze({ sym: "标的", last: "最新价", chg: "涨跌幅 %",
   ...Object.fromEntries(FOURTH.map(c => [c.id, c.long])) });
 /** list.sort cleaned: {key, dir: "asc" | "desc"} or null (Custom). */
 export function normSort(v){
@@ -338,8 +338,8 @@ export function shownSections(layout, { sort = null, valueOf = () => null, flagO
 
 /* ---------------- flags ---------------- */
 export const FLAGS = Object.freeze([
-  { id: "red", label: "Red" }, { id: "orange", label: "Orange" }, { id: "green", label: "Green" },
-  { id: "blue", label: "Blue" }, { id: "purple", label: "Purple" },
+  { id: "red", label: "红色" }, { id: "orange", label: "橙色" }, { id: "green", label: "绿色" },
+  { id: "blue", label: "蓝色" }, { id: "purple", label: "紫色" },
 ]);
 export const FLAG_IDS = FLAGS.map(f => f.id);
 export const normFlag = v => FLAG_IDS.includes(v) ? v : null;
@@ -423,14 +423,14 @@ export function parseTickers(text){
 export const searchConfirms = (answer, sym) => (answer?.quotes || []).find(q => K(q?.symbol) === K(sym)) || null;
 /** The words of the report after adding many: "Added 3: AAPL, MSFT, NVDA. Already listed: SPY. Not found: XYZQ." */
 export function bulkReport({ added = [], listed = [], missing = [], invalid = [], failed = [] }){
-  const names = xs => xs.length > 6 ? `${xs.slice(0, 6).join(", ")} and ${xs.length - 6} more` : xs.join(", ");
+  const names = xs => xs.length > 6 ? `${xs.slice(0, 6).join(", ")} 与 ${xs.length - 6} 更多` : xs.join(", ");
   const parts = [];
-  parts.push(added.length ? `Added ${added.length}: ${names(added)}.` : "Nothing added.");
-  if(listed.length) parts.push(`Already listed: ${names(listed)}.`);
-  if(missing.length) parts.push(`Not found: ${names(missing)}.`);
-  if(invalid.length) parts.push(`Not symbols: ${names(invalid)}.`);
+  parts.push(added.length ? `已添加 ${added.length}: ${names(added)}.` : "未添加任何内容。");
+  if(listed.length) parts.push(`已存在：${names(listed)}.`);
+  if(missing.length) parts.push(`未找到：${names(missing)}.`);
+  if(invalid.length) parts.push(`非标的：${names(invalid)}.`);
   // fix round 1: the search not answering, or its empty answer not confirmed by a quote either way
-  if(failed.length) parts.push(`Could not check: ${names(failed)}.`);
+  if(failed.length) parts.push(`无法检查：${names(failed)}.`);
   return parts.join(" ");
 }
 

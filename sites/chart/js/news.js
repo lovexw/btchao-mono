@@ -314,12 +314,12 @@ function keepChildren(host, n, make){
   newsStats.rebuilds++;
   return true;
 }
-const SCOPES = [{ id: "symbol", label: "Symbol", tip: "Headlines for the chart's symbol" },
-                { id: "watchlist", label: "Watchlist", tip: "The headlines of the first 15 watchlist symbols, merged, newest first" }];
+const SCOPES = [{ id: "symbol", label: "标的", tip: "当前图表标的的新闻标题" },
+                { id: "watchlist", label: "自选", tip: "自选前 15 个标的的新闻标题，合并后最新在前" }];
 function mount(panel){
   panel.classList.add("dt-tab", "nw-tab");
-  const head = el("div", "dt-head"); head.append(el("span", "t", "News"));
-  const wins = el("div", "pf-win nw-scope"); wins.setAttribute("role", "group"); wins.setAttribute("aria-label", "Headlines for");
+  const head = el("div", "dt-head"); head.append(el("span", "t", "新闻"));
+  const wins = el("div", "pf-win nw-scope"); wins.setAttribute("role", "group"); wins.setAttribute("aria-label", "新闻标题：");
   const scopeBtns = new Map();
   for(const s of SCOPES){
     const b = el("button", "pf-wbtn", s.label); b.type = "button"; b.dataset.s = s.id;
@@ -330,12 +330,12 @@ function mount(panel){
   }
   head.append(wins);
   const scroll = el("div", "dt-scroll nw-scroll");
-  scroll.setAttribute("role", "region"); scroll.setAttribute("aria-label", "Headlines"); scroll.tabIndex = 0;
+  scroll.setAttribute("role", "region"); scroll.setAttribute("aria-label", "新闻标题"); scroll.tabIndex = 0;
   const title = el("div", "dt-title"), name = el("span", "dt-name"), sub = el("span", "dt-sub");
   title.append(name, sub);
   const note = el("p", "dt-note"); note.hidden = true;
   const loading = el("p", "fn-small nw-loading"); loading.hidden = true;
-  const list = el("ul", "nw-list"); list.setAttribute("aria-label", "Headlines");
+  const list = el("ul", "nw-list"); list.setAttribute("aria-label", "新闻标题");
   const emptyHost = el("div", "nw-empty");
   scroll.append(title, note, loading, list, emptyHost);
   panel.append(head, scroll);
@@ -399,13 +399,13 @@ function paintRow(li, it){
     const b = r.list.children[i];
     b._sym = c.sym;
     setText(b, c.sym);
-    setAttr(b, "aria-label", c.current ? `${c.sym}, the chart's symbol` : `Open the ${c.sym} chart`);
+    setAttr(b, "aria-label", c.current ? `${c.sym}，图表当前标的` : `打开 ${c.sym} 图表`);
     if(c.current) setAttr(b, "aria-current", "true"); else if(b.getAttribute("aria-current") != null) b.removeAttribute("aria-current");
-    setTip(b, c.current ? `${c.sym} is on the chart` : `Open ${c.sym}`);
+    setTip(b, c.current ? `${c.sym} 已在图表上` : `打开 ${c.sym}`);
   });
   setHidden(r.more, !it.more);
   setText(r.more, it.more ? `+${it.more}` : "");
-  if(it.more) setAttr(r.more, "aria-label", `and ${it.more} more related symbol${it.more === 1 ? "" : "s"}`);
+  if(it.more) setAttr(r.more, "aria-label", `以及 ${it.more} 个更多相关标的`);
 }
 const EMPTY_ACTIONS = { watchlist: () => setPref("newsScope", "watchlist"), symbol: () => setPref("newsScope", "symbol") };
 function paint(m){
@@ -435,15 +435,15 @@ export function initNews(){
   if(started) return;
   started = true;
   tab = registerSidebarTab({
-    id: "news", label: "News", icon: NEWS_ICON, order: 40,
+    id: "news", label: "新闻", icon: NEWS_ICON, order: 40,
     mount,
     onShow(){ shown = true; renderNews("user"); },
     onHide(){ shown = false; clearWake(); },
   });
   if(typeof document !== "undefined" && typeof document.addEventListener === "function")
     document.addEventListener("visibilitychange", () => { if(pageHidden()) clearWake(); else if(shown) scheduleRender("user"); });
-  registerSetting({ section: "data", id: "newsThumbs", order: 70, label: "News thumbnails", kind: "toggle",
-    hint: "A small picture beside each headline in the News tab, loaded from Yahoo's image server (s.yimg.com). Off: no picture is loaded from outside this computer",
+  registerSetting({ section: "data", id: "newsThumbs", order: 70, label: "新闻缩略图", kind: "toggle",
+    hint: "在「新闻」标签每条标题旁显示小图，图片来自 Yahoo 图片服务器（s.yimg.com）。关闭：不从外部加载任何图片",
     get: () => !!pref("newsThumbs"), set: v => setPref("newsThumbs", !!v), defaultValue: PREF_DEFAULTS.newsThumbs });
   settledSymbol();
 }

@@ -84,7 +84,7 @@ export function openWatchTable(){
   if(vb) (prefs().view === "heat" ? vb[1] : vb[0]).focus?.();    // keyboard users land in the drawer
   return api;
 }
-function title(){ return `${list()?.name || "Watchlist"} · Screener`; }
+function title(){ return `${list()?.name || "Watchlist"} · 筛选器`; }
 function closed(){
   api = null; els = null;
   trs.clear(); tiles.clear(); rowsNow = new Map();
@@ -104,9 +104,9 @@ function mount(body){
     const bs = items.map(([id, text, tip]) => { const b = el("button", "wt-b", text); b.type = "button"; b.dataset.id = id; if(tip) setTip(b, tip); g.append(b); return b; });
     return { g, bs };
   };
-  const v = seg("View", [["table", "Table", "Every figure in a sortable table"], ["heat", "Heatmap", "A tile per symbol, coloured by its change"]]);
-  const per = seg("Colour by", HEAT_PERIODS.map(p => [p.id, p.label, p.id === "day" ? "Today's change" : `${p.label} price change`]), "wt-heatopt");
-  const size = seg("Tile size", [["equal", "Equal", "Every tile the same size"], ["mcap", "By market cap", "Tiles sized by market cap (a symbol without one, such as a fund, an index, a future or a currency pair, at the median)"]], "wt-heatopt");
+  const v = seg("视图", [["table", "表格", "以可排序表格显示全部数据"], ["heat", "热力图", "每个标的一个方块，按涨跌着色"]]);
+  const per = seg("着色依据", HEAT_PERIODS.map(p => [p.id, p.label, p.id === "day" ? "当日涨跌" : `${p.label} 价格变动`]), "wt-heatopt");
+  const size = seg("方块大小", [["equal", "等大", "所有方块大小相同"], ["mcap", "按市值", "方块按市值定大小（没有市值的基金、指数、期货或外汇按中位数）"]], "wt-heatopt");
   const note = el("span", "wt-note"); note.setAttribute("role", "status");
   bar.append(v.g);
   const screen = mountScreen(bar, paintNow);
@@ -114,7 +114,7 @@ function mount(body){
   info.append(per.g, size.g, note);
   // the table
   const scroll = el("div", "wt-scroll"); scroll.tabIndex = 0;
-  scroll.setAttribute("role", "region"); scroll.setAttribute("aria-label", "Watchlist table");
+  scroll.setAttribute("role", "region"); scroll.setAttribute("aria-label", "自选表格");
   const table = el("table", "wt"), cap = el("caption", "sr-only"), thead = el("thead"), hr = el("tr"), tbody = el("tbody");
   const heads = new Map();
   for(const c of TABLE_COLUMNS){
@@ -124,7 +124,7 @@ function mount(body){
     th.append(b); hr.append(th); heads.set(c.id, th);
   }
   thead.append(hr); table.append(cap, thead, tbody); scroll.append(table);
-  const heat = el("div", "wt-heat"); heat.setAttribute("role", "region"); heat.setAttribute("aria-label", "Watchlist heatmap");
+  const heat = el("div", "wt-heat"); heat.setAttribute("role", "region"); heat.setAttribute("aria-label", "自选热力图");
   const tools = el("div", "scr-tools");
   tools.append(bar, info);
   body.append(tools, screen.empty, scroll, heat);
@@ -133,7 +133,7 @@ function mount(body){
   for(const b of per.bs) b.addEventListener("click", () => { savePrefs({ period: b.dataset.id }); paintNow(); });
   for(const b of size.bs) b.addEventListener("click", () => { savePrefs({ size: b.dataset.id }); paintNow(); });
   thead.addEventListener("click", e => { const b = e.target.closest?.(".wt-sort"); if(b) sortBy(b.dataset.key); });
-  const open = e => { const b = e.target.closest?.("[data-open]"); if(b){ setSymbol(b.dataset.open); announceSoon("wltable", `${b.dataset.open} on the chart.`, 200); } };
+  const open = e => { const b = e.target.closest?.("[data-open]"); if(b){ setSymbol(b.dataset.open); announceSoon("wltable", `${b.dataset.open} 在图表上。`, 200); } };
   tbody.addEventListener("click", open);
   heat.addEventListener("click", open);
   // what moves the figures: a quote stored, a row's figures (the header's for the chart symbol)
@@ -231,10 +231,10 @@ function paintNote(){
   const noQuotes = watchPriceSource() === "spark";
   const missing = state.watch.filter(s => !hist.get(s)?.bars.length).length;
   const stale = state.watch.some(s => hist.get(s)?.stale);
-  const base = inflight ? "Loading daily closes…" : els.failed || stale ? "History may be stale. Retrying shortly."
-    : missing ? `Daily closes missing for ${missing} of ${state.watch.length}.` : "";
-  const t = [base, noQuotes ? "Quotes unavailable. Some figures may be missing." : "",
-             !base ? "1W–1Y exclude dividends." : ""].filter(Boolean).join(" ");
+  const base = inflight ? "正在加载日线收盘…" : els.failed || stale ? "历史数据可能已过期，稍后重试。"
+    : missing ? `缺少日收盘数据的标的：${missing} 的 ${state.watch.length}.` : "";
+  const t = [base, noQuotes ? "报价不可用，部分数据可能缺失。" : "",
+             !base ? "1周–1年涨跌不含股息。" : ""].filter(Boolean).join(" ");
   if(els.note.textContent !== t) els.note.textContent = t;
 }
 function paintTable(p){
@@ -249,7 +249,7 @@ function paintTable(p){
         let td;
         if(c.id === "sym"){
           td = el("th", "wt-symc"); td.setAttribute("scope", "row");
-          const b = el("button", "wt-open", sym); b.type = "button"; b.dataset.open = sym; setTip(b, `Open ${sym}'s chart`);
+          const b = el("button", "wt-open", sym); b.type = "button"; b.dataset.open = sym; setTip(b, `打开 ${sym} 的图表`);
           const n = el("span", "wt-name");
           td.append(b, n); td._name = n;
         } else td = el("td", "num");
@@ -278,7 +278,7 @@ function paintTable(p){
     const v = p.sort && p.sort.key === id ? (p.sort.dir === "asc" ? "ascending" : "descending") : null;
     if(th.getAttribute("aria-sort") !== v){ if(v) th.setAttribute("aria-sort", v); else th.removeAttribute?.("aria-sort"); }
   }
-  const cap = `${list()?.name || "Watchlist"}, ${els.symbols.length} symbols` + (p.sort ? `, sorted by ${TABLE_COLUMNS.find(c => c.id === p.sort.key).label} ${p.sort.dir === "asc" ? "ascending" : "descending"}` : "");
+  const cap = `${list()?.name || "Watchlist"}, ${els.symbols.length} 个标的` + (p.sort ? `，按 ${TABLE_COLUMNS.find(c => c.id === p.sort.key).label} ${p.sort.dir === "asc" ? "升序" : "降序"}排列` : "");
   if(els.cap.textContent !== cap) els.cap.textContent = cap;
 }
 /** Put the rows in the order of `sort` (keyed elements: only misplaced ones move). */
@@ -300,7 +300,7 @@ export function sortBy(key){
   const t1 = typeof performance !== "undefined" ? performance.now() : Date.now();
   tableStats.sorts++; tableStats.lastSortMs = t1 - t0;
   const col = TABLE_COLUMNS.find(c => c.id === key);
-  announceSoon("wltable", next ? `Sorted by ${col.label}, ${next.dir === "asc" ? "ascending" : "descending"}.` : "In the list's order.", 200);
+  announceSoon("wltable", next ? `按 ${col.label} 排序，${next.dir === "asc" ? "升序" : "降序"}。` : "按列表顺序。", 200);
   return next;
 }
 function paintHeat(p){

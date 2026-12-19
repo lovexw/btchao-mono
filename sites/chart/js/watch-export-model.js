@@ -29,7 +29,7 @@ const fin = v => typeof v === "number" && Number.isFinite(v);
 const pad = n => String(n).padStart(2, "0");
 
 /** The name an unnamed section of a list with sections goes by (as the row menu says it). */
-export const UNTITLED = "Untitled";
+export const UNTITLED = "未命名";
 
 /** The list's sections as exported: [{name, named, syms}] in the list's order, each symbol once (the first section
     holding it, as userdata.js flatSymbols). A flat list (one unnamed section) is one section with `named` false. */
@@ -45,11 +45,11 @@ export function exportSections(list){
 
 /** The fourth column's CSV header and cell (its sort value `v`, watch-model.js fourthCell), by list.column. */
 export const FOURTH_CSV = Object.freeze({
-  vol: { head: "Volume", cell: v => cellNum(v, 0) },
-  rvol: { head: "Relative volume", cell: v => cellNum(v, 2) },
-  ext: { head: "Extended-hours change %", cell: v => cellNum(v, 2) },
-  w52: { head: "52-week position %", cell: v => cellNum(v * 100, 1) },
-  mcap: { head: "Market cap", cell: v => cellNum(v, 0) },
+  vol: { head: "成交量", cell: v => cellNum(v, 0) },
+  rvol: { head: "相对成交量", cell: v => cellNum(v, 2) },
+  ext: { head: "盘前盘后涨跌 %", cell: v => cellNum(v, 2) },
+  w52: { head: "52 周位置 %", cell: v => cellNum(v * 100, 1) },
+  mcap: { head: "市值", cell: v => cellNum(v, 0) },
 });
 export const LIST_COLS = ["Section", "Symbol", "Name", "Last", "Change", "Change %", "Flag"];
 
@@ -106,7 +106,7 @@ export function listFileName(name, ext, date = new Date()){
     .replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "")
     .replace(/[\u0000-\u001f\u007f<>:"/\\|?*]/g, "_")
     .replace(/\s+/g, " ").trim();
-  const cut = Array.from(s).slice(0, 60).join("").trim() || "Watchlist";
+  const cut = Array.from(s).slice(0, 60).join("").trim() || "自选";
   const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
   return `ChartDesk-${cut}-${day}.${ext}`;
 }

@@ -206,17 +206,17 @@ const setHidden = (el, h) => { if(el && el.hidden !== h) el.hidden = h; };
 const setAttr = (el, k, v) => { if(el && el.getAttribute(k) !== v) el.setAttribute(k, v); };
 const mk = (tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; };
 const mkBtn = (cls, text, run) => { const b = mk("button", cls, text); b.type = "button"; b.addEventListener("click", run); return b; };
-const SIDES = [["call", "Calls"], ["put", "Puts"]];
-const COLUMNS = ["Strike", "Bid", "Ask", "Last", "IV", "OI", "Vol"];
-const COL_TIPS = { IV: "Implied volatility, from a live quote only", OI: "Open interest", Vol: "Volume of the latest session", Last: "Last trade of the latest session" };
+const SIDES = [["call", "看涨"], ["put", "看跌"]];
+const COLUMNS = ["行权价", "买价", "卖价", "最新价", "IV", "持仓量", "成交量"];
+const COL_TIPS = { "行权价": "行权价", "买价": "买价", "卖价": "卖价", "最新价": "最近交易日的最后一笔成交", "IV": "隐含波动率（仅来自实时报价）", "持仓量": "未平仓量", "成交量": "最近交易日的成交量" };
 function mountSection(host){
   const sec = mk("section", "dt-group dt-options"); sec.dataset.g = "options"; sec.hidden = true;
-  const h = mk("h3", null, "Options"); h.id = "dtH-options";
+  const h = mk("h3", null, "期权"); h.id = "dtH-options";
   sec.setAttribute("aria-labelledby", h.id);
-  const head = mk("div", "pf-gh"), again = mkBtn("dt-more op-again", "Refresh", refresh);
-  again.setAttribute("aria-label", "Refresh the options");
+  const head = mk("div", "pf-gh"), again = mkBtn("dt-more op-again", "刷新", refresh);
+  again.setAttribute("aria-label", "刷新期权数据");
   head.append(h, again);
-  const exps = mk("div", "pf-win op-exps"); exps.setAttribute("role", "group"); exps.setAttribute("aria-label", "Expiration");
+  const exps = mk("div", "pf-win op-exps"); exps.setAttribute("role", "group"); exps.setAttribute("aria-label", "到期日");
   const expBtns = [];
   for(let i = 0; i < EXPIRIES; i++){
     const b = mkBtn("pf-wbtn num", "", () => choose(b._exp));
@@ -238,12 +238,12 @@ function mountSection(host){
     setPref("optMove", !!box.checked);
     settleReveal(sym);
   });
-  check.append(box, mk("span", null, "Show the implied range on the chart"));
+  check.append(box, mk("span", null, "在图表上显示隐含波动区间"));
   const why = mk("p", "op-note op-why");
-  const toggle = mkBtn("dt-more op-toggle", "Show chain", () => { chainOpen = !chainOpen; renderKeyStats(); });
+  const toggle = mkBtn("dt-more op-toggle", "展开期权链", () => { chainOpen = !chainOpen; renderKeyStats(); });
   toggle.setAttribute("aria-controls", "opChain"); toggle.setAttribute("aria-expanded", "false");
   const chain = mk("div", "op-chain"); chain.id = "opChain"; chain.hidden = true;
-  const sides = mk("div", "pf-win op-sides"); sides.setAttribute("role", "group"); sides.setAttribute("aria-label", "Side");
+  const sides = mk("div", "pf-win op-sides"); sides.setAttribute("role", "group"); sides.setAttribute("aria-label", "方向");
   const sideBtns = new Map();
   for(const [id, label] of SIDES){
     const b = mkBtn("pf-wbtn", label, () => { side = id; renderKeyStats(); });
@@ -266,7 +266,7 @@ function mountSection(host){
 }
 function paintChain(sym, c, prec){
   setHidden(dom.toggle, !c);
-  setText(dom.toggle, chainOpen ? "Hide chain" : "Show chain");
+  setText(dom.toggle, chainOpen ? "收起期权链" : "展开期权链");
   setAttr(dom.toggle, "aria-expanded", chainOpen ? "true" : "false");
   const open = chainOpen && !!c;
   setHidden(dom.chain, !open);
@@ -275,8 +275,8 @@ function paintChain(sym, c, prec){
   const sig = [sym, c.chain.expiry, c.at, side, prec, groupsDigits()].join("|");
   if(sig === tableSig) return;
   tableSig = sig; optionsStats.tables++;
-  const word = side === "call" ? "Calls" : "Puts", day = fmtDay(c.chain.expiry), t = chainTable(c.chain, c.figures, side);
-  setText(dom.cap, `${word} expiring ${day}, by strike`);
+  const word = side === "call" ? "看涨" : "看跌", day = fmtDay(c.chain.expiry), t = chainTable(c.chain, c.figures, side);
+  setText(dom.cap, `${word} expiring ${day}，按行权价`);
   setAttr(dom.wrap, "aria-label", `${word} expiring ${day}`);
   dom.tbody.textContent = "";
   const spotRow = () => {
@@ -319,8 +319,8 @@ function paintSection(src){
   setHidden(dom.exps, !m.exps.length);
   setText(dom.when, m.when); setHidden(dom.when, !m.when);
   const busy = e.inflight && (!c || e.asking === x);
-  const note = busy ? (c ? "Refreshing…" : "Loading…") : lost ? "The option chain could not be loaded. Refresh tries again."
-    : e.failed == null || x == null ? "" : !c ? "This expiration could not be loaded. Refresh tries again." : e.failed === x || e.failed === "crumb" ? "The last refresh failed: these are the figures from before." : "";
+  const note = busy ? (c ? "刷新中…" : "加载中…") : lost ? "无法加载期权链，点击刷新重试。"
+    : e.failed == null || x == null ? "" : !c ? "无法加载该到期日，点击刷新重试。" : e.failed === x || e.failed === "crumb" ? "上次刷新失败：以下为之前的数据。" : "";
   setText(dom.note, note); setHidden(dom.note, !note);
   setAttr(dom.sec, "aria-busy", busy ? "true" : "false");
   setText(dom.closed, m.closed); setHidden(dom.closed, !m.closed);

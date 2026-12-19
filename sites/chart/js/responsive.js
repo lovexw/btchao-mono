@@ -61,13 +61,13 @@ export function layoutMode(width, coarse = false){
   };
 }
 /** The media query list app.css uses for the compact top bar (the same rule as layoutMode). */
-export const COMPACT_QUERY = `${MEDIA.compact}, ${MEDIA.touchCompact} and ${MEDIA.coarse}`;
+export const COMPACT_QUERY = `${MEDIA.compact}, ${MEDIA.touchCompact} 与 ${MEDIA.coarse}`;
 /** Fix round 1: the media query list under which the full top bar shows its icons only (the
     chart group's labels, the logo's text and the exchange badge hidden): a mouse below 1,290 px
     (item 43: 1,140; item 30's alert bell made the bar wider: 1,250; item 36's templates button: the full bar
     with CL=F needs 1,272 px; item 39 part 2's layout button: 1,297 px, so 1,330), a finger below 1,440 px. app.css has
     the same list (and hides the logo's text alone below 1,425 px). */
-export const ICONS_QUERY = `(max-width: 1330px), ${MEDIA.touchIcons} and ${MEDIA.coarse}`;
+export const ICONS_QUERY = `(max-width: 1330px), ${MEDIA.touchIcons} 与 ${MEDIA.coarse}`;
 
 /** Final audit A5: the top bar's measured fallback (js/topbar-fit.js, app.css `#topbar[data-fit~="n"]`): the steps by
     which the bar gives way when it is still wider than the window, in the breakpoints' own order (1 the logo's text,
@@ -87,12 +87,12 @@ export const fitTokens = n => Array.from({ length: Math.max(0, Math.min(FIT_STEP
     Nothing in the full layout (no More button). The order is the panel's. */
 export function moreGroups({ phone, compact }){
   if(!compact) return [];
-  const g = [{ id: "chart", label: "Chart", from: ["#tbChart", "#tbTools"] }];
+  const g = [{ id: "chart", label: "图表", from: ["#tbChart", "#tbTools"] }];
   if(phone){
-    g.push({ id: "draw", label: "Drawing", from: ["#tools"] });
-    g.push({ id: "display", label: "Display", from: ["#tzBtn", "#scaleSeg", "#fitBtn", "#scaleBtn", "#trBtn", "#extBtn"], self: true });   // item 38: fit, the scale's menu
+    g.push({ id: "draw", label: "画线", from: ["#tools"] });
+    g.push({ id: "display", label: "显示", from: ["#tzBtn", "#scaleSeg", "#fitBtn", "#scaleBtn", "#trBtn", "#extBtn"], self: true });   // item 38: fit, the scale's menu
   }
-  g.push({ id: "app", label: phone ? "App" : "App and view", from: ["#tbApp"] });
+  g.push({ id: "app", label: phone ? "应用" : "应用与视图", from: ["#tbApp"] });
   return g;
 }
 
@@ -100,11 +100,11 @@ export function moreGroups({ phone, compact }){
     only tabs whose feature exists), More. `view`: "chart" | "side" | "more"; `tab`: the sidebar
     tab selected. [{id, label, icon, badge, current}]; a sidebar tab's id is "side:<tab id>". */
 export function tabBarItems(sideTabs, { view = "chart", tab = null, max = Infinity } = {}){
-  const out = [{ id: "chart", label: "Chart", icon: "chart", badge: null, current: view === "chart" }];
+  const out = [{ id: "chart", label: "图表", icon: "chart", badge: null, current: view === "chart" }];
   const { bar, over } = splitTabs(sideTabs, max);
   for(const t of bar) out.push(sideItem(t, view, tab));
   // item 22: a tab shown from the More view's list (it had no room in the bar) keeps More marked
-  out.push({ id: "more", label: "More", icon: "more", badge: null,
+  out.push({ id: "more", label: "更多", icon: "more", badge: null,
              current: view === "more" || (view === "side" && over.some(t => t.id === tab)) });
   return out;
 }

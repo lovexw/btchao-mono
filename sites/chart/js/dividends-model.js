@@ -56,13 +56,13 @@ const sorted = txs => { divStats.sorts++; return sortTxs(txs); };
 /** The app's own dividend transactions name their ex-date in the note (dividendTx). */
 const NOTE_EX = /^Ex-date (\d{4}-\d{2}-\d{2})\b/;
 export const RATE_WORDS = {
-  forward: "Yahoo's forward rate",
-  trailing: "Yahoo's trailing 12-month rate",
-  history: "the last year's payments",
-  yield: "Yahoo's yield × the price",
+  forward: "Yahoo 预期股息率",
+  trailing: "Yahoo 过去 12 个月股息率",
+  history: "按去年派息时间",
+  yield: "Yahoo 股息率 × 价格",
 };
-const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const MONTH_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MONTH_SHORT = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
+const MONTH_LONG = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
 const EPS = 1e-9;
 const fin = v => typeof v === "number" && Number.isFinite(v);
 const pos = v => fin(v) && v > 0 ? v : null;
@@ -450,7 +450,7 @@ function pastOf(own, S, divs, { splits = [], accounts = [], since, today, lag = 
 /** The transaction that records `c` (pastDividends' entry): cash = shares × the amount as paid. */
 export function dividendTx(c){
   return { date: c.date, type: "dividend", symbol: c.sym, qty: c.shares, price: c.perShare, fees: 0, account: c.account,
-           note: `Ex-date ${c.ex}` };
+           note: `除息日 ${c.ex}` };
 }
 
 /* ---------------- the section ---------------- */

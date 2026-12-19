@@ -67,7 +67,7 @@ export function openSearch(mode, prefill, { section = null, select = false, type
   // is selected, so typing replaces it; a typed first letter keeps the caret after it
   if(select && inp.value) inp.select?.();
   const label = $("#modalTitle");
-  if(label) label.textContent = modes.get(searchMode)?.title || (searchMode === "add" ? "Add symbols to the watchlist (one, or paste several)" : typedOpen ? "Change symbol or interval" : "Change symbol");
+  if(label) label.textContent = modes.get(searchMode)?.title || (searchMode === "add" ? "添加标的到自选（一个，或粘贴多个）" : typedOpen ? "更换标的或周期" : "更换标的");
   runSearch();
 }
 /** Stop any pending or in-flight search so its response can never render (closed modal, empty box,
@@ -128,7 +128,7 @@ function showNoMatches(q, failed){
                     : searchMode === "add" ? "searchAdd" : cmp ? "searchCompare" : "searchSet";
   const el = mountEmptyState(box, id, { vars: { q, sym: sym || q }, compact: true });
   // without a usable symbol there is nothing Enter can do: the guidance says to try a name
-  if(el && !sym){ const t = el.querySelector(".es-text"); if(t) t.textContent = fred ? (searchMode === "set" ? "A FRED series is FRED: and its id, letters, digits and _ only: FRED:DGS10." : "A FRED series opens on the chart: type it in Change symbol.") : failed ? "Try again in a moment." : "Try a company name or another symbol."; }
+  if(el && !sym){ const t = el.querySelector(".es-text"); if(t) t.textContent = fred ? (searchMode === "set" ? "FRED 序列写作 FRED: 加序列编号，仅限字母、数字和下划线：FRED:DGS10。" : "FRED 序列可在图表上打开：在「更换标的」中输入。") : failed ? "请稍后再试。" : "试试公司名称或其他代码。"; }
 }
 /** Search for the text in the box, after the debounce (the input event; any argument is ignored). */
 export function runSearch(){ startSearch(SEARCH_DEBOUNCE_MS); }
@@ -143,8 +143,8 @@ function showLocal(q, entries){
   searchResults = localSymbols(query,state.watch,sym => wlData[sym]?.name,entries,q ? 30 : 8);
   searchSel = q ? 0 : -1;
   shownQuery = q; askedQuery = null;
-  const title = !q ? "Watchlist · Type @ to search your list and saved history" :
-    entries == null ? "Watchlist only · Saved history unavailable" : "On this device · Opening a chart refreshes its data";
+  const title = !q ? "自选 · 输入 @ 搜索你的自选与已保存历史" :
+    entries == null ? "仅自选 · 已保存历史不可用" : "本机数据 · 打开图表时会刷新数据";
   searchHint(title);
   if(searchResults.length){
     renderResults();
@@ -153,7 +153,7 @@ function showLocal(q, entries){
     $("#results").innerHTML = ""; paintCombo();
     const box = $("#resEmpty");
     box.style.display = "block";
-    box.textContent = q ? "No local matches. Remove @ to search the market." : "Type a ticker, a company name or FRED: followed by a series ID.";
+    box.textContent = q ? "本地没有匹配。去掉 @ 可搜索全市场。" : "输入代码、公司名称，或 FRED: 加序列编号。";
     announceSoon("search",box.textContent,500);
   }
   if(enterFor === q){ enterFor = null; pickEnter(); }
@@ -168,7 +168,7 @@ function startSearch(delay){
   if(searchMode === "set" && q.startsWith("@")){
     const token = revision;
     askedQuery = q;
-    searchHint("Looking in the watchlist and saved history…");
+    searchHint("正在自选与已保存历史中查找…");
     inventory ??= Promise.resolve(barStore()?.inventory?.()).catch(()=>null);
     inventory.then(entries => { if(token === revision && isSearchOpen()) showLocal(q,entries); });
     return;
@@ -257,8 +257,8 @@ function renderResults(){
 function speakResults(failed){
   const n = searchResults.length, box = $("#resEmpty");
   const first = searchResults[0];
-  const t = failed ? "Search isn't answering." : first?.quoteType === "INTERVAL" ? `${first.shortname}. Enter to switch${n > 1 ? `, or the arrow keys for ${n - 1} symbol${n === 2 ? "" : "s"}` : ""}.` : n ? `${n} result${n === 1 ? "" : "s"}. Arrow keys to choose, Enter to ${searchMode === "add" ? "add" : "open"}.`
-          : (box?.querySelector(".es-title")?.textContent || "No matches") + ". " + (box?.querySelector(".es-text")?.textContent || "");
+  const t = failed ? "搜索服务无响应。" : first?.quoteType === "INTERVAL" ? `${first.shortname}。回车切换${n > 1 ? `, or the arrow keys for ${n - 1} symbol${n === 2 ? "" : "s"}` : ""}.` : n ? `${n} 条结果${n === 1 ? "" : "s"}。方向键选择，回车${searchMode === "add" ? "add" : "open"}.`
+          : (box?.querySelector(".es-title")?.textContent || "没有匹配") + ". " + (box?.querySelector(".es-text")?.textContent || "");
   announceSoon("search", t, 500);
 }
 function pickResult(i){
@@ -271,8 +271,8 @@ function pickResult(i){
 function bulkResult(p){
   const n = p.symbols.length;
   const names = p.symbols.length > 8 ? `${p.symbols.slice(0, 8).join(", ")} …` : p.symbols.join(", ");
-  return { symbol: n ? `Add ${n} symbol${n === 1 ? "" : "s"}` : "No symbols", shortname: (names || "—") + (p.invalid.length ? ` · not symbols: ${p.invalid.join(", ")}` : ""),
-           quoteType: "", typeDisp: "Paste", exchDisp: "", bulk: p };
+  return { symbol: n ? `添加 ${n} 个标的${n === 1 ? "" : "s"}` : "没有标的", shortname: (names || "—") + (p.invalid.length ? ` · 非标的：${p.invalid.join(", ")}` : ""),
+           quoteType: "", typeDisp: "粘贴", exchDisp: "", bulk: p };
 }
 /** Item 32: paste a comma- or line-separated list into the add box. The browser would drop the line
     breaks of a pasted list (an input holds one line), so the paste is taken here and put in the box
@@ -296,7 +296,7 @@ export async function addMany({ symbols, invalid = [] }, section = null){
   const todo = [], listed = [];
   for(const s of symbols.slice(0, ADD_MANY_MAX)) (isWatchMember(s) ? listed : todo).push(s);
   const extra = symbols.slice(ADD_MANY_MAX);
-  if(todo.length > 1) toast(`Checking ${todo.length} symbols…`, 2500, { id: "add-many" });
+  if(todo.length > 1) toast(`正在检查 ${todo.length} 个标的…`, 2500, { id: "add-many" });
   const found = new Map(), missing = [], failed = [];
   let next = 0;
   const worker = async () => {
@@ -342,7 +342,7 @@ function pickSymbol(sym, quoteType = null){
     // item 32: into the section asked for (a section header's +), else the one of its kind
     const sec = addSection;
     const added = addToWatch(sym, { kind: quoteType ? seedKind(sym, quoteType) : null, secId: sec });
-    toast(added ? `${sym} added to watchlist` : isWatchMember(sym) ? `${sym} is already in the watchlist` : `${sym} can't be added to the watchlist`);
+    toast(added ? `${sym} 已加入自选` : isWatchMember(sym) ? `${sym} 已在自选中` : `${sym} 无法加入自选`);
     closeSearch();
   } else { closeSearch(); setSymbol(sym); showChartView(); }   // item 46: on a phone, its chart is shown
 }

@@ -34,8 +34,8 @@ export const CAL_DAYS = 45;
 export const BADGE_DAYS = 7;
 export const MARKET_TZ = "America/New_York";
 export const CAL_SCOPES = [
-  { id: "all", label: "All watchlists", tip: "Every symbol in all your watchlists, and your holdings" },
-  { id: "held", label: "Holdings only", tip: "Only the symbols you hold (the Portfolio tab's open positions), and dividends still owed on shares you sold" },
+  { id: "all", label: "全部自选", tip: "所有自选列表中的全部标的及你的持仓" },
+  { id: "held", label: "仅持仓", tip: "仅你持有的标的（组合标签中的在仓持仓），以及已卖出股份尚未到账的股息" },
 ];
 /** The quoteSummary modules the calendar asks of a held stock (all in server/api.py SUMMARY_MODULES):
     the dates and the EPS estimate (calendarEvents), the dividend rate, the last payment. */
@@ -70,7 +70,7 @@ export function tradingDayBefore(day){
   return dayStr(n);
 }
 /** "today" | "tomorrow" | "in 9 days". */
-export const inDays = n => n <= 0 ? "today" : n === 1 ? "tomorrow" : `in ${n} days`;
+export const inDays = n => n <= 0 ? "今天" : n === 1 ? "明天" : `in ${n} 天`;
 
 /* ---------------- the symbols ---------------- */
 /** Can `sym` have earnings or dividends? By Yahoo's type when known, else by its form. */
@@ -283,7 +283,7 @@ export function groupByDay(events){
 
 /* ---------------- words ---------------- */
 export const TYPE_LETTER = { earnings: "E", ex: "D", pay: "P" };
-export const TYPE_WORDS = { earnings: "Earnings", ex: "Ex-dividend", pay: "Dividend paid" };
+export const TYPE_WORDS = { earnings: "财报", ex: "除息日", pay: "股息派发日" };
 const two = v => v.toFixed(2);
 const cashWords = (v, currency) => String(currency || "USD").toUpperCase() === "USD" ? money(v, { fmt: (x, d) => fmtNum(x, d) }) : `${fmtNum(v, 2)} ${currency}`;
 /** A row's words: {title ("Earnings after the close"), parts (what follows, " · " between), est,
@@ -293,23 +293,23 @@ export function eventWords(e){
   let title = TYPE_WORDS[e.type], cash = "";
   if(e.type === "earnings"){
     if(e.session) title += " " + e.session;
-    if(e.endDay) parts.push(`by ${fmtDayKey(e.endDay)}`);
-    if(e.eps) parts.push(`EPS est ${two(e.eps.avg)}`);
-    tip.push(`Earnings ${fmtDayKey(e.day, { year: true })}${e.endDay ? ` to ${fmtDayKey(e.endDay, { year: true })}` : ""}${e.session ? `, ${e.session}` : ""}.`);
-    if(e.eps) tip.push(`EPS estimate ${two(e.eps.avg)}${e.eps.low != null && e.eps.high != null ? ` (${two(e.eps.low)} to ${two(e.eps.high)})` : ""}.`);
-    if(e.est) tip.push("The date is Yahoo's estimate; it is not announced yet.");
+    if(e.endDay) parts.push(`至 ${fmtDayKey(e.endDay)}`);
+    if(e.eps) parts.push(`EPS 预期 ${two(e.eps.avg)}`);
+    tip.push(`财报 ${fmtDayKey(e.day, { year: true })}${e.endDay ? ` 至 ${fmtDayKey(e.endDay, { year: true })}` : ""}${e.session ? `，${e.session}` : ""}。`);
+    if(e.eps) tip.push(`EPS 预期 ${two(e.eps.avg)}${e.eps.low != null && e.eps.high != null ? `（${two(e.eps.low)} 至 ${two(e.eps.high)}）` : ""}.`);
+    if(e.est) tip.push("该日期为 Yahoo 的估算，尚未正式公布。");
   } else {
-    if(pos(e.perShare)) parts.push(`${shareMoney(e.perShare, e.currency)} a share`);
-    else if(pos(e.annual)) parts.push(`${shareMoney(e.annual, e.currency)} a year`);
+    if(pos(e.perShare)) parts.push(`${shareMoney(e.perShare, e.currency)}/股`);
+    else if(pos(e.annual)) parts.push(`${shareMoney(e.annual, e.currency)}/年`);
     if(e.cash != null){
       cash = cashWords(e.cash, e.currency);
-      parts.push(`${e.type === "ex" && e.days > 0 ? "you would get" : "you get"} ${cash} (${trimNum(e.shares, 4)} sh)`);
+      parts.push(`${e.type === "ex" && e.days > 0 ? "you would get" : "you get"} ${cash} (${trimNum(e.shares, 4)} 股）`);
     }
     tip.push(`${e.type === "ex" ? "Ex-dividend date" : "Dividend pay date"} ${fmtDayKey(e.day, { year: true })}.`);
     if(e.type === "ex" && e.cash != null) tip.push(`${e.days > 0 ? "The shares you hold would receive" : "The shares you held before today receive"} ${cash}.`);
-    if(e.type === "pay" && e.ex) tip.push(`For the ex-dividend date ${fmtDayKey(e.ex, { year: true })}.`);
+    if(e.type === "pay" && e.ex) tip.push(`除息日为 ${fmtDayKey(e.ex, { year: true })}.`);
     if(e.type === "pay" && e.cash != null) tip.push(`${e.ex && dayNum(e.day) - e.days >= dayNum(e.ex) ? "The shares you held then receive" : "Your shares would receive"} ${cash}.`);
-    if(e.est) tip.push("The date is projected from last year's payments; it is not announced yet.");
+    if(e.est) tip.push("该日期按去年派息时间推算，尚未正式公布。");
   }
   const name = e.name ? `${e.sym}, ${e.name}` : e.sym;
   const aria = `${name}: ${title[0].toLowerCase() + title.slice(1)}${e.est ? ", estimated date" : ""}${parts.length ? ", " + parts.join(", ") : ""}`;
@@ -319,13 +319,13 @@ export function eventWords(e){
     ({today, minute}: alerts-model.js clockAt). */
 export function reminderFor(e, clock){
   const day = tradingDayBefore(e.day);
-  if(dayReached("date", day, clock)) return { day, ok: false, why: e.days <= 0 ? "It is today" : "The day before it has come" };
+  if(dayReached("date", day, clock)) return { day, ok: false, why: e.days <= 0 ? "就是今天" : "提前一天的时间已到" };
   return { day, ok: true, why: "" };
 }
 /** The note a reminder starts with. */
 export function reminderNote(e){
   const w = eventWords({ ...e, cash: null });
-  return [w.title + (e.est ? " (estimated date)" : ""), ...w.parts].join(" · ");
+  return [w.title + (e.est ? "（估算日期）" : ""), ...w.parts].join(" · ");
 }
 const NOTE_FORM = Object.fromEntries(Object.entries(TYPE_WORDS).map(([type, title]) => [type, new RegExp("^" + title + (type === "earnings"
   ? "( before the open| after the close)?( \\(estimated date\\))?( · by \\w{3}, \\w{3} \\d{1,2})?( · EPS est -?\\d+\\.\\d\\d)?"

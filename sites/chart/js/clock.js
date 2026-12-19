@@ -26,6 +26,6 @@ export const CLOCK_SAY_MS = 5000;
 export function clockOffText(ms = offset){
   if(!Number.isFinite(ms) || Math.abs(ms) < CLOCK_SAY_MS) return null;
   const s = Math.round(Math.abs(ms) / 1000), m = Math.floor(s / 60), r = s % 60;
-  const amount = s < 120 ? `${s} s` : r ? `${m} min ${r} s` : `${m} min`;
-  return `${amount} ${ms > 0 ? "slow" : "fast"}`;
+  const amount = s < 120 ? `${s} 秒` : r ? `${m} 分 ${r} 秒` : `${m} 分钟`;
+  return `${amount}（${ms > 0 ? "偏慢" : "偏快"}）`;
 }

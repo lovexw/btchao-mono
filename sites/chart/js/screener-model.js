@@ -6,12 +6,12 @@ import { cellNum, cellPrice } from "./export-model.js";
 const ratios = new Set(["w1", "m1", "ytd", "y1", "vs50", "vs200", "high", "yield"]);
 const percentage = key => key === "day" || ratios.has(key);
 export const SCREEN_METRICS = TABLE_COLUMNS.filter(c => c.num && c.id !== "earn")
-  .map(c => ({ id: c.id, label: c.label + (percentage(c.id) ? " %" : c.id === "mcap" ? " (billions)" : "") }));
+  .map(c => ({ id: c.id, label: c.label + (percentage(c.id) ? " %" : c.id === "mcap" ? "（十亿）" : "") }));
 export const PRESETS = [
-  ["all", "All symbols"], ["up", "Gainers today"], ["down", "Losers today"],
-  ["positive", "Up this week & month"], ["above", "Above 50D & 200D"],
-  ["near", "Within 5% of 52W high"], ["low", "RSI below 30"], ["high", "RSI above 70"],
-  ["missing", "Missing price"],
+  ["all", "全部标的"], ["up", "今日上涨"], ["down", "今日下跌"],
+  ["positive", "本周与本月均上涨"], ["above", "站上 50 日与 200 日均线"],
+  ["near", "距 52 周高点 5% 以内"], ["low", "RSI 低于 30"], ["high", "RSI 高于 70"],
+  ["missing", "无价格"],
 ];
 
 // Day already uses percentage points. The other percentage columns are fractions.
@@ -43,8 +43,8 @@ export function screenSymbols(symbols, rows, { query = "", preset = "all", metri
   const text = query.trim().toLowerCase();
   const active = !!text || preset !== "all" || lo != null || hi != null;
   let error = "";
-  if([lo,hi].some(v => v != null && !Number.isFinite(v))) error = "Enter numbers for the range.";
-  else if(lo != null && hi != null && lo > hi) error = "Minimum exceeds maximum.";
+  if([lo,hi].some(v => v != null && !Number.isFinite(v))) error = "请输入数值范围。";
+  else if(lo != null && hi != null && lo > hi) error = "最小值大于最大值。";
   const matches = error ? [] : !active ? symbols : symbols.filter(sym => {
     const r = rows.get(sym);
     if(text && ![sym, r?.name || ""].some(n => n.toLowerCase().includes(text))) return false;
@@ -71,8 +71,8 @@ export function breadth(symbols, change){
 /** Export the filtered rows in table sort order. Use numeric percentage points,
     unabridged market caps and the provider's earnings date with year. */
 export function screenTable(symbols, rows, sort){
-  const header = ["Symbol", "Name", "Price", "Day %", "1W %", "1M %", "YTD %", "1Y %", "RSI 14",
-    "vs 50D %", "vs 200D %", "vs 52W high %", "P/E", "Yield %", "Market cap", "Earnings"];
+  const header = ["标的", "名称", "价格", "当日 %", "1周 %", "1月 %", "年初至今 %", "1年 %", "RSI 14",
+    "相对 50 日 %", "相对 200 日 %", "相对 52 周高点 %", "P/E", "股息率 %", "市值", "财报"];
   const data = tableOrder(symbols, rows, sort).map(sym => {
     const row = rows.get(sym);
     const cells = TABLE_COLUMNS.slice(1).map(({id}) => {

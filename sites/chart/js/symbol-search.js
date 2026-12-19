@@ -6,10 +6,10 @@ import { createLatest } from "./requests.js";
 
 /** Keystrokes closer than this make one request (the last one). */
 export const SEARCH_DEBOUNCE_MS = 280;
-export const TYPE_LABEL = {EQUITY:"Stock", ETF:"ETF", INDEX:"Index", CRYPTOCURRENCY:"Crypto", FUTURE:"Futures", CURRENCY:"FX", MUTUALFUND:"Fund", OPTION:"Option",
-                           RATIO:"Ratio",            // item 20
-                           FRED:"Macro",             // item 25
-                           INTERVAL:"Interval"};     // item 40
+export const TYPE_LABEL = {EQUITY:"股票", ETF:"ETF", INDEX:"指数", CRYPTOCURRENCY:"加密货币", FUTURE:"期货", CURRENCY:"外汇", MUTUALFUND:"基金", OPTION:"期权",
+                           RATIO:"比值",            // item 20
+                           FRED:"宏观",             // item 25
+                           INTERVAL:"周期"};     // item 40
 
 /** { ask(q, delay, { sent, answer(quotes), failed, done }), cancel() }. `sent` when the request goes out;
     then `answer` or `failed`, and `done` after either. Nothing is called for a text that is no longer wanted. */
