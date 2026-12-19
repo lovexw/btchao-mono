@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T01:33:09.884Z",
+  "generatedAt": "2026-12-19T17:13:42.908Z",
   "sources": {
     "bitboFlows": {
       "ok": true,
@@ -11,11 +11,11 @@
     },
     "priceHistory": {
       "ok": true,
-      "detail": "coinbase 1084 天"
+      "detail": "kraken 721 天（近两年）"
     },
     "priceSpot": {
       "ok": true,
-      "detail": "coinbase"
+      "detail": "kraken"
     }
   }
 }
