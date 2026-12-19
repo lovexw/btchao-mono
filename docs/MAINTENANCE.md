@@ -79,7 +79,7 @@ systemctl list-timers btchao-sites-sync.timer              # 看下次触发
 | wiki | BTC Wiki | 诚实的比特币中文百科 | lovexw/btchao-mono | 缺省免责（配置在 .vitepress/config.mts） |
 | brand | 比特币品牌素材库 | 官方与社区品牌符号合集 | lovexw/btchao-mono | Don't trust, verify·无隶属关系·MIT |
 | draw | BTC 开奖 | 比特币区块哈希 · 每天北京时间 12:00 开奖 | lovexw/btchao-mono | 号码由算力决定·仅供娱乐 |
-| depth | BTC 现货挂单分布 | Binance 与 Coinbase 小时挂单深度 · 买卖盘强弱与变化 | lovexw/btchao-mono | 挂单数据 Glassnode（小时加权）· 图表与界面 @PhyrexNi · 原站 btc-spot-depth |
+| depth | BTC 现货挂单分布 | Binance 与 Coinbase 小时挂单深度 · 买卖盘强弱 · 多所盘口快照 | lovexw/btchao-mono | 挂单数据 Glassnode（小时加权）· 图表与界面 @PhyrexNi · 原站 btc-spot-depth |
 | _template | 新分站标题（示例） | 一句话价值主张 | lovexw/btchao-mono | 缺省免责 |
 
 > 2026-10-01 已把各站 HTML 里 `data-repo` 及页面上硬编码的旧仓库链接（btc-paper / btc-timeline / btc-yuyan / btc-quantum-notes / hold.btchao.com / touziriji / ahr999-free / ahr-dca / btc-ma-new / btc-etf-dashboard / btc-wiki / bitcoin-brand-kit）全部替换为 `lovexw/btchao-mono`；wiki 顶部 socialLinks 本就指向 `btchao-mono/tree/main/sites/wiki`，保留。
@@ -114,7 +114,7 @@ systemctl list-timers btchao-sites-sync.timer              # 看下次触发
 - [x] **draw 分站上线（2026-10-02 由 API 完成）**：`btchao-draw` 项目已建（Git 连接 lovexw/btchao-mono，root `sites/draw`，watch paths `sites/draw/**` + `shared/**`——同 API 批量建站，push 链路同样不生效，按 §1 机制走自触发），域名 `lottery.btchao.com` 已绑并 active（同账号 zone 自动建 DNS）。数据 cron `update-draw.yml` 每天北京时间 12:00 开奖 → 提交 `sites/draw/data` → ad_hoc 自触发部署；看门狗已登记为第 5 个数据站。迁自 lovexw/btc-draw（已归档）。
 - [x] 主站已加 draw 卡片（2026-10-02，card 15「BTC抽奖」骰子图标 + JSON-LD position 15，站长要求与 brand 卡区分 Logo；「新分站必须同步登记主站卡片」已固化进根 AGENTS.md 硬规则 10）。同批移除主站留言板：Waline 入口按钮/侧栏/CDN 引用/script.js 初始化/全部样式已清，css/js 版本号升 20261002a
 
-- [ ] **depth 分站上线（2026-12-20 并入）**：`sites/depth` 迁自 [nisen0808-web/btc-spot-depth](https://github.com/nisen0808-web/btc-spot-depth)（@PhyrexNi），已去留言区与 onrender 增量拉取、接统一页脚；`deploy/sites.json` 已登记，推送后 2 分钟内 rsync + 生成 nginx。**待办**：① Cloudflare DNS 加 `depth` A → `167.234.216.40`（橙云，与其他分站一致）；② 上线验收 `curl -H 'Host: depth.btchao.com' http://167.234.216.40/`；③ 上游仓库无 LICENSE，建议向作者确认授权（保留署名与水印）；④ data 每天约 0.95 MB，涨到 ~50 MB 时考虑拆仓或裁剪保存窗口
+- [x] **depth 分站上线（2026-12-20 并入）**：`sites/depth` 迁自 [nisen0808-web/btc-spot-depth](https://github.com/nisen0808-web/btc-spot-depth)（@PhyrexNi），去掉留言区与 onrender 增量、接统一页脚，DNS 已加 `depth` 记录（Cloudflare 橙云），线上 200。同日改版：首屏新增「盘口速览」结论卡（强弱指数 / 最大买卖墙 / 24h 涨跌，随所选小时联动）、新增「多所盘口快照」面板（`js/multi.js` 读 `data/multi/latest.json`）、区间统计下移到图下方、新增 `styles/theme.css` 纸白卡片简约风并修移动端横向溢出；新增 `scripts/collect_multi.py` + `.github/workflows/update-depth.yml` 每小时采集 Binance/OKX/Bitget/Kraken/Coinbase/Bybit 公开订单簿（当前 oracle 可直连 Binance 镜像、OKX、Bitget、Kraken；Coinbase/Bybit 临时被拒时自动跳过）。**待办**：① 向作者确认授权（保留署名与水印）；② `data/multi/latest.json` 后续可扩展历史序列；③ data 每天约 0.95 MB，涨到 ~50 MB 时考虑拆仓或裁剪保存窗口
 
 ### 内容侧（逐站微调，改哪只 add 哪）
 - [ ] **过目 §3 配置总表**：各站 data-name / data-desc / data-meta 目前是初稿代拟，按自己口径逐站修订，只动各站 index.html
@@ -144,6 +144,7 @@ systemctl list-timers btchao-sites-sync.timer              # 看下次触发
 | btchao-mono | `533f538` | 品牌统一：官方 Logo/favicon + sites/brand + 统一页脚 v2 + bip39 CSP 修复 | `151a129` |
 | btchao-mono | 本次 docs 提交 | MAINTENANCE.md + AGENTS.md | `533f538` |
 | www.btchao.com | `b10b44a` | brand 卡片 + 主站 Logo/图标/og-image 标准化 | `c9fe87a` |
+| btchao-mono | 本次 feat 提交 | depth 分站改版：首屏盘口速览 + 多所盘口快照（collect_multi.py + update-depth.yml 每小时）+ theme.css 简约风 / 移动端修复；区间统计下移；README / MAINTENANCE 同步 | 本轮 feat 提交 |
 
 | btchao-mono | 本次 feat 提交 | 新增 sites/depth 分站（迁自 nisen0808-web/btc-spot-depth，@PhyrexNi）：删 GitHub 留言区与 onrender 增量拉取，CSP 收紧并放行统一页脚，接 btc-shared 页脚与 favicon，登记 sites.json / sync-shared.sh / 主站卡片 18（JSON-LD 同步）/ README 映射 / §3 页脚表 | 本轮 feat 提交 |
 

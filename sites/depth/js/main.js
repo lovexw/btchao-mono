@@ -1,5 +1,7 @@
 import { loadSnapshot } from './data.js?v=40';
 import { mount } from './dashboard.js?v=40';
+import { initSummary } from './summary.js?v=41';
+import { initMulti } from './multi.js?v=41';
 
 const main = document.querySelector('main');
 const loading = document.getElementById('loading');
@@ -15,6 +17,8 @@ try {
   loading.hidden = true;
   main.hidden = false;
   const apply=mount(snapshot);
+  initSummary(snapshot);
+  initMulti();
   const button=document.getElementById('checkHour'),status=document.getElementById('status');
   let latest=snapshot.rows.at(-1).t,due=0,busy=false;
   async function sync(manual=false){

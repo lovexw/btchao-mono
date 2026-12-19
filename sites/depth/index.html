@@ -4,21 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://tc.xiaowuleyi.com; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<title>BTC 现货挂单与买卖盘强弱 · Binance 与 Coinbase · btchao.com</title>
+<title>BTC 现货挂单深度 · 买卖盘强弱 · btchao.com</title>
+<meta name="description" content="BTC 现货挂单深度一目了然：Binance、Coinbase 小时挂单热图、买卖强弱指数、大额挂单墙，以及 OKX、Bybit、Kraken、Bitget 多所盘口快照。数据来自 Glassnode 小时存档与各所公开订单簿。">
+<meta name="theme-color" content="#FAF9F6">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="./styles/site.css">
 <link rel="stylesheet" href="./styles/book-lens.css">
 <link rel="stylesheet" href="./styles/wall-history.css">
-<script type="module" src="./js/main.js?v=40"></script>
+<link rel="stylesheet" href="./styles/theme.css">
+<script type="module" src="./js/main.js?v=41"></script>
 </head>
 <body>
-<header><strong>BTC 现货挂单</strong><span id="dataTime"></span><span id="status"></span><span id="budget"></span></header>
+<header class="site-head">
+  <div class="brand"><strong>BTC 现货挂单</strong><span class="brand-sub">Binance · Coinbase 小时挂单深度 · 多所快照</span></div>
+  <div class="head-meta"><span id="dataTime"></span><span id="status"></span><span id="budget"></span></div>
+</header>
 <section id="loading" role="status" aria-live="polite">
   <strong id="loadingText">正在载入小时挂单…</strong>
   <button id="retry" type="button" hidden>重新载入</button>
 </section>
 <noscript>请启用 JavaScript 查看图表。</noscript>
 <main hidden>
+<section id="summary" class="hero" aria-label="当前盘口速览"></section>
+<section id="multi" class="panel multi-panel" aria-label="多所盘口快照" hidden></section>
+<section class="panel chart-panel" aria-label="小时挂单分布图">
+<div class="section-head"><h2>小时挂单分布</h2><p>绿色是挂在现价下方的买单，红色是上方卖单，颜色越深金额越大；深色折线为 Binance 小时收盘价。选一个价档可看该档金额。</p></div>
 <nav aria-label="图表设置">
 <label for="span">显示范围</label>
 <select id="span"><option value="1">近 1 小时</option><option value="4">近 4 小时</option><option value="24">近 24 小时</option><option value="72">近 3 天</option><option value="168" selected>近 7 天</option><option value="336">近 14 天</option></select>
@@ -40,6 +50,29 @@
 <button id="next" aria-label="下一个有数据的小时">下一小时</button>
 </div>
 <div id="jumpHour"><label for="pickHour">按小时查看</label><select id="pickHour" aria-label="跳到指定小时，GMT+8"></select><button type="button" id="backDay">前一天同一小时</button><button type="button" id="nextDay">后一天同一小时</button></div>
+<div id="phoneBlock">
+<p><span id="phoneLegend"></span>点分色图查价档，点走势切换小时。</p>
+<canvas id="phoneChart" width="900" height="1550" role="img" aria-label="BTC 挂单深度与两段价格区间走势"></canvas>
+<p id="phoneValues" aria-live="polite"></p>
+<button id="fullView" type="button" aria-expanded="false" aria-controls="frame">展开完整图与右侧分布</button>
+</div>
+<div id="frame"><div id="wrap">
+<canvas id="chart" width="2560" height="2520" role="img" aria-label="Binance 与 Coinbase 合并挂单热图、Binance 小时价格、所选小时分档分布与买卖区间挂单走势"></canvas>
+<div id="guide" hidden></div>
+<div hidden id="tip"></div>
+</div></div>
+<div class="readline" aria-live="polite"><label for="tier">查价档</label><select id="tier"></select><span id="read"></span><span class="subtle" id="sides"></span></div>
+<div id="closes" class="subtle"></div>
+<details id="hourBands">
+<summary>逐档买卖金额 <span>每档 $500 · 万美元</span></summary>
+<div id="hourMeta"><strong id="hourLabel"></strong><span>点价档联动图表 · * 部分可见 · — 缺少双所覆盖</span></div>
+<div id="hourScroll"><table aria-label="所选小时双所各价档的平均挂单金额，单位万美元">
+<thead><tr><th>价格区间 / 美元</th><th>估计买单</th><th>估计卖单</th><th>方向不明</th><th>合计</th></tr></thead>
+<tbody id="hourBody"></tbody></table></div>
+</details>
+</section>
+<section class="panel range-panel" aria-label="价格区间统计">
+<div class="section-head"><h2>区间挂单统计</h2><p>自选一段价格，看这段里挂了多少金额、买卖各占多少，以及近 7 天这段挂单的变化。</p></div>
 <section id="rangePanel" aria-label="所选小时价格区间统计">
 <div class="bands">
 <div class="band">
@@ -85,29 +118,10 @@
 <button id="jump" type="button">查看走势</button>
 </div>
 <span id="curveMessage" role="status"></span>
-<div class="subtle">自动区间从当小时两家合计最大的单侧档开始，每次加入相邻金额较大的一档，遇到空档或方向不明就停。下方走势回看这段固定价格。手动按 10 美元选价。两张走势分别统计每小时平均挂单，方向不明的金额不计入估买或估卖。挂单可撤，不能当作成交额。</div>
+<details class="explain"><summary>自动区间怎么选？</summary><p>自动区间从当小时两家合计最大的单侧档开始，每次加入相邻金额较大的一档，遇到空档或方向不明就停。下方走势回看这段固定价格。手动按 10 美元选价。两张走势分别统计每小时平均挂单，方向不明的金额不计入估买或估卖。挂单可撤，不能当作成交额。</p></details>
 </section>
-<div id="phoneBlock">
-<p><span id="phoneLegend"></span>点分色图查价档，点走势切换小时。</p>
-<canvas id="phoneChart" width="900" height="1550" role="img" aria-label="BTC 挂单深度与两段价格区间走势"></canvas>
-<p id="phoneValues" aria-live="polite"></p>
-<button id="fullView" type="button" aria-expanded="false" aria-controls="frame">展开完整图与右侧分布</button>
-</div>
-<div id="frame"><div id="wrap">
-<canvas id="chart" width="2560" height="2520" role="img" aria-label="Binance 与 Coinbase 合并挂单热图、Binance 小时价格、所选小时分档分布与买卖区间挂单走势"></canvas>
-<div id="guide" hidden></div>
-<div hidden id="tip"></div>
-</div></div>
-<div class="readline" aria-live="polite"><label for="tier">查价档</label><select id="tier"></select><span id="read"></span><span class="subtle" id="sides"></span></div>
-<div id="closes" class="subtle"></div>
-<details id="hourBands">
-<summary>逐档买卖金额 <span>每档 $500 · 万美元</span></summary>
-<div id="hourMeta"><strong id="hourLabel"></strong><span>点价档联动图表 · * 部分可见 · — 缺少双所覆盖</span></div>
-<div id="hourScroll"><table aria-label="所选小时双所各价档的平均挂单金额，单位万美元">
-<thead><tr><th>价格区间 / 美元</th><th>估计买单</th><th>估计卖单</th><th>方向不明</th><th>合计</th></tr></thead>
-<tbody id="hourBody"></tbody></table></div>
-</details>
-<section id="rankings" aria-labelledby="rankTitle">
+</section>
+<section id="rankings" class="panel ranking-panel" aria-labelledby="rankTitle">
 <div class="rankTool">
 <h2 id="rankTitle">买卖盘强弱与挂单变化</h2>
 <label>交易所 <select id="rkVenue"><option value="all">两家合计</option><option value="binance">Binance</option><option value="coinbase">Coinbase</option></select></label>
@@ -149,8 +163,8 @@
 <p>排行按这里选的交易所独立计算，上图仍合并两家。每家每档有 50 个 10 美元价阶，全部在小时最低价下方或最高价上方，并留出 10 美元余量才计入相应方向。Binance 远离市价的挂单只能当作可见下限。</p>
 </details>
 </section>
-<p class="subtle" id="hint">点击走势或挂单图联动选择同一小时，点横条查看该档。右侧「共」包含该区间内方向不明的挂单。页面只显示已保存的数据，打开或刷新不取行情。页面可见时每分钟检查已保存的新小时。回看历史时保留所选时刻。</p>
-<details><summary>金额、方向和覆盖范围</summary>
+<p class="hint" id="hint">点击走势或挂单图联动选择同一小时，点横条查看该档。右侧「共」包含该区间内方向不明的挂单。页面只显示已保存的数据，打开或刷新不取行情。页面可见时每分钟检查已保存的新小时。回看历史时保留所选时刻。</p>
+<details class="explain"><summary>金额、方向和覆盖范围</summary>
 <ul>
 <li>Glassnode 现货挂单热图按小时计算挂单名义金额的时间加权平均。Binance 取 BTC/USDT，Coinbase 取 BTC/USD，深度均为上下 20%，1 USDT 按 1 美元估算，不含 USDC。</li>
 <li>两所按同一个 UTC 小时合并。以 40,000 美元档为例，每所汇总 40,000 至 40,490 的 50 个 10 美元价阶，再将两所金额相加。每档包含下界，不含上界。横条显示所选小时，各小时之间不累加。</li>
@@ -168,7 +182,7 @@
 <div id="btc-footer"></div>
 <script src="btc-shared/footer.js?v=2" defer
   data-name="BTC 现货挂单分布"
-  data-desc="Binance 与 Coinbase 小时挂单深度 · 买卖盘强弱与变化"
+  data-desc="Binance 与 Coinbase 小时挂单深度 · 买卖盘强弱 · 多所盘口快照"
   data-repo="lovexw/btchao-mono"
   data-meta="<span>挂单数据 Glassnode（小时加权）· 图表与界面 @PhyrexNi · 原站 <a href=&quot;https://github.com/nisen0808-web/btc-spot-depth&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>btc-spot-depth</a></span>"
 ></script>

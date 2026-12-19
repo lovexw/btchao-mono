@@ -213,6 +213,7 @@ function show(i=idx,j=focus,reset=false){
  draw();
  renderRanks();
  if($('phoneBlock').clientWidth)drawPhone();
+ document.dispatchEvent(new CustomEvent('depth:hour',{detail:{t:r.t}}));
 }
 const phone=$('phoneChart'),pLeft=134,pRight=866;
 phone.onclick=e=>{
