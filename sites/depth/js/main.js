@@ -1,7 +1,7 @@
-import { loadSnapshot,nextTen } from './data.js?v=53';
-import { mount } from './dashboard.js?v=53';
-import { local,SLOT } from './format.js?v=53';
-import { initSummary } from './summary.js?v=53';
+import { loadSnapshot,nextTen } from './data.js?v=54';
+import { mount } from './dashboard.js?v=54';
+import { local,SLOT } from './format.js?v=54';
+import { initSummary } from './summary.js?v=54';
 
 const el=id=>document.getElementById(id),main=document.querySelector('main');
 const status=el('status'),loading=el('loading'),button=el('checkHour'),retry=el('retry');

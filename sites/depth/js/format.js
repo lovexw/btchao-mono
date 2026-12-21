@@ -1,6 +1,6 @@
 const HOUR=3600, SLOT=600;
-const VENUES=['binance','coinbase','okx','bybit','kraken','upbit'];
-const NAMES=['Binance','Coinbase','OKX','Bybit','Kraken','Upbit'];
+const VENUES=['binance','coinbase','okx','mexc','kraken','upbit'];
+const NAMES=['Binance','Coinbase','OKX','MEXC','Kraken','Upbit'];
 const spanLabel=h=>h<1?'10 分钟':h+' 小时';
 const local=t=>new Date((t+8*HOUR)*1000).toISOString().slice(0,16).replace('T',' ');
 const date=t=>local(t).slice(5,10).replace('-','/'),hour=t=>local(t).slice(-5);

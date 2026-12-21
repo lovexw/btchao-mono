@@ -1,5 +1,5 @@
-import { SLOT,HOUR,spanLabel, local, date, hour, rangeLabel, mark, num, usd, level, amount, total, full } from './format.js?v=53';
-import { strength } from './metrics.js?v=53';
+import { SLOT,HOUR,spanLabel, local, date, hour, rangeLabel, mark, num, usd, level, amount, total, full } from './format.js?v=54';
+import { strength } from './metrics.js?v=54';
 
 // The desktop view, mobile view and PNG share the same canvas drawing functions.
 export function createCharts({
@@ -345,7 +345,7 @@ function draw(target=canvas,combined=null){
  txt(60,1320,bandTitle(),34,ink,700,'left',340);
  txt(426,1320,modes[trend.mode]+' '+(z.reason?z.reason:(z.partial?'部分 ':'')+compact(now.values[6])+' 美元'),30,accent,600,'left',650);
  txt(1120,1320,askTitle()+'  卖单 '+(asks.reason?'—':(asks.partial?'部分 ':'')+compact(now.sales[6])+' 美元'),30,sell,600,'left',735);
- txt(W-60,1320,'六所直采  /  @PhyrexNi',29,muted,400,'right');
+ txt(W-60,1320,'六所自采  /  @PhyrexNi',29,muted,400,'right');
  txt(62,1384,'每 10 分钟至少 8 次六所同步观测。1 USDT 按 1 美元计。橙线或星号为部分覆盖，未覆盖的金额不计入。',26,muted,400,'left',2250);
  txt(62,1435,'直接按订单簿买卖两侧分档。挂单金额不代表成交额。',26,muted,400,'left',1975);
  txt(W-60,1435,gapHours?'缺 '+gapHours+' 段':date(start)+' – '+date(end),26,muted,500,'right');
@@ -489,7 +489,7 @@ function paintChanges(c,state,layout){
  const f=height-footer+31;
  drawText(pad,f,'买单金额占比  ·  '+(now.span?'中间价 ±'+(now.span*100).toFixed(3)+'%':'暂无共同范围')+'  ·  '+now.pairs+'/'+now.total+' 所',mobile?27:29,muted,500,'left',inner);
  drawText(pad,f+47,'每档 500 美元  ·  条长按金额开平方  ·  '+(paired?'* 仅比两端覆盖一致的交易所':'仅比同侧完整档'),mobile?26:28,muted,500,'left',inner);
- if(!print)drawText(width-pad,mobile?f+106:f+47,'六所直采   /   @PhyrexNi',mobile?28:32,ink,700,'right');
+ if(!print)drawText(width-pad,mobile?f+106:f+47,'六所自采   /   @PhyrexNi',mobile?28:32,ink,700,'right');
  return hit;
 }
 // The lower right is the same full, two-column chart as on screen.
@@ -563,9 +563,9 @@ function drawFullReport(pen,state,chart){
  paintChanges(g,state,layout);
  g.restore();
  stroke(60,foot,end,foot);
- txt(60,foot+45,'Binance、Coinbase、OKX、Bybit、Kraken、Upbit 现货盘口。10 分钟均值，1 USDT 按 1 美元计。挂单不代表成交。',27,muted);
+ txt(60,foot+45,'Binance、Coinbase、OKX、MEXC、Kraken、Upbit 现货盘口。10 分钟均值，1 USDT 按 1 美元计。挂单不代表成交。',27,muted);
  txt(60,foot+92,'灰底为缺失，橙色为部分可见。主图及区间走势为六所合计和分所数据。强弱指数及挂单增减按所选交易所计算。',27,muted);
- txt(end,foot+45,'六所直采    /    @PhyrexNi',32,ink,700,'right');
+ txt(end,foot+45,'六所自采    /    @PhyrexNi',32,ink,700,'right');
  txt(end,foot+92,local(start)+'  –  '+local(chart.end+SLOT)+'  GMT+8',27,muted,500,'right');
 }
 function watermark(ctx){

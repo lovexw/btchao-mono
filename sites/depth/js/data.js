@@ -1,6 +1,7 @@
-import {SLOT,VENUES} from './format.js?v=53';
-// 同源数据：甲骨文 btchao-depth-mirror 定时把六所 10 分钟均值镜像到站点 /ten/latest.json
+import {SLOT,VENUES} from './format.js?v=54';
+// 同源数据：甲骨文 btchao-depth-collect 每分钟直采六所订单簿，每 10 分钟写一次 /ten/*.json
 export const ENDPOINT='/ten/latest.json';
+export const RECENT='/ten/recent.json';
 const MS=SLOT*1000;
 const price=x=>Number.isFinite(x)&&x>0&&x<1e7;
 const amount=x=>Number.isFinite(x)&&x>=0&&x<=1e14;
@@ -74,17 +75,17 @@ export function mergeBatch(prev,batch){
  return {rows,lows,end:batch.end,target:batch.end-SLOT,generated:batch.end,
   status:'六所直采 · 10 分钟均值',budget:''};
 }
-async function fetchBatch(query=''){
- const res=await fetch(ENDPOINT+query,{credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(35000)});
+async function fetchBatch(url){
+ const res=await fetch(url,{credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(35000)});
  check(res.ok);
  return parseBatch(await res.json());
 }
 export async function loadSnapshot(){
- return mergeBatch(null,await fetchBatch());
+ return mergeBatch(null,await fetchBatch(ENDPOINT));
 }
 export async function nextTen(state){
- const query=Date.now()/1000-state.end>1007*SLOT?'':'?after='+(state.end*1000);
- const batch=await fetchBatch(query);
+ // 静态文件不能按 ?after 过滤，增量改读只含最近 4 段的 recent.json（约 10KB）
+ const batch=await fetchBatch(RECENT);
  if(batch.end<=state.end)return null;
  if(batch.start>state.end)return loadSnapshot();
  return mergeBatch(state,batch);

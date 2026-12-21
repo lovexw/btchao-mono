@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://tc.xiaowuleyi.com; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>BTC 现货挂单深度 · 六所 10 分钟 · btchao.com</title>
-<meta name="description" content="六所 BTC 现货订单簿（Binance / Coinbase / OKX / Bybit / Kraken / Upbit）10 分钟挂单均值：买卖盘强弱指数、分价热力图、最大挂单墙、区间走势与增减排行，一页看清现货盘口。">
+<meta name="description" content="六所 BTC 现货订单簿（Binance / Coinbase / OKX / MEXC / Kraken / Upbit）10 分钟挂单均值：买卖盘强弱指数、分价热力图、最大挂单墙、区间走势与增减排行，一页看清现货盘口。">
 <meta name="theme-color" content="#FAF9F6">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="./styles/site.css?v=53">
-<link rel="stylesheet" href="./styles/book-lens.css?v=53">
-<link rel="stylesheet" href="./styles/wall-history.css?v=53">
+<link rel="stylesheet" href="./styles/site.css?v=54">
+<link rel="stylesheet" href="./styles/book-lens.css?v=54">
+<link rel="stylesheet" href="./styles/wall-history.css?v=54">
 <link rel="stylesheet" href="./styles/theme.css?v=1">
-<script type="module" src="./js/main.js?v=53"></script>
+<script type="module" src="./js/main.js?v=54"></script>
 </head>
 <body>
 <header class="site-head">
-  <div class="brand"><strong>BTC 现货挂单</strong><span class="brand-sub">六所 10 分钟挂单均值 · Binance · Coinbase · OKX · Bybit · Kraken · Upbit</span></div>
+  <div class="brand"><strong>BTC 现货挂单</strong><span class="brand-sub">六所 10 分钟挂单均值 · Binance · Coinbase · OKX · MEXC · Kraken · Upbit</span></div>
   <div class="head-meta"><span id="dataTime"></span><span id="status" role="status"></span><span id="budget"></span></div>
 </header>
 <section id="loading" role="status" aria-live="polite">
@@ -84,7 +84,7 @@
 <label class="line-0"><input id="lineB" type="checkbox" checked>Binance</label>
 <label class="line-1"><input id="lineC" type="checkbox" checked>Coinbase</label>
 <label class="line-2"><input id="lineO" type="checkbox" checked>OKX</label>
-<label class="line-3"><input id="lineY" type="checkbox" checked>Bybit</label>
+<label class="line-3"><input id="lineY" type="checkbox" checked>MEXC</label>
 <label class="line-4"><input id="lineK" type="checkbox" checked>Kraken</label>
 <label class="line-5"><input id="lineU" type="checkbox" checked>Upbit</label>
 <label class="line-6"><input id="lineT" type="checkbox" checked>六所合计</label>
@@ -117,7 +117,7 @@
 <section id="rankings" aria-labelledby="rankTitle">
 <div class="rankTool">
 <h2 id="rankTitle">买卖盘强弱与挂单变化</h2>
-<label>交易所 <select id="rkVenue"><option value="all">六所合计</option><option value="binance">Binance</option><option value="coinbase">Coinbase</option><option value="okx">OKX</option><option value="bybit">Bybit</option><option value="kraken">Kraken</option><option value="upbit">Upbit</option></select></label>
+<label>交易所 <select id="rkVenue"><option value="all">六所合计</option><option value="binance">Binance</option><option value="coinbase">Coinbase</option><option value="okx">OKX</option><option value="mexc">MEXC</option><option value="kraken">Kraken</option><option value="upbit">Upbit</option></select></label>
 <label>对比 <select id="rkSpan"><option value="0.16666666666666666" selected>10 分钟前</option><option value="1">1 小时前</option><option value="4">4 小时前</option><option value="24">24 小时前</option></select></label>
 <label>大额门槛 <select id="rkMin"><option value="5000000">500 万美元</option><option value="10000000">1,000 万美元</option><option value="15000000" selected>1,500 万美元</option><option value="30000000">3,000 万美元</option><option value="50000000">5,000 万美元</option></select></label>
 </div>
@@ -159,7 +159,7 @@
 <p class="subtle" id="hint">点击热力图或走势选择同一时段，点横条查看价档。页面可见时自动检查新数据，回看时保留所选时段。点击「回到最新」恢复跟随。</p>
 <details><summary>金额、时间和覆盖范围</summary>
 <ul>
-<li>直接采集 Binance、Coinbase、OKX、Bybit、Kraken 和 Upbit 的 BTC 现货买卖挂单。金额按美元显示，1 USDT 约按 1 美元估算。时间为 GMT+8。</li>
+<li>本站由甲骨文服务器每分钟直连 Binance、Coinbase、OKX、MEXC、Kraken 和 Upbit 的公开订单簿，按整十分钟汇总为挂单均价。金额按美元显示，1 USDT 约按 1 美元估算。时间为 GMT+8。</li>
 <li>每 10 分钟为一段，仅使用已经结束、六所至少有 8 次同步采样的时段。金额为可见挂单的平均值，不能跨时段累加。深色线先算每家交易所的中间价均值，再取六家均值的中位数。</li>
 <li>每档 500 美元。例如 $40,000–40,500 包含 $40,000，不含 $40,500。买卖按交易所盘口方向分别统计，同一档可以同时有买单和卖单。绿色代表买单，红色代表卖单，颜色越深表示挂单越多。</li>
 <li>各所能看到的深度不同。星号表示部分可见，金额仅为可见下限。逐档表的覆盖数是该档有部分或完整覆盖的交易所数量。未覆盖用「—」表示，已覆盖但没有挂单时显示零。</li>
@@ -174,7 +174,7 @@
   data-name="BTC 现货挂单深度"
   data-desc="六所 BTC 现货订单簿 · 10 分钟挂单均值、买卖盘强弱与分价热力图"
   data-repo="lovexw/btchao-mono"
-  data-meta="<span>六所直采（Binance / Coinbase / OKX / Bybit / Kraken / Upbit）· 10 分钟均值 · 图表与界面 @PhyrexNi · 原站 <a href=&quot;https://github.com/nisen0808-web/btc-spot-depth&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>btc-spot-depth</a></span>"
+  data-meta="<span>本站自采（Binance / Coinbase / OKX / MEXC / Kraken / Upbit）· 10 分钟均值 · 图表与界面 @PhyrexNi · 原站 <a href=&quot;https://github.com/nisen0808-web/btc-spot-depth&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>btc-spot-depth</a></span>"
 ></script>
 </body>
 </html>

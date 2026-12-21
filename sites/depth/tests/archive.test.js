@@ -1,15 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ENDPOINT, loadSnapshot, parseBatch, mergeBatch, nextTen } from '../js/data.js';
+import { ENDPOINT, RECENT, loadSnapshot, parseBatch, mergeBatch, nextTen } from '../js/data.js';
 import { SLOT, VENUES, rangeLabel, spanLabel } from '../js/format.js';
 import { stats, rankValue, samePriceChange, depthRanks, strength, pressureZone } from '../js/metrics.js';
 
 const MS = 600000;
 const start = Date.UTC(2024, 0, 1, 15, 50);
-const venues = ['binance','coinbase','okx','bybit','kraken','upbit'];
-// 分站改为同源镜像地址，测试直接跟随 data.js 的 ENDPOINT
+const venues = ['binance','coinbase','okx','mexc','kraken','upbit'];
+// 分站改为同源自采地址，测试直接跟随 data.js 的常量
 const endpoint = ENDPOINT;
+const recent = RECENT;
 assert.equal(endpoint, '/ten/latest.json');
+assert.equal(recent, '/ten/recent.json');
 
 // Wire times are milliseconds. The dashboard uses UTC seconds and $500 bins.
 function batch(samples = [10], at = start) {
@@ -137,7 +139,7 @@ test('ranking uses elapsed time and a missing window breaks wall duration', () =
   assert.equal(current.walls[0].hours,2);
 });
 
-test('refresh reads only the same-origin ten-minute mirror, appends deltas and preserves the last valid data on errors', async t => {
+test('refresh reads the same-origin snapshot and recent files, appends deltas and preserves the last valid data on errors', async t => {
   t.mock.method(Date,'now',()=>start+5*MS);
   const replies = [batch(),batch([8,0],start+MS),batch([],start+3*MS),batch([9],start+3*MS),null];
   replies[3].rows[0][3].pop();
@@ -158,6 +160,5 @@ test('refresh reads only the same-origin ten-minute mirror, appends deltas and p
   await assert.rejects(nextTen(next));
   await assert.rejects(nextTen(next));
   assert.equal(next.rows.length, 2);
-  assert.deepEqual(calls, [endpoint, endpoint+'?after='+(start+MS),
-    ...Array(3).fill(endpoint+'?after='+(start+3*MS))]);
+  assert.deepEqual(calls, [endpoint, recent, recent, recent, recent]);
 });

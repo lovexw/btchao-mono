@@ -1,5 +1,5 @@
-import { HOUR, NAMES, date, rangeLabel, num } from './format.js?v=53';
-import { strength, pressureZone } from './metrics.js?v=53';
+import { HOUR, NAMES, date, rangeLabel, num } from './format.js?v=54';
+import { strength, pressureZone } from './metrics.js?v=54';
 
 const fmtBig = x => {
   if (x == null || !Number.isFinite(x)) return '—';

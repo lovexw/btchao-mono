@@ -1,4 +1,4 @@
-import {HOUR,SLOT,VENUES} from './format.js?v=53';
+import {HOUR,SLOT,VENUES} from './format.js?v=54';
 
 // Every amount is an average for a closed ten-minute window. All times are UTC seconds.
 export function bookModel({rankValue,strength,samePriceChange}){
