@@ -1,123 +1,91 @@
-import { series } from './metrics.js';
+import {SLOT,VENUES} from './format.js?v=53';
+// 同源数据：甲骨文 btchao-depth-mirror 定时把六所 10 分钟均值镜像到站点 /ten/latest.json
+export const ENDPOINT='/ten/latest.json';
+const MS=SLOT*1000;
+const price=x=>Number.isFinite(x)&&x>0&&x<1e7;
+const amount=x=>Number.isFinite(x)&&x>=0&&x<=1e14;
+const time=x=>Number.isSafeInteger(x)&&x>0&&x%MS===0;
+const check=ok=>{if(!ok)throw Error('Invalid ten-minute depth')};
 
-const HOUR = 3600;
-const ROOT = new URL('../data/', import.meta.url);
-
-function check(ok, message) {
-  if (!ok) throw new Error(message);
+function market(entry,i){
+ check(Array.isArray(entry)&&entry.length===5);
+ const [mid,lo,hi,levels,extra]=entry;
+ check(price(mid)&&price(lo)&&price(hi)&&lo<mid&&hi>mid&&lo%10===0&&hi%10===0&&hi-lo<=160000);
+ check(Array.isArray(levels)&&levels.length<=322&&Array.isArray(extra)&&extra.length===4);
+ const bins=new Map();
+ for(const cell of levels){
+  check(Array.isArray(cell)&&cell.length===3);
+  const [p,b,a]=cell;
+  check(price(p)&&p%500===0&&p<hi&&p+500>lo&&!bins.has(p)&&amount(b)&&amount(a));
+  bins.set(p,[b,a]);
+ }
+ for(const [k,item] of extra.entries()){
+  if(item===null)continue;
+  check(Array.isArray(item)&&item.length===3&&item[0]>0&&item[0]<=[.005,.01,.02,.05][k]+1e-8&&amount(item[1])&&amount(item[2]));
+ }
+ return {id:VENUES[i],mid,lo,hi,bins,extra};
 }
-
-export function checkManifest(manifest) {
-  const { format, generated, parts } = manifest;
-  check(format === 1 && Number.isSafeInteger(generated) && Array.isArray(parts) && parts.length, 'Invalid manifest');
-  let next;
-  for (const {start, count, sha256} of parts) {
-    check(Number.isSafeInteger(start) && start > 0 && start % HOUR === 0 &&
-      (next === undefined || start === next) && Number.isInteger(count) && count > 0 && count <= 24 &&
-      typeof sha256 === 'string' && /^[0-9a-f]{64}$/.test(sha256), 'Invalid or discontinuous hour range');
-    next = start + count * HOUR;
+export function parseBatch(q){
+ check(q?.version===1&&q.interval===MS&&q.step===500&&Array.isArray(q.venues)&&q.venues.join()===VENUES.join()&&q.venues.length===6);
+ check(time(q.start)&&time(q.end)&&q.end<=Date.now()+30000&&Array.isArray(q.rows)&&q.rows.length<=1008&&q.rows.length*MS===q.end-q.start);
+ const rows=[];
+ for(const [i,r] of q.rows.entries()){
+  check(Array.isArray(r)&&r.length===4);
+  const [t,n,depth,entries]=r;
+  check(t===q.start+i*MS&&Number.isInteger(n)&&n>=0&&n<=10);
+  if(!entries){check(entries===null&&depth===null);continue}
+  check(n>=8&&Array.isArray(entries)&&entries.length===6);
+  const markets=entries.map(market);
+  if(depth!==null){
+   check(Array.isArray(depth)&&depth.length===2&&depth[0]>0&&depth[0]<=.01000001&&Array.isArray(depth[1])&&depth[1].length===6);
+   for(const a of depth[1])check(a===null||Array.isArray(a)&&a.length===2&&a.every(amount));
   }
-  check(next <= generated, 'Incomplete hour');
+  const mids=markets.map(m=>m.mid).sort((a,b)=>a-b);
+  rows.push({t:t/1000,n,markets,mid:(mids[2]+mids[3])/2,depth});
+ }
+ return {rows,start:q.start/1000,end:q.end/1000};
 }
-
-function aggregate(row) {
-  const levels = new Map();
-  check(Array.isArray(row.depth) && row.depth.length === 2, 'Expected both exchanges');
-  for (const [venue, entry] of row.depth.entries()) {
-    const [open, high, low, close] = venue ? row.co : row.bo;
-    check([open,high,low,close].every(Number.isFinite) && low > 0 &&
-      low <= Math.min(open, close) && high >= Math.max(open, close), 'Invalid candle');
-    const start = entry[0], book = series(entry);
-    check(Number.isInteger(start) && start > 0 && start % 10 === 0 &&
-      book.byteLength % 8 === 0 && book.byteLength <= 128000 && start < low &&
-      high < start + (book.byteLength/8 - 1)*10 && start + (book.byteLength/8 - 1)*10 <= 1e7, 'Invalid depth');
-    for (let offset=0; offset<book.byteLength; offset+=8) {
-      const amount = book.getFloat64(offset, true);
-      if (Number.isNaN(amount)) continue;
-      check(amount >= 0 && amount < 1e13, 'Invalid depth value');
-      const price = start + (offset/8)*10;
-      const band = price - price % 500;
-      if (!levels.has(band)) levels.set(band, [[0,0,0,0], [0,0,0,0]]);
-      const side = levels.get(band)[venue];
-      side[price+10 < low ? 0 : price-10 > high ? 2 : 1] += amount;
-      side[3]++;
-    }
-  }
-  const grid = new Map();
-  for (const [band, [a,b]] of levels) {
-    if (!a[3] || !b[3]) continue;
-    grid.set(band, [a[0]+b[0], a[1]+b[1], a[2]+b[2],
-      a[0]+a[1]+a[2], b[0]+b[1]+b[2], a[3], b[3]]);
-  }
-  check(grid.size, 'No shared depth');
-  return grid;
+// Keep a missing source distinct from a zero inside an observed book.
+function grid(r,p){
+ let b=0,s=0,complete=0,seen=0;
+ for(const m of r.markets){
+  if(m.hi<=p||m.lo>=p+500)continue;
+  seen++;
+  if(m.lo<=p&&m.hi>=p+500)complete++;
+  const a=m.bins.get(p);
+  if(a){b+=Math.round(100*a[0]);s+=Math.round(100*a[1])}
+ }
+ return seen?[b/100,0,s/100,complete,seen]:null;
 }
-
-export function snapshot(rows, generated) {
-  let first = 38000, last = 40500;
-  for (const row of rows) {
-    row.grid = aggregate(row);
-    for (const price of row.grid.keys()) {
-      first = Math.min(first, price);
-      last = Math.max(last, price);
-    }
-  }
-  const lows = Array.from({length: 1+(last-first)/500}, (_, i) => first + i*500);
-  for (const row of rows) row.grid = lows.map(p => row.grid.get(p) ?? null);
-  return { rows, lows, generated, target: rows.at(-1).t, budget: '',
-    status: '@PhyrexNi · Glassnode 数据 · 小时缓存' };
+export function mergeBatch(prev,batch){
+ if(prev&&batch.end<prev.end)return null;
+ const oldest=batch.end-1008*SLOT;
+ const rows=[...(prev?.rows||[]).filter(r=>r.t>=oldest&&r.t<batch.start),...batch.rows];
+ check(rows.length&&rows.length<=1008);
+ let lo=Infinity,hi=0;
+ for(const r of rows)for(const m of r.markets){
+  lo=Math.min(lo,Math.floor(m.lo/500)*500);hi=Math.max(hi,Math.ceil(m.hi/500)*500);
+ }
+ check(hi>lo&&hi-lo<=500000);
+ const lows=Array.from({length:(hi-lo)/500},(_,i)=>lo+500*i);
+ for(const r of rows)if(!r.grid||r.base!==lo||r.grid.length!==lows.length){
+  r.grid=lows.map(p=>grid(r,p));r.base=lo;
+ }
+ return {rows,lows,end:batch.end,target:batch.end-SLOT,generated:batch.end,
+  status:'六所直采 · 10 分钟均值',budget:''};
 }
-
-async function request(url, cache) {
-  const response = await fetch(url, {cache, mode:'same-origin', credentials:'omit',
-    redirect:'error', signal:AbortSignal.timeout(30000)});
-  check(response.ok, 'Data response ' + response.status);
-  return response;
+async function fetchBatch(query=''){
+ const res=await fetch(ENDPOINT+query,{credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(35000)});
+ check(res.ok);
+ return parseBatch(await res.json());
 }
-
-export async function readPart(part, storage) {
-  const {start, count, sha256} = part;
-  const url = new URL('hours/' + start + '-' + count + '-' + sha256.slice(0,16) + '.json', ROOT);
-  // Cache only immutable, verified public batches. A missing/corrupt cache is disposable.
-  let saved;
-  try { saved = await storage?.match(url); } catch {}
-  for (const cached of saved ? [saved, null] : [null]) {
-    const response = cached || await request(url, 'default');
-    const bytes = await response.arrayBuffer();
-    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-    const hex = Array.from(hash, x => x.toString(16).padStart(2, '0')).join('');
-    if (cached && hex !== sha256) {
-      try { await storage.delete(url); } catch {}
-      continue;
-    }
-    check(hex === sha256, 'Data integrity mismatch');
-    const rows = JSON.parse(new TextDecoder().decode(bytes));
-    check(Array.isArray(rows) && rows.length === count &&
-      rows.every((r,i) => r.t === start+i*HOUR), 'Hour mismatch');
-    if (!cached && storage) {
-      try { await storage.put(url, new Response(bytes)); } catch {}
-    }
-    return rows;
-  }
+export async function loadSnapshot(){
+ return mergeBatch(null,await fetchBatch());
 }
-
-export async function loadSnapshot(progress = () => {}, fresh = false) {
-  const url = new URL('manifest.json', ROOT);
-  if (fresh) url.searchParams.set('v', String(Math.floor(Date.now()/60000)));
-  const manifest = await (await request(url, 'no-store')).json();
-  checkManifest(manifest);
-  const {parts, generated} = manifest;
-  const groups = new Array(parts.length);
-  let storage;
-  try { storage = await globalThis.caches?.open('btc-spot-depth-public-v1'); } catch {}
-  let cursor = 0, done = 0;
-  async function worker() {
-    while (cursor < parts.length) {
-      const i = cursor++;
-      groups[i] = await readPart(parts[i], storage);
-      progress(++done, parts.length);
-    }
-  }
-  await Promise.all(Array.from({length: Math.min(parts.length, 4)}, worker));
-  return snapshot(groups.flat(), generated);
+export async function nextTen(state){
+ const query=Date.now()/1000-state.end>1007*SLOT?'':'?after='+(state.end*1000);
+ const batch=await fetchBatch(query);
+ if(batch.end<=state.end)return null;
+ if(batch.start>state.end)return loadSnapshot();
+ return mergeBatch(state,batch);
 }

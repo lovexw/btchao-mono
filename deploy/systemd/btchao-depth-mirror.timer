@@ -1,0 +1,11 @@
+[Unit]
+Description=每 30 秒增量镜像一次六所 10 分钟挂单均值
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=30s
+AccuracySec=1s
+Unit=btchao-depth-mirror.service
+
+[Install]
+WantedBy=timers.target

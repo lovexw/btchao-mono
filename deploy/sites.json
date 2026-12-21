@@ -111,7 +111,10 @@
       "id": "depth",
       "domain": "depth.btchao.com",
       "src": "sites/depth",
-      "out": "sites/depth"
+      "out": "sites/depth",
+      "keep": [
+        "/ten/"
+      ]
     },
     {
       "id": "chart",

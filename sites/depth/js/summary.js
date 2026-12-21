@@ -1,5 +1,5 @@
-import { HOUR, date, rangeLabel, num, usd, level } from './format.js';
-import { strength, pressureZone } from './metrics.js';
+import { HOUR, NAMES, date, rangeLabel, num } from './format.js?v=53';
+import { strength, pressureZone } from './metrics.js?v=53';
 
 const fmtBig = x => {
   if (x == null || !Number.isFinite(x)) return '—';
@@ -7,10 +7,11 @@ const fmtBig = x => {
   if (x >= 1e4) return '$' + num(x / 1e4) + ' 万';
   return '$' + num(x);
 };
-const fmtWall = x => (x ? '$' + usd(x.amount) : '—');
-const wallLevel = w => (w ? '$' + usd(w.lo) + '–' + usd(w.hi) : '—');
+export const signed = (v, d = 1) => { const r = Number(v.toFixed(d)); return (r > 0 ? '+' : r < 0 ? '−' : '±') + Math.abs(r).toFixed(d); };
+const clamp = v => Math.max(0, Math.min(100, v));
 
-function zoneOf(score) {
+// 强弱分档与措辞（50 为买卖均衡，60 以上买盘明显更厚）
+export function zoneOf(score) {
   if (score == null || !Number.isFinite(score)) return { title: '盘口覆盖不足，暂不评分', tone: 'na' };
   if (score >= 60) return { title: '买盘明显占优', tone: 'bid' };
   if (score >= 55) return { title: '买盘占优', tone: 'bid' };
@@ -21,7 +22,14 @@ function zoneOf(score) {
   return { title: '卖盘明显占优', tone: 'ask' };
 }
 
-const signed = (v, digits = 1) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(digits);
+// 一句话说清多空差多少：以较少的一侧为基数，四舍五入到整数百分比
+export function biasText(buy, sell) {
+  if (!(buy > 0) && !(sell > 0)) return '暂无可见挂单';
+  if (!(sell > 0)) return '只有买单，卖单未见挂单';
+  if (!(buy > 0)) return '只有卖单，买单未见挂单';
+  if (buy >= sell) return '买单比卖单多 ' + Math.round((buy / sell - 1) * 100) + '%';
+  return '卖单比买单多 ' + Math.round((sell / buy - 1) * 100) + '%';
+}
 
 export function initSummary(DATA) {
   const host = document.getElementById('summary');
@@ -31,93 +39,118 @@ export function initSummary(DATA) {
 
   host.innerHTML = `
     <div class="hero-main">
-      <p class="hero-kicker">所选小时盘口速览<span id="smTime"></span></p>
-      <h1 class="hero-headline" id="smHeadline">正在读取盘口…</h1>
+      <p class="hero-kicker">所选时段盘口速览<span id="smTime"></span></p>
+      <h2 class="hero-headline" id="smHeadline">正在读取盘口…</h2>
       <p class="hero-sub" id="smSub"></p>
-      <div class="hero-meter" aria-label="买卖强弱指数">
+      <div class="hero-meter" aria-label="买卖强弱指数，0 到 100，50 为均衡">
         <div class="hero-track"><span class="hero-zone-fill" id="smFill"></span><span class="hero-mid"></span><span class="hero-dot" id="smDot"></span></div>
         <div class="hero-scale"><span>0 · 卖盘极厚</span><span>50 · 均衡</span><span>100 · 买盘极厚</span></div>
-        <p class="hero-delta" id="smDelta"></p>
       </div>
-      <p class="hero-note">强弱指数 = 估计买单 ÷（买单 + 卖单），取各所收盘价上下 5% 内等距配对的可比挂单。只反映盘口挂单，不代表涨跌概率。</p>
+      <div class="hero-deltas" id="smDeltas"></div>
+      <p class="hero-note">强弱指数 = 买单金额 ÷ 买卖挂单合计，按六所中间价上下最多 1% 的共同可见范围统计。只反映盘口挂单，不代表上涨概率。</p>
     </div>
     <div class="hero-cards">
       <div class="hero-card bid">
-        <span class="hc-label">最大买单墙 · 两所合计</span>
+        <span class="hc-label">最大买单墙 · 六所单档</span>
         <b class="hc-value" id="smBidWall">—</b>
-        <small id="smBidWallNote"></small>
+        <small id="smBidNote"></small>
       </div>
       <div class="hero-card ask">
-        <span class="hc-label">最大卖单墙 · 两所合计</span>
+        <span class="hc-label">最大卖单墙 · 六所单档</span>
         <b class="hc-value" id="smAskWall">—</b>
-        <small id="smAskWallNote"></small>
+        <small id="smAskNote"></small>
       </div>
       <div class="hero-card price">
-        <span class="hc-label">Binance 小时收盘</span>
-        <b class="hc-value" id="smClose">—</b>
-        <small id="smCloseNote"></small>
+        <span class="hc-label">六所中间价中位数</span>
+        <b class="hc-value" id="smMid">—</b>
+        <small id="smMidNote"></small>
       </div>
-    </div>`;
+      <div class="hero-card stat">
+        <span class="hc-label">同步样本</span>
+        <b class="hc-value" id="smSample">—</b>
+        <small id="smSampleNote"></small>
+      </div>
+    </div>
+    <div class="hero-venues" id="smVenues" aria-label="各所中间价与强弱指数"></div>`;
+
+  function priorScore(row, hours) {
+    const p = rows.find(r => r.t === row.t - Math.round(hours * HOUR));
+    return p ? strength(p, 'all', 1) : null;
+  }
 
   function render(t) {
     const row = rows.find(r => r.t === t) || rows[rows.length - 1];
     if (!row) return;
-    const s = strength(row, 'all');
+    const s = strength(row, 'all', 1);
     const score = s.score;
     const zone = zoneOf(score);
-    const prior = h => {
-      const p = rows.find(r => r.t === row.t - h * HOUR);
-      return p ? strength(p, 'all') : null;
-    };
-    const p4 = prior(4), p24 = prior(24);
 
     $('smTime').textContent = date(row.t) + ' ' + rangeLabel(row.t) + ' GMT+8';
     host.dataset.tone = zone.tone;
 
     if (score == null) {
-      $('smHeadline').textContent = zone.title;
-      $('smSub').textContent = '该小时双侧可比挂单不足，暂不计算强弱指数。';
+      $('smHeadline').innerHTML = `<em class="zone-pill">${zone.title}</em>`;
+      $('smSub').textContent = `本段六所共同可见的挂单不足（同步样本 ${row.n}/10），暂不计算强弱指数。`;
       $('smDot').style.left = '50%';
       $('smFill').style.width = '50%';
+      $('smDeltas').innerHTML = '';
     } else {
-      const diff = s.sell > 0 ? s.buy / s.sell : Infinity;
-      const bias = diff >= 1
-        ? '买单比卖单多 ' + Math.round((diff - 1) * 100) + '%'
-        : '卖单比买单多 ' + Math.round((1 / diff - 1) * 100) + '%';
-      $('smHeadline').innerHTML = `<em class="zone-pill">${zone.title}</em> <span class="hero-bias">${bias}</span>`;
-      $('smSub').textContent = `下方 5% 估计买单 ${fmtBig(s.buy)}，上方估计卖单 ${fmtBig(s.sell)} · 强弱指数 ${score.toFixed(1)}`;
-      $('smDot').style.left = Math.max(0, Math.min(100, score)) + '%';
-      $('smFill').style.width = Math.max(0, Math.min(100, score)) + '%';
-      const parts = [];
-      if (p4?.score != null) {
-        const d = score - p4.score;
-        parts.push('较 4 小时前 ' + signed(d) + (d > 0 ? '（买盘增强）' : d < 0 ? '（买盘减弱）' : ''));
+      const bias = biasText(s.buy, s.sell);
+      $('smHeadline').innerHTML = `<em class="zone-pill">${zone.title}</em> <span class="hero-bias">${bias} · 强弱指数 ${score.toFixed(1)}</span>`;
+      const spanTxt = s.span != null ? `，共同可见范围 ±${(s.span * 100).toFixed(1)}%` : '';
+      $('smSub').textContent = `买单 ${fmtBig(s.buy)} · 卖单 ${fmtBig(s.sell)}${spanTxt}`;
+      $('smDot').style.left = clamp(score) + '%';
+      $('smFill').style.width = clamp(score) + '%';
+
+      const items = [];
+      for (const [label, hours] of [['10 分钟前', 1 / 6], ['1 小时前', 1], ['4 小时前', 4], ['24 小时前', 24]]) {
+        const p = priorScore(row, hours);
+        if (p?.score == null || p.span !== s.span) continue;
+        const d = score - p.score;
+        items.push(`<span class="hd-item"><i>${label}</i><b>${signed(d)}</b></span>`);
       }
-      if (p24?.score != null) {
-        const d = score - p24.score;
-        parts.push('24 小时前 ' + signed(d));
-      }
-      $('smDelta').textContent = parts.join(' · ') || '更早的小时缺少可比数据';
+      $('smDeltas').innerHTML = items.length
+        ? `<span class="hd-lead">强弱较此前</span>${items.join('')}`
+        : '<span class="hd-lead">更早时段缺少可比数据</span>';
     }
 
     const bw = pressureZone(row, 0, 1, lows), aw = pressureZone(row, 2, 1, lows);
-    $('smBidWall').textContent = wallLevel(bw);
-    $('smBidWallNote').textContent = bw ? `约 ${fmtBig(bw.amount)}${bw.partial ? ' · 部分可见，实为下限' : ' · 500 美元一档'}` : '暂无可见买单档';
-    $('smAskWall').textContent = wallLevel(aw);
-    $('smAskWallNote').textContent = aw ? `约 ${fmtBig(aw.amount)}${aw.partial ? ' · 部分可见，实为下限' : ' · 500 美元一档'}` : '暂无可见卖单档';
+    const wall = (w, side) => {
+      if (!w) return ['—', `暂无可见${side}单档`];
+      return ['$' + w.lo.toLocaleString('en-US') + '–' + (w.hi).toLocaleString('en-US'),
+        `${fmtBig(w.amount)}${w.partial ? ' 可见下限' : ''} · 六所合计`];
+    };
+    const [bwTxt, bwNote] = wall(bw, '买'), [awTxt, awNote] = wall(aw, '卖');
+    $('smBidWall').textContent = bwTxt; $('smBidNote').textContent = bwNote;
+    $('smAskWall').textContent = awTxt; $('smAskNote').textContent = awNote;
 
-    const close = row.bo[3];
-    $('smClose').textContent = '$' + num(close);
+    $('smMid').textContent = '$' + num(row.mid);
     const old = rows.find(r => r.t === row.t - 24 * HOUR);
-    let note = 'Coinbase 收盘 $' + num(row.co[3]);
     if (old) {
-      const pct = (close / old.bo[3] - 1) * 100;
-      const dir = pct > 0 ? 'up' : pct < 0 ? 'down' : 'flat';
-      note = `<span class="chg ${dir}">24h ${pct > 0 ? '+' : pct < 0 ? '−' : '±'}${Math.abs(pct).toFixed(1)}%</span> · ` + note;
+      const pct = (row.mid / old.mid - 1) * 100;
+      const dir = pct > 0.005 ? 'up' : pct < -0.005 ? 'down' : 'flat';
+      $('smMidNote').innerHTML = `<span class="chg ${dir}">24h ${pct > 0 ? '+' : pct < 0 ? '−' : '±'}${Math.abs(pct).toFixed(1)}%</span> · 对比 24 小时前`;
+    } else {
+      $('smMidNote').textContent = '对比 24 小时前暂无数据';
     }
-    $('smCloseNote').innerHTML = note;
+
+    $('smSample').textContent = row.n + '/10';
+    $('smSampleNote').textContent = row.n >= 8 ? '六所同步采样次数' : '样本偏少';
+
+    $('smVenues').innerHTML = row.markets.map((m, i) => {
+      const vs = strength(row, m.id);
+      const sc = vs.score;
+      const tone = sc == null ? 'na' : sc > 50.5 ? 'bid' : sc < 49.5 ? 'ask' : 'flat';
+      const scoreTxt = sc == null ? '—' : sc.toFixed(1);
+      return `<div class="hv-item" data-tone="${tone}" title="${m.id} 中间价 $${num(m.mid)}，强弱指数 ${scoreTxt}">
+        <span class="hv-name">${NAMES[i]}</span>
+        <b class="hv-score">${scoreTxt}</b>
+        <span class="hv-mid">$${num(m.mid)}</span>
+        <span class="hv-bar"><i style="width:${sc == null ? 0 : clamp(sc)}%"></i></span>
+      </div>`;
+    }).join('');
   }
 
-  document.addEventListener('depth:hour', e => render(e.detail.t));
+  document.addEventListener('depth:slot', e => render(e.detail.t));
   render(rows[rows.length - 1].t);
 }

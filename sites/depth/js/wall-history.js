@@ -1,40 +1,55 @@
-// Pure, time-bounded calculations. Never read beyond the hour selected in the chart.
+import {HOUR,SLOT,NAMES,VENUES,spanLabel,local} from './format.js?v=53';
+
+// Pure, time-bounded calculations. Never read past the selected ten-minute window.
+function firstWindow(rows,idx){
+  const start=rows[idx].t-7*24*HOUR+SLOT;
+  let i=idx;
+  while(i&&rows[i-1].t>=start)i--;
+  return i;
+}
+function elapsed(windows){
+  const minutes=windows*SLOT/60;
+  if(minutes<60)return minutes+' 分钟';
+  return Math.floor(minutes/60)+' 小时'+(minutes%60?' '+minutes%60+' 分':'');
+}
 const whRegime=score=>!Number.isFinite(score)?null:score<40?'低于 40':score>60?'高于 60':'40 至 60';
 const whMinSamples=10;
 
 function whFrequencies({rows,idx,span,venue},measure){
   const counts=Array.from({length:6},()=>({hits:0,n:0}));
   const count=(k,hit)=>{counts[k].n++;if(hit)counts[k].hits++};
-  const bar=r=>venue==='coinbase'?r.co:r.bo;
+  const priceOf=r=>venue==='all'?r.mid:r.markets.find(m=>m.id===venue)?.mid;
+  const steps=Math.round(span*HOUR/SLOT);
+  if(!Number.isInteger(steps)||steps<1)throw Error('invalid time span');
   const regime=whRegime(measure(rows[idx],venue).score);
-  const first=Math.max(0,idx-335);
+  const first=firstWindow(rows,idx);
   if(regime){
-    for(let i=first;i+span<=idx;i++){
+    for(let i=first;i+steps<=idx;i++){
       const a=measure(rows[i],venue);
       if(whRegime(a.score)!==regime)continue;
-      const price=bar(rows[i])?.[3];
+      const price=priceOf(rows[i]);
       if(!Number.isFinite(price)||price<=0)continue;
       let high=price,low=price,ok=true;
-      for(let j=1;j<=span;j++){
-        const hour=rows[i+j],c=bar(hour);
-        if(hour.t!==rows[i].t+j*3600||!c||!(c[2]>0&&c[1]>=c[3]&&c[3]>=c[2]&&Number.isFinite(c[1]))){
+      for(let j=1;j<=steps;j++){
+        const row=rows[i+j],p=priceOf(row);
+        if(row.t!==rows[i].t+j*SLOT||!Number.isFinite(p)||p<=0){
           ok=false;break;
         }
-        high=Math.max(high,c[1]);
-        low=Math.min(low,c[2]);
+        high=Math.max(high,p);
+        low=Math.min(low,p);
       }
       if(!ok)continue;
       count(0,high*1000>=price*1005);
       count(1,low*1000<=price*995);
       count(2,(high-low)*1000>price*5);
-      count(3,bar(rows[i+span])[3]>price);
-      const b=measure(rows[i+span],venue);
-      if(Number.isFinite(b.score)){
+      count(3,priceOf(rows[i+steps])>price);
+      const b=measure(rows[i+steps],venue);
+      if(Number.isFinite(b.score)&&Number.isFinite(a.span)&&a.span===b.span){
         if(a.buy>0&&Number.isFinite(b.buy))count(4,b.buy*10<=a.buy*7);
         if(a.sell>0&&Number.isFinite(b.sell))count(5,b.sell*10>=a.sell*13);
       }
-      // Skip the entire sampled interval, including its closing hour.
-      i+=span;
+      // Skip the entire sampled interval, including the end window.
+      i+=steps;
     }
   }
   return {counts,regime,first};
@@ -43,11 +58,11 @@ function whFrequencies({rows,idx,span,venue},measure){
 // Track a visible USD band, never individual orders or inferred executions.
 function whEpisodes({rows,lows,idx,venue,threshold},value){
   const items=[];
-  const first=Math.max(0,idx-335);
+  const first=firstWindow(rows,idx);
   for(const side of [0,2])for(const price of lows){
     let e=null,knownBelow=false;
     for(let i=first;i<=idx;i++){
-      if(i>first&&rows[i].t!==rows[i-1].t+3600){
+      if(i>first&&rows[i].t!==rows[i-1].t+SLOT){
         if(e)e.status='gap';
         e=null;knownBelow=false;
       }
@@ -97,8 +112,8 @@ export function createWallHistory(root,{rankValue,strength,onPick}){
   };
   const money=new Intl.NumberFormat('en-US',{maximumFractionDigits:1});
   const value=v=>(v.partial?'≥ ':'')+money.format(v.value/10000);
-  const at=t=>new Date((t+8*3600)*1000).toISOString().slice(5,16).replace('-','/').replace('T',' ');
-  const names={all:'两所合计',binance:'Binance',coinbase:'Coinbase'};
+  const at=t=>local(t).slice(5).replace('-','/');
+  const names={all:'六所合计',...Object.fromEntries(VENUES.map((v,i)=>[v,NAMES[i]]))};
   const statusNames={all:'全部状态',open:'仍达标',below:'不再达标',gap:'记录中断'};
   const sideNames={all:'买单和卖单',buy:'买单',sell:'卖单'};
   const frequency=el('section','wh-history');
@@ -108,7 +123,7 @@ export function createWallHistory(root,{rankValue,strength,onPick}){
   const grid=el('div','wh-grid');
   const meta=el('div','wh-meta');
   frequency.append(heading,meta,grid,info('样本怎么选？',
-    '截至所选小时，在最近最多 336 个小时样本中按时间顺序取相同强弱分组的首个时点。分组为低于 40、40 至 60、高于 60。跳过该时点和整个观察期后再选下一次。只用已走完、小时连续的区间。上下触及可同时发生，振幅包含起点收盘价，取最高与最低之差除以起点收盘价。买卖金额比较两端指数各自的 ±5% 配对价阶，价格和可比范围会变化。两端须有评分，且该侧起点金额大于零。每项至少 10 次才显示比例。历史频率不代表未来概率。'));
+    '回看所选时段及之前最多 7 天，按强弱指数低于 40、40 至 60、高于 60 分组。只取同组且已走完的连续区间，每次跳过已用起点和整个观察期。各期价格取 10 分钟中间价，六所合计取各所中间价的中位数。涨跌和振幅只反映这些均值的变化，无法捕捉时段内的实际高低点。振幅按最高与最低均值之差除以起点价格计算。买卖金额仅比较两端评分有效、统计半径相同且该侧初始金额大于零的样本。每项至少 10 次才显示比例。历史频率不代表未来概率。'));
 
   const ledger=el('section','wh-ledger');
   const tools=el('div','wh-title');
@@ -127,7 +142,7 @@ export function createWallHistory(root,{rankValue,strength,onPick}){
   prev.type=next.type='button';
   foot.append(prev,count,next);
   ledger.append(tools,summary,header,list,foot,info('如何理解记录中断和金额变化？',
-    '按同侧 500 美元价档统计小时均值，连续超过门槛记为一段。金额从首次达标到最近一次观测，不再达标时显示首次回落后的金额。≥ 为可见下限。缺小时、价档方向不明或覆盖不足以确认是否达标时，记录中断并保留最后可确认的金额。起点不清时持续时间标为至少。记录跟踪整个价档，无法据此区分成交、撤单或同一笔订单。点一行回看最后达标的小时。'));
+    '按同侧 500 美元价档统计 10 分钟挂单均值，连续超过门槛记为一段。持续时长按达标窗口数计算，不能证明挂单在窗口内始终存在。金额从首次达标到最近一次观测，不再达标时显示首次回落后的金额。≥ 为可见下限。缺测或覆盖不足以确认是否达标时，记录中断并保留最后可确认的金额。起点不清时标为至少。记录跟踪整个价档，不能据此判断成交或撤单。点一行回看最后达标的时段。'));
   root.replaceChildren(frequency,ledger);
 
   const scores=new WeakMap();
@@ -156,12 +171,12 @@ export function createWallHistory(root,{rankValue,strength,onPick}){
         '$'+money.format(e.price)+'–'+money.format(e.price+500));
       const amount=el('span','wh-money');
       amount.append(value(e.initial),el('span','wh-arrow','→'),value(e.final),el('span','wh-unit',' 万美元'));
-      const duration=(e.limited?'至少 ':'')+(e.last-e.start+1)+' 小时';
+      const duration=(e.limited?'至少 ':'')+elapsed(e.last-e.start+1);
       const jump=el('span','wh-jump','›');
       jump.setAttribute('aria-hidden','true');
       button.append(range,el('span','wh-status wh-'+e.status,statusNames[e.status]),amount,
         el('span','wh-duration',duration),el('span','wh-date',at(config.rows[e.start].t)),jump);
-      button.title='回看 '+at(config.rows[e.last].t)+' 最后达标小时';
+      button.title='回看 '+at(config.rows[e.last].t)+' 最后达标时段';
       button.onclick=()=>onPick(e.last,e.price);
       list.append(button);
     }
@@ -173,11 +188,11 @@ export function createWallHistory(root,{rankValue,strength,onPick}){
   function renderFrequency(){
     const {counts,regime,first}=whFrequencies(config,measure);
     const {rows,idx,span,venue}=config;
-    title.textContent='同类盘口之后的 '+span+' 小时';
-    context.textContent=names[venue]+' · 截至 '+at(rows[idx].t+3600)+' GMT+8';
-    meta.textContent=(regime?'强弱指数 '+regime:'当前指数覆盖不足')+' · 近 '+(idx-first+1)+' 个小时样本 · '+
-      (venue==='coinbase'?'Coinbase':'Binance')+' 价格 · 历史发生次数 / 有效样本';
-    const labels=['上探 ≥ 0.5%','下探 ≥ 0.5%','振幅 > 0.5%','期末收涨','买单减少 ≥ 30%','卖单增加 ≥ 30%'];
+    title.textContent='同类盘口之后的 '+spanLabel(span);
+    context.textContent=names[venue]+' · 截至 '+at(rows[idx].t+SLOT)+' GMT+8';
+    meta.textContent=(regime?'强弱指数 '+regime:'当前指数覆盖不足')+' · 近 '+(idx-first+1)+' 个十分钟样本 · '+
+      (venue==='all'?'中间价中位数':'中间价')+' · 历史发生次数 / 有效样本';
+    const labels=['上探 ≥ 0.5%','下探 ≥ 0.5%','振幅 > 0.5%','期末上涨','买单减少 ≥ 30%','卖单增加 ≥ 30%'];
     const colors=['wh-bid','wh-ask','wh-neutral','wh-bid','wh-ask','wh-ask'];
     grid.replaceChildren();
     counts.forEach(({hits,n},i)=>{
@@ -198,13 +213,14 @@ export function createWallHistory(root,{rankValue,strength,onPick}){
     if(!rows?.[idx]){root.hidden=true;return}
     root.hidden=false;
     const changed=!config||config.rows!==rows||config.idx!==idx||config.lows!==lows||
-      config.venue!==venue||config.threshold!==threshold;
-    config={...settings};
+      config.venue!==venue||config.threshold!==threshold||config.selected!==rows[idx].t||
+      config.first!==rows[0].t;
+    config={...settings,selected:rows[idx].t,first:rows[0].t};
     renderFrequency();
     if(changed){
       events=whEpisodes(config,rankValue);
       summary.textContent=names[venue]+' · 每档超过 '+money.format(threshold/10000)+' 万美元 · 近 '+
-        Math.min(idx+1,336)+' 个小时样本 · 点记录回看最后达标小时';
+        (idx-firstWindow(rows,idx)+1)+' 个十分钟样本 · 点记录回看最后达标时段';
       page=0;
       renderList();
     }

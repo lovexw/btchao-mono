@@ -173,6 +173,9 @@ def publish(site, cfg, dry):
         "--exclude", "/_headers",
         "--exclude", "/_redirects",
         "--exclude", "/*.md",
+        # 站点在 sites.json 里声明 keep 的路径由服务器侧定时任务维护（如 depth 的 /ten/ 数据镜像），
+        # 发布时既不覆盖也不让 --delete 清掉；排除规则同时保护文件不被删除
+    ] + [arg for pat in (site.get("keep") or []) for arg in ("--exclude", pat)] + [
         src.rstrip("/") + "/",
         dst.rstrip("/") + "/",
     ]

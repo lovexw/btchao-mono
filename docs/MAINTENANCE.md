@@ -79,7 +79,7 @@ systemctl list-timers btchao-sites-sync.timer              # 看下次触发
 | wiki | BTC Wiki | 诚实的比特币中文百科 | lovexw/btchao-mono | 缺省免责（配置在 .vitepress/config.mts） |
 | brand | 比特币品牌素材库 | 官方与社区品牌符号合集 | lovexw/btchao-mono | Don't trust, verify·无隶属关系·MIT |
 | draw | BTC 开奖 | 比特币区块哈希 · 每天北京时间 12:00 开奖 | lovexw/btchao-mono | 号码由算力决定·仅供娱乐 |
-| depth | BTC 现货挂单分布 | Binance 与 Coinbase 小时挂单深度 · 买卖盘强弱 · 多所盘口快照 | lovexw/btchao-mono | 挂单数据 Glassnode（小时加权）· 图表与界面 @PhyrexNi · 原站 btc-spot-depth |
+| depth | BTC 现货挂单深度 | 六所 10 分钟挂单均值 · 买卖盘强弱 · 分价热力图 | lovexw/btchao-mono | 六所直采（Binance / Coinbase / OKX / Bybit / Kraken / Upbit）· 10 分钟均值 · 图表与界面 @PhyrexNi · 原站 btc-spot-depth |
 | chart | ChartDesk 看盘台 | btchao.com 在线行情图表与划线工具 | lovexw/btchao-mono | 行情 Yahoo Finance · Coinbase · FRED ｜ 图表 TradingView Lightweight Charts™ ｜ 开源 AGPL-3.0 · 由 btchao.com 部署（页脚在 #btcWrap 弹层里，由 footer.js 渲染） |
 | _template | 新分站标题（示例） | 一句话价值主张 | lovexw/btchao-mono | 缺省免责 |
 
@@ -119,6 +119,8 @@ systemctl list-timers btchao-sites-sync.timer              # 看下次触发
 
 - [x] **chart 分站上线（2026-12-20 并入）**：`sites/chart` 融合 [0xh0ll0w/ChartDesk](https://github.com/0xh0ll0w/ChartDesk)（AGPL-3.0，保留 LICENSE/署名，源码公开于本仓库）：默认 BTC-USD 日线 + 比特币相关自选，欢迎引导/关于页中文适配，接统一页脚（状态栏 `₿ btchao` 打开弹层）、btchao favicon。**架构**：静态文件由 nginx 发，Python 标准库 API（Yahoo/FRED 代理 + cookies/crumb/缓存）跑在 `deploy/chart-api` 容器（python:3.12-alpine，host 网络，只绑 127.0.0.1:8802，只读挂载 `sites/chart`）；`sites.json` chart 的 `api` 为 dict 配置，sync.py 生成 `/api/` `/yahoo/` 反代并屏蔽 `/api/userdata /api/keys /api/desktop-shortcut /api/shutdown /api/access`（个人自选/画线存浏览器 localStorage，访客之间不共享数据），容器在 chart 站同步时自动 `up -d`、服务端代码变动时 `--force-recreate`。**待办**：① Cloudflare DNS 加 `chart` A → 167.234.216.40（橙云）后 https://chart.btchao.com 才可访问；② 线上核对首屏 BTC-USD 图表、/api/health、划线、页脚弹层；③ 上游更新时手工合并（改动点见 sites/chart/README.md）；④ 状态栏按钮/弹层在 390px 下已测无横向溢出
 
+- [x] **depth 升级到上游六所 10 分钟版（2026-12-21）**：上游 2026-12-20 起改为六所（新增 OKX / Bybit / Upbit）直采 10 分钟均值，数据放作者云端 onrender（只放行 GitHub Pages CORS，国内首包 ~7s），仓库不再存 data。融合：整体替换 `sites/depth`；新增 `js/summary.js` 首屏盘口速览（随所选时段联动）与 `styles/theme.css` 纸白主题；删留言区；数据改由甲骨文 `deploy/depth-ten/mirror.py`（`btchao-depth-mirror.timer` 每 30 秒）增量镜像到发布目录 `depth/ten/latest.json`，同源读取，页面不依赖 GitHub；`deploy/sites.json` 给该站加 `"keep": ["/ten/"]`，`sync.py` 发布时保护 `/ten/`；旧 hourly 存档、`collect_multi.py`、`update-depth.yml` 已移除。**待办**：① 向作者确认授权（保留署名与水印）；② `/opt/btchao-state/depth-ten/archive/rows-YYYY-MM.jsonl` 约 12MB/月，长期留存可做 7 天以上历史；③ 上游云端若长期不可用，站点保留最后一份镜像数据
+
 ### 内容侧（逐站微调，改哪只 add 哪）
 - [ ] **过目 §3 配置总表**：各站 data-name / data-desc / data-meta 目前是初稿代拟，按自己口径逐站修订，只动各站 index.html
 - [ ] hold 的「慢」/ quantum 的「⚛️」favicon 已统一为标准 Logo；想恢复主题图标从提交 `151a129` 取回旧版
@@ -151,5 +153,6 @@ systemctl list-timers btchao-sites-sync.timer              # 看下次触发
 | btchao-mono | 本次 feat 提交 | 新增 sites/chart 分站（融合 0xh0ll0w/ChartDesk，AGPL-3.0）：BTC 默认标的与自选、中文欢迎/关于、统一页脚弹层、deploy/chart-api 容器（8802）、sync.py dict 型 api 反代与屏蔽列表、sites.json / sync-shared.sh / 主站卡片 19+JSON-LD / README / §3 页脚表 | 本轮 feat 提交 |
 
 | btchao-mono | 本次 feat 提交 | 新增 sites/depth 分站（迁自 nisen0808-web/btc-spot-depth，@PhyrexNi）：删 GitHub 留言区与 onrender 增量拉取，CSP 收紧并放行统一页脚，接 btc-shared 页脚与 favicon，登记 sites.json / sync-shared.sh / 主站卡片 18（JSON-LD 同步）/ README 映射 / §3 页脚表 | 本轮 feat 提交 |
+| btchao-mono | 本次 feat 提交 | depth 升级到上游六所 10 分钟版：重写前端为同源镜像数据 + 首屏盘口速览 summary.js + 纸白主题 theme.css + 去留言区；新增 deploy/depth-ten/mirror.py 与 btchao-depth-mirror systemd 单元（每 30 秒增量镜像到发布目录 /ten/）；sync.py 支持 keep 路径保护；旧 hourly 数据与多所采集脚本移除 | 本轮 feat 提交 |
 
 回滚任一轮 = `git revert <提交号> && push`（不要 reset 已 push 的提交，Pages 依赖前向提交）。

@@ -4,81 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https://tc.xiaowuleyi.com; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<title>BTC 现货挂单深度 · 买卖盘强弱 · btchao.com</title>
-<meta name="description" content="BTC 现货挂单深度一目了然：Binance、Coinbase 小时挂单热图、买卖强弱指数、大额挂单墙，以及 OKX、Bybit、Kraken、Bitget 多所盘口快照。数据来自 Glassnode 小时存档与各所公开订单簿。">
+<title>BTC 现货挂单深度 · 六所 10 分钟 · btchao.com</title>
+<meta name="description" content="六所 BTC 现货订单簿（Binance / Coinbase / OKX / Bybit / Kraken / Upbit）10 分钟挂单均值：买卖盘强弱指数、分价热力图、最大挂单墙、区间走势与增减排行，一页看清现货盘口。">
 <meta name="theme-color" content="#FAF9F6">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="./styles/site.css">
-<link rel="stylesheet" href="./styles/book-lens.css">
-<link rel="stylesheet" href="./styles/wall-history.css">
-<link rel="stylesheet" href="./styles/theme.css">
-<script type="module" src="./js/main.js?v=41"></script>
+<link rel="stylesheet" href="./styles/site.css?v=53">
+<link rel="stylesheet" href="./styles/book-lens.css?v=53">
+<link rel="stylesheet" href="./styles/wall-history.css?v=53">
+<link rel="stylesheet" href="./styles/theme.css?v=1">
+<script type="module" src="./js/main.js?v=53"></script>
 </head>
 <body>
 <header class="site-head">
-  <div class="brand"><strong>BTC 现货挂单</strong><span class="brand-sub">Binance · Coinbase 小时挂单深度 · 多所快照</span></div>
-  <div class="head-meta"><span id="dataTime"></span><span id="status"></span><span id="budget"></span></div>
+  <div class="brand"><strong>BTC 现货挂单</strong><span class="brand-sub">六所 10 分钟挂单均值 · Binance · Coinbase · OKX · Bybit · Kraken · Upbit</span></div>
+  <div class="head-meta"><span id="dataTime"></span><span id="status" role="status"></span><span id="budget"></span></div>
 </header>
 <section id="loading" role="status" aria-live="polite">
-  <strong id="loadingText">正在载入小时挂单…</strong>
+  <strong id="loadingText">正在载入六所 10 分钟挂单…</strong>
   <button id="retry" type="button" hidden>重新载入</button>
 </section>
 <noscript>请启用 JavaScript 查看图表。</noscript>
 <main hidden>
 <section id="summary" class="hero" aria-label="当前盘口速览"></section>
-<section id="multi" class="panel multi-panel" aria-label="多所盘口快照" hidden></section>
-<section class="panel chart-panel" aria-label="小时挂单分布图">
-<div class="section-head"><h2>小时挂单分布</h2><p>绿色是挂在现价下方的买单，红色是上方卖单，颜色越深金额越大；深色折线为 Binance 小时收盘价。选一个价档可看该档金额。</p></div>
 <nav aria-label="图表设置">
 <label for="span">显示范围</label>
-<select id="span"><option value="1">近 1 小时</option><option value="4">近 4 小时</option><option value="24">近 24 小时</option><option value="72">近 3 天</option><option value="168" selected>近 7 天</option><option value="336">近 14 天</option></select>
-<button id="end">回到最新小时</button><button id="checkHour">检查新小时</button><button id="report">第 50 周样本</button>
+<select id="span"><option value="4">近 4 小时</option><option value="24" selected>近 24 小时</option><option value="72">近 3 天</option><option value="168">近 7 天</option></select>
+<button id="end">回到最新</button><button id="checkHour">检查更新</button>
 <label><input type="checkbox" id="wide"> 全部价档</label>
 <a id="obJump" href="#rankings">盘口拆解 ↓</a>
 <a id="obLogJump" href="#obRecords">大额记录 ↓</a>
 <a id="rankJump" href="#obOriginal">强弱与增减 ↓</a>
-<div class="group"><label for="topSpan">强弱与挂单对比</label><select id="topSpan"><option value="1">1 小时前</option><option value="4" selected>4 小时前</option><option value="24">24 小时前</option></select><span id="topMove" aria-live="polite"></span></div>
+<div class="group"><label for="topSpan">强弱与挂单对比</label><select id="topSpan"><option value="0.16666666666666666" selected>10 分钟前</option><option value="1">1 小时前</option><option value="4">4 小时前</option><option value="24">24 小时前</option></select><span id="topMove" aria-live="polite"></span></div>
 </nav>
 <div class="depthLine">
 <a href="#rankings" id="strengthTop" aria-live="polite"></a>
-<span>估计买单占比 · 50 为均衡 · 以各所收盘价上下 5% 配对</span>
+<span>买单金额占比 · 50 为均衡 · 各所中间价上下最多 1%</span>
 <button type="button" id="saveBook">保存完整图 PNG</button><span id="bookMsg" role="status"></span>
 </div>
 <div class="controls">
-<span id="stamp"></span><button id="prev" aria-label="上一个有数据的小时">上一小时</button>
-<input aria-label="选择可用小时" type="range" step="1" min="0" id="time">
-<button id="next" aria-label="下一个有数据的小时">下一小时</button>
+<span id="stamp"></span><button id="prev" aria-label="上一个有数据的 10 分钟时段">上一段</button>
+<input aria-label="选择 10 分钟时段" type="range" step="1" min="0" id="time">
+<button id="next" aria-label="下一个有数据的 10 分钟时段">下一段</button>
 </div>
-<div id="jumpHour"><label for="pickHour">按小时查看</label><select id="pickHour" aria-label="跳到指定小时，GMT+8"></select><button type="button" id="backDay">前一天同一小时</button><button type="button" id="nextDay">后一天同一小时</button></div>
-<div id="phoneBlock">
-<p><span id="phoneLegend"></span>点分色图查价档，点走势切换小时。</p>
-<canvas id="phoneChart" width="900" height="1550" role="img" aria-label="BTC 挂单深度与两段价格区间走势"></canvas>
-<p id="phoneValues" aria-live="polite"></p>
-<button id="fullView" type="button" aria-expanded="false" aria-controls="frame">展开完整图与右侧分布</button>
-</div>
-<div id="frame"><div id="wrap">
-<canvas id="chart" width="2560" height="2520" role="img" aria-label="Binance 与 Coinbase 合并挂单热图、Binance 小时价格、所选小时分档分布与买卖区间挂单走势"></canvas>
-<div id="guide" hidden></div>
-<div hidden id="tip"></div>
-</div></div>
-<div class="readline" aria-live="polite"><label for="tier">查价档</label><select id="tier"></select><span id="read"></span><span class="subtle" id="sides"></span></div>
-<div id="closes" class="subtle"></div>
-<details id="hourBands">
-<summary>逐档买卖金额 <span>每档 $500 · 万美元</span></summary>
-<div id="hourMeta"><strong id="hourLabel"></strong><span>点价档联动图表 · * 部分可见 · — 缺少双所覆盖</span></div>
-<div id="hourScroll"><table aria-label="所选小时双所各价档的平均挂单金额，单位万美元">
-<thead><tr><th>价格区间 / 美元</th><th>估计买单</th><th>估计卖单</th><th>方向不明</th><th>合计</th></tr></thead>
-<tbody id="hourBody"></tbody></table></div>
-</details>
-</section>
-<section class="panel range-panel" aria-label="价格区间统计">
-<div class="section-head"><h2>区间挂单统计</h2><p>自选一段价格，看这段里挂了多少金额、买卖各占多少，以及近 7 天这段挂单的变化。</p></div>
-<section id="rangePanel" aria-label="所选小时价格区间统计">
+<div id="jumpHour"><label for="pickHour">跳转时段</label><select id="pickHour" aria-label="跳到指定的 10 分钟时段，GMT+8"></select><button type="button" id="backDay">前一天同时段</button><button type="button" id="nextDay">后一天同时段</button></div>
+<section id="rangePanel" aria-label="所选时段价格区间统计">
 <div class="bands">
 <div class="band">
 <div class="bandTitle"><strong id="primaryTitle">买单区间</strong>
-<select id="trendMode" aria-label="主区间方向"><option value="bid" selected>估计买单</option><option value="all">全部挂单</option><option value="ask">估计卖单</option></select>
-<button id="resetRange" type="button">周报区间</button></div>
+<select id="trendMode" aria-label="主区间方向"><option value="bid" selected>买单</option><option value="all">全部挂单</option><option value="ask">卖单</option></select></div>
 <div class="peakTools"><button id="bidAuto" type="button">跟随最大档</button><label>自动宽度 <select id="bidWidth" aria-label="主区间自动统计宽度"><option value="1">单档 · $500</option><option value="3" selected>3 档 · $1,500</option><option value="6">6 档 · $3,000</option></select></label></div><div class="peakInfo" id="bidPeak"></div>
 <form id="rangeForm">
 <label>下限（含） <input id="fromPrice" type="text" inputmode="decimal" autocomplete="off" maxlength="16"></label>
@@ -87,10 +60,11 @@
 </form>
 <div id="rangeMessage" role="status"></div>
 <div class="bandMoney"><span id="bidLabel"></span><b id="bidTotal"></b></div>
-<div class="marketSplit"><span id="bidB"></span><span id="bidC"></span></div>
+<div class="marketSplit" id="bidSplit"></div>
+<div class="bandInfo" id="bidInfo"></div>
 </div>
 <div class="band sale">
-<div class="bandTitle"><strong>卖单区间</strong><span class="subtle">估计卖单</span><button type="button" id="match">复制主区间</button></div>
+<div class="bandTitle"><strong>卖单区间</strong><span class="subtle">卖单</span><button type="button" id="match">复制主区间</button></div>
 <div class="peakTools"><button id="sellAuto" type="button">跟随最大档</button><label>自动宽度 <select id="sellWidth" aria-label="卖单自动统计宽度"><option value="1">单档 · $500</option><option value="3" selected>3 档 · $1,500</option><option value="6">6 档 · $3,000</option></select></label></div><div class="peakInfo" id="sellPeak"></div>
 <form id="askForm">
 <label>下限（含） <input id="askLo" type="text" inputmode="decimal" autocomplete="off" maxlength="16"></label>
@@ -99,56 +73,75 @@
 </form>
 <div id="askMessage" role="status"></div>
 <div class="bandMoney"><span id="sellLabel"></span><b id="sellTotal"></b></div>
-<div class="marketSplit"><span id="sellB"></span><span id="sellC"></span></div>
+<div class="marketSplit" id="sellSplit"></div>
+<div class="bandInfo" id="sellInfo"></div>
 </div>
 </div>
-<div id="rangeSummary" aria-live="polite">
-<span id="spanread"></span><span id="split"></span><span id="rangeSides"></span><span id="coverage"></span></div>
-<div id="saleSummary" aria-live="polite"><span id="sellRead"></span><span id="sellDetails"></span><span id="sellCoverage"></span>
-</div>
-<div id="coverageTools">
-<span id="coverageNote" role="status"></span><button type="button" id="commonRange" hidden></button>
-<span class="subtle">橙底只计可见挂单。覆盖缩小时，金额减少也可能由缺档造成。</span></div>
+<div class="coverageLine"><span id="coverageNote" role="status"></span>
+<span>＊仅统计可见挂单。覆盖范围缩小时，显示金额也可能减少。</span></div>
 <div id="curves" role="group" aria-label="下方挂单走势图">
 <strong>区间走势</strong>
 <label class="line-0"><input id="lineB" type="checkbox" checked>Binance</label>
 <label class="line-1"><input id="lineC" type="checkbox" checked>Coinbase</label>
-<label class="line-2"><input id="lineT" type="checkbox" checked>两家合计</label>
-<label class="line-3"><input id="compare" type="checkbox" checked>叠加卖单合计</label>
+<label class="line-2"><input id="lineO" type="checkbox" checked>OKX</label>
+<label class="line-3"><input id="lineY" type="checkbox" checked>Bybit</label>
+<label class="line-4"><input id="lineK" type="checkbox" checked>Kraken</label>
+<label class="line-5"><input id="lineU" type="checkbox" checked>Upbit</label>
+<label class="line-6"><input id="lineT" type="checkbox" checked>六所合计</label>
+<label class="line-7"><input id="compare" type="checkbox" checked>叠加卖单合计</label>
 <button id="jump" type="button">查看走势</button>
 </div>
 <span id="curveMessage" role="status"></span>
-<details class="explain"><summary>自动区间怎么选？</summary><p>自动区间从当小时两家合计最大的单侧档开始，每次加入相邻金额较大的一档，遇到空档或方向不明就停。下方走势回看这段固定价格。手动按 10 美元选价。两张走势分别统计每小时平均挂单，方向不明的金额不计入估买或估卖。挂单可撤，不能当作成交额。</p></details>
+<div class="subtle">自动区间从该时段六所合计最大的买单档或卖单档开始，向挂单较多的相邻档扩展。下方走势回看这段固定价格。手动设置时按 500 美元一档，含下限、不含上限。挂单可撤，金额不代表成交额。</div>
 </section>
-</section>
-<section id="rankings" class="panel ranking-panel" aria-labelledby="rankTitle">
+<div id="phoneBlock">
+<p><span id="phoneLegend"></span>点分色图查价档，点走势切换时段。</p>
+<canvas id="phoneChart" width="900" height="1550" role="img" aria-label="BTC 挂单深度与两段价格区间走势"></canvas>
+<p id="phoneValues" aria-live="polite"></p>
+<button id="fullView" type="button" aria-expanded="false" aria-controls="frame">展开完整图与右侧分布</button>
+</div>
+<div id="frame"><div id="wrap">
+<canvas id="chart" width="2560" height="2520" role="img" aria-label="六所 10 分钟挂单热图、中间价均值的中位数、所选时段分档分布与买卖区间走势"></canvas>
+<div id="guide" hidden></div>
+<div hidden id="tip"></div>
+</div></div>
+<div class="readline" aria-live="polite"><label for="tier">查价档</label><select id="tier"></select><span id="read"></span><span class="subtle" id="sides"></span></div>
+<div id="closes" class="subtle"></div>
+<details id="hourBands">
+<summary>逐档买卖金额 <span>每档 $500 · 万美元</span></summary>
+<div id="hourMeta"><strong id="hourLabel"></strong><span>点价档联动图表 · * 部分可见 · — 无覆盖</span></div>
+<div id="hourScroll"><table aria-label="所选 10 分钟内六所分档挂单均值，单位万美元，覆盖为可见交易所数量">
+<thead><tr><th>价格区间 / 美元</th><th>买单</th><th>卖单</th><th>合计</th><th>覆盖</th></tr></thead>
+<tbody id="hourBody"></tbody></table></div>
+</details>
+<section id="rankings" aria-labelledby="rankTitle">
 <div class="rankTool">
 <h2 id="rankTitle">买卖盘强弱与挂单变化</h2>
-<label>交易所 <select id="rkVenue"><option value="all">两家合计</option><option value="binance">Binance</option><option value="coinbase">Coinbase</option></select></label>
-<label>对比 <select id="rkSpan"><option value="1">1 小时前</option><option value="4" selected>4 小时前</option><option value="24">24 小时前</option></select></label>
+<label>交易所 <select id="rkVenue"><option value="all">六所合计</option><option value="binance">Binance</option><option value="coinbase">Coinbase</option><option value="okx">OKX</option><option value="bybit">Bybit</option><option value="kraken">Kraken</option><option value="upbit">Upbit</option></select></label>
+<label>对比 <select id="rkSpan"><option value="0.16666666666666666" selected>10 分钟前</option><option value="1">1 小时前</option><option value="4">4 小时前</option><option value="24">24 小时前</option></select></label>
 <label>大额门槛 <select id="rkMin"><option value="5000000">500 万美元</option><option value="10000000">1,000 万美元</option><option value="15000000" selected>1,500 万美元</option><option value="30000000">3,000 万美元</option><option value="50000000">5,000 万美元</option></select></label>
 </div>
 <div class="rkClock"><button type="button" id="rkPrev" aria-label="排行上一时段">‹</button>
 <strong id="rkTime"></strong><button type="button" id="rkNext" aria-label="排行下一时段">›</button>
-<button type="button" id="rkLatest">末小时</button><span id="rkBase"></span></div>
+<button type="button" id="rkLatest">最新时段</button><span id="rkBase"></span></div>
 <div id="obLens" aria-label="盘口拆解"></div>
 <div id="obRecords" aria-label="历史频率与大额挂单记录"></div>
 <h3 id="obOriginal">强弱指数与分档变化</h3>
 <div class="deltaTools">
 <label>显示价档 <select id="deltaScope"><option value="8" selected>每侧变化最大 8 档</option><option value="0">全部可比价档</option></select></label>
-<label>增减口径 <select id="deltaPolicy"><option value="paired" selected>共同价阶 ≥ 90%</option><option value="strict">仅完整档</option></select></label>
+<label>增减口径 <select id="deltaPolicy"><option value="paired" selected>共同可见档</option><option value="strict">仅完整档</option></select></label>
 <button type="button" id="saveChange">保存完整图 PNG</button>
 <span id="changeMsg" role="status"></span></div>
 <div id="deltaBox"><canvas id="deltaPlot" width="2000" height="1120" role="img" aria-label="买卖盘强弱与分价位挂单变化"></canvas></div>
-<div class="deltaTools"><span>向左减少，向右增加。* 仅比较共同价阶。点价档看 24 小时明细。</span>
+<div class="deltaTools"><span>向左减少，向右增加。* 仅比较范围一致的可见部分。点价档看 24 小时明细。</span>
 <select id="deltaPick" aria-label="选择价档查看明细"></select></div>
 <details class="deltaHelp"><summary>强弱分数和挂单变化怎么算？</summary>
-<p>强弱指数为估计买单金额占买卖挂单合计的百分比。50 表示金额相同，越高表示下方买单占比越大。它衡量盘口，不代表上涨概率。</p>
-<p>各交易所分别以四舍五入到 10 美元的小时收盘价为中心，上下 5% 内等距离配对。只保留两边都在当小时高低价以外、另留 10 美元余量的价阶。每家至少一半距离符合条件，其中至少 80% 有双侧金额。缺一侧就同时去掉该对，样本不足不评分。选两家时先合并金额再计算。</p>
-<p>分档图覆盖可比较的全部价位，按每 500 美元一档比较两个小时。为方便看清小额变化，条长按增减金额绝对值的平方根绘制，两侧共用刻度。两端必须同侧。默认只对比每家交易所两端都有数据的同一批 10 美元价阶，每家至少 45/50 阶。星号档只反映这些共同价阶的变化。可切换到仅完整档，和下方排行一致。大额门槛仅影响下方的持续时间排行。</p></details>
+<p>强弱指数是买单金额占买卖挂单总额的百分比。50 表示两侧金额相等。分数反映盘口，不能当作上涨概率。</p>
+<p>按各所中间价上下最多 1% 统计，深度不足时缩小到共同可见范围。选六所合计时先合并金额再算占比，覆盖不足时不评分。实际范围见盘口拆解。</p>
+<p>每 500 美元一档，分别比较两个时段的买单和卖单。默认只比较同一交易所两次都覆盖、可见范围相同的部分，星号表示覆盖不全。选「仅完整档」可按完整价档比较，与下方增减排行一致。条长按增减金额绝对值的平方根绘制。大额门槛只影响大额记录和持续时间排行。</p></details>
 <div class="rkBoards">
-<section class="rkBook" aria-label="买单排行"><div class="rkHead"><h3>估计买单</h3><span id="rkBInfo"></span></div><div id="rkBid"></div></section>
-<section class="rkBook rkAsk" aria-label="卖单排行"><div class="rkHead"><h3>估计卖单</h3><span id="rkSInfo"></span></div><div id="rkAsk"></div></section>
+<section class="rkBook" aria-label="买单排行"><div class="rkHead"><h3>买单</h3><span id="rkBInfo"></span></div><div id="rkBid"></div></section>
+<section class="rkBook rkAsk" aria-label="卖单排行"><div class="rkHead"><h3>卖单</h3><span id="rkSInfo"></span></div><div id="rkAsk"></div></section>
 </div>
 <div class="rkBottom"><button id="rkMore" type="button" aria-expanded="false">展开全部价档</button>
 <span>选一行查看该档近 24 小时。星号表示只计可见金额。</span></div>
@@ -157,23 +150,20 @@
 <div id="rkDetailText"></div>
 <div id="rkTrace" role="img" aria-label="近 24 小时挂单金额"></div>
 <div id="rkEnds"></div></div>
-<p class="rkRule">增减排行每档 500 美元，比较两个小时的平均挂单金额。排行只比较两端价阶齐全、整档都在同一侧的挂单。金额减少可能来自成交、撤单或挂单调整。</p>
+<p class="rkRule">增减排行按每 500 美元一档，比较所选交易所在两个时段都完整覆盖的价档。金额减少可能来自成交、撤单或挂单调整。</p>
 <details><summary>大额挂单持续时间怎么算？</summary>
-<p>从所选小时向前数，每小时同方向可见金额都须超过门槛。遇到缺小时、价格进入该档或记录起点，标为「至少」。部分价阶缺失时，只有看得到的金额已超过门槛才计入。持续时长反映这个价档的挂单规模，无法跟踪同一笔订单。</p>
-<p>排行按这里选的交易所独立计算，上图仍合并两家。每家每档有 50 个 10 美元价阶，全部在小时最低价下方或最高价上方，并留出 10 美元余量才计入相应方向。Binance 远离市价的挂单只能当作可见下限。</p>
+<p>从所选时段向前数，以连续超过门槛的时段数乘以 10 分钟。若遇到缺测、部分覆盖无法确认是否达标，或已到记录起点，时长标为「至少」。统计的是整个价档的平均挂单规模，无法跟踪单笔订单。</p>
+<p>排行、强弱指数和增减图按这里选的交易所计算。上方热力图、分价挂单和自动区间仍按六所计算。</p>
 </details>
 </section>
-<p class="hint" id="hint">点击走势或挂单图联动选择同一小时，点横条查看该档。右侧「共」包含该区间内方向不明的挂单。页面只显示已保存的数据，打开或刷新不取行情。页面可见时每分钟检查已保存的新小时。回看历史时保留所选时刻。</p>
-<details class="explain"><summary>金额、方向和覆盖范围</summary>
+<p class="subtle" id="hint">点击热力图或走势选择同一时段，点横条查看价档。页面可见时自动检查新数据，回看时保留所选时段。点击「回到最新」恢复跟随。</p>
+<details><summary>金额、时间和覆盖范围</summary>
 <ul>
-<li>Glassnode 现货挂单热图按小时计算挂单名义金额的时间加权平均。Binance 取 BTC/USDT，Coinbase 取 BTC/USD，深度均为上下 20%，1 USDT 按 1 美元估算，不含 USDC。</li>
-<li>两所按同一个 UTC 小时合并。以 40,000 美元档为例，每所汇总 40,000 至 40,490 的 50 个 10 美元价阶，再将两所金额相加。每档包含下界，不含上界。横条显示所选小时，各小时之间不累加。</li>
-<li>热图原始金额包含买卖两侧。对每家交易所，将价阶加 10 美元后仍低于该小时最低成交价的金额归入估计买单，减 10 美元后仍高于最高成交价的归入估计卖单。其余方向不明，横条标灰。挂单可撤，不能直接推算成交或撤单量。</li>
-<li>统计区间直接读取两所各自的 10 美元价阶，下限计入、上限不计。图中横条仍按 500 美元一档显示。切换小时时自动区间跟随最大档，手动区间保留已选价格。</li>
-<li>下图和挂单图共用时间轴，买卖两图独立缩放纵轴。全部挂单含方向不明部分，单看买单或卖单时排除这部分，估算为零仅表示没有可归入该方向的可见挂单。勾选「叠加卖单合计」后，第一张走势里的红色虚线显示独立卖单区间的两家估计卖单合计。右图的「共」表示同一范围全部可见挂单，包含方向不明的部分。复制主区间只复制一次。</li>
-<li>右图单档可见总额超过 1,500 万美元就标数，另标所选档，单位为百万美元。橙底虚线表示主区间部分可见，图顶橙线表示对比卖单部分可见。两家逐所按实际返回的价阶合计，不填零。可比区间取当前窗口内每小时、两家均有记录的最长连续价格区间。14 天视图最多展示本次发布的数据范围。</li>
-<li>浅灰底表示缺小时或该档缺少双所共同覆盖。分色图的橙色短线和右图星号表示部分价阶缺失。区间内缺阶时仅列可见金额，某所整段缺失或整小时缺失时断线。Binance 距中间价约 5% 以外的深度只能视作可见下限。</li>
-<li>分色图以青绿、玫红和灰色分别表示估计买单、估计卖单和方向不明的挂单。同一视窗内，色块越深表示可见挂单总额越大。混合档按各方向的金额占比分色，深色折线为 Binance 小时收盘。时间按 GMT+8 显示。各时段收盘价仅供对照。</li>
+<li>直接采集 Binance、Coinbase、OKX、Bybit、Kraken 和 Upbit 的 BTC 现货买卖挂单。金额按美元显示，1 USDT 约按 1 美元估算。时间为 GMT+8。</li>
+<li>每 10 分钟为一段，仅使用已经结束、六所至少有 8 次同步采样的时段。金额为可见挂单的平均值，不能跨时段累加。深色线先算每家交易所的中间价均值，再取六家均值的中位数。</li>
+<li>每档 500 美元。例如 $40,000–40,500 包含 $40,000，不含 $40,500。买卖按交易所盘口方向分别统计，同一档可以同时有买单和卖单。绿色代表买单，红色代表卖单，颜色越深表示挂单越多。</li>
+<li>各所能看到的深度不同。星号表示部分可见，金额仅为可见下限。逐档表的覆盖数是该档有部分或完整覆盖的交易所数量。未覆盖用「—」表示，已覆盖但没有挂单时显示零。</li>
+<li>区间走势图与热力图共用时间轴，买卖两图各自缩放纵轴。勾选「叠加卖单合计」可在第一张走势中对照独立卖单区间的六所卖单合计。「复制主区间」只复制一次，手动区间在切换时段时保持不变。</li>
 </ul>
 </details>
 <p id="generated"></p>
@@ -181,10 +171,10 @@
 <!-- 统一页脚挂载点：免责声明 / 返回主站 / 赞助地址 都由 footer.js 注入 -->
 <div id="btc-footer"></div>
 <script src="btc-shared/footer.js?v=2" defer
-  data-name="BTC 现货挂单分布"
-  data-desc="Binance 与 Coinbase 小时挂单深度 · 买卖盘强弱 · 多所盘口快照"
+  data-name="BTC 现货挂单深度"
+  data-desc="六所 BTC 现货订单簿 · 10 分钟挂单均值、买卖盘强弱与分价热力图"
   data-repo="lovexw/btchao-mono"
-  data-meta="<span>挂单数据 Glassnode（小时加权）· 图表与界面 @PhyrexNi · 原站 <a href=&quot;https://github.com/nisen0808-web/btc-spot-depth&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>btc-spot-depth</a></span>"
+  data-meta="<span>六所直采（Binance / Coinbase / OKX / Bybit / Kraken / Upbit）· 10 分钟均值 · 图表与界面 @PhyrexNi · 原站 <a href=&quot;https://github.com/nisen0808-web/btc-spot-depth&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>btc-spot-depth</a></span>"
 ></script>
 </body>
 </html>

@@ -20,7 +20,7 @@
 #obScoreline{font-size:14px;color:#53687e}
 #obScoreline strong{font-size:32px}
 #obLens .ob-step,#obLens .ob-tr{display:grid;gap:4px;align-items:center;text-align:right;border-bottom:1px solid #e9eef3;padding:6px 2px;font-size:15px;font-variant-numeric:tabular-nums;grid-template-columns:1.2fr 1fr 1fr}
-#obLens .ob-step{grid-template-columns:0.59fr 1fr 1.15fr 1fr;font-weight:600;padding:13px 2px}
+#obLens .ob-step{grid-template-columns:1fr 1fr 1.15fr 1fr;font-weight:600;padding:8px 2px}
 #obLens .ob-step>div{text-align:center;padding:0 7%}
 #obLens .ob-step svg{height:6px;margin:3px 0;border-radius:2px}
 #obLens .ob-step>:first-child,#obLens .ob-tr>:first-child{text-align:left}
@@ -32,11 +32,16 @@
 #obLens svg[tabindex]{cursor:crosshair;margin:10px 0 4px;touch-action:pan-y}
 #obLens svg:focus-visible{outline:2px solid #4473b9}
 #obKey,#obLens .ob-key{margin:6px 0;font-size:14px;font-weight:600;gap:5px 10px}
-#obLens .ob-bin{color:#2258c7}
-#obLens .ob-cb{color:#975701}
-#obLens .ob-key i,#obKey span:before{content:"";display:inline-block;vertical-align:middle;width:12px;height:12px;border-radius:50%;background:#2867db}
-#obKey span:before{width:20px;height:0;border-radius:0;border-top:3px solid currentColor;background:none;margin-right:6px}
-#obKey .ob-cb:before{border-top-style:dashed}
+#obKey button.ob-series{padding:5px 8px;white-space:nowrap;background:#fafbfd;border:1px solid #e4edf5;border-radius:6px;font-weight:650;font-variant-numeric:tabular-nums}
+#obKey button.ob-series[aria-pressed="false"]{color:#697987;border-color:transparent;background:none;text-decoration:line-through}
+#obKey .ob-binance{color:#a35b05}
+#obKey .ob-coinbase{color:#2867db}
+#obKey .ob-okx{color:#22324d}
+#obKey .ob-bybit{color:#007468}
+#obKey .ob-kraken{color:#8541c1}
+#obKey .ob-upbit{color:#bc255f}
+#obLens .ob-key i,#obKey button:before{content:"";display:inline-block;vertical-align:middle;width:12px;height:12px;border-radius:50%;background:#2867db}
+#obKey button:before{width:20px;height:0;border-radius:0;border-top:3px solid currentColor;background:none;margin-right:6px}
 #obLens .ob-key i:nth-of-type(2),#obLens .ob-heat-key i:first-child{background:var(--positive)}
 #obLens .ob-key i:nth-of-type(3),#obLens .ob-heat-key i:nth-child(2){background:var(--negative)}
 #obLens .ob-heat-key i{border-radius:2px}
@@ -57,6 +62,13 @@
 }
 @container (max-width:520px){
  #obLens .ob-sub b{font-size:16px}
+ #obKey{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #obKey button.ob-series{font-size:12px;letter-spacing:-.15px;padding:5px 1px}
+ #obKey button:before{width:12px;margin-right:4px}
+ #obKey small{grid-column:1/-1}
+ #obLens .ob-step{grid-template-columns:1fr 1.1fr 1fr 1.1fr;gap:3px}
+ #obLens .ob-step>div{padding:0 2px}
+ #obLens .ob-step small{font-size:11px}
  #obLens .ob-step,#obLens .ob-tr{font-size:13px}
  #obLens .ob-thead,#obLens small,#obLens .ob-key,#obKey{font-size:12px}
  #obLens output{font-size:13px}

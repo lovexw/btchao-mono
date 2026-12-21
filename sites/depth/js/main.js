@@ -1,52 +1,46 @@
-import { loadSnapshot } from './data.js?v=40';
-import { mount } from './dashboard.js?v=40';
-import { initSummary } from './summary.js?v=41';
-import { initMulti } from './multi.js?v=41';
+import { loadSnapshot,nextTen } from './data.js?v=53';
+import { mount } from './dashboard.js?v=53';
+import { local,SLOT } from './format.js?v=53';
+import { initSummary } from './summary.js?v=53';
 
-const main = document.querySelector('main');
-const loading = document.getElementById('loading');
-const label = document.getElementById('loadingText');
-const retry = document.getElementById('retry');
-
-retry.onclick = () => location.reload();
-try {
-  const snapshot = await loadSnapshot((done, count) => {
-    if (!retry.hidden) return;
-    label.textContent = '正在载入小时挂单… ' + done + ' / ' + count;
-  },true);
-  loading.hidden = true;
-  main.hidden = false;
-  const apply=mount(snapshot);
-  initSummary(snapshot);
-  initMulti();
-  const button=document.getElementById('checkHour'),status=document.getElementById('status');
-  let latest=snapshot.rows.at(-1).t,due=0,busy=false;
-  async function sync(manual=false){
-    if(busy||document.hidden||(!manual&&Date.now()<due))return;
-    busy=true;button.disabled=true;
-    due=Date.now()+55000;
-    try{
-      // Only the published archive (data/manifest.json) is read; no live market or third-party endpoint.
-      const archived=await loadSnapshot(undefined,true);
-      if(archived.rows.at(-1).t>latest){latest=archived.rows.at(-1).t;apply(archived);}
-      status.textContent='已核对存档 · '+new Date().toLocaleTimeString('zh-CN',{timeZone:'Asia/Singapore',hour12:false})+' GMT+8';
-    }catch{
-      status.textContent='存档暂不可用 · 保留已保存小时';
-    }finally{
-      button.disabled=false;busy=false;
-    }
-  }
-  button.onclick=()=>sync(true);
-  document.getElementById('end').addEventListener('click',()=>sync());
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
-  window.addEventListener('pageshow',()=>sync());
-  window.addEventListener('online',()=>sync(true));
-  window.setInterval(()=>sync(),60000);
-  sync();
-} catch (error) {
-  main.hidden = true;
-  loading.hidden = false;
-  label.textContent = '小时数据暂未加载完整，请稍后重试。';
-  retry.hidden = false;
-  console.error('Hourly snapshot unavailable', error);
+const el=id=>document.getElementById(id),main=document.querySelector('main');
+const status=el('status'),loading=el('loading'),button=el('checkHour'),retry=el('retry');
+let data,apply,busy=false,due=0;
+function freshness(){
+ const last=data.rows.at(-1),behind=Math.max(data.target,Math.floor(Date.now()/1000/SLOT)*SLOT-SLOT)-last.t;
+ const stamp=el('dataTime');
+ stamp.classList.toggle('stale',behind>0);
+ stamp.textContent='数据截至 '+local(last.t+SLOT)+' GMT+8'+(behind>0?' · 待更新 '+behind/SLOT+' 段':'');
 }
+async function sync(manual=false){
+ if(busy||(!manual&&(document.hidden||Date.now()<due)))return;
+ busy=true;button.disabled=true;retry.disabled=true;
+ try{
+  if(!data){
+   const first=await loadSnapshot();
+   main.hidden=false;loading.hidden=true;
+   apply=mount(first);data=first;initSummary(first);
+  }else{
+   const delta=await nextTen(data);
+   if(delta)apply(delta);
+  }
+  freshness();
+  status.textContent='六所 10 分钟均值 · 已核对 '+local(Date.now()/1000).slice(-5);
+  due=Math.max(Date.now()+30000,(data.end+SLOT)*1000+4000);
+ }catch{
+  due=Date.now()+30000;
+  if(data){
+   freshness();status.textContent='暂时无法同步 · 保留上次数据，稍后自动重试';
+  }else{
+   main.hidden=true;loading.hidden=false;retry.hidden=false;
+   el('loadingText').textContent='暂未收到完整的六所 10 分钟数据，稍后自动重试。';
+  }
+ }finally{busy=false;button.disabled=false;retry.disabled=false}
+}
+button.onclick=retry.onclick=()=>sync(true);
+el('end').addEventListener('click',()=>sync());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+window.addEventListener('pageshow',()=>sync());
+window.addEventListener('online',()=>sync(true));
+window.setInterval(()=>sync(),15000);
+sync();

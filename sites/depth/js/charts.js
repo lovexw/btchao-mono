@@ -1,5 +1,5 @@
-import { HOUR, local, date, hour, rangeLabel, mark, num, usd, level, amount, total, full } from './format.js';
-import { strength } from './metrics.js';
+import { SLOT,HOUR,spanLabel, local, date, hour, rangeLabel, mark, num, usd, level, amount, total, full } from './format.js?v=53';
+import { strength } from './metrics.js?v=53';
 
 // The desktop view, mobile view and PNG share the same canvas drawing functions.
 export function createCharts({
@@ -7,14 +7,6 @@ export function createCharts({
  ink, muted, line, buy, sell, mixed, gap, nearColor, farColor, trendTop, trendBottom, panelStep,
  colorsT, labelsT, modes, compact, signedWan, askTitle, bandTitle, limits, stats, trendData, selection
 }) {
-const palette=[[0,23,11,56],[.05,43,14,79],[.14,86,22,112],[.29,158,34,108],[.47,214,61,82],[.65,248,127,37],[.85,255,193,48],[1,255,255,166]];
-function color(v){
- const i=palette.findIndex((a,k)=>k&&a[0]>=v);
- if(i<1)return '#ffffa6';
- const a=palette[i-1],b=palette[i];
- return 'rgb('+[1,2,3].map(k=>Math.round(a[k]+(b[k]-a[k])*(v-a[0])/(b[0]-a[0]))).join(',')+')';
-}
-const colors=Array.from({length:1025},(_,i)=>color(i/1024));
 function axis(top){
  const m=Math.max(0.001,top/4),f=10**Math.floor(Math.log10(m));
  return [1,1.5,2,2.5,3,4,5,6,7.5,8,10].find(u=>f*u>=m)*f*4;
@@ -34,13 +26,13 @@ function brush(g){
 function drawTrend(isSale,pen,combined=false){
  const {view, trend, idx}=selection();
  const {g,txt,rect,stroke,dot}=pen;
- const topY=combined?1368:trendTop,baseY=combined?1271+combined.height-130:trendBottom;
+ const topY=combined?1368:trendTop,baseY=combined?1271+combined.height-179:trendBottom;
  const {start,X,ticks}=view;
  const mode=isSale?'ask':trend.mode;
  const hours=isSale?trend.hours.map(h=>({t:h.t,z:h.ref,values:h.sales})):trend.hours;
- const enabled=isSale?trend.enabled.slice(0,3):trend.enabled;
+ const enabled=isSale?trend.enabled.slice(0,7):trend.enabled;
  g.save();g.translate(0,combined?combined.top-1271:(isSale?panelStep:0));
- const selected=(rows[idx].t-start)/HOUR,now=hours[selected];
+ const selected=(rows[idx].t-start)/SLOT,now=hours[selected];
  let peak=0,available=false;
  for(const h of hours)h.values.forEach((v,k)=>{
   if(enabled[k]&&v!=null){peak=Math.max(peak,v);available=true}
@@ -52,13 +44,13 @@ function drawTrend(isSale,pen,combined=false){
  txt(L,1324,isSale?'卖单区间走势':mode==='bid'?'买单区间走势':'主区间走势',37,isSale?sell:mode==='bid'?buy:ink,700);
  txt(L+269,1325,(isSale?askTitle():bandTitle())+'   ·   '+modes[mode],31,ink,600,'left',660);
  const partialHours=hours.filter(h=>h.z.partial).length;
- if(partialHours)txt(L+940,1325,partialHours+' 小时部分可见',25,'#994c0c',600,'left',220);
- txt(R,1325,'每小时平均   /   '+(unit===1e6?'百万美元':unit===1e4?'万美元':'美元'),26,muted,400,'right');
+ if(partialHours)txt(L+940,1325,partialHours+' 段部分可见',25,'#994c0c',600,'left',220);
+ txt(R,1325,'10 分钟均值   /   '+(unit===1e6?'百万美元':unit===1e4?'万美元':'美元'),26,muted,400,'right');
  rect(L,topY,R-L,baseY-topY,'#f8fafd');
  hours.forEach(({z,ref},n)=>{
   const x=Math.round(X(n)),dx=Math.round(X(n+1))-x;
   if(z.reason||z.partial)rect(x,topY,dx,baseY-topY,z.reason?gap:'#ffead1');
-  if(enabled[3]&&ref&&(ref.reason||ref.partial))rect(x,topY-10,dx,8,ref.reason?'#acb5c9':'#dd8931');
+  if(enabled[7]&&ref&&(ref.reason||ref.partial))rect(x,topY-10,dx,8,ref.reason?'#acb5c9':'#dd8931');
  });
  for(let n=0;n<=4;n++){
   const v=n*cap/4,yy=y(v*unit);
@@ -76,16 +68,16 @@ function drawTrend(isSale,pen,combined=false){
   txt(A+30,1325,date(now.t)+'   '+rangeLabel(now.t)+'   GMT+8',30,ink,600);
  }
  let row=0;
- for(let k=0;k<4;k++){
+ for(let k=0;k<enabled.length;k++){
   if(!enabled[k])continue;
-  const col=colorsT[k],dash=k===3?[15,8]:[],width=k===2?6:4.5;
+  const col=colorsT[k],dash=k===7?[15,8]:[],width=k===6?6:4.5;
   // Keep partial segments separate. A change in coverage is not a measured price-level outflow.
   g.save();g.strokeStyle=col;g.lineWidth=width;g.lineJoin='round';g.lineCap='round';
   for(const partial of [false,true]){
-   g.setLineDash(partial?(k===3?[9,7]:[4,8]):dash);g.beginPath();
+   g.setLineDash(partial?(k===7?[9,7]:[4,8]):dash);g.beginPath();
    let live=false;
    hours.forEach((h,n)=>{
-    const v=h.values[k],z=k===3?h.ref:h.z;
+    const v=h.values[k],z=k===7?h.ref:h.z;
     if(v==null||!!z.partial!==partial){live=false;return}
     const x=X(n+.5);
     if(live)g.lineTo(x,y(v));
@@ -95,25 +87,25 @@ function drawTrend(isSale,pen,combined=false){
    g.stroke();
   }
   g.restore();
-  const val=now.values[k],z=k===3?now.ref:now.z;
+  const val=now.values[k],z=k===7?now.ref:now.z;
   if(val!=null){dot(xx,y(val),'#fff');g.fillStyle=col;g.beginPath();g.arc(xx,y(val),7,0,Math.PI*2);g.fill()}
   if(combined){
-   const x=L+row*370,baseline=baseY+80;
+   const x=L+(row%4)*370,baseline=baseY+72+Math.floor(row/4)*60;
    stroke(x,baseline,x+38,baseline,col,width,dash);
    txt(x+48,baseline,labelsT[k],24,col,600,'left',304);
-   txt(x+48,baseline+33,val==null?z.reason:(z.partial?'可见  ':'')+'$'+num(val),25,val==null?muted:ink,600,'left',316);
+   txt(x+48,baseline+28,val==null?(z.reason||'未覆盖'):(z.partial?'可见  ':'')+'$'+num(val),25,val==null?muted:ink,600,'left',316);
   }else{
-   const baseline=1400+row*70;
+   const baseline=1380+row*39;
    stroke(A+30,baseline,A+92,baseline,col,width,dash);
-   txt(A+114,baseline,labelsT[k],30,col,600);
-   txt(W-60,baseline,val==null?z.reason:(z.partial?'部分  ':'')+'$'+num(val),30,val==null?muted:ink,600,'right',452);
+   txt(A+114,baseline,labelsT[k],26,col,600);
+   txt(W-60,baseline,val==null?(z.reason||'未覆盖'):(z.partial?'部分  ':'')+'$'+num(val),26,val==null?muted:ink,600,'right',452);
   }
   row++;
  }
- if(!available)txt((L+R)/2,(topY+baseY)/2,'该时间段内没有可统计的双所数据',30,muted,600,'center');
+ if(!available)txt((L+R)/2,(topY+baseY)/2,'该时间段内没有可统计的六所数据',30,muted,600,'center');
  if(!combined){
- txt(A+30,1689,enabled[3]?'红色虚线   '+askTitle()+'   估计卖单':'区间含下限，不含上限',26,enabled[3]?sell:muted,500,'left',730);
- txt(A+30,1740,enabled[3]?'底色为主区间，顶线为对比区间':isSale?'卖单区间覆盖':'底色为主区间',24,muted,400);
+ txt(A+30,1689,enabled[7]?'红色虚线   '+askTitle()+'   卖单':'区间含下限，不含上限',26,enabled[7]?sell:muted,500,'left',730);
+ txt(A+30,1740,enabled[7]?'底色为主区间，顶线为对比区间':isSale?'卖单区间覆盖':'底色为主区间',24,muted,400);
  rect(2146,1728,22,22,'#b9c3d2');txt(2178,1740,'缺数据',24,muted);
  rect(2282,1728,22,22,'#efab60');txt(2316,1740,'可见下限',24,muted);
  }
@@ -123,20 +115,20 @@ function drawTrend(isSale,pen,combined=false){
 const mustLabel=v=>v&&total(v)>15000000;
 function layout(){
  const {anchor, idx, lower, upper, askLower, askUpper}=selection();
- const end=rows[anchor].t,start=Math.max(rows[0].t,end-(Number($('span').value)-1)*HOUR);
- const count=(end-start)/HOUR+1,points=[],vals=[];
+ const end=rows[anchor].t,start=Math.max(rows[0].t,end-(Number($('span').value)*6-1)*SLOT);
+ const count=(end-start)/SLOT+1,points=[],vals=[];
  let lo=Infinity,hi=-Infinity;
  for(let n=0;n<count;n++){
-  const i=byTime.get(start+n*HOUR);
+  const i=byTime.get(start+n*SLOT);
   if(i==null)continue;
   const r=rows[i];points.push([n,r]);
-  lo=Math.min(lo,r.bo[2],r.co[2]);hi=Math.max(hi,r.bo[1],r.co[1]);
+  lo=Math.min(lo,r.mid);hi=Math.max(hi,r.mid);
   r.grid.forEach((v,j)=>{if(v){lo=Math.min(lo,lows[j]);hi=Math.max(hi,lows[j]+500);vals.push(total(v)/1e6)}});
  }
  if(!$('wide').checked){
-  const ref=rows[anchor].bo[3];
-  lo=Math.max(lo,Math.min(ref*.80,...points.map(([,r])=>Math.min(r.bo[2],r.co[2])-500)));
-  hi=Math.min(hi,Math.max(ref*1.2,...points.map(([,r])=>Math.max(r.bo[1],r.co[1])+500)));
+  const ref=rows[anchor].mid;
+  lo=Math.max(lo,Math.min(ref*.80,...points.map(([,r])=>r.mid-500)));
+  hi=Math.min(hi,Math.max(ref*1.2,...points.map(([,r])=>r.mid+500)));
  }
  const [min,max]=limits(rows[idx]);
  for(const [a,b] of [[lower,upper],[askLower,askUpper]]){
@@ -147,11 +139,11 @@ function layout(){
  const low=Math.max(0,Math.floor(lo/500)*500),high=Math.max(low+1000,Math.ceil(hi/500)*500);
  const j0=(low-lows[0])/500,j1=(high-lows[0])/500,step=(B-T)*500/(high-low);
  const X=n=>L+n*(R-L)/count,Y=p=>B-(p-low)*step/500;
- const maxHeat=axis(Math.max(1,...vals));
+ const maxHeat=axis(vals.reduce((a,b)=>Math.max(a,b),1));
  const maxBar=axis(Math.max(1,...rows[idx].grid.filter(Boolean).map(v=>total(v)/1e6)));
  return {start,end,count,points,low,high,j0,j1,step,X,Y,maxHeat,maxBar};
 }
-const modeName={bid:'买单',ask:'主区估卖',all:'全部'};
+const modeName={bid:'买单',ask:'主区卖单',all:'全部'};
 function placeLabels(marks){
  const top=T+72,bottom=B-72,margin=155;
  marks.sort((a,b)=>a.at-b.at);
@@ -188,37 +180,30 @@ function draw(target=canvas,combined=null){
   chart.step=(B-T)*500/(chart.high-chart.low);
   chart.Y=p=>B-(p-chart.low)*chart.step/500;
  }
- const r=rows[idx],t=r.t,price=r.bo[3],z=stats(r);
+ const r=rows[idx],t=r.t,price=r.mid,z=stats(r);
  const {start,end,count,points,low,high,j0,j1,step,X,Y,maxHeat,maxBar}=chart;
  const gapHours=count-points.length;
  rect(0,0,target.width,target.height,'#fff');
- const bands=true;
- txt(56,79,combined?(bands?'BTC 现货挂单分布与买卖盘强弱':'BTC 现货挂单热力图与买卖盘强弱'):bands?'BTC 现货买卖挂单分布':'BTC 现货挂单热力图',66,ink,700);
- txt(60,153,'Binance BTC/USDT   +   Coinbase BTC/USD     ·     每档 500 美元     ·     '+(bands?'深色线为 Binance 小时收盘价':'白色为 Binance 小时 K 线'),32,muted,400,'left',1590);
+ txt(56,79,combined?'BTC 现货挂单分布与买卖盘强弱':'BTC 现货买卖挂单分布',66,ink,700);
+ txt(60,153,'六所现货盘口    ·    每 10 分钟均值    ·    每档 500 美元    ·    深色线为各所中间价均值的中位数',32,muted,400,'left',1590);
  txt(target.width-60,74,local(t).slice(0,10).replaceAll('-',' / '),43,ink,700,'right');
  txt(target.width-60,154,'GMT+8    '+rangeLabel(t),32,muted,400,'right');
  stroke(60,190,target.width-60,190);
- if(bands){
-  for(const [x,col,text] of [[L,buy,'估买'],[395,sell,'估卖'],[605,mixed,'不明']]){
+ {
+  for(const [x,col,text] of [[L,buy,'买单'],[395,sell,'卖单']]){
    for(let n=0;n<4;n++){
     g.globalAlpha=.2+.26*n;rect(x+n*20,221,18,22,col);
    }
    g.globalAlpha=1;txt(x+91,232,text,26,ink,600);
   }
-  txt(786,232,'越深金额越大',25,muted);
+  txt(590,232,'同步 '+r.n+'/10',25,ink,600);txt(770,232,'越深金额越大',25,muted);
   rect(965,221,22,22,gap);txt(998,232,'缺数据',25,muted);
   rect(1104,230,22,4,'#d39236');txt(1136,232,'部分可见',25,muted);
- }else{
-  txt(L,232,'挂单金额',29,ink,700);
-  txt(L+170,232,'0',25,muted,400,'right');
-  for(let a=0;a<294;a++)rect(L+186+a,220,1,23,colors[Math.round(a*1024/293)]);
-  txt(L+496,232,Number(maxHeat.toFixed(3))+' 百万美元',25,muted);
-  rect(956,220,24,23,gap);txt(992,232,'覆盖不足',25,muted);
  }
- if(!combined)$('phoneLegend').textContent=bands?'绿为估买，红为估卖，灰为不明。颜色越深金额越大，橙线表示部分可见。':'颜色越亮挂单越多，斜纹表示部分可见。';
- txt(R,232,'Binance 收盘  $'+num(price),29,ink,600,'right',389);
+ if(!combined)$('phoneLegend').textContent='绿为买单，红为卖单，灰为缺测或无覆盖。颜色越深金额越大，橙线表示部分可见。';
+ txt(R,232,'中间价  $'+num(price),29,ink,600,'right',389);
  txt(A,232,'分价挂单',29,ink,700);
- for(let [x,c,s] of [[1926,buy,'估计买单'],[2124,sell,'估计卖单'],[2322,mixed,'方向不明']]){
+ for(let [x,c,s] of [[1926,buy,'买单'],[2124,sell,'卖单'],[2322,muted,'可见下限 *']]){
   dot(x,232,c);txt(x+20,232,s,26,muted);
  }
  rect(L,T,R-L,B-T,gap);
@@ -227,52 +212,40 @@ function draw(target=canvas,combined=null){
   for(let j=j0;j<j1;j++){
    const v=h.grid[j];if(!v)continue;
    const y=Math.round(Y(lows[j]+500)),dy=Math.round(Y(lows[j]))-y;
-   if(bands){
-    rect(x,y,dx,dy,'#ffffff');
-    depthBands(x,y,dx,dy,v,maxHeat,pen);
-   }else{
-    rect(x,y,dx,dy,colors[Math.min(1024,Math.round(total(v)/1e6/maxHeat*1024))]);
-    if(!full(v)){const a=Math.min(dx,dy);stroke(x,y+a,x+a,y,'#ffffff66',1.25)}
-   }
+   rect(x,y,dx,dy,'#ffffff');
+   depthBands(x,y,dx,dy,v,maxHeat,pen);
   }
  }
  const tick=[500,1000,1500,2000,2500,3000,4000,5000,10000,15000,20000,25000,50000,100000,200000].find(n=>n>=(high-low)/9)||Math.ceil((high-low)/4500)*500;
  for(let p=Math.ceil(low/tick)*tick;p<=high;p+=tick){
   const y=Y(p);txt(L-18,y,'$'+usd(p),29,muted,400,'right',150);stroke(L-10,y,L,y,muted,2);
  }
- if(!combined){g.save();g.globalAlpha=bands ? .075 : .095;txt(W*.478,1000,'@PhyrexNi',147,bands?ink:'white',700,'center',W*.3);g.restore()}
- const pos=(t-start)/HOUR;
+ if(!combined){g.save();g.globalAlpha=.075;txt(W*.478,1000,'@PhyrexNi',147,ink,700,'center',W*.3);g.restore()}
+ const pos=(t-start)/SLOT;
  g.save();g.beginPath();g.rect(L,T,R-L,B-T);g.clip();
- if(bands){
+ {
   for(const [color,width] of [['#ffffff',10],[ink,5.8]]){
    g.strokeStyle=color;g.lineWidth=width;g.lineCap='round';g.lineJoin='round';g.beginPath();
    let prev=-2;
    for(const [n,h] of points){
-    const x=X(n+.5),y=Y(h.bo[3]);
+    const x=X(n+.5),y=Y(h.mid);
     if(n===prev+1)g.lineTo(x,y);else{g.moveTo(x,y);g.lineTo(x+.2,y)}
     prev=n;
    }
    g.stroke();
   }
- }else{
-  for(const [n,h] of points){
-   const [o,hh,l,c]=h.bo,x=X(n+.5),w=Math.max(2,Math.min(19,(R-L)/count*.75)),col=c>=o?'white':'#cdb8e5';
-   stroke(x,Y(hh),x,Y(l),'#221134',3.3);stroke(x,Y(hh),x,Y(l),col,1.85);
-   const y=Y(Math.max(o,c)),dh=Math.max(2,Math.abs(Y(o)-Y(c)));
-   rect(x-w/2-.6,y-.6,w+1.2,dh+1.2,'#27133e60');rect(x-w/2,y,w,dh,col);
-  }
  }
- if(combined||t!==end)stroke(X(pos+.5),T,X(pos+.5),B,bands?'#24324d':'#fffd',2,[9,6]);
- if(bands){dot(X(pos+.5),Y(price),'white');g.fillStyle=ink;g.beginPath();g.arc(X(pos+.5),Y(price),7,0,Math.PI*2);g.fill()}
+ if(combined||t!==end)stroke(X(pos+.5),T,X(pos+.5),B,'#24324d',2,[9,6]);
+ {dot(X(pos+.5),Y(price),'white');g.fillStyle=ink;g.beginPath();g.arc(X(pos+.5),Y(price),7,0,Math.PI*2);g.fill()}
  g.restore();
- const every=count>200?48:count>100?24:count>50?12:count>24?6:count>12?4:2;
+ const every=[1,2,3,6,12,18,24,36,72,144].find(n=>count<=9*n)||144;
  let last=-250;
  chart.ticks=[];
  for(let n=0;n<count;n++){
-  const x=X(n),s=start+n*HOUR;
-  if(n&&((s+28800)/HOUR)%every!==0||x-last<160||x>R-69)continue;
+  const x=X(n),s=start+n*SLOT;
+  if(n&&((s+28800)/SLOT)%every!==0||x-last<160||x>R-69)continue;
   last=x;stroke(x,B,x,B+8,muted,1.6);
-  const tag=count>100&&n?date(s):hour(s)==='00:00'||n===0?date(s)+' '+hour(s):hour(s);
+  const tag=every>=144&&n?date(s):hour(s)==='00:00'||n===0?date(s)+' '+hour(s):hour(s);
   chart.ticks.push([x,tag]);
   txt(x,B+39,tag,26,muted,400,'center',150);
  }
@@ -287,16 +260,16 @@ function draw(target=canvas,combined=null){
  const now=trend.hours[pos],asks=now.ref,yy=Y(price);
  const accent=trend.mode==='bid'?buy:trend.mode==='ask'?'#9a3683':'#5143ac';
  const areas=[
-  {id:'primary',data:z,lo:lower,hi:upper,color:accent,value:now.values[2],title:modeName[trend.mode]+'合计',band:bandTitle(),rail:2331},
-  {id:'sell',data:asks,lo:askLower,hi:askUpper,color:sell,value:now.sales[2],title:'卖单合计',band:askTitle(),rail:2350}
+  {id:'primary',data:z,lo:lower,hi:upper,color:accent,value:now.values[6],title:modeName[trend.mode]+'合计',band:bandTitle(),rail:2331},
+  {id:'sell',data:asks,lo:askLower,hi:askUpper,color:sell,value:now.sales[6],title:'卖单合计',band:askTitle(),rail:2350}
  ];
  for(const area of areas){
   if(area.data.reason)continue;
   const top=Y(Math.min(high,area.hi)),bottom=Y(Math.max(low,area.lo)),col=area.color;
   if(top>=bottom)continue;
   rect(A-4,top,area.rail-A+4,Math.max(1,bottom-top),col+'12');
-  const border=bands?col:area.id==='sell'?'#ffc3df':'#defff1';
-  if(bands)rect(L-5,top,5,bottom-top,col);
+  const border=col;
+  rect(L-5,top,5,bottom-top,col);
   for(const p of [area.lo,area.hi])if(p>=low&&p<=high)stroke(L,Y(p),R,Y(p),border,2.2,area.id==='sell'?[13,7]:[6,6]);
  }
  stroke(A-5,yy,2362,yy,ink,2,[8,7]);
@@ -332,7 +305,7 @@ function draw(target=canvas,combined=null){
   rect(Z+13,y-font*.5,79,font,'#ffffffed');
   txt(Z+91,y,tag,font,color,700,'right',76);
  }
- const marks=[{id:'price',at:yy,value:price,partial:false,missing:false,color:ink,title:'收盘价'}];
+ const marks=[{id:'price',at:yy,value:price,partial:false,missing:false,color:ink,title:'中间价'}];
  for(const a of areas){
   const {lo,hi,color,rail,data}=a;
   const at=lo==null||hi==null?(a.id==='sell'?T:B):Math.min(B,Math.max(T,Y((Math.max(low,lo)+Math.min(high,hi))/2)));
@@ -370,30 +343,30 @@ function draw(target=canvas,combined=null){
  g.save();g.translate(0,1040);
  stroke(60,1271,W-60,1271);
  txt(60,1320,bandTitle(),34,ink,700,'left',340);
- txt(426,1320,modes[trend.mode]+' '+(z.reason?z.reason:(z.partial?'部分 ':'')+compact(now.values[2])+' 美元'),30,accent,600,'left',650);
- txt(1120,1320,askTitle()+'  估卖 '+(asks.reason?'—':(asks.partial?'部分 ':'')+compact(now.sales[2])+' 美元'),30,sell,600,'left',735);
- txt(W-60,1320,'Glassnode  /  Spot Orderbook Heatmap',29,muted,400,'right');
- txt(62,1384,'挂单金额按小时加权平均，1 USDT 约合 1 美元。Binance 距中间价约 5% 以外仅为可见下限。橙色短线、斜纹或星号表示部分价阶缺失。',26,muted,400,'left',2250);
- txt(62,1435,'按各所小时低价以下、高价以上估计买卖方向，成交区间及邻近价阶标灰。挂单可撤，金额不代表成交额。',26,muted,400,'left',1975);
- txt(W-60,1435,gapHours?'缺 '+gapHours+' 小时':date(start)+' – '+date(end),26,muted,500,'right');
+ txt(426,1320,modes[trend.mode]+' '+(z.reason?z.reason:(z.partial?'部分 ':'')+compact(now.values[6])+' 美元'),30,accent,600,'left',650);
+ txt(1120,1320,askTitle()+'  卖单 '+(asks.reason?'—':(asks.partial?'部分 ':'')+compact(now.sales[6])+' 美元'),30,sell,600,'left',735);
+ txt(W-60,1320,'六所直采  /  @PhyrexNi',29,muted,400,'right');
+ txt(62,1384,'每 10 分钟至少 8 次六所同步观测。1 USDT 按 1 美元计。橙线或星号为部分覆盖，未覆盖的金额不计入。',26,muted,400,'left',2250);
+ txt(62,1435,'直接按订单簿买卖两侧分档。挂单金额不代表成交额。',26,muted,400,'left',1975);
+ txt(W-60,1435,gapHours?'缺 '+gapHours+' 段':date(start)+' – '+date(end),26,muted,500,'right');
  g.restore();
 }
 function drawPhone(){
  const {idx, view, focus, trend}=selection();
- const c=phone.getContext('2d'),ref=rows[idx],p=(ref.t-view.start)/HOUR;
+ const c=phone.getContext('2d'),ref=rows[idx],p=(ref.t-view.start)/SLOT;
  const x=n=>pLeft+n*(pRight-pLeft)/view.count;
  const label=(a,b,s,size=32,color=muted,align='left',max=850,bold=false)=>{
   c.font=(bold?'700 ':'500 ')+size+'px Arial,"Microsoft YaHei","PingFang SC",sans-serif';
   c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.fillText(String(s),a,b,max);
  };
  const fill=(a,b,w,h,col)=>{c.fillStyle=col;c.fillRect(a,b,w,h)};
- const d=t=>date(t)+' '+hour(t),start=d(view.start),end=d(view.end+HOUR);
+ const d=t=>date(t)+' '+hour(t),start=d(view.start),end=d(view.end+SLOT);
  function axisTime(y){
   label(pLeft,y,start,29);label(pRight,y,end,29,muted,'right');
  }
  fill(0,0,900,1550,'#fff');
  label(12,36,'BTC 现货挂单',40,ink,'left',350,true);
- label(pRight,36,'Binance 收盘 $'+num(ref.bo[3]),34,ink,'right',490,true);
+ label(pRight,36,'中间价 $'+num(ref.mid),34,ink,'right',490,true);
  label(12,94,mark(ref.t)+'  GMT+8',33,muted);
  c.drawImage(canvas,L,T,R-L,B-T,pLeft,140,pRight-pLeft,524);
  for(let k=0;k<=5;k++){
@@ -403,7 +376,7 @@ function drawPhone(){
  axisTime(697);
  for(let i=0;i<2;i++){
   const y=843+390*i,base=trendTop+i*panelStep;
-  const h=trend.hours[p],m=i?h.ref:h.z,price=i?askTitle():bandTitle(),total=i?h.sales[2]:h.values[2];
+  const h=trend.hours[p],m=i?h.ref:h.z,price=i?askTitle():bandTitle(),total=i?h.sales[6]:h.values[6];
   label(12,y-90,(i?'卖单合计':modeName[trend.mode]+'合计')+'  '+price,36,i?sell:trend.mode==='bid'?buy:ink,'left',548,true);
   label(pRight,y-90,total==null?'缺数据':(m.partial?'部分 ':'')+'$'+compact(total),35,ink,'right',290,true);
   label(12,y-39,'美元',28);
@@ -413,12 +386,12 @@ function drawPhone(){
   axisTime(y+266);
  }
  const selectedBand=ref.grid[focus];
- const selectedText=level(lows[focus])+'   '+(!selectedBand?'缺少双所覆盖':
+ const selectedText=level(lows[focus])+'   '+(!selectedBand?'缺少六所覆盖':
   (full(selectedBand)?'合计 ':'可见 ')+compact(total(selectedBand))+' 美元');
- $('phoneValues').textContent=selectedText+'\n所选小时  '+date(ref.t)+' '+rangeLabel(ref.t)+'\n'+
+ $('phoneValues').textContent=selectedText+'\n所选时段  '+date(ref.t)+' '+rangeLabel(ref.t)+'\n'+
   [0,1].map(i=>{
    const h=trend.hours[p],m=i?h.ref:h.z,v=i?h.sales:h.values;
-   return (i?'估卖 ':modes[trend.mode]+' ')+(m.reason||(m.partial?'部分可见  ':'')+'Binance $'+compact(v[0])+'  ·  Coinbase $'+compact(v[1]));
+   return (i?'卖单 ':modes[trend.mode]+' ')+(m.reason||(m.partial?'部分可见  ':'')+'合计 $'+compact(v[6]));
   }).join('\n');
 }
 function changeLayout(state,mobile,print=false){
@@ -457,18 +430,18 @@ function paintChanges(c,state,layout){
  drawText(pad,116,mark(t)+'  GMT+8',mobile?28:32,muted,500,'left',mobile?inner:900);
  drawText(pad,218,score==null?'—':score.toFixed(1),98,tone,700,'left',240);
  drawText(pad+260,194,label,39,tone,700);
- drawText(pad+260,248,'较 '+cfg.span+' 小时前  '+change,30,muted,600,'left',mobile?500:553);
+ drawText(pad+260,248,'较 '+spanLabel(cfg.span)+'前  '+change,30,muted,600,'left',mobile?500:553);
  const sw=mobile?inner:818;
  if(score!=null){
   box(pad,299,sw,20,farColor);box(pad,299,sw*score/100,20,nearColor);box(pad+sw/2-2,293,4,32,'white');
   drawText(pad,356,'买单  '+compact(now.buy)+' 美元',30,nearColor,700,'left',sw*.49);
   drawText(pad+sw,356,'卖单  '+compact(now.sell)+' 美元',30,farColor,700,'right',sw*.49);
- }else drawText(pad,330,print?'覆盖不足，所选小时不评分':'配对价阶或有效金额不足，暂停评分',30,muted);
+ }else drawText(pad,330,print?'覆盖不足，所选时段不评分':'配对价阶或有效金额不足，暂停评分',30,muted);
  const sx=mobile?pad+60:1030,sy=mobile?450:171,ex=width-pad-12,ey=mobile?577:341;
  drawText(sx,sy-47,'近 24 小时  ·  50 分为均衡',mobile?29:32,ink,600);
  const scores=history.map(u=>u.score).filter(x=>x!=null);
  const span=Math.min(50,Math.max(10,Math.ceil(Math.max(0,...scores.map(x=>Math.abs(x-50)))/5)*5));
- const X=i=>sx+(ex-sx)*i/24,Y=v=>sy+(ey-sy)*(50+span-v)/(span*2);
+ const X=i=>sx+(ex-sx)*i/144,Y=v=>sy+(ey-sy)*(50+span-v)/(span*2);
  for(const v of [50+span,50,50-span]){
   const py=Y(v);path(sx,py,ex,py,v===50?'#98a6bc':line,2,v===50);
   drawText(sx-15,py,String(v),25,muted,500,'right');
@@ -477,9 +450,9 @@ function paintChanges(c,state,layout){
   if(v==null)return;
   const prior=history[i-1]?.score;
   if(prior!=null)path(X(i-1),Y(prior),X(i),Y(v),'#5144a6',5);
-  c.beginPath();c.arc(X(i),Y(v),i===24?10:4,0,2*Math.PI);c.fillStyle=i===24?tone:'#5144a6';c.fill();
+  c.beginPath();c.arc(X(i),Y(v),i===144?10:2,0,2*Math.PI);c.fillStyle=i===144?tone:'#5144a6';c.fill();
  });
- for(const i of [0,12,24])drawText(X(i),ey+36,date(t+(i-24)*HOUR)+' '+hour(t+(i-24)*HOUR),mobile?25:26,muted,500,i===0?'left':i===24?'right':'center');
+ for(const i of [0,72,144])drawText(X(i),ey+36,date(t+(i-144)*SLOT)+' '+hour(t+(i-144)*SLOT),mobile?25:26,muted,500,i===0?'left':i===144?'right':'center');
  const max=Math.max(.01,...sides.flatMap(s=>s.items.map(v=>Math.abs(v.delta))));
  const hit=[];
  let start=top;
@@ -489,11 +462,11 @@ function paintChanges(c,state,layout){
   const mid=x0+priceW+(col-priceW-numberW)/2,extent=mid-x0-priceW-12;
   path(x0,start,x1,start,color,4);
   drawText(x0,start+39,k?'卖单变化':'买单变化',mobile?37:40,color,700);
-  drawText(x1,start+39,'较 '+cfg.span+' 小时前  ·  '+items.length+' / '+count+' 档',29,muted,500,'right');
+  drawText(x1,start+39,'较 '+spanLabel(cfg.span)+'前  ·  '+items.length+' / '+count+' 档',29,muted,500,'right');
   drawText(x0,start+92,'价格区间  /  美元',27,muted);
   drawText(mid,start+92,'← 减少       增加 →',28,ink,600,'center',extent*2);
   drawText(x1,start+92,'万美元',27,muted,600,'right');
-  if(!items.length)drawText(x0,start+head+step/2,rkCache.results[k].hasBase?'没有同侧可比价档':'对比小时缺失，未计算变化',30,muted);
+  if(!items.length)drawText(x0,start+head+step/2,rkCache.results[k].hasBase?'没有同侧可比价档':'对比时段缺失，未计算变化',30,muted);
   items.forEach((row,i)=>{
    const y=start+head+i*step,cy=y+step/2,len=extent*Math.sqrt(Math.abs(row.delta)/max);
    if(i%2===0)box(x0,y,col,step,'#f5f7fb');
@@ -508,15 +481,15 @@ function paintChanges(c,state,layout){
   if(!mobile&&items.length>0&&(Math.max(...counts)-counts[k])*step>=170){
    const ty=start+head+items.length*step+22;
    box(x0,ty,col,143,'#f5f7fb');
-   drawText(x0+24,ty+43,'仅 '+count+' 档可比  /  当小时 '+rkCache.results[k].observed+' 档可见',30,ink,600);
-   drawText(x0+24,ty+100,'覆盖不足或碰到成交区间的价位，不计算增减。',28,muted);
+   drawText(x0+24,ty+43,'仅 '+count+' 档可比  /  当期 '+rkCache.results[k].observed+' 档可见',30,ink,600);
+   drawText(x0+24,ty+100,'仅比较两个时段都可见、覆盖相同的价位。',28,muted);
   }
   if(mobile)start+=head+step*counts[k]+50;
  });
  const f=height-footer+31;
- drawText(pad,f,'指数按收盘价上下 5% 配对  ·  买单金额占比  ·  '+now.pairs+'/'+now.total+' 对',mobile?27:29,muted,500,'left',inner);
- drawText(pad,f+47,'每档 500 美元  ·  条长按金额开平方  ·  '+(paired?'* 仅比共同价阶 ≥ 90%':'仅比同侧完整档'),mobile?26:28,muted,500,'left',inner);
- if(!print)drawText(width-pad,mobile?f+106:f+47,'Glassnode   /   @PhyrexNi',mobile?28:32,ink,700,'right');
+ drawText(pad,f,'买单金额占比  ·  '+(now.span?'中间价 ±'+(now.span*100).toFixed(3)+'%':'暂无共同范围')+'  ·  '+now.pairs+'/'+now.total+' 所',mobile?27:29,muted,500,'left',inner);
+ drawText(pad,f+47,'每档 500 美元  ·  条长按金额开平方  ·  '+(paired?'* 仅比两端覆盖一致的交易所':'仅比同侧完整档'),mobile?26:28,muted,500,'left',inner);
+ if(!print)drawText(width-pad,mobile?f+106:f+47,'六所直采   /   @PhyrexNi',mobile?28:32,ink,700,'right');
  return hit;
 }
 // The lower right is the same full, two-column chart as on screen.
@@ -525,31 +498,36 @@ const reportWidth=3706,detailLeft=1706,detailTop=1272;
 function drawFullReport(pen,state,chart){
  const {g,txt,rect,stroke,dot}=pen;
  const {t,score,change,label,cfg,sides,venue}=state;
- const {X,Y,start,count,step,ticks}=chart, selected=(t-start)/HOUR;
- const end=reportWidth-60,margin=2610,mid=3190;
+ const {X,Y,start,count,step,ticks}=chart, selected=(t-start)/SLOT;
+ const end=reportWidth-60,margin=2610;
  const tone=score==null||label==='买卖均衡'?ink:score>50?nearColor:farColor;
  const items=sides.flatMap(s=>s.items);
  const scale=Math.max(.01,...items.map(a=>Math.abs(a.delta)));
- const height=Math.min(32,step*.66),font=Math.min(27,step*.89);
+ const height=Math.min(32,step*.62),font=Math.min(27,step*.84);
  txt(1710,75,'买卖盘强弱指数',36,ink,700);
  txt(2020,73,score==null?'—':score.toFixed(1),72,tone,700);
  txt(2260,75,label,38,tone,700);
- txt(1710,150,venue+'    /    较 '+cfg.span+' 小时前  '+change,31,muted,500,'left',800);
+ txt(1710,150,venue+'    /    较 '+spanLabel(cfg.span)+'前  '+change,31,muted,500,'left',800);
  stroke(margin-24,214,margin-24,B+53,line,2);
- txt(margin,232,'挂单增减',30,ink,700);
- txt(end,232,venue+'  ·  较 '+cfg.span+' 小时前',27,muted,500,'right');
+ txt(margin,232,'挂单增减 / 万美元',30,ink,700);
+ txt(end,232,venue+'  ·  较 '+spanLabel(cfg.span)+'前',27,muted,500,'right');
  rect(margin,T,end-margin,B-T,'#f8fafd');
- stroke(mid,T,mid,B,'#acb8cc',2);
- for(const item of items){
-  const y=Y(lows[item.j]+250),d=item.delta,col=item.side===0?nearColor:farColor;
-  const size=292*Math.sqrt(Math.abs(d)/scale);
-  if(Math.abs(d)>=.01)rect(d>0?mid:mid-Math.max(2,size),y-height/2,Math.max(2,size),height,col);
-  txt(margin+7,y,level(lows[item.j])+(item.partial?' *':''),font,muted,600,'left',253);
-  txt(end,y,signedWan(d),font,col,700,'right',156);
+ const lanes=[{x:3032,c:nearColor,title:'买单'},{x:3454,c:farColor,title:'卖单'}];
+ for(const {x,c,title} of lanes){
+  stroke(x,T,x,B,'#acb8cc',1.5);
+  txt(x+30,B+39,title+'   ← 减少   增加 →',23,c,600,'center');
  }
- if(!items.length)txt((margin+end)/2,(T+B)/2,byTime.has(t-cfg.span*HOUR)?'没有同侧可比价档':'对比小时缺失',31,muted,600,'center');
- txt(margin,B+39,'价格区间  /  美元',25,muted);txt(mid,B+39,'← 减少    增加 →',25,muted,500,'center');
- txt(end,B+39,'万美元',25,muted,500,'right');
+ const levels=new Map();
+ for(const item of items){
+  const y=Y(lows[item.j]+250),d=item.delta,{x,c}=lanes[item.side/2];
+  levels.set(item.j,item.partial||levels.get(item.j));
+  const size=89*Math.sqrt(Math.abs(d)/scale);
+  if(Math.abs(d)>=.01)rect(d>0?x:x-Math.max(2,size),y-height/2,Math.max(2,size),height,c);
+  txt(x+(x===3032?245:192),y,signedWan(d),font,c,700,'right',x===3032?94:100);
+ }
+ for(const [j,partial] of levels)txt(margin+7,Y(lows[j]+250),level(lows[j])+(partial?' *':''),font,muted,600,'left',245);
+ if(!items.length)txt((margin+end)/2,(T+B)/2,byTime.has(t-cfg.span*HOUR)?'没有同侧可比价档':'对比时段缺失',31,muted,600,'center');
+ txt(margin,B+39,'价格区间 / 美元',24,muted);
  const layout=changeLayout(state,false,true),foot=detailTop+layout.height;
  const rowH=layout.height/3,sy=detailTop+92,ey=detailTop+rowH-70,center=(sy+ey)/2;
  stroke(60,detailTop,end,detailTop);
@@ -557,7 +535,7 @@ function drawFullReport(pen,state,chart){
  txt(L,detailTop+49,'买卖盘强弱指数',37,ink,700);
  txt(L+328,detailTop+49,venue+'   ·   所选时段',29,muted);
  txt(R,detailTop+49,'50 分为均衡',27,muted,500,'right');
- const seriesScores=Array.from({length:count},(_,i)=>strength(rows[byTime.get(start+i*HOUR)],cfg.venue).score);
+ const seriesScores=Array.from({length:count},(_,i)=>strength(rows[byTime.get(start+i*SLOT)],cfg.venue).score);
  const span=Math.min(50,Math.max(10,Math.ceil(Math.max(0,...seriesScores.filter(v=>v!=null).map(v=>Math.abs(v-50)))/5)*5));
  const py=v=>center+(50-v)*(ey-sy)/(2*span);
  rect(L,sy,R-L,center-sy,'#edf8f5');rect(L,center,R-L,ey-center,'#fff2f6');
@@ -585,23 +563,22 @@ function drawFullReport(pen,state,chart){
  paintChanges(g,state,layout);
  g.restore();
  stroke(60,foot,end,foot);
- txt(60,foot+45,'挂单为小时均值，方向按各所高低价估计，非成交额。1 USDT 按 1 美元计，Binance 距中间价约 5% 外仅为可见下限。',27,muted);
- txt(60,foot+92,'灰底为缺失，橙色为部分可见。主图及区间走势为两家合计和分所数据。强弱指数及挂单增减按所选交易所计算。',27,muted);
- txt(end,foot+45,'Glassnode    /    @PhyrexNi',32,ink,700,'right');
- txt(end,foot+92,local(start)+'  –  '+local(chart.end+HOUR)+'  GMT+8',27,muted,500,'right');
+ txt(60,foot+45,'Binance、Coinbase、OKX、Bybit、Kraken、Upbit 现货盘口。10 分钟均值，1 USDT 按 1 美元计。挂单不代表成交。',27,muted);
+ txt(60,foot+92,'灰底为缺失，橙色为部分可见。主图及区间走势为六所合计和分所数据。强弱指数及挂单增减按所选交易所计算。',27,muted);
+ txt(end,foot+45,'六所直采    /    @PhyrexNi',32,ink,700,'right');
+ txt(end,foot+92,local(start)+'  –  '+local(chart.end+SLOT)+'  GMT+8',27,muted,500,'right');
 }
 function watermark(ctx){
  const w=ctx.canvas.width,h=ctx.canvas.height;
  ctx.save();
  const tag='@PhyrexNi';
  ctx.font='bold 100px Arial,sans-serif';
- const size=100*w*.64/ctx.measureText(tag).width;
+ const size=100*w*.88/ctx.measureText(tag).width;
  ctx.font='bold '+size+'px Arial,sans-serif';
  ctx.textAlign='center';ctx.textBaseline='middle';
- ctx.fillStyle='rgba(28,42,81,.085)';
- ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=3;
- ctx.translate(w/2,h/2);ctx.rotate(-.115);
- ctx.strokeText(tag,0,0);ctx.fillText(tag,0,0);
+ ctx.fillStyle='rgba(22,47,87,.043)';
+ ctx.translate(w/2,detailTop-4);ctx.rotate(-.078);
+ ctx.fillText(tag,0,0);
  ctx.restore();
 }
 function picture(){

@@ -1,112 +1,163 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
-import { loadSnapshot, checkManifest, readPart, snapshot } from '../js/data.js';
-import { strength, samePriceChange } from '../js/metrics.js';
+import { ENDPOINT, loadSnapshot, parseBatch, mergeBatch, nextTen } from '../js/data.js';
+import { SLOT, VENUES, rangeLabel, spanLabel } from '../js/format.js';
+import { stats, rankValue, samePriceChange, depthRanks, strength, pressureZone } from '../js/metrics.js';
 
-const root = new URL('../data/', import.meta.url);
-const manifestURL = new URL('manifest.json', root);
-const manifest = JSON.parse(readFileSync(manifestURL, 'utf8'));
+const MS = 600000;
+const start = Date.UTC(2024, 0, 1, 15, 50);
+const venues = ['binance','coinbase','okx','bybit','kraken','upbit'];
+// 分站改为同源镜像地址，测试直接跟随 data.js 的 ENDPOINT
+const endpoint = ENDPOINT;
+assert.equal(endpoint, '/ten/latest.json');
 
-test('offline archive loads in order, reuses valid cached parts and replaces damaged bytes', async t => {
-  const cache = new Map();
-  const storage = {
-    match: async url => cache.has(url.href) ? new Response(cache.get(url.href)) : undefined,
-    put: async (url, res) => cache.set(url.href, await res.arrayBuffer()),
-    delete: async url => cache.delete(url.href)
-  };
-  const original = Object.getOwnPropertyDescriptor(globalThis, 'caches');
-  Object.defineProperty(globalThis, 'caches', { configurable: true, value: { open: async () => storage } });
-  t.after(() => {
-    if (original) Object.defineProperty(globalThis, 'caches', original);
-    else delete globalThis.caches;
+// Wire times are milliseconds. The dashboard uses UTC seconds and $500 bins.
+function batch(samples = [10], at = start) {
+  const rows = samples.map((n, j) => {
+    const t = at + j * MS;
+    if (n < 8) return [t, n, null, null];
+    const markets = [40240,40200,40280,40210,40250,40220].map((mid,i) => [
+      mid, 39000, 41500,
+      [[39500, 100, 0], [40000, 50 + i, 70], [40500, 0, 200]],
+      [.005, .01, .02, .02].map(span => [span, 30 * (i+1), 35])
+    ]);
+    return [t, n, [.01, markets.map(m => m[4][1].slice(1))], markets];
   });
-  const calls = [];
-  const parts = manifest.parts.slice(0, -1);
-  t.mock.method(globalThis, 'fetch', async (url, opts) => {
-    if (url.href === manifestURL.href) {
-      assert.equal(opts.cache, 'no-store');
-      return Response.json({ ...manifest, parts });
-    }
-    assert.ok(url.href.startsWith(root.href + 'hours/'));
-    calls.push(url.href);
-    return new Response(readFileSync(url));
-  });
-  const first = await loadSnapshot();
-  assert.equal(calls.length, parts.length);
-  assert.equal(cache.size, parts.length);
-  const oldPart = calls[0];
-  parts.push(manifest.parts.at(-1));
-  const { rows, target, generated } = await loadSnapshot();
-  assert.equal(rows.length, first.rows.length + parts.at(-1).count);
-  assert.ok(rows.length >= 301);
-  assert.equal(target, rows.at(-1).t);
-  assert.ok(target + 3600 <= generated);
-  for (const [i, row] of rows.entries()) {
-    assert.equal(row.t, parts[0].start + i * 3600);
-    for (const cell of row.grid) {
-      if (!cell) continue;
-      const [bid, unknown, ask, binance, coinbase] = cell;
-      assert.ok(Math.abs(bid + unknown + ask - binance - coinbase) < 1e-4);
-    }
-  }
-  assert.equal(calls.length, parts.length);
-  assert.equal(new Set(calls).size, parts.length);
-  await loadSnapshot();
-  assert.equal(calls.length, parts.length);
-  cache.set(oldPart, 'corrupt');
-  await loadSnapshot();
-  assert.deepEqual(calls.slice(parts.length), [oldPart]);
-  assert.ok(cache.get(oldPart) instanceof ArrayBuffer);
-});
-
-test('invalid manifest, altered data and mismatched hours are rejected', async t => {
-  const part = manifest.parts[0];
-  const bad = { ...part, start: part.start + (part.count + 1) * 3600 };
-  for (const parts of [[], [part, part], [part, bad], [{ ...part, count: 25 }]]) {
-    assert.throws(() => checkManifest({ ...manifest, parts }));
-  }
-  const end = part.start + part.count * 3600;
-  assert.throws(() => checkManifest({ ...manifest, generated: end - 1, parts: [part] }), /Incomplete/);
-  const bytes = JSON.stringify([{ t: part.start + 3600 }]);
-  t.mock.method(globalThis, 'fetch', async () => new Response(bytes));
-  await assert.rejects(readPart(part), /integrity/);
-  const sha256 = createHash('sha256').update(bytes).digest('hex');
-  await assert.rejects(readPart({ ...part, count: 1, sha256 }), /Hour mismatch/);
-});
-
-// Fixed candle and symmetric coverage make the paired index independently calculable.
-function sample(bid = 30, missing = 0) {
-  const bytes = Buffer.alloc(401 * 8);
-  for (let i = 0; i <= 400; i++) {
-    const amount = i < missing ? NaN : i < 199 ? bid : i > 201 ? 10 : 5;
-    bytes.writeDoubleLE(amount, i * 8);
-  }
-  const book = bytes.toString('base64');
-  const candle = [40000, 40000, 40000, 40000];
-  return { t: 3600, bo: candle, co: candle, depth: [[38000, book], [38000, book]] };
+  return {version:1, interval:MS, step:500, venues:[...venues], start:at, end:at+rows.length*MS, rows};
 }
 
-test('500-dollar bands preserve both venue totals and ambiguous levels', () => {
-  const row = sample();
-  const { lows } = snapshot([row], 7200);
-  assert.deepEqual(row.grid[lows.indexOf(38000)], [3000, 0, 0, 1500, 1500, 50, 50]);
-  assert.deepEqual(row.grid[lows.indexOf(40000)], [0, 20, 960, 490, 490, 50, 50]);
-  assert.deepEqual(strength(row, 'all'), { score: 75, buy: 11940, sell: 3980, pairs: 398, total: 398 });
-  assert.throws(() => snapshot([sample(-1)], 7200), /Invalid depth value/);
+test('closed ten-minute windows, six-venue median, mixed bins and GMT+8 midnight', () => {
+  const data = mergeBatch(null, parseBatch(batch([8,7,10,0])));
+  assert.equal(SLOT, 600);
+  assert.deepEqual(VENUES, venues);
+  assert.deepEqual(data.rows.map(r => r.t), [start/1000, start/1000+1200]);
+  assert.equal(data.target, start/1000+1800);
+  assert.equal(data.end, data.target+SLOT);
+  assert.equal(rangeLabel(data.rows[0].t), '23:50–次日 00:00');
+  assert.equal(spanLabel(1/6), '10 分钟');
+  const [r] = data.rows;
+  assert.equal(r.n, 8);
+  assert.equal(r.mid, 40230);
+  assert.deepEqual(r.markets.map(m => m.id), venues);
+  assert.deepEqual(data.lows, [39000,39500,40000,40500,41000]);
+  assert.deepEqual(r.grid[2], [315,0,420,6,6]);
+  assert.deepEqual(r.grid[0], [0,0,0,6,6]);
+  const z = stats(r,39500,40500);
+  assert.deepEqual(z.side, [915,0,420]);
+  assert.equal(z.all, 1335);
+  assert.deepEqual(z.perVenue[5], [155,0,70]);
+  assert.equal(z.fullCount, 6);
+  assert.ok(stats(r,41500,42000).reason);
+  assert.deepEqual(pressureZone(r,0,3,data.lows),
+    {lo:39500,hi:40500,peak:39500,amount:600,partial:false});
+  assert.equal(pressureZone(r,2,1,data.lows).peak, 40500);
 });
 
-test('insufficient depth is missing, and partial changes require 45 shared levels per venue', () => {
-  const thin = sample();
-  thin.depth[1] = sample(30, 50).depth[1];
-  const { lows } = snapshot([thin], 7200);
-  assert.equal(thin.grid[lows.indexOf(38000)], null);
-  assert.equal(strength(thin, 'all').score, null);
-  assert.equal(strength(thin, 'binance').score, 75);
-  const change = (missing, allow) => samePriceChange(sample(40, missing), sample(), 38000, 0, 'all', allow);
-  assert.equal(change(5, false), null);
-  assert.equal(change(6, true), null);
-  const { now, prev, delta, partial } = change(5, true);
-  assert.deepEqual([now, prev, delta, partial], [3600, 2700, 900, true]);
+test('invalid schemas, unfinished periods, malformed coverage and duplicate price bins fail closed', () => {
+  const invalid = [
+    q => q.version++, q => q.interval=3600000, q => q.step=10,
+    q => q.venues.reverse(), q => q.venues.pop(), q => q.end++,
+    q => q.rows[0][0]+=MS, q => q.rows[0][1]=7, q => q.rows[0][1]=11,
+    q => q.rows[0][2][1].pop(), q => q.rows[0][3].pop(),
+    q => q.rows[0][3][0][1]=40300, q => q.rows[0][3][1][3][0][1]=-1,
+    q => q.rows[0][3][2][3][0][0]=39510, q => q.rows[0][3][3][3][0][0]=41500,
+    q => q.rows[0][3][4][3].push([40000,2,3]), q => q.rows[0][3][5][4][0][0]=.006,
+    q => q.rows[0][3][5][4][1][1]=Infinity
+  ];
+  for (const mutate of invalid) {
+    const q = batch();
+    mutate(q);
+    assert.throws(() => parseBatch(q), /Invalid ten-minute depth/, String(mutate));
+  }
+  assert.throws(() => parseBatch(batch([10], Math.ceil(Date.now()/MS)*MS)));
+  assert.throws(() => parseBatch(batch(Array(1009).fill(0))));
+  assert.throws(() => mergeBatch(null, parseBatch(batch([0,7]))));
+});
+
+test('rolling seven days expire by time, overlapping corrections replace old rows, grid follows prices', () => {
+  const original = mergeBatch(null, parseBatch(batch([10,8,9])));
+  const correction = batch([0,10], start+2*MS);
+  correction.rows[1][3][0][1] = 38800;
+  correction.rows[1][3][0][3].push([38500,10,0]);
+  const next = mergeBatch(original, parseBatch(correction));
+  assert.deepEqual(next.rows.map(r=>r.t), [0,1,3].map(i=>start/1000+i*SLOT));
+  assert.equal(next.lows[0], 38500);
+  assert.equal(next.rows[0].grid[0], null);
+  assert.deepEqual(next.rows.at(-1).grid[0], [10,0,0,0,1]);
+  assert.equal(mergeBatch(next, parseBatch(batch())), null);
+  const later = mergeBatch(next, parseBatch(batch([10],start+1008*MS)));
+  assert.deepEqual(later.rows.map(r=>r.t), [1,3,1008].map(i=>start/1000+i*SLOT));
+});
+
+test('six-venue pressure weights amounts, requires common depth and handles missing tiers', () => {
+  const [row] = parseBatch(batch()).rows;
+  assert.deepEqual(strength(row), {score:75,buy:630,sell:210,pairs:6,total:6,span:.01});
+  assert.equal(strength(row,'upbit').buy, 180);
+  assert.equal(strength(row,'all',5).span, .02);
+  row.markets[2].extra[1][0] = .009;
+  assert.equal(strength(row).score, null);
+  row.markets[2].extra[1] = null;
+  assert.equal(strength(row).score, null);
+  assert.equal(strength(row,'binance').pairs, 1);
+  assert.equal(strength(undefined).score, null);
+});
+
+test('changes compare equal coverage only, retaining valid zeros and both sides of a mixed bin', () => {
+  const q = batch([9,10]);
+  const [, , , markets] = q.rows[1];
+  markets[0][3][1] = [40000,0,100];
+  markets[5][1] = 39900;
+  markets[5][3][0][1] = 10;
+  const {rows:[before,now]} = parseBatch(q);
+  assert.equal(rankValue(now,39000,0,'upbit'), null);
+  assert.deepEqual(rankValue(now,40000,0,'binance'), {value:0,partial:false});
+  assert.equal(samePriceChange(now,before,40000,0,'all',false).delta, -50);
+  assert.equal(samePriceChange(now,before,40000,2,'all',false).delta, 30);
+  assert.equal(samePriceChange(now,before,39500,0,'all',false), null);
+  const shared = samePriceChange(now,before,39500,0,'all',true);
+  assert.equal(shared.partial, true);
+  assert.deepEqual([shared.prev,shared.now,shared.delta], [500,500,0]);
+  assert.equal(samePriceChange(now,before,39500,0,'upbit',true), null);
+  const z = stats(now,39500,40000);
+  assert.equal(z.fullCount, 5);
+  assert.equal(z.seen, 6);
+  assert.equal(z.all, 510);
+});
+
+test('ranking uses elapsed time and a missing window breaks wall duration', () => {
+  const q = batch([9,7,10,8]);
+  q.rows[3][3][0][3][0][1] = 140;
+  const {rows,lows} = mergeBatch(null,parseBatch(q));
+  const earlier = depthRanks(rows,lows,1,1/6,0,'all',550);
+  assert.equal(earlier.hasBase,false);
+  assert.equal(earlier.walls[0].hours,1);
+  assert.equal(earlier.walls[0].limited,true);
+  const current = depthRanks(rows,lows,2,1/6,0,'all',550);
+  assert.equal(current.up[0].delta,40);
+  assert.equal(current.walls[0].hours,2);
+});
+
+test('refresh reads only the same-origin ten-minute mirror, appends deltas and preserves the last valid data on errors', async t => {
+  t.mock.method(Date,'now',()=>start+5*MS);
+  const replies = [batch(),batch([8,0],start+MS),batch([],start+3*MS),batch([9],start+3*MS),null];
+  replies[3].rows[0][3].pop();
+  const calls=[];
+  t.mock.method(globalThis,'fetch',async (url,opts) => {
+    calls.push(String(url));
+    assert.equal(opts.credentials,'omit');
+    assert.equal(opts.cache,'no-store');
+    assert.equal(opts.redirect,'error');
+    const q = replies.shift();
+    return q ? Response.json(q) : new Response(null,{status:503});
+  });
+  const first = await loadSnapshot();
+  const next = await nextTen(first);
+  assert.deepEqual(next.rows.map(r=>r.t), [start/1000,start/1000+SLOT]);
+  assert.equal(next.end, start/1000+3*SLOT);
+  assert.equal(await nextTen(next), null);
+  await assert.rejects(nextTen(next));
+  await assert.rejects(nextTen(next));
+  assert.equal(next.rows.length, 2);
+  assert.deepEqual(calls, [endpoint, endpoint+'?after='+(start+MS),
+    ...Array(3).fill(endpoint+'?after='+(start+3*MS))]);
 });

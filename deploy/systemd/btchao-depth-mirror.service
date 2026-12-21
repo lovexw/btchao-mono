@@ -1,0 +1,18 @@
+[Unit]
+Description=六所 BTC 现货 10 分钟挂单均值镜像（depth.btchao.com /ten/latest.json）
+Documentation=https://github.com/lovexw/btchao-mono/blob/main/sites/depth/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/bin/python3 /opt/btchao-app/deploy/depth-ten/mirror.py
+TimeoutStartSec=45
+Nice=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=btchao-depth-mirror
+
+[Install]
+WantedBy=multi-user.target
