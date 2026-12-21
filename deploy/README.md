@@ -37,8 +37,8 @@ GitHub main ──(systemd timer, 每 2 分钟)──▶ /opt/btchao-app        
 | `/opt/btchao-state` | `last-sha`（已发布的提交）、`last-sync.json` |
 | `/opt/1panel/apps/openresty/openresty/conf/conf.d/btchao-sites.conf` | nginx 配置，**由 sync.py 生成，别手改** |
 | `127.0.0.1:8801` | `btchao-lottery-api` 容器，顶替 lottery 原来的 Pages Functions（含 `/api/draws*` 查询接口） |
-| `/opt/1panel/apps/openresty/openresty/www/btchao/depth/ten/latest.json` | depth 分站的六所 10 分钟挂单数据（同源 `/ten/latest.json`），由 `btchao-depth-mirror.timer` 每 30 秒写入，`sites.json` 的 `"keep": ["/ten/"]` 让发布不清它 |
-| `/opt/btchao-state/depth-ten` | 镜像状态：`meta.json`（上次最新段）、`tail.json`（本地副本，发布目录被清时自动恢复）、`archive/rows-YYYY-MM.jsonl`（月度归档） |
+| `/opt/1panel/apps/openresty/openresty/www/btchao/depth/ten/{latest,recent}.json` | depth 分站的六所 10 分钟挂单数据（同源 `/ten/latest.json` 最近 1008 段 + `/ten/recent.json` 末 4 段），由 `btchao-depth-collect.service` 自采写入，`sites.json` 的 `"keep": ["/ten/"]` 让发布不清它 |
+| `/opt/btchao-state/depth-collect` | 自采状态：`history.json`（窗口副本，重启恢复）、`archive/rows-YYYY-MM.jsonl`（月度归档，只存有效行） |
 
 ## 3. 一次性初始化
 
@@ -68,11 +68,12 @@ sudo python3 /opt/btchao-app/deploy/sync.py --site ahr999  # 只发一个站
 sudo python3 /opt/btchao-app/deploy/sync.py --dry-run      # 只看计划
 journalctl -u btchao-sites-sync -n 50 --no-pager           # 看最近一次同步
 systemctl list-timers btchao-sites-sync.timer              # 看下次触发
-journalctl -u btchao-depth-mirror -n 20 --no-pager          # 看 depth 数据镜像（有新段才打一行）
-curl -s -H 'Host: depth.btchao.com' http://127.0.0.1/ten/latest.json | head -c 120  # 看镜像当前窗口
+systemctl status btchao-depth-collect --no-pager          # 看 depth 自采服务（常驻，Restart=always）
+journalctl -u btchao-depth-collect -n 30 --no-pager        # 每 10 分钟一行；某分钟抓取失败会打印 minute skipped
+curl -s -H 'Host: depth.btchao.com' http://127.0.0.1/ten/latest.json | head -c 120  # 看当前窗口
 ```
 
-**depth 数据镜像**（`deploy/depth-ten/mirror.py`）：每 30 秒用 `?after=` 向作者云端增量拉取新段，维护最近 1008 段（7 天）写进发布目录 `depth/ten/`，同时按月归档；上游失败时保留上一份数据、unit 标红。发布 `sites/depth` 时 `keep` 排除规则让 rsync 既不清也不覆盖 `ten/`。手动跑一次：`python3 /opt/btchao-app/deploy/depth-ten/mirror.py`；只看看不动盘：加 `--dry-run`。
+**depth 数据自采**（`deploy/depth-ten/collect.py`）：常驻进程，每分钟 :03 并发抓取六所公开订单簿（Binance data-api、Coinbase level=2、OKX books-full、MEXC、Kraken、Upbit），整十分钟聚合成一行（n≥8 才有效），写 `ten/latest.json`（1008 段）+ `ten/recent.json`（4 段，前端增量）+ `state/history.json` + 月度归档；不访问作者云端。发布 `sites/depth` 时 `keep` 排除规则让 rsync 既不清也不覆盖 `ten/`。快速自检：`python3 /opt/btchao-app/deploy/depth-ten/collect.py --once --state /tmp/dc --out /tmp/dc/ten/latest.json`（打印六所 mid/覆盖后退出，不写生产目录）。
 
 **增删站点只改 `deploy/sites.json`**：加一条记录 → 推上去 → nginx 配置自动重生成并 reload。
 
@@ -157,7 +158,7 @@ echo 'cf-xxxxx' > ~/.cf-token && chmod 600 ~/.cf-token
 | 站点 502 / 默认站点内容 | `sudo docker exec 1Panel-openresty-fokI nginx -t`，再看 `conf.d/btchao-sites.conf` 是否生成 |
 | 站点 404 但文件在 | 发布目录对不对：`ls /opt/1panel/apps/openresty/openresty/www/btchao/<站>/index.html` |
 | 数据站不更新 | `journalctl -u btchao-sites-sync`；再确认 Actions 那边提交成功 |
-| depth 页面提示「暂时无法同步」或数据停在旧时段 | `systemctl status btchao-depth-mirror.timer`、`journalctl -u btchao-depth-mirror -n 20`；再 `curl -s https://btc-spot-minute-sg-0qlf.onrender.com/public-ten/latest \| head -c 80` 看上游是否可用；上游恢复后下一次 timer 自动续上 |
+| depth 页面提示「暂时无法同步」或数据停在旧时段 | `systemctl status btchao-depth-collect`、`journalctl -u btchao-depth-collect -n 30` 看是哪个所超时/报错；`--once` 手动测一轮六所接口；恢复后下一分钟自动续上，缺段会补空行 |
 | lottery `/api/*` 502 | `sudo docker ps \| grep lottery`；`curl 127.0.0.1:8801/api/health` |
 | 改了 nginx 配置模板没生效 | `sync.py --all` 会重生成；只改模板不触发的话手动跑一次 |
 | `nginx -t` 报 `conflicting server name` | 1Panel 里又建了同名站点。`ma.btchao.com` 的旧配置已移到 `/opt/btchao-state/nginx-backup/`，**不要在 1Panel 面板里重建这个站** |

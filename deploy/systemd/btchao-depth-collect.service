@@ -1,0 +1,20 @@
+[Unit]
+Description=六所 BTC 现货 10 分钟挂单均值自采（depth.btchao.com /ten/）
+Documentation=https://github.com/lovexw/btchao-mono/blob/main/sites/depth/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+ExecStart=/usr/bin/python3 -u /opt/btchao-app/deploy/depth-ten/collect.py --state /opt/btchao-state/depth-collect --out /opt/1panel/apps/openresty/openresty/www/btchao/depth/ten/latest.json
+Restart=always
+RestartSec=5
+TimeoutStopSec=5
+Nice=5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=btchao-depth-collect
+
+[Install]
+WantedBy=multi-user.target

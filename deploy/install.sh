@@ -30,11 +30,13 @@ install -m 644 "$APP/deploy/systemd/btchao-sites-sync.timer"   "$UNIT_DIR/"
 systemctl daemon-reload
 systemctl enable --now btchao-sites-sync.timer
 
-say "安装深度数据镜像定时器（depth /ten/，每 30 秒）"
-install -m 644 "$APP/deploy/systemd/btchao-depth-mirror.service" "$UNIT_DIR/"
-install -m 644 "$APP/deploy/systemd/btchao-depth-mirror.timer"   "$UNIT_DIR/"
+say "安装深度数据自采服务（depth /ten/，每分钟抓六所、每 10 分钟发布）"
+# 旧版上游镜像单元若存在则停用清理
+systemctl disable --now btchao-depth-mirror.timer btchao-depth-mirror.service 2>/dev/null || true
+rm -f "$UNIT_DIR/btchao-depth-mirror.service" "$UNIT_DIR/btchao-depth-mirror.timer"
+install -m 644 "$APP/deploy/systemd/btchao-depth-collect.service" "$UNIT_DIR/"
 systemctl daemon-reload
-systemctl enable --now btchao-depth-mirror.timer
+systemctl enable --now btchao-depth-collect.service
 
 say "首次全量发布（wiki 构建较慢，耐心等）"
 python3 "$APP/deploy/sync.py" --all
