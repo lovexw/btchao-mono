@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T02:48:12.395Z",
+  "generatedAt": "2026-12-23T19:12:55.915Z",
   "source": "bitbo.io/treasuries/etf-flows（每日净流入=ETF持仓逐日变化）",
   "priceSource": "coinbase 1088 天",
   "rows": [
@@ -455,23 +455,23 @@
     },
     {
       "date": "2024-03-05",
-      "flowBtc": 1838,
-      "flowUsd": 117265834,
+      "flowBtc": 1781,
+      "flowUsd": 113629189,
       "price": 63800.78,
-      "holdingsBtc": 797459,
-      "holdingsUsd": 50878506218,
-      "cumFlowBtc": 130386,
-      "cumFlowUsd": 6627373314
+      "holdingsBtc": 797402,
+      "holdingsUsd": 50874869574,
+      "cumFlowBtc": 130329,
+      "cumFlowUsd": 6623736669
     },
     {
       "date": "2024-03-06",
-      "flowBtc": 23002,
-      "flowUsd": 1520944685,
+      "flowBtc": 23059,
+      "flowUsd": 1524713655,
       "price": 66122.28,
       "holdingsBtc": 820461,
       "holdingsUsd": 54250751971,
       "cumFlowBtc": 153388,
-      "cumFlowUsd": 8148317998
+      "cumFlowUsd": 8148450324
     },
     {
       "date": "2024-03-07",
@@ -481,7 +481,7 @@
       "holdingsBtc": 820187,
       "holdingsUsd": 54901849645,
       "cumFlowBtc": 153114,
-      "cumFlowUsd": 8129976929
+      "cumFlowUsd": 8130109254
     },
     {
       "date": "2024-03-08",
@@ -491,7 +491,7 @@
       "holdingsBtc": 832035,
       "holdingsUsd": 56818971241,
       "cumFlowBtc": 164962,
-      "cumFlowUsd": 8939066896
+      "cumFlowUsd": 8939199222
     },
     {
       "date": "2024-03-08",
@@ -501,7 +501,7 @@
       "holdingsBtc": 831722,
       "holdingsUsd": 56797596734,
       "cumFlowBtc": 164649,
-      "cumFlowUsd": 8917692389
+      "cumFlowUsd": 8917824715
     },
     {
       "date": "2024-03-11",
@@ -511,7 +511,7 @@
       "holdingsBtc": 829869,
       "holdingsUsd": 59842666862,
       "cumFlowBtc": 162796,
-      "cumFlowUsd": 8784070743
+      "cumFlowUsd": 8784203069
     },
     {
       "date": "2024-03-12",
@@ -521,7 +521,7 @@
       "holdingsBtc": 835077,
       "holdingsUsd": 59687905197,
       "cumFlowBtc": 168004,
-      "cumFlowUsd": 9156317387
+      "cumFlowUsd": 9156449712
     },
     {
       "date": "2024-03-13",
@@ -531,7 +531,7 @@
       "holdingsBtc": 850085,
       "holdingsUsd": 62171000478,
       "cumFlowBtc": 183012,
-      "cumFlowUsd": 10253928067
+      "cumFlowUsd": 10254060393
     },
     {
       "date": "2024-03-14",
@@ -541,7 +541,7 @@
       "holdingsBtc": 860315,
       "holdingsUsd": 61396018643,
       "cumFlowBtc": 193242,
-      "cumFlowUsd": 10983987720
+      "cumFlowUsd": 10984120046
     },
     {
       "date": "2024-03-15",
@@ -551,7 +551,7 @@
       "holdingsBtc": 865643,
       "holdingsUsd": 60168144124,
       "cumFlowBtc": 198570,
-      "cumFlowUsd": 11354320377
+      "cumFlowUsd": 11354452703
     },
     {
       "date": "2024-03-15",
@@ -561,7 +561,7 @@
       "holdingsBtc": 862504,
       "holdingsUsd": 59949962028,
       "cumFlowBtc": 195431,
-      "cumFlowUsd": 11136138281
+      "cumFlowUsd": 11136270606
     },
     {
       "date": "2024-03-18",
@@ -571,7 +571,7 @@
       "holdingsBtc": 860997,
       "holdingsUsd": 58214624601,
       "cumFlowBtc": 193924,
-      "cumFlowUsd": 11034245430
+      "cumFlowUsd": 11034377755
     },
     {
       "date": "2024-03-19",
@@ -581,7 +581,7 @@
       "holdingsBtc": 862766,
       "holdingsUsd": 53410624943,
       "cumFlowBtc": 195693,
-      "cumFlowUsd": 11143757621
+      "cumFlowUsd": 11143889947
     },
     {
       "date": "2024-03-20",
@@ -591,7 +591,7 @@
       "holdingsBtc": 858055,
       "holdingsUsd": 58226582634,
       "cumFlowBtc": 190982,
-      "cumFlowUsd": 10824074814
+      "cumFlowUsd": 10824207140
     },
     {
       "date": "2024-03-21",
@@ -601,7 +601,7 @@
       "holdingsBtc": 853331,
       "holdingsUsd": 55880124536,
       "cumFlowBtc": 186258,
-      "cumFlowUsd": 10514725092
+      "cumFlowUsd": 10514857417
     },
     {
       "date": "2024-03-22",
@@ -611,27 +611,27 @@
       "holdingsBtc": 853647,
       "holdingsUsd": 54475107700,
       "cumFlowBtc": 186574,
-      "cumFlowUsd": 10534890493
+      "cumFlowUsd": 10535022818
     },
     {
       "date": "2024-03-25",
-      "flowBtc": -2941,
-      "flowUsd": -205547313,
+      "flowBtc": -2739,
+      "flowUsd": -191429477,
       "price": 69890.28,
-      "holdingsBtc": 850706,
-      "holdingsUsd": 59456080538,
-      "cumFlowBtc": 183633,
-      "cumFlowUsd": 10329343179
+      "holdingsBtc": 850908,
+      "holdingsUsd": 59470198374,
+      "cumFlowBtc": 183835,
+      "cumFlowUsd": 10343593341
     },
     {
       "date": "2024-03-26",
-      "flowBtc": 604,
-      "flowUsd": 42275410,
+      "flowBtc": 402,
+      "flowUsd": 28136945,
       "price": 69992.4,
       "holdingsBtc": 851310,
       "holdingsUsd": 59585230044,
       "cumFlowBtc": 184237,
-      "cumFlowUsd": 10371618589
+      "cumFlowUsd": 10371730286
     },
     {
       "date": "2024-03-27",
@@ -641,7 +641,7 @@
       "holdingsBtc": 859175,
       "holdingsUsd": 59657640933,
       "cumFlowBtc": 192102,
-      "cumFlowUsd": 10917732414
+      "cumFlowUsd": 10917844111
     },
     {
       "date": "2024-03-28",
@@ -651,7 +651,7 @@
       "holdingsBtc": 856464,
       "holdingsUsd": 60638661828,
       "cumFlowBtc": 189391,
-      "cumFlowUsd": 10725790415
+      "cumFlowUsd": 10725902112
     },
     {
       "date": "2024-03-29",
@@ -661,7 +661,7 @@
       "holdingsBtc": 862125,
       "holdingsUsd": 60265770469,
       "cumFlowBtc": 195052,
-      "cumFlowUsd": 11121515544
+      "cumFlowUsd": 11121627241
     },
     {
       "date": "2024-03-29",
@@ -671,7 +671,7 @@
       "holdingsBtc": 863045,
       "holdingsUsd": 60330081919,
       "cumFlowBtc": 195972,
-      "cumFlowUsd": 11185826994
+      "cumFlowUsd": 11185938691
     },
     {
       "date": "2024-04-01",
@@ -681,7 +681,7 @@
       "holdingsBtc": 864441,
       "holdingsUsd": 60235822163,
       "cumFlowBtc": 197368,
-      "cumFlowUsd": 11283102815
+      "cumFlowUsd": 11283214512
     },
     {
       "date": "2024-04-02",
@@ -691,7 +691,7 @@
       "holdingsBtc": 866229,
       "holdingsUsd": 56706936528,
       "cumFlowBtc": 199156,
-      "cumFlowUsd": 11400152697
+      "cumFlowUsd": 11400264394
     },
     {
       "date": "2024-04-03",
@@ -701,7 +701,7 @@
       "holdingsBtc": 864980,
       "holdingsUsd": 57078231042,
       "cumFlowBtc": 197907,
-      "cumFlowUsd": 11317733785
+      "cumFlowUsd": 11317845482
     },
     {
       "date": "2024-04-04",
@@ -711,7 +711,7 @@
       "holdingsBtc": 865289,
       "holdingsUsd": 59294127741,
       "cumFlowBtc": 198216,
-      "cumFlowUsd": 11338908081
+      "cumFlowUsd": 11339019778
     },
     {
       "date": "2024-04-05",
@@ -721,7 +721,7 @@
       "holdingsBtc": 868019,
       "holdingsUsd": 58900739954,
       "cumFlowBtc": 200946,
-      "cumFlowUsd": 11524156353
+      "cumFlowUsd": 11524268050
     },
     {
       "date": "2024-04-08",
@@ -731,7 +731,7 @@
       "holdingsBtc": 872743,
       "holdingsUsd": 62508061700,
       "cumFlowBtc": 205670,
-      "cumFlowUsd": 11862501185
+      "cumFlowUsd": 11862612882
     },
     {
       "date": "2024-04-09",
@@ -741,7 +741,7 @@
       "holdingsBtc": 871131,
       "holdingsUsd": 60209970038,
       "cumFlowBtc": 204058,
-      "cumFlowUsd": 11751084565
+      "cumFlowUsd": 11751196262
     },
     {
       "date": "2024-04-10",
@@ -751,27 +751,27 @@
       "holdingsBtc": 869141,
       "holdingsUsd": 61390940160,
       "cumFlowBtc": 202068,
-      "cumFlowUsd": 11610522825
+      "cumFlowUsd": 11610634522
     },
     {
       "date": "2024-04-11",
-      "flowBtc": -234,
-      "flowUsd": -16384851,
+      "flowBtc": -583,
+      "flowUsd": -40822086,
       "price": 70020.73,
-      "holdingsBtc": 868907,
-      "holdingsUsd": 60841502442,
-      "cumFlowBtc": 201834,
-      "cumFlowUsd": 11594137974
+      "holdingsBtc": 868558,
+      "holdingsUsd": 60817065207,
+      "cumFlowBtc": 201485,
+      "cumFlowUsd": 11569812437
     },
     {
       "date": "2024-04-12",
-      "flowBtc": 2802,
-      "flowUsd": 188150405,
+      "flowBtc": 3151,
+      "flowUsd": 211585270,
       "price": 67148.61,
       "holdingsBtc": 871709,
       "holdingsUsd": 58534047674,
       "cumFlowBtc": 204636,
-      "cumFlowUsd": 11782288380
+      "cumFlowUsd": 11781397707
     },
     {
       "date": "2024-04-15",
@@ -781,7 +781,7 @@
       "holdingsBtc": 871586,
       "holdingsUsd": 55304031757,
       "cumFlowBtc": 204513,
-      "cumFlowUsd": 11774483761
+      "cumFlowUsd": 11773593089
     },
     {
       "date": "2024-04-16",
@@ -791,7 +791,7 @@
       "holdingsBtc": 870224,
       "holdingsUsd": 55533292347,
       "cumFlowBtc": 203151,
-      "cumFlowUsd": 11687567813
+      "cumFlowUsd": 11686677140
     },
     {
       "date": "2024-04-17",
@@ -801,7 +801,7 @@
       "holdingsBtc": 868757,
       "holdingsUsd": 53236872956,
       "cumFlowBtc": 201684,
-      "cumFlowUsd": 11597670992
+      "cumFlowUsd": 11596780319
     },
     {
       "date": "2024-04-18",
@@ -811,7 +811,7 @@
       "holdingsBtc": 867013,
       "holdingsUsd": 55067333630,
       "cumFlowBtc": 199940,
-      "cumFlowUsd": 11486902838
+      "cumFlowUsd": 11486012165
     },
     {
       "date": "2024-04-19",
@@ -821,7 +821,7 @@
       "holdingsBtc": 866056,
       "holdingsUsd": 55296263929,
       "cumFlowBtc": 198983,
-      "cumFlowUsd": 11425799947
+      "cumFlowUsd": 11424909275
     },
     {
       "date": "2024-04-22",
@@ -831,7 +831,7 @@
       "holdingsBtc": 865494,
       "holdingsUsd": 57866210480,
       "cumFlowBtc": 198421,
-      "cumFlowUsd": 11388225094
+      "cumFlowUsd": 11387334421
     },
     {
       "date": "2024-04-24",
@@ -841,7 +841,7 @@
       "holdingsBtc": 867510,
       "holdingsUsd": 55742531708,
       "cumFlowBtc": 200437,
-      "cumFlowUsd": 11517764746
+      "cumFlowUsd": 11516874074
     },
     {
       "date": "2024-04-25",
@@ -851,7 +851,7 @@
       "holdingsBtc": 867051,
       "holdingsUsd": 55911298186,
       "cumFlowBtc": 199978,
-      "cumFlowUsd": 11488166388
+      "cumFlowUsd": 11487275716
     },
     {
       "date": "2024-04-26",
@@ -861,7 +861,7 @@
       "holdingsBtc": 864966,
       "holdingsUsd": 55135000109,
       "cumFlowBtc": 197893,
-      "cumFlowUsd": 11355263505
+      "cumFlowUsd": 11354372833
     },
     {
       "date": "2024-04-29",
@@ -871,7 +871,7 @@
       "holdingsBtc": 861793,
       "holdingsUsd": 55021044816,
       "cumFlowBtc": 194720,
-      "cumFlowUsd": 11152683796
+      "cumFlowUsd": 11151793124
     },
     {
       "date": "2024-04-30",
@@ -881,27 +881,27 @@
       "holdingsBtc": 860538,
       "holdingsUsd": 52167620690,
       "cumFlowBtc": 193465,
-      "cumFlowUsd": 11076603061
+      "cumFlowUsd": 11075712388
     },
     {
       "date": "2024-05-01",
-      "flowBtc": -1090,
-      "flowUsd": -63509493,
+      "flowBtc": -1666,
+      "flowUsd": -97070473,
       "price": 58265.59,
-      "holdingsBtc": 859448,
-      "holdingsUsd": 50076244794,
-      "cumFlowBtc": 192375,
-      "cumFlowUsd": 11013093568
+      "holdingsBtc": 858872,
+      "holdingsUsd": 50042683814,
+      "cumFlowBtc": 191799,
+      "cumFlowUsd": 10978641915
     },
     {
       "date": "2024-05-02",
-      "flowBtc": -7454,
-      "flowUsd": -440321868,
+      "flowBtc": -6878,
+      "flowUsd": -406296459,
       "price": 59071.89,
       "holdingsBtc": 851994,
       "holdingsUsd": 50328895849,
       "cumFlowBtc": 184921,
-      "cumFlowUsd": 10572771700
+      "cumFlowUsd": 10572345456
     },
     {
       "date": "2024-05-03",
@@ -911,7 +911,7 @@
       "holdingsBtc": 850284,
       "holdingsUsd": 53493942801,
       "cumFlowBtc": 183211,
-      "cumFlowUsd": 10465190418
+      "cumFlowUsd": 10464764174
     },
     {
       "date": "2024-05-03",
@@ -921,7 +921,7 @@
       "holdingsBtc": 848676,
       "holdingsUsd": 53392778648,
       "cumFlowBtc": 181603,
-      "cumFlowUsd": 10364026266
+      "cumFlowUsd": 10363600022
     },
     {
       "date": "2024-05-06",
@@ -931,7 +931,7 @@
       "holdingsBtc": 850542,
       "holdingsUsd": 53722137934,
       "cumFlowBtc": 183469,
-      "cumFlowUsd": 10481887006
+      "cumFlowUsd": 10481460762
     },
     {
       "date": "2024-05-07",
@@ -941,7 +941,7 @@
       "holdingsBtc": 855311,
       "holdingsUsd": 53299355001,
       "cumFlowBtc": 188238,
-      "cumFlowUsd": 10779070865
+      "cumFlowUsd": 10778644622
     },
     {
       "date": "2024-05-08",
@@ -951,7 +951,7 @@
       "holdingsBtc": 855405,
       "holdingsUsd": 52324721810,
       "cumFlowBtc": 188332,
-      "cumFlowUsd": 10784820801
+      "cumFlowUsd": 10784394557
     },
     {
       "date": "2024-05-09",
@@ -961,7 +961,7 @@
       "holdingsBtc": 855203,
       "holdingsUsd": 53940706285,
       "cumFlowBtc": 188130,
-      "cumFlowUsd": 10772079940
+      "cumFlowUsd": 10771653696
     },
     {
       "date": "2024-05-10",
@@ -971,7 +971,7 @@
       "holdingsBtc": 855601,
       "holdingsUsd": 52009820119,
       "cumFlowBtc": 188528,
-      "cumFlowUsd": 10796273353
+      "cumFlowUsd": 10795847109
     },
     {
       "date": "2024-05-13",
@@ -981,7 +981,7 @@
       "holdingsBtc": 854905,
       "holdingsUsd": 53801197775,
       "cumFlowBtc": 187832,
-      "cumFlowUsd": 10752472424
+      "cumFlowUsd": 10752046180
     },
     {
       "date": "2024-05-14",
@@ -991,27 +991,27 @@
       "holdingsBtc": 855208,
       "holdingsUsd": 52629363487,
       "cumFlowBtc": 188135,
-      "cumFlowUsd": 10771118995
+      "cumFlowUsd": 10770692751
     },
     {
       "date": "2024-05-15",
-      "flowBtc": 2996,
-      "flowUsd": 198469091,
+      "flowBtc": 3024,
+      "flowUsd": 200323943,
       "price": 66244.69,
-      "holdingsBtc": 858204,
-      "holdingsUsd": 56851457937,
-      "cumFlowBtc": 191131,
-      "cumFlowUsd": 10969588086
+      "holdingsBtc": 858232,
+      "holdingsUsd": 56853312788,
+      "cumFlowBtc": 191159,
+      "cumFlowUsd": 10971016694
     },
     {
       "date": "2024-05-16",
-      "flowBtc": 5928,
-      "flowUsd": 386814923,
+      "flowBtc": 5900,
+      "flowUsd": 384987862,
       "price": 65252.18,
       "holdingsBtc": 864132,
       "holdingsUsd": 56386496808,
       "cumFlowBtc": 197059,
-      "cumFlowUsd": 11356403009
+      "cumFlowUsd": 11356004556
     },
     {
       "date": "2024-05-17",
@@ -1021,7 +1021,7 @@
       "holdingsBtc": 865548,
       "holdingsUsd": 58031816839,
       "cumFlowBtc": 198475,
-      "cumFlowUsd": 11451340613
+      "cumFlowUsd": 11450942159
     },
     {
       "date": "2024-05-17",
@@ -1031,7 +1031,7 @@
       "holdingsBtc": 867604,
       "holdingsUsd": 58169664093,
       "cumFlowBtc": 200531,
-      "cumFlowUsd": 11589187867
+      "cumFlowUsd": 11588789414
     },
     {
       "date": "2024-05-20",
@@ -1041,7 +1041,7 @@
       "holdingsBtc": 870683,
       "holdingsUsd": 62194776072,
       "cumFlowBtc": 203610,
-      "cumFlowUsd": 11809127519
+      "cumFlowUsd": 11808729065
     },
     {
       "date": "2024-05-21",
@@ -1051,7 +1051,7 @@
       "holdingsBtc": 876655,
       "holdingsUsd": 61491071400,
       "cumFlowBtc": 209582,
-      "cumFlowUsd": 12228020559
+      "cumFlowUsd": 12227622106
     },
     {
       "date": "2024-05-22",
@@ -1061,7 +1061,7 @@
       "holdingsBtc": 878890,
       "holdingsUsd": 60740026378,
       "cumFlowBtc": 211817,
-      "cumFlowUsd": 12382481253
+      "cumFlowUsd": 12382082799
     },
     {
       "date": "2024-05-23",
@@ -1071,7 +1071,7 @@
       "holdingsBtc": 880302,
       "holdingsUsd": 59808114016,
       "cumFlowBtc": 213229,
-      "cumFlowUsd": 12478413168
+      "cumFlowUsd": 12478014714
     },
     {
       "date": "2024-05-24",
@@ -1081,7 +1081,7 @@
       "holdingsBtc": 882993,
       "holdingsUsd": 60527227565,
       "cumFlowBtc": 215920,
-      "cumFlowUsd": 12662875298
+      "cumFlowUsd": 12662476844
     },
     {
       "date": "2024-05-24",
@@ -1091,7 +1091,7 @@
       "holdingsBtc": 882993,
       "holdingsUsd": 60527227565,
       "cumFlowBtc": 215920,
-      "cumFlowUsd": 12662875298
+      "cumFlowUsd": 12662476844
     },
     {
       "date": "2024-05-27",
@@ -1101,7 +1101,7 @@
       "holdingsBtc": 883687,
       "holdingsUsd": 61300236071,
       "cumFlowBtc": 216614,
-      "cumFlowUsd": 12711017189
+      "cumFlowUsd": 12710618736
     },
     {
       "date": "2024-05-28",
@@ -1111,7 +1111,7 @@
       "holdingsBtc": 886155,
       "holdingsUsd": 60543864187,
       "cumFlowBtc": 219082,
-      "cumFlowUsd": 12879635836
+      "cumFlowUsd": 12879237383
     },
     {
       "date": "2024-05-29",
@@ -1121,7 +1121,7 @@
       "holdingsBtc": 885471,
       "holdingsUsd": 59830788461,
       "cumFlowBtc": 218398,
-      "cumFlowUsd": 12833418332
+      "cumFlowUsd": 12833019879
     },
     {
       "date": "2024-05-30",
@@ -1131,7 +1131,7 @@
       "holdingsBtc": 887123,
       "holdingsUsd": 60624726105,
       "cumFlowBtc": 220050,
-      "cumFlowUsd": 12946313666
+      "cumFlowUsd": 12945915213
     },
     {
       "date": "2024-05-31",
@@ -1141,7 +1141,7 @@
       "holdingsBtc": 885658,
       "holdingsUsd": 59757479696,
       "cumFlowBtc": 218585,
-      "cumFlowUsd": 12847466586
+      "cumFlowUsd": 12847068132
     },
     {
       "date": "2024-05-31",
@@ -1151,7 +1151,7 @@
       "holdingsBtc": 888251,
       "holdingsUsd": 59932435655,
       "cumFlowBtc": 221178,
-      "cumFlowUsd": 13022422545
+      "cumFlowUsd": 13022024091
     },
     {
       "date": "2024-06-03",
@@ -1161,7 +1161,7 @@
       "holdingsBtc": 886696,
       "holdingsUsd": 60996704536,
       "cumFlowBtc": 219623,
-      "cumFlowUsd": 12915452540
+      "cumFlowUsd": 12915054086
     },
     {
       "date": "2024-06-04",
@@ -1171,7 +1171,7 @@
       "holdingsBtc": 899956,
       "holdingsUsd": 63484984138,
       "cumFlowBtc": 232883,
-      "cumFlowUsd": 13850843703
+      "cumFlowUsd": 13850445250
     },
     {
       "date": "2024-06-05",
@@ -1181,7 +1181,7 @@
       "holdingsBtc": 902849,
       "holdingsUsd": 64211623042,
       "cumFlowBtc": 235776,
-      "cumFlowUsd": 14056597074
+      "cumFlowUsd": 14056198621
     },
     {
       "date": "2024-06-06",
@@ -1191,7 +1191,7 @@
       "holdingsBtc": 910740,
       "holdingsUsd": 64456384894,
       "cumFlowBtc": 243667,
-      "cumFlowUsd": 14615071868
+      "cumFlowUsd": 14614673414
     },
     {
       "date": "2024-06-07",
@@ -1201,7 +1201,7 @@
       "holdingsBtc": 910109,
       "holdingsUsd": 63092878674,
       "cumFlowBtc": 243036,
-      "cumFlowUsd": 14571328089
+      "cumFlowUsd": 14570929636
     },
     {
       "date": "2024-06-07",
@@ -1211,7 +1211,7 @@
       "holdingsBtc": 912646,
       "holdingsUsd": 63268755006,
       "cumFlowBtc": 245573,
-      "cumFlowUsd": 14747204422
+      "cumFlowUsd": 14746805968
     },
     {
       "date": "2024-06-10",
@@ -1221,7 +1221,7 @@
       "holdingsBtc": 912015,
       "holdingsUsd": 63382972226,
       "cumFlowBtc": 244942,
-      "cumFlowUsd": 14703351354
+      "cumFlowUsd": 14702952901
     },
     {
       "date": "2024-06-11",
@@ -1231,7 +1231,7 @@
       "holdingsBtc": 907656,
       "holdingsUsd": 61100252354,
       "cumFlowBtc": 240583,
-      "cumFlowUsd": 14409918600
+      "cumFlowUsd": 14409520146
     },
     {
       "date": "2024-06-14",
@@ -1241,7 +1241,7 @@
       "holdingsBtc": 906442,
       "holdingsUsd": 59829151280,
       "cumFlowBtc": 239369,
-      "cumFlowUsd": 14329789270
+      "cumFlowUsd": 14329390817
     },
     {
       "date": "2024-06-14",
@@ -1251,7 +1251,7 @@
       "holdingsBtc": 904491,
       "holdingsUsd": 59700376715,
       "cumFlowBtc": 237418,
-      "cumFlowUsd": 14201014706
+      "cumFlowUsd": 14200616252
     },
     {
       "date": "2024-06-17",
@@ -1261,7 +1261,7 @@
       "holdingsBtc": 902324,
       "holdingsUsd": 59988132726,
       "cumFlowBtc": 235251,
-      "cumFlowUsd": 14056948623
+      "cumFlowUsd": 14056550170
     },
     {
       "date": "2024-06-18",
@@ -1271,7 +1271,7 @@
       "holdingsBtc": 902158,
       "holdingsUsd": 58778119742,
       "cumFlowBtc": 235085,
-      "cumFlowUsd": 14046133258
+      "cumFlowUsd": 14045734805
     },
     {
       "date": "2024-06-19",
@@ -1281,7 +1281,7 @@
       "holdingsBtc": 900062,
       "holdingsUsd": 58453437515,
       "cumFlowBtc": 232989,
-      "cumFlowUsd": 13910011075
+      "cumFlowUsd": 13909612621
     },
     {
       "date": "2024-06-20",
@@ -1291,7 +1291,7 @@
       "holdingsBtc": 897819,
       "holdingsUsd": 58215374041,
       "cumFlowBtc": 230746,
-      "cumFlowUsd": 13764572981
+      "cumFlowUsd": 13764174527
     },
     {
       "date": "2024-06-21",
@@ -1301,7 +1301,7 @@
       "holdingsBtc": 896962,
       "holdingsUsd": 57513454589,
       "cumFlowBtc": 229889,
-      "cumFlowUsd": 13709621901
+      "cumFlowUsd": 13709223447
     },
     {
       "date": "2024-06-24",
@@ -1311,7 +1311,7 @@
       "holdingsBtc": 894641,
       "holdingsUsd": 53913750583,
       "cumFlowBtc": 227568,
-      "cumFlowUsd": 13569751478
+      "cumFlowUsd": 13569353024
     },
     {
       "date": "2024-06-25",
@@ -1321,7 +1321,7 @@
       "holdingsBtc": 893229,
       "holdingsUsd": 55192360874,
       "cumFlowBtc": 226156,
-      "cumFlowUsd": 13482504407
+      "cumFlowUsd": 13482105954
     },
     {
       "date": "2024-06-26",
@@ -1331,7 +1331,7 @@
       "holdingsBtc": 892969,
       "holdingsUsd": 54307409923,
       "cumFlowBtc": 225896,
-      "cumFlowUsd": 13466692071
+      "cumFlowUsd": 13466293617
     },
     {
       "date": "2024-06-27",
@@ -1341,7 +1341,7 @@
       "holdingsBtc": 893383,
       "holdingsUsd": 55046141964,
       "cumFlowBtc": 226310,
-      "cumFlowUsd": 13492200842
+      "cumFlowUsd": 13491802388
     },
     {
       "date": "2024-06-28",
@@ -1351,7 +1351,7 @@
       "holdingsBtc": 894579,
       "holdingsUsd": 53955056330,
       "cumFlowBtc": 227506,
-      "cumFlowUsd": 13564335609
+      "cumFlowUsd": 13563937155
     },
     {
       "date": "2024-06-28",
@@ -1361,7 +1361,7 @@
       "holdingsBtc": 894515,
       "holdingsUsd": 53951196275,
       "cumFlowBtc": 227442,
-      "cumFlowUsd": 13560475554
+      "cumFlowUsd": 13560077101
     },
     {
       "date": "2024-07-01",
@@ -1371,47 +1371,47 @@
       "holdingsBtc": 895738,
       "holdingsUsd": 56279334986,
       "cumFlowBtc": 228665,
-      "cumFlowUsd": 13637316803
+      "cumFlowUsd": 13636918350
     },
     {
       "date": "2024-07-03",
-      "flowBtc": 536,
-      "flowUsd": 32237725,
+      "flowBtc": 480,
+      "flowUsd": 28869605,
       "price": 60145.01,
-      "holdingsBtc": 896274,
-      "holdingsUsd": 53906408693,
-      "cumFlowBtc": 229201,
-      "cumFlowUsd": 13669554529
+      "holdingsBtc": 896218,
+      "holdingsUsd": 53903040572,
+      "cumFlowBtc": 229145,
+      "cumFlowUsd": 13665787954
     },
     {
       "date": "2024-07-04",
       "flowBtc": 0,
       "flowUsd": 0,
       "price": 57042.14,
-      "holdingsBtc": 896274,
-      "holdingsUsd": 51125386986,
-      "cumFlowBtc": 229201,
-      "cumFlowUsd": 13669554529
+      "holdingsBtc": 896218,
+      "holdingsUsd": 51122192627,
+      "cumFlowBtc": 229145,
+      "cumFlowUsd": 13665787954
     },
     {
       "date": "2024-07-05",
       "flowBtc": 0,
       "flowUsd": 0,
       "price": 56639.43,
-      "holdingsBtc": 896274,
-      "holdingsUsd": 50764448484,
-      "cumFlowBtc": 229201,
-      "cumFlowUsd": 13669554529
+      "holdingsBtc": 896218,
+      "holdingsUsd": 50761276676,
+      "cumFlowBtc": 229145,
+      "cumFlowUsd": 13665787954
     },
     {
       "date": "2024-07-05",
-      "flowBtc": -190,
-      "flowUsd": -10761492,
+      "flowBtc": -134,
+      "flowUsd": -7589684,
       "price": 56639.43,
       "holdingsBtc": 896084,
       "holdingsUsd": 50753686992,
       "cumFlowBtc": 229011,
-      "cumFlowUsd": 13658793037
+      "cumFlowUsd": 13658198271
     },
     {
       "date": "2024-07-08",
@@ -1421,27 +1421,27 @@
       "holdingsBtc": 902612,
       "holdingsUsd": 51177585911,
       "cumFlowBtc": 235539,
-      "cumFlowUsd": 14028926916
+      "cumFlowUsd": 14028332150
     },
     {
       "date": "2024-07-09",
-      "flowBtc": 1373,
-      "flowUsd": 79699712,
+      "flowBtc": 1381,
+      "flowUsd": 80164095,
       "price": 58047.86,
-      "holdingsBtc": 903985,
-      "holdingsUsd": 52474394722,
-      "cumFlowBtc": 236912,
-      "cumFlowUsd": 14108626628
+      "holdingsBtc": 903993,
+      "holdingsUsd": 52474859105,
+      "cumFlowBtc": 236920,
+      "cumFlowUsd": 14108496245
     },
     {
       "date": "2024-07-10",
-      "flowBtc": 5309,
-      "flowUsd": 306396140,
+      "flowBtc": 5301,
+      "flowUsd": 305934440,
       "price": 57712.59,
       "holdingsBtc": 909294,
       "holdingsUsd": 52477711811,
       "cumFlowBtc": 242221,
-      "cumFlowUsd": 14415022768
+      "cumFlowUsd": 14414430684
     },
     {
       "date": "2024-07-11",
@@ -1451,7 +1451,7 @@
       "holdingsBtc": 911146,
       "holdingsUsd": 52245813222,
       "cumFlowBtc": 244073,
-      "cumFlowUsd": 14521217874
+      "cumFlowUsd": 14520625790
     },
     {
       "date": "2024-07-12",
@@ -1461,7 +1461,7 @@
       "holdingsBtc": 913116,
       "holdingsUsd": 52877661837,
       "cumFlowBtc": 246043,
-      "cumFlowUsd": 14635298663
+      "cumFlowUsd": 14634706579
     },
     {
       "date": "2024-07-12",
@@ -1471,7 +1471,7 @@
       "holdingsBtc": 915330,
       "holdingsUsd": 53005872430,
       "cumFlowBtc": 248257,
-      "cumFlowUsd": 14763509256
+      "cumFlowUsd": 14762917172
     },
     {
       "date": "2024-07-15",
@@ -1481,7 +1481,7 @@
       "holdingsBtc": 920363,
       "holdingsUsd": 59600094049,
       "cumFlowBtc": 253290,
-      "cumFlowUsd": 15089432042
+      "cumFlowUsd": 15088839958
     },
     {
       "date": "2024-07-16",
@@ -1491,7 +1491,7 @@
       "holdingsBtc": 925319,
       "holdingsUsd": 60228079138,
       "cumFlowBtc": 258246,
-      "cumFlowUsd": 15412013076
+      "cumFlowUsd": 15411420992
     },
     {
       "date": "2024-07-17",
@@ -1501,7 +1501,7 @@
       "holdingsBtc": 928246,
       "holdingsUsd": 59487396789,
       "cumFlowBtc": 261173,
-      "cumFlowUsd": 15599592242
+      "cumFlowUsd": 15599000158
     },
     {
       "date": "2024-07-19",
@@ -1511,7 +1511,7 @@
       "holdingsBtc": 928145,
       "holdingsUsd": 61914334683,
       "cumFlowBtc": 261072,
-      "cumFlowUsd": 15592854774
+      "cumFlowUsd": 15592262690
     },
     {
       "date": "2024-07-19",
@@ -1521,7 +1521,7 @@
       "holdingsBtc": 911918,
       "holdingsUsd": 60831870296,
       "cumFlowBtc": 244845,
-      "cumFlowUsd": 14510390386
+      "cumFlowUsd": 14509798302
     },
     {
       "date": "2024-07-22",
@@ -1531,7 +1531,7 @@
       "holdingsBtc": 909383,
       "holdingsUsd": 61436296778,
       "cumFlowBtc": 242310,
-      "cumFlowUsd": 14339130298
+      "cumFlowUsd": 14338538214
     },
     {
       "date": "2024-07-23",
@@ -1541,7 +1541,7 @@
       "holdingsBtc": 940723,
       "holdingsUsd": 62030559671,
       "cumFlowBtc": 273650,
-      "cumFlowUsd": 16405666080
+      "cumFlowUsd": 16405073996
     },
     {
       "date": "2024-07-24",
@@ -1551,7 +1551,7 @@
       "holdingsBtc": 941367,
       "holdingsUsd": 61533771869,
       "cumFlowBtc": 274294,
-      "cumFlowUsd": 16447762042
+      "cumFlowUsd": 16447169958
     },
     {
       "date": "2024-07-25",
@@ -1561,7 +1561,7 @@
       "holdingsBtc": 942049,
       "holdingsUsd": 61982509616,
       "cumFlowBtc": 274976,
-      "cumFlowUsd": 16492634518
+      "cumFlowUsd": 16492042434
     },
     {
       "date": "2024-07-26",
@@ -1571,7 +1571,7 @@
       "holdingsBtc": 942229,
       "holdingsUsd": 64000037974,
       "cumFlowBtc": 275156,
-      "cumFlowUsd": 16504860852
+      "cumFlowUsd": 16504268769
     },
     {
       "date": "2024-07-26",
@@ -1581,7 +1581,7 @@
       "holdingsBtc": 942295,
       "holdingsUsd": 64004520964,
       "cumFlowBtc": 275222,
-      "cumFlowUsd": 16509343842
+      "cumFlowUsd": 16508751758
     },
     {
       "date": "2024-07-29",
@@ -1591,7 +1591,7 @@
       "holdingsBtc": 944802,
       "holdingsUsd": 63085799503,
       "cumFlowBtc": 277729,
-      "cumFlowUsd": 16676739867
+      "cumFlowUsd": 16676147783
     },
     {
       "date": "2024-07-30",
@@ -1601,7 +1601,7 @@
       "holdingsBtc": 917974,
       "holdingsUsd": 60742045828,
       "cumFlowBtc": 250901,
-      "cumFlowUsd": 14901539692
+      "cumFlowUsd": 14900947608
     },
     {
       "date": "2024-07-31",
@@ -1611,7 +1611,7 @@
       "holdingsBtc": 916485,
       "holdingsUsd": 59213747586,
       "cumFlowBtc": 249412,
-      "cumFlowUsd": 14805335968
+      "cumFlowUsd": 14804743884
     },
     {
       "date": "2024-08-01",
@@ -1621,7 +1621,7 @@
       "holdingsBtc": 915438,
       "holdingsUsd": 59767280923,
       "cumFlowBtc": 248365,
-      "cumFlowUsd": 14736979243
+      "cumFlowUsd": 14736387159
     },
     {
       "date": "2024-08-02",
@@ -1631,7 +1631,7 @@
       "holdingsBtc": 917752,
       "holdingsUsd": 56366547401,
       "cumFlowBtc": 250679,
-      "cumFlowUsd": 14879100634
+      "cumFlowUsd": 14878508550
     },
     {
       "date": "2024-08-05",
@@ -1641,27 +1641,27 @@
       "holdingsBtc": 912522,
       "holdingsUsd": 49302760641,
       "cumFlowBtc": 245449,
-      "cumFlowUsd": 14596528336
+      "cumFlowUsd": 14595936253
     },
     {
       "date": "2024-08-06",
-      "flowBtc": -171,
-      "flowUsd": -9584222,
+      "flowBtc": -935,
+      "flowUsd": -52404955,
       "price": 56048.08,
-      "holdingsBtc": 912351,
-      "holdingsUsd": 51135521836,
-      "cumFlowBtc": 245278,
-      "cumFlowUsd": 14586944115
+      "holdingsBtc": 911587,
+      "holdingsUsd": 51092701103,
+      "cumFlowBtc": 244514,
+      "cumFlowUsd": 14543531298
     },
     {
       "date": "2024-08-07",
-      "flowBtc": -3329,
-      "flowUsd": -183588025,
+      "flowBtc": -2565,
+      "flowUsd": -141454876,
       "price": 55148.1,
       "holdingsBtc": 909022,
       "holdingsUsd": 50130836158,
       "cumFlowBtc": 241949,
-      "cumFlowUsd": 14403356090
+      "cumFlowUsd": 14402076421
     },
     {
       "date": "2024-08-08",
@@ -1671,37 +1671,37 @@
       "holdingsBtc": 909199,
       "holdingsUsd": 56102651630,
       "cumFlowBtc": 242126,
-      "cumFlowUsd": 14414277977
+      "cumFlowUsd": 14412998309
     },
     {
       "date": "2024-08-09",
-      "flowBtc": 5916,
-      "flowUsd": 360060361,
+      "flowBtc": 5859,
+      "flowUsd": 356591220,
       "price": 60862.13,
-      "holdingsBtc": 915115,
-      "holdingsUsd": 55695848095,
-      "cumFlowBtc": 248042,
-      "cumFlowUsd": 14774338339
+      "holdingsBtc": 915058,
+      "holdingsUsd": 55692378954,
+      "cumFlowBtc": 247985,
+      "cumFlowUsd": 14769589529
     },
     {
       "date": "2024-08-09",
       "flowBtc": -328,
       "flowUsd": -19962779,
       "price": 60862.13,
-      "holdingsBtc": 914787,
-      "holdingsUsd": 55675885316,
-      "cumFlowBtc": 247714,
-      "cumFlowUsd": 14754375560
+      "holdingsBtc": 914730,
+      "holdingsUsd": 55672416175,
+      "cumFlowBtc": 247657,
+      "cumFlowUsd": 14749626750
     },
     {
       "date": "2024-08-12",
-      "flowBtc": -3358,
-      "flowUsd": -199326783,
+      "flowBtc": -3301,
+      "flowUsd": -195943333,
       "price": 59358.78,
       "holdingsBtc": 911429,
       "holdingsUsd": 54101313497,
       "cumFlowBtc": 244356,
-      "cumFlowUsd": 14555048777
+      "cumFlowUsd": 14553683417
     },
     {
       "date": "2024-08-13",
@@ -1711,7 +1711,7 @@
       "holdingsBtc": 911562,
       "holdingsUsd": 55243565083,
       "cumFlowBtc": 244489,
-      "cumFlowUsd": 14563109001
+      "cumFlowUsd": 14561743641
     },
     {
       "date": "2024-08-14",
@@ -1721,7 +1721,7 @@
       "holdingsBtc": 911038,
       "holdingsUsd": 53469385064,
       "cumFlowBtc": 243965,
-      "cumFlowUsd": 14532355116
+      "cumFlowUsd": 14530989757
     },
     {
       "date": "2024-08-15",
@@ -1731,7 +1731,7 @@
       "holdingsBtc": 910456,
       "holdingsUsd": 52390924986,
       "cumFlowBtc": 243383,
-      "cumFlowUsd": 14498864735
+      "cumFlowUsd": 14497499375
     },
     {
       "date": "2024-08-16",
@@ -1741,7 +1741,7 @@
       "holdingsBtc": 910819,
       "holdingsUsd": 53637210983,
       "cumFlowBtc": 243746,
-      "cumFlowUsd": 14520241438
+      "cumFlowUsd": 14518876079
     },
     {
       "date": "2024-08-16",
@@ -1751,7 +1751,7 @@
       "holdingsBtc": 912071,
       "holdingsUsd": 53710939998,
       "cumFlowBtc": 244998,
-      "cumFlowUsd": 14593970454
+      "cumFlowUsd": 14592605094
     },
     {
       "date": "2024-08-19",
@@ -1761,7 +1761,7 @@
       "holdingsBtc": 912022,
       "holdingsUsd": 54222142999,
       "cumFlowBtc": 244949,
-      "cumFlowUsd": 14591057273
+      "cumFlowUsd": 14589691914
     },
     {
       "date": "2024-08-20",
@@ -1771,7 +1771,7 @@
       "holdingsBtc": 913711,
       "holdingsUsd": 53925021176,
       "cumFlowBtc": 246638,
-      "cumFlowUsd": 14690737983
+      "cumFlowUsd": 14689372623
     },
     {
       "date": "2024-08-21",
@@ -1781,7 +1781,7 @@
       "holdingsBtc": 914020,
       "holdingsUsd": 55904461186,
       "cumFlowBtc": 246947,
-      "cumFlowUsd": 14709637436
+      "cumFlowUsd": 14708272077
     },
     {
       "date": "2024-08-22",
@@ -1791,7 +1791,7 @@
       "holdingsBtc": 915374,
       "holdingsUsd": 55273293700,
       "cumFlowBtc": 248301,
-      "cumFlowUsd": 14791396411
+      "cumFlowUsd": 14790031051
     },
     {
       "date": "2024-08-23",
@@ -1801,7 +1801,7 @@
       "holdingsBtc": 917146,
       "holdingsUsd": 58776878901,
       "cumFlowBtc": 250073,
-      "cumFlowUsd": 14904958079
+      "cumFlowUsd": 14903592719
     },
     {
       "date": "2024-08-23",
@@ -1811,7 +1811,7 @@
       "holdingsBtc": 918592,
       "holdingsUsd": 58869548298,
       "cumFlowBtc": 251519,
-      "cumFlowUsd": 14997627476
+      "cumFlowUsd": 14996262116
     },
     {
       "date": "2024-08-26",
@@ -1821,7 +1821,7 @@
       "holdingsBtc": 922332,
       "holdingsUsd": 57959342880,
       "cumFlowBtc": 255259,
-      "cumFlowUsd": 15232649076
+      "cumFlowUsd": 15231283716
     },
     {
       "date": "2024-08-27",
@@ -1831,7 +1831,7 @@
       "holdingsBtc": 920458,
       "holdingsUsd": 54711692155,
       "cumFlowBtc": 253385,
-      "cumFlowUsd": 15121259190
+      "cumFlowUsd": 15119893831
     },
     {
       "date": "2024-08-28",
@@ -1841,7 +1841,7 @@
       "holdingsBtc": 920136,
       "holdingsUsd": 54330239840,
       "cumFlowBtc": 253063,
-      "cumFlowUsd": 15102246417
+      "cumFlowUsd": 15100881057
     },
     {
       "date": "2024-08-29",
@@ -1851,7 +1851,7 @@
       "holdingsBtc": 917546,
       "holdingsUsd": 54469631991,
       "cumFlowBtc": 250473,
-      "cumFlowUsd": 14948492440
+      "cumFlowUsd": 14947127080
     },
     {
       "date": "2024-08-30",
@@ -1861,7 +1861,7 @@
       "holdingsBtc": 916869,
       "holdingsUsd": 54198666317,
       "cumFlowBtc": 249796,
-      "cumFlowUsd": 14908473094
+      "cumFlowUsd": 14907107735
     },
     {
       "date": "2024-08-30",
@@ -1871,7 +1871,7 @@
       "holdingsBtc": 915765,
       "holdingsUsd": 54133405819,
       "cumFlowBtc": 248692,
-      "cumFlowUsd": 14843212596
+      "cumFlowUsd": 14841847237
     },
     {
       "date": "2024-09-02",
@@ -1881,7 +1881,7 @@
       "holdingsBtc": 915546,
       "holdingsUsd": 54145234797,
       "cumFlowBtc": 248473,
-      "cumFlowUsd": 14830260974
+      "cumFlowUsd": 14828895614
     },
     {
       "date": "2024-09-03",
@@ -1891,7 +1891,7 @@
       "holdingsBtc": 910279,
       "holdingsUsd": 52312678206,
       "cumFlowBtc": 243206,
-      "cumFlowUsd": 14527572593
+      "cumFlowUsd": 14526207234
     },
     {
       "date": "2024-09-04",
@@ -1901,7 +1901,7 @@
       "holdingsBtc": 909377,
       "holdingsUsd": 52717494067,
       "cumFlowBtc": 242304,
-      "cumFlowUsd": 14475282751
+      "cumFlowUsd": 14473917392
     },
     {
       "date": "2024-09-05",
@@ -1911,7 +1911,7 @@
       "holdingsBtc": 909377,
       "holdingsUsd": 51067720501,
       "cumFlowBtc": 242304,
-      "cumFlowUsd": 14475282751
+      "cumFlowUsd": 14473917392
     },
     {
       "date": "2024-09-06",
@@ -1921,7 +1921,7 @@
       "holdingsBtc": 905492,
       "holdingsUsd": 48851302455,
       "cumFlowBtc": 238419,
-      "cumFlowUsd": 14265686962
+      "cumFlowUsd": 14264321603
     },
     {
       "date": "2024-09-06",
@@ -1931,7 +1931,7 @@
       "holdingsBtc": 904492,
       "holdingsUsd": 48797352445,
       "cumFlowBtc": 237419,
-      "cumFlowUsd": 14211736952
+      "cumFlowUsd": 14210371593
     },
     {
       "date": "2024-09-09",
@@ -1941,7 +1941,7 @@
       "holdingsBtc": 902756,
       "holdingsUsd": 51505750548,
       "cumFlowBtc": 235683,
-      "cumFlowUsd": 14112691382
+      "cumFlowUsd": 14111326022
     },
     {
       "date": "2024-09-10",
@@ -1951,7 +1951,7 @@
       "holdingsBtc": 902488,
       "holdingsUsd": 52024453228,
       "cumFlowBtc": 235415,
-      "cumFlowUsd": 14097242364
+      "cumFlowUsd": 14095877004
     },
     {
       "date": "2024-09-11",
@@ -1961,7 +1961,7 @@
       "holdingsBtc": 903391,
       "holdingsUsd": 51811994311,
       "cumFlowBtc": 236318,
-      "cumFlowUsd": 14149031933
+      "cumFlowUsd": 14147666574
     },
     {
       "date": "2024-09-12",
@@ -1971,7 +1971,7 @@
       "holdingsBtc": 904310,
       "holdingsUsd": 52574358797,
       "cumFlowBtc": 237237,
-      "cumFlowUsd": 14202460333
+      "cumFlowUsd": 14201094973
     },
     {
       "date": "2024-09-13",
@@ -1981,7 +1981,7 @@
       "holdingsBtc": 903881,
       "holdingsUsd": 54723983741,
       "cumFlowBtc": 236808,
-      "cumFlowUsd": 14176487235
+      "cumFlowUsd": 14175121876
     },
     {
       "date": "2024-09-13",
@@ -1991,7 +1991,7 @@
       "holdingsBtc": 904768,
       "holdingsUsd": 54777685693,
       "cumFlowBtc": 237695,
-      "cumFlowUsd": 14230189187
+      "cumFlowUsd": 14228823827
     },
     {
       "date": "2024-09-16",
@@ -2001,7 +2001,7 @@
       "holdingsBtc": 908129,
       "holdingsUsd": 52861053929,
       "cumFlowBtc": 241056,
-      "cumFlowUsd": 14425828796
+      "cumFlowUsd": 14424463436
     },
     {
       "date": "2024-09-17",
@@ -2011,7 +2011,7 @@
       "holdingsBtc": 908747,
       "holdingsUsd": 54808894312,
       "cumFlowBtc": 241674,
-      "cumFlowUsd": 14463101982
+      "cumFlowUsd": 14461736623
     },
     {
       "date": "2024-09-18",
@@ -2021,7 +2021,7 @@
       "holdingsBtc": 911103,
       "holdingsUsd": 56278085206,
       "cumFlowBtc": 244030,
-      "cumFlowUsd": 14608630170
+      "cumFlowUsd": 14607264811
     },
     {
       "date": "2024-09-19",
@@ -2031,7 +2031,7 @@
       "holdingsBtc": 910641,
       "holdingsUsd": 57334084850,
       "cumFlowBtc": 243568,
-      "cumFlowUsd": 14579542586
+      "cumFlowUsd": 14578177226
     },
     {
       "date": "2024-09-20",
@@ -2041,7 +2041,7 @@
       "holdingsBtc": 912880,
       "holdingsUsd": 57703774687,
       "cumFlowBtc": 245807,
-      "cumFlowUsd": 14721071321
+      "cumFlowUsd": 14719705961
     },
     {
       "date": "2024-09-20",
@@ -2051,7 +2051,7 @@
       "holdingsBtc": 913342,
       "holdingsUsd": 57732978026,
       "cumFlowBtc": 246269,
-      "cumFlowUsd": 14750274659
+      "cumFlowUsd": 14748909300
     },
     {
       "date": "2024-09-23",
@@ -2061,7 +2061,7 @@
       "holdingsBtc": 914108,
       "holdingsUsd": 57898567778,
       "cumFlowBtc": 247035,
-      "cumFlowUsd": 14798792234
+      "cumFlowUsd": 14797426874
     },
     {
       "date": "2024-09-24",
@@ -2071,7 +2071,7 @@
       "holdingsBtc": 914983,
       "holdingsUsd": 58808638310,
       "cumFlowBtc": 247910,
-      "cumFlowUsd": 14855031048
+      "cumFlowUsd": 14853665688
     },
     {
       "date": "2024-09-25",
@@ -2081,7 +2081,7 @@
       "holdingsBtc": 916552,
       "holdingsUsd": 57862743491,
       "cumFlowBtc": 249479,
-      "cumFlowUsd": 14954083414
+      "cumFlowUsd": 14952718055
     },
     {
       "date": "2024-09-26",
@@ -2091,7 +2091,7 @@
       "holdingsBtc": 918259,
       "holdingsUsd": 59849559677,
       "cumFlowBtc": 251186,
-      "cumFlowUsd": 15065340912
+      "cumFlowUsd": 15063975552
     },
     {
       "date": "2024-09-27",
@@ -2101,7 +2101,7 @@
       "holdingsBtc": 923494,
       "holdingsUsd": 60755746766,
       "cumFlowBtc": 256421,
-      "cumFlowUsd": 15409746327
+      "cumFlowUsd": 15408380967
     },
     {
       "date": "2024-09-27",
@@ -2111,7 +2111,7 @@
       "holdingsBtc": 925339,
       "holdingsUsd": 60877127471,
       "cumFlowBtc": 258266,
-      "cumFlowUsd": 15531127032
+      "cumFlowUsd": 15529761672
     },
     {
       "date": "2024-09-30",
@@ -2121,7 +2121,7 @@
       "holdingsBtc": 931503,
       "holdingsUsd": 58965304279,
       "cumFlowBtc": 264430,
-      "cumFlowUsd": 15921315937
+      "cumFlowUsd": 15919950577
     },
     {
       "date": "2024-10-01",
@@ -2131,7 +2131,7 @@
       "holdingsBtc": 933004,
       "holdingsUsd": 56717313160,
       "cumFlowBtc": 265931,
-      "cumFlowUsd": 16012561727
+      "cumFlowUsd": 16011196367
     },
     {
       "date": "2024-10-02",
@@ -2141,7 +2141,7 @@
       "holdingsBtc": 928727,
       "holdingsUsd": 56309990366,
       "cumFlowBtc": 261654,
-      "cumFlowUsd": 15753241357
+      "cumFlowUsd": 15751875997
     },
     {
       "date": "2024-10-04",
@@ -2151,7 +2151,7 @@
       "holdingsBtc": 926742,
       "holdingsUsd": 57542068767,
       "cumFlowBtc": 259669,
-      "cumFlowUsd": 15629991298
+      "cumFlowUsd": 15628625938
     },
     {
       "date": "2024-10-07",
@@ -2161,7 +2161,7 @@
       "holdingsBtc": 927045,
       "holdingsUsd": 57662458573,
       "cumFlowBtc": 259972,
-      "cumFlowUsd": 15648837983
+      "cumFlowUsd": 15647472623
     },
     {
       "date": "2024-10-08",
@@ -2171,7 +2171,7 @@
       "holdingsBtc": 930472,
       "holdingsUsd": 57802800193,
       "cumFlowBtc": 263399,
-      "cumFlowUsd": 15861730145
+      "cumFlowUsd": 15860364786
     },
     {
       "date": "2024-10-09",
@@ -2181,7 +2181,7 @@
       "holdingsBtc": 930399,
       "holdingsUsd": 56361971134,
       "cumFlowBtc": 263326,
-      "cumFlowUsd": 15857307931
+      "cumFlowUsd": 15855942571
     },
     {
       "date": "2024-10-10",
@@ -2191,7 +2191,7 @@
       "holdingsBtc": 930302,
       "holdingsUsd": 56078167318,
       "cumFlowBtc": 263229,
-      "cumFlowUsd": 15851460816
+      "cumFlowUsd": 15850095457
     },
     {
       "date": "2024-10-11",
@@ -2201,7 +2201,7 @@
       "holdingsBtc": 928199,
       "holdingsUsd": 58029841231,
       "cumFlowBtc": 261126,
-      "cumFlowUsd": 15719983885
+      "cumFlowUsd": 15718618525
     },
     {
       "date": "2024-10-11",
@@ -2211,7 +2211,7 @@
       "holdingsBtc": 928460,
       "holdingsUsd": 58046158625,
       "cumFlowBtc": 261387,
-      "cumFlowUsd": 15736301279
+      "cumFlowUsd": 15734935919
     },
     {
       "date": "2024-10-14",
@@ -2221,7 +2221,7 @@
       "holdingsBtc": 931903,
       "holdingsUsd": 61566777432,
       "cumFlowBtc": 264830,
-      "cumFlowUsd": 15963765312
+      "cumFlowUsd": 15962399952
     },
     {
       "date": "2024-10-15",
@@ -2231,7 +2231,7 @@
       "holdingsBtc": 938927,
       "holdingsUsd": 62961252268,
       "cumFlowBtc": 271854,
-      "cumFlowUsd": 16434770870
+      "cumFlowUsd": 16433405511
     },
     {
       "date": "2024-10-16",
@@ -2241,7 +2241,7 @@
       "holdingsBtc": 944879,
       "holdingsUsd": 63881795179,
       "cumFlowBtc": 277806,
-      "cumFlowUsd": 16837176305
+      "cumFlowUsd": 16835810945
     },
     {
       "date": "2024-10-18",
@@ -2251,7 +2251,7 @@
       "holdingsBtc": 960541,
       "holdingsUsd": 65726084126,
       "cumFlowBtc": 293468,
-      "cumFlowUsd": 17908866040
+      "cumFlowUsd": 17907500680
     },
     {
       "date": "2024-10-21",
@@ -2261,7 +2261,7 @@
       "holdingsBtc": 962401,
       "holdingsUsd": 64814002106,
       "cumFlowBtc": 295328,
-      "cumFlowUsd": 18034129879
+      "cumFlowUsd": 18032764519
     },
     {
       "date": "2024-10-22",
@@ -2271,7 +2271,7 @@
       "holdingsBtc": 967335,
       "holdingsUsd": 65179109687,
       "cumFlowBtc": 300262,
-      "cumFlowUsd": 18366583193
+      "cumFlowUsd": 18365217834
     },
     {
       "date": "2024-10-23",
@@ -2281,7 +2281,7 @@
       "holdingsBtc": 967820,
       "holdingsUsd": 64457886280,
       "cumFlowBtc": 300747,
-      "cumFlowUsd": 18398884732
+      "cumFlowUsd": 18397519372
     },
     {
       "date": "2024-10-25",
@@ -2291,7 +2291,7 @@
       "holdingsBtc": 975929,
       "holdingsUsd": 64962235680,
       "cumFlowBtc": 308856,
-      "cumFlowUsd": 18938656343
+      "cumFlowUsd": 18937290984
     },
     {
       "date": "2024-10-28",
@@ -2301,7 +2301,7 @@
       "holdingsBtc": 977276,
       "holdingsUsd": 68335535662,
       "cumFlowBtc": 310203,
-      "cumFlowUsd": 19032844645
+      "cumFlowUsd": 19031479285
     },
     {
       "date": "2024-10-29",
@@ -2311,7 +2311,7 @@
       "holdingsBtc": 984085,
       "holdingsUsd": 71566941970,
       "cumFlowBtc": 317012,
-      "cumFlowUsd": 19528024744
+      "cumFlowUsd": 19526659385
     },
     {
       "date": "2024-10-30",
@@ -2321,7 +2321,7 @@
       "holdingsBtc": 995830,
       "holdingsUsd": 72021323465,
       "cumFlowBtc": 328757,
-      "cumFlowUsd": 20377457322
+      "cumFlowUsd": 20376091962
     },
     {
       "date": "2024-10-31",
@@ -2331,7 +2331,7 @@
       "holdingsBtc": 1008472,
       "holdingsUsd": 70792546016,
       "cumFlowBtc": 341399,
-      "cumFlowUsd": 21264898289
+      "cumFlowUsd": 21263532929
     },
     {
       "date": "2024-11-01",
@@ -2341,7 +2341,7 @@
       "holdingsBtc": 1011006,
       "holdingsUsd": 70231846994,
       "cumFlowBtc": 343933,
-      "cumFlowUsd": 21440928402
+      "cumFlowUsd": 21439563042
     },
     {
       "date": "2024-11-01",
@@ -2351,7 +2351,7 @@
       "holdingsBtc": 1008934,
       "holdingsUsd": 70087910769,
       "cumFlowBtc": 341861,
-      "cumFlowUsd": 21296992177
+      "cumFlowUsd": 21295626817
     },
     {
       "date": "2024-11-04",
@@ -2361,7 +2361,7 @@
       "holdingsBtc": 1008090,
       "holdingsUsd": 68356042513,
       "cumFlowBtc": 341017,
-      "cumFlowUsd": 21239762664
+      "cumFlowUsd": 21238397304
     },
     {
       "date": "2024-11-05",
@@ -2371,7 +2371,7 @@
       "holdingsBtc": 1002641,
       "holdingsUsd": 69563964508,
       "cumFlowBtc": 335568,
-      "cumFlowUsd": 20861707066
+      "cumFlowUsd": 20860341706
     },
     {
       "date": "2024-11-06",
@@ -2381,7 +2381,7 @@
       "holdingsBtc": 998486,
       "holdingsUsd": 75532021123,
       "cumFlowBtc": 331413,
-      "cumFlowUsd": 20547395651
+      "cumFlowUsd": 20546030291
     },
     {
       "date": "2024-11-07",
@@ -2391,7 +2391,7 @@
       "holdingsBtc": 1004657,
       "holdingsUsd": 76273559440,
       "cumFlowBtc": 337584,
-      "cumFlowUsd": 21015897971
+      "cumFlowUsd": 21014532611
     },
     {
       "date": "2024-11-08",
@@ -2401,7 +2401,7 @@
       "holdingsBtc": 1024008,
       "holdingsUsd": 78404944054,
       "cumFlowBtc": 356935,
-      "cumFlowUsd": 22497540763
+      "cumFlowUsd": 22496175403
     },
     {
       "date": "2024-11-08",
@@ -2411,7 +2411,7 @@
       "holdingsBtc": 1027861,
       "holdingsUsd": 78699955665,
       "cumFlowBtc": 360788,
-      "cumFlowUsd": 22792552374
+      "cumFlowUsd": 22791187014
     },
     {
       "date": "2024-11-11",
@@ -2421,7 +2421,7 @@
       "holdingsBtc": 1028292,
       "holdingsUsd": 91282231493,
       "cumFlowBtc": 361219,
-      "cumFlowUsd": 22830812558
+      "cumFlowUsd": 22829447199
     },
     {
       "date": "2024-11-12",
@@ -2431,7 +2431,7 @@
       "holdingsBtc": 1040530,
       "holdingsUsd": 91603505978,
       "cumFlowBtc": 373457,
-      "cumFlowUsd": 23908190151
+      "cumFlowUsd": 23906824791
     },
     {
       "date": "2024-11-13",
@@ -2441,7 +2441,7 @@
       "holdingsBtc": 1050169,
       "holdingsUsd": 95033804456,
       "cumFlowBtc": 383096,
-      "cumFlowUsd": 24780460082
+      "cumFlowUsd": 24779094722
     },
     {
       "date": "2024-11-14",
@@ -2451,7 +2451,7 @@
       "holdingsBtc": 1055140,
       "holdingsUsd": 92156349656,
       "cumFlowBtc": 388067,
-      "cumFlowUsd": 25214629210
+      "cumFlowUsd": 25213263850
     },
     {
       "date": "2024-11-15",
@@ -2461,7 +2461,7 @@
       "holdingsBtc": 1052131,
       "holdingsUsd": 95805323365,
       "cumFlowBtc": 385058,
-      "cumFlowUsd": 24940634605
+      "cumFlowUsd": 24939269245
     },
     {
       "date": "2024-11-15",
@@ -2471,7 +2471,7 @@
       "holdingsBtc": 1051213,
       "holdingsUsd": 95721731791,
       "cumFlowBtc": 384140,
-      "cumFlowUsd": 24857043030
+      "cumFlowUsd": 24855677671
     },
     {
       "date": "2024-11-18",
@@ -2481,7 +2481,7 @@
       "holdingsBtc": 1048097,
       "holdingsUsd": 94874054869,
       "cumFlowBtc": 381024,
-      "cumFlowUsd": 24574981775
+      "cumFlowUsd": 24573616416
     },
     {
       "date": "2024-11-19",
@@ -2491,7 +2491,7 @@
       "holdingsBtc": 1049269,
       "holdingsUsd": 96990113864,
       "cumFlowBtc": 382196,
-      "cumFlowUsd": 24683316639
+      "cumFlowUsd": 24681951279
     },
     {
       "date": "2024-11-20",
@@ -2501,7 +2501,7 @@
       "holdingsBtc": 1058595,
       "holdingsUsd": 99924116624,
       "cumFlowBtc": 391522,
-      "cumFlowUsd": 25563627155
+      "cumFlowUsd": 25562261796
     },
     {
       "date": "2024-11-21",
@@ -2511,7 +2511,7 @@
       "holdingsBtc": 1067189,
       "holdingsUsd": 105053114018,
       "cumFlowBtc": 400116,
-      "cumFlowUsd": 26409612695
+      "cumFlowUsd": 26408247335
     },
     {
       "date": "2024-11-22",
@@ -2521,7 +2521,7 @@
       "holdingsBtc": 1077505,
       "holdingsUsd": 106698887445,
       "cumFlowBtc": 410432,
-      "cumFlowUsd": 27431144588
+      "cumFlowUsd": 27429779229
     },
     {
       "date": "2024-11-22",
@@ -2531,7 +2531,7 @@
       "holdingsBtc": 1082709,
       "holdingsUsd": 107214208497,
       "cumFlowBtc": 415636,
-      "cumFlowUsd": 27946465640
+      "cumFlowUsd": 27945100281
     },
     {
       "date": "2024-11-25",
@@ -2541,7 +2541,7 @@
       "holdingsBtc": 1082928,
       "holdingsUsd": 100712314829,
       "cumFlowBtc": 415855,
-      "cumFlowUsd": 27966832643
+      "cumFlowUsd": 27965467283
     },
     {
       "date": "2024-11-26",
@@ -2551,7 +2551,7 @@
       "holdingsBtc": 1080752,
       "holdingsUsd": 99353034214,
       "cumFlowBtc": 413679,
-      "cumFlowUsd": 27766793964
+      "cumFlowUsd": 27765428604
     },
     {
       "date": "2024-11-27",
@@ -2561,7 +2561,7 @@
       "holdingsBtc": 1076848,
       "holdingsUsd": 103324847049,
       "cumFlowBtc": 409775,
-      "cumFlowUsd": 27392200518
+      "cumFlowUsd": 27390835158
     },
     {
       "date": "2024-11-29",
@@ -2571,7 +2571,7 @@
       "holdingsBtc": 1077434,
       "holdingsUsd": 105039644023,
       "cumFlowBtc": 410361,
-      "cumFlowUsd": 27449329986
+      "cumFlowUsd": 27447964627
     },
     {
       "date": "2024-11-29",
@@ -2581,7 +2581,7 @@
       "holdingsBtc": 1079216,
       "holdingsUsd": 105213372201,
       "cumFlowBtc": 412143,
-      "cumFlowUsd": 27623058164
+      "cumFlowUsd": 27621692804
     },
     {
       "date": "2024-12-02",
@@ -2591,7 +2591,7 @@
       "holdingsBtc": 1080309,
       "holdingsUsd": 103561542833,
       "cumFlowBtc": 413236,
-      "cumFlowUsd": 27727836303
+      "cumFlowUsd": 27726470943
     },
     {
       "date": "2024-12-03",
@@ -2601,7 +2601,7 @@
       "holdingsBtc": 1084776,
       "holdingsUsd": 104056617108,
       "cumFlowBtc": 417703,
-      "cumFlowUsd": 28156331134
+      "cumFlowUsd": 28154965774
     },
     {
       "date": "2024-12-04",
@@ -2611,7 +2611,7 @@
       "holdingsBtc": 1091331,
       "holdingsUsd": 107764832845,
       "cumFlowBtc": 424258,
-      "cumFlowUsd": 28803612737
+      "cumFlowUsd": 28802247377
     },
     {
       "date": "2024-12-05",
@@ -2621,7 +2621,7 @@
       "holdingsBtc": 1097533,
       "holdingsUsd": 106509244885,
       "cumFlowBtc": 430460,
-      "cumFlowUsd": 29405481051
+      "cumFlowUsd": 29404115692
     },
     {
       "date": "2024-12-06",
@@ -2631,7 +2631,7 @@
       "holdingsBtc": 1105358,
       "holdingsUsd": 110415702853,
       "cumFlowBtc": 438285,
-      "cumFlowUsd": 30187130865
+      "cumFlowUsd": 30185765505
     },
     {
       "date": "2024-12-06",
@@ -2641,7 +2641,7 @@
       "holdingsBtc": 1107580,
       "holdingsUsd": 110637661433,
       "cumFlowBtc": 440507,
-      "cumFlowUsd": 30409089445
+      "cumFlowUsd": 30407724085
     },
     {
       "date": "2024-12-09",
@@ -2651,7 +2651,7 @@
       "holdingsBtc": 1110030,
       "holdingsUsd": 108033458844,
       "cumFlowBtc": 442957,
-      "cumFlowUsd": 30647535229
+      "cumFlowUsd": 30646169870
     },
     {
       "date": "2024-12-10",
@@ -2661,7 +2661,7 @@
       "holdingsBtc": 1114774,
       "holdingsUsd": 107754902068,
       "cumFlowBtc": 447701,
-      "cumFlowUsd": 31106093875
+      "cumFlowUsd": 31104728515
     },
     {
       "date": "2024-12-11",
@@ -2671,7 +2671,7 @@
       "holdingsBtc": 1119878,
       "holdingsUsd": 113334016543,
       "cumFlowBtc": 452805,
-      "cumFlowUsd": 31622629444
+      "cumFlowUsd": 31621264085
     },
     {
       "date": "2024-12-12",
@@ -2681,7 +2681,7 @@
       "holdingsBtc": 1121069,
       "holdingsUsd": 112141058972,
       "cumFlowBtc": 453996,
-      "cumFlowUsd": 31741765734
+      "cumFlowUsd": 31740400374
     },
     {
       "date": "2024-12-13",
@@ -2691,7 +2691,7 @@
       "holdingsBtc": 1126802,
       "holdingsUsd": 114290118358,
       "cumFlowBtc": 459729,
-      "cumFlowUsd": 32323256758
+      "cumFlowUsd": 32321891398
     },
     {
       "date": "2024-12-13",
@@ -2701,7 +2701,7 @@
       "holdingsBtc": 1131957,
       "holdingsUsd": 114812983564,
       "cumFlowBtc": 464884,
-      "cumFlowUsd": 32846121964
+      "cumFlowUsd": 32844756604
     },
     {
       "date": "2024-12-16",
@@ -2711,7 +2711,7 @@
       "holdingsBtc": 1132547,
       "holdingsUsd": 120163021516,
       "cumFlowBtc": 465474,
-      "cumFlowUsd": 32908720852
+      "cumFlowUsd": 32907355492
     },
     {
       "date": "2024-12-17",
@@ -2721,7 +2721,7 @@
       "holdingsBtc": 1137375,
       "holdingsUsd": 120717559001,
       "cumFlowBtc": 470302,
-      "cumFlowUsd": 33421150239
+      "cumFlowUsd": 33419784880
     },
     {
       "date": "2024-12-18",
@@ -2731,7 +2731,7 @@
       "holdingsBtc": 1142963,
       "holdingsUsd": 114468578813,
       "cumFlowBtc": 475890,
-      "cumFlowUsd": 33980792519
+      "cumFlowUsd": 33979427159
     },
     {
       "date": "2024-12-19",
@@ -2741,7 +2741,7 @@
       "holdingsBtc": 1145545,
       "holdingsUsd": 111544248304,
       "cumFlowBtc": 478472,
-      "cumFlowUsd": 34232207565
+      "cumFlowUsd": 34230842205
     },
     {
       "date": "2024-12-20",
@@ -2751,7 +2751,7 @@
       "holdingsBtc": 1141378,
       "holdingsUsd": 111586820170,
       "cumFlowBtc": 474305,
-      "cumFlowUsd": 33824820810
+      "cumFlowUsd": 33823455450
     },
     {
       "date": "2024-12-23",
@@ -2761,7 +2761,7 @@
       "holdingsBtc": 1136052,
       "holdingsUsd": 107657467917,
       "cumFlowBtc": 468979,
-      "cumFlowUsd": 33320104763
+      "cumFlowUsd": 33318739404
     },
     {
       "date": "2024-12-25",
@@ -2771,7 +2771,7 @@
       "holdingsBtc": 1130708,
       "holdingsUsd": 112331633566,
       "cumFlowBtc": 463635,
-      "cumFlowUsd": 32789198243
+      "cumFlowUsd": 32787832884
     },
     {
       "date": "2024-12-26",
@@ -2781,7 +2781,7 @@
       "holdingsBtc": 1129856,
       "holdingsUsd": 108092747293,
       "cumFlowBtc": 462783,
-      "cumFlowUsd": 32707687838
+      "cumFlowUsd": 32706322478
     },
     {
       "date": "2024-12-27",
@@ -2791,7 +2791,7 @@
       "holdingsBtc": 1134964,
       "holdingsUsd": 106881704962,
       "cumFlowBtc": 467891,
-      "cumFlowUsd": 33188717852
+      "cumFlowUsd": 33187352492
     },
     {
       "date": "2024-12-27",
@@ -2801,7 +2801,7 @@
       "holdingsBtc": 1134045,
       "holdingsUsd": 106795160995,
       "cumFlowBtc": 466972,
-      "cumFlowUsd": 33102173885
+      "cumFlowUsd": 33100808525
     },
     {
       "date": "2024-12-30",
@@ -2811,7 +2811,7 @@
       "holdingsBtc": 1131761,
       "holdingsUsd": 104824507370,
       "cumFlowBtc": 464688,
-      "cumFlowUsd": 32890628183
+      "cumFlowUsd": 32889262824
     },
     {
       "date": "2024-12-31",
@@ -2821,7 +2821,7 @@
       "holdingsBtc": 1128674,
       "holdingsUsd": 105366480904,
       "cumFlowBtc": 461601,
-      "cumFlowUsd": 32602443706
+      "cumFlowUsd": 32601078346
     },
     {
       "date": "2025-01-01",
@@ -2831,7 +2831,7 @@
       "holdingsBtc": 1126614,
       "holdingsUsd": 106333873864,
       "cumFlowBtc": 459541,
-      "cumFlowUsd": 32408013511
+      "cumFlowUsd": 32406648151
     },
     {
       "date": "2025-01-02",
@@ -2841,7 +2841,7 @@
       "holdingsBtc": 1127007,
       "holdingsUsd": 109210573452,
       "cumFlowBtc": 459934,
-      "cumFlowUsd": 32446096464
+      "cumFlowUsd": 32444731105
     },
     {
       "date": "2025-01-03",
@@ -2851,7 +2851,7 @@
       "holdingsBtc": 1124512,
       "holdingsUsd": 110355683133,
       "cumFlowBtc": 457439,
-      "cumFlowUsd": 32201245872
+      "cumFlowUsd": 32199880512
     },
     {
       "date": "2025-01-03",
@@ -2861,7 +2861,7 @@
       "holdingsBtc": 1129842,
       "holdingsUsd": 110878750731,
       "cumFlowBtc": 462769,
-      "cumFlowUsd": 32724313470
+      "cumFlowUsd": 32722948111
     },
     {
       "date": "2025-01-06",
@@ -2871,7 +2871,7 @@
       "holdingsBtc": 1133522,
       "holdingsUsd": 115935961382,
       "cumFlowBtc": 466449,
-      "cumFlowUsd": 33100701699
+      "cumFlowUsd": 33099336339
     },
     {
       "date": "2025-01-07",
@@ -2881,7 +2881,7 @@
       "holdingsBtc": 1140179,
       "holdingsUsd": 110531209814,
       "cumFlowBtc": 473106,
-      "cumFlowUsd": 33746044460
+      "cumFlowUsd": 33744679100
     },
     {
       "date": "2025-01-08",
@@ -2891,7 +2891,7 @@
       "holdingsBtc": 1145003,
       "holdingsUsd": 108817226460,
       "cumFlowBtc": 477930,
-      "cumFlowUsd": 34204501163
+      "cumFlowUsd": 34203135803
     },
     {
       "date": "2025-01-09",
@@ -2901,7 +2901,7 @@
       "holdingsBtc": 1137690,
       "holdingsUsd": 105290297014,
       "cumFlowBtc": 470617,
-      "cumFlowUsd": 33527701734
+      "cumFlowUsd": 33526336375
     },
     {
       "date": "2025-01-13",
@@ -2911,7 +2911,7 @@
       "holdingsBtc": 1135871,
       "holdingsUsd": 107347135868,
       "cumFlowBtc": 468798,
-      "cumFlowUsd": 33355794502
+      "cumFlowUsd": 33354429142
     },
     {
       "date": "2025-01-14",
@@ -2921,7 +2921,7 @@
       "holdingsBtc": 1133875,
       "holdingsUsd": 109458577770,
       "cumFlowBtc": 466802,
-      "cumFlowUsd": 33163110721
+      "cumFlowUsd": 33161745362
     },
     {
       "date": "2025-01-15",
@@ -2931,7 +2931,7 @@
       "holdingsBtc": 1130680,
       "holdingsUsd": 113644906856,
       "cumFlowBtc": 463607,
-      "cumFlowUsd": 32841980537
+      "cumFlowUsd": 32840615177
     },
     {
       "date": "2025-01-16",
@@ -2941,7 +2941,7 @@
       "holdingsBtc": 1137416,
       "holdingsUsd": 113720876280,
       "cumFlowBtc": 470343,
-      "cumFlowUsd": 33515457807
+      "cumFlowUsd": 33514092447
     },
     {
       "date": "2025-01-17",
@@ -2951,7 +2951,7 @@
       "holdingsBtc": 1145092,
       "holdingsUsd": 119212092844,
       "cumFlowBtc": 478019,
-      "cumFlowUsd": 34314583139
+      "cumFlowUsd": 34313217779
     },
     {
       "date": "2025-01-20",
@@ -2961,7 +2961,7 @@
       "holdingsBtc": 1150990,
       "holdingsUsd": 117568368476,
       "cumFlowBtc": 483917,
-      "cumFlowUsd": 34917036885
+      "cumFlowUsd": 34915671525
     },
     {
       "date": "2025-01-21",
@@ -2971,7 +2971,7 @@
       "holdingsBtc": 1154091,
       "holdingsUsd": 122517446533,
       "cumFlowBtc": 487018,
-      "cumFlowUsd": 35246236750
+      "cumFlowUsd": 35244871391
     },
     {
       "date": "2025-01-22",
@@ -2981,7 +2981,7 @@
       "holdingsBtc": 1160826,
       "holdingsUsd": 120339476633,
       "cumFlowBtc": 493753,
-      "cumFlowUsd": 35944434736
+      "cumFlowUsd": 35943069376
     },
     {
       "date": "2025-01-23",
@@ -2991,7 +2991,7 @@
       "holdingsBtc": 1164946,
       "holdingsUsd": 121068597377,
       "cumFlowBtc": 497873,
-      "cumFlowUsd": 36372611339
+      "cumFlowUsd": 36371245980
     },
     {
       "date": "2025-01-24",
@@ -3001,7 +3001,7 @@
       "holdingsBtc": 1166524,
       "holdingsUsd": 122310356361,
       "cumFlowBtc": 499451,
-      "cumFlowUsd": 36538065065
+      "cumFlowUsd": 36536699706
     },
     {
       "date": "2025-01-27",
@@ -3011,7 +3011,7 @@
       "holdingsBtc": 1170940,
       "holdingsUsd": 119508970075,
       "cumFlowBtc": 503867,
-      "cumFlowUsd": 36988772712
+      "cumFlowUsd": 36987407352
     },
     {
       "date": "2025-01-28",
@@ -3021,7 +3021,7 @@
       "holdingsBtc": 1167630,
       "holdingsUsd": 118269242700,
       "cumFlowBtc": 500557,
-      "cumFlowUsd": 36653502812
+      "cumFlowUsd": 36652137452
     },
     {
       "date": "2025-01-29",
@@ -3031,7 +3031,7 @@
       "holdingsBtc": 1166675,
       "holdingsUsd": 121039322894,
       "cumFlowBtc": 499602,
-      "cumFlowUsd": 36554424188
+      "cumFlowUsd": 36553058829
     },
     {
       "date": "2025-01-30",
@@ -3041,7 +3041,7 @@
       "holdingsBtc": 1166531,
       "holdingsUsd": 122185536582,
       "cumFlowBtc": 499458,
-      "cumFlowUsd": 36539341248
+      "cumFlowUsd": 36537975888
     },
     {
       "date": "2025-01-31",
@@ -3051,7 +3051,7 @@
       "holdingsBtc": 1172972,
       "holdingsUsd": 120125540465,
       "cumFlowBtc": 505899,
-      "cumFlowUsd": 37198972174
+      "cumFlowUsd": 37197606814
     },
     {
       "date": "2025-02-03",
@@ -3061,7 +3061,7 @@
       "holdingsBtc": 1176424,
       "holdingsUsd": 119360214325,
       "cumFlowBtc": 509351,
-      "cumFlowUsd": 37549212784
+      "cumFlowUsd": 37547847425
     },
     {
       "date": "2025-02-04",
@@ -3071,7 +3071,7 @@
       "holdingsBtc": 1173810,
       "holdingsUsd": 114792807641,
       "cumFlowBtc": 506737,
-      "cumFlowUsd": 37293576523
+      "cumFlowUsd": 37292211164
     },
     {
       "date": "2025-02-05",
@@ -3081,7 +3081,7 @@
       "holdingsBtc": 1177050,
       "holdingsUsd": 113748146327,
       "cumFlowBtc": 509977,
-      "cumFlowUsd": 37606684713
+      "cumFlowUsd": 37605319353
     },
     {
       "date": "2025-02-06",
@@ -3091,7 +3091,7 @@
       "holdingsBtc": 1177921,
       "holdingsUsd": 113745493755,
       "cumFlowBtc": 510848,
-      "cumFlowUsd": 37690792497
+      "cumFlowUsd": 37689427137
     },
     {
       "date": "2025-02-07",
@@ -3101,7 +3101,7 @@
       "holdingsBtc": 1176723,
       "holdingsUsd": 113597402389,
       "cumFlowBtc": 509650,
-      "cumFlowUsd": 37575141075
+      "cumFlowUsd": 37573775715
     },
     {
       "date": "2025-02-10",
@@ -3111,7 +3111,7 @@
       "holdingsBtc": 1177886,
       "holdingsUsd": 114778406317,
       "cumFlowBtc": 510813,
-      "cumFlowUsd": 37688468924
+      "cumFlowUsd": 37687103564
     },
     {
       "date": "2025-02-11",
@@ -3121,7 +3121,7 @@
       "holdingsBtc": 1177056,
       "holdingsUsd": 112731455508,
       "cumFlowBtc": 509983,
-      "cumFlowUsd": 37608976437
+      "cumFlowUsd": 37607611078
     },
     {
       "date": "2025-02-12",
@@ -3131,7 +3131,7 @@
       "holdingsBtc": 1175982,
       "holdingsUsd": 115084573754,
       "cumFlowBtc": 508909,
-      "cumFlowUsd": 37503872080
+      "cumFlowUsd": 37502506720
     },
     {
       "date": "2025-02-13",
@@ -3141,7 +3141,7 @@
       "holdingsBtc": 1173348,
       "holdingsUsd": 113375090771,
       "cumFlowBtc": 506275,
-      "cumFlowUsd": 37249361066
+      "cumFlowUsd": 37247995707
     },
     {
       "date": "2025-02-17",
@@ -3151,7 +3151,7 @@
       "holdingsBtc": 1171901,
       "holdingsUsd": 112246787202,
       "cumFlowBtc": 504828,
-      "cumFlowUsd": 37110764801
+      "cumFlowUsd": 37109399442
     },
     {
       "date": "2025-02-18",
@@ -3161,7 +3161,7 @@
       "holdingsBtc": 1172862,
       "holdingsUsd": 112134286379,
       "cumFlowBtc": 505789,
-      "cumFlowUsd": 37202643513
+      "cumFlowUsd": 37201278153
     },
     {
       "date": "2025-02-19",
@@ -3171,7 +3171,7 @@
       "holdingsBtc": 1171744,
       "holdingsUsd": 113228001360,
       "cumFlowBtc": 504671,
-      "cumFlowUsd": 37094608903
+      "cumFlowUsd": 37093243544
     },
     {
       "date": "2025-02-20",
@@ -3181,7 +3181,7 @@
       "holdingsBtc": 1171069,
       "holdingsUsd": 115171357157,
       "cumFlowBtc": 503996,
-      "cumFlowUsd": 37028224543
+      "cumFlowUsd": 37026859184
     },
     {
       "date": "2025-02-21",
@@ -3191,7 +3191,7 @@
       "holdingsBtc": 1168223,
       "holdingsUsd": 112332854058,
       "cumFlowBtc": 501150,
-      "cumFlowUsd": 36754561636
+      "cumFlowUsd": 36753196276
     },
     {
       "date": "2025-02-24",
@@ -3201,7 +3201,7 @@
       "holdingsBtc": 1167176,
       "holdingsUsd": 106809232844,
       "cumFlowBtc": 500103,
-      "cumFlowUsd": 36658749807
+      "cumFlowUsd": 36657384448
     },
     {
       "date": "2025-02-25",
@@ -3211,7 +3211,7 @@
       "holdingsBtc": 1161826,
       "holdingsUsd": 102918892309,
       "cumFlowBtc": 494753,
-      "cumFlowUsd": 36184826798
+      "cumFlowUsd": 36183461439
     },
     {
       "date": "2025-02-26",
@@ -3221,7 +3221,7 @@
       "holdingsBtc": 1150660,
       "holdingsUsd": 96784060775,
       "cumFlowBtc": 483587,
-      "cumFlowUsd": 35245634663
+      "cumFlowUsd": 35244269303
     },
     {
       "date": "2025-02-27",
@@ -3231,7 +3231,7 @@
       "holdingsBtc": 1140885,
       "holdingsUsd": 96547609893,
       "cumFlowBtc": 473812,
-      "cumFlowUsd": 34418423431
+      "cumFlowUsd": 34417058071
     },
     {
       "date": "2025-02-28",
@@ -3241,7 +3241,7 @@
       "holdingsBtc": 1136906,
       "holdingsUsd": 95838595023,
       "cumFlowBtc": 469833,
-      "cumFlowUsd": 34083002763
+      "cumFlowUsd": 34081637404
     },
     {
       "date": "2025-03-03",
@@ -3251,7 +3251,7 @@
       "holdingsBtc": 1138156,
       "holdingsUsd": 98064772932,
       "cumFlowBtc": 471083,
-      "cumFlowUsd": 34190704138
+      "cumFlowUsd": 34189338779
     },
     {
       "date": "2025-03-04",
@@ -3261,7 +3261,7 @@
       "holdingsBtc": 1137430,
       "holdingsUsd": 99240722003,
       "cumFlowBtc": 470357,
-      "cumFlowUsd": 34127360667
+      "cumFlowUsd": 34125995308
     },
     {
       "date": "2025-03-05",
@@ -3271,7 +3271,7 @@
       "holdingsBtc": 1135345,
       "holdingsUsd": 102866491837,
       "cumFlowBtc": 468272,
-      "cumFlowUsd": 33938451890
+      "cumFlowUsd": 33937086530
     },
     {
       "date": "2025-03-06",
@@ -3281,7 +3281,7 @@
       "holdingsBtc": 1135026,
       "holdingsUsd": 102063637718,
       "cumFlowBtc": 467953,
-      "cumFlowUsd": 33909766820
+      "cumFlowUsd": 33908401460
     },
     {
       "date": "2025-03-07",
@@ -3291,7 +3291,7 @@
       "holdingsBtc": 1133870,
       "holdingsUsd": 98371136913,
       "cumFlowBtc": 466797,
-      "cumFlowUsd": 33809475751
+      "cumFlowUsd": 33808110391
     },
     {
       "date": "2025-03-10",
@@ -3301,7 +3301,7 @@
       "holdingsBtc": 1129121,
       "holdingsUsd": 88686481500,
       "cumFlowBtc": 462048,
-      "cumFlowUsd": 33436466923
+      "cumFlowUsd": 33435101564
     },
     {
       "date": "2025-03-11",
@@ -3311,7 +3311,7 @@
       "holdingsBtc": 1124386,
       "holdingsUsd": 93227914241,
       "cumFlowBtc": 457313,
-      "cumFlowUsd": 33043866718
+      "cumFlowUsd": 33042501359
     },
     {
       "date": "2025-03-12",
@@ -3321,7 +3321,7 @@
       "holdingsBtc": 1119963,
       "holdingsUsd": 93695466201,
       "cumFlowBtc": 452890,
-      "cumFlowUsd": 32673841059
+      "cumFlowUsd": 32672475700
     },
     {
       "date": "2025-03-13",
@@ -3331,7 +3331,7 @@
       "holdingsBtc": 1119909,
       "holdingsUsd": 90794863918,
       "cumFlowBtc": 452836,
-      "cumFlowUsd": 32669463094
+      "cumFlowUsd": 32668097735
     },
     {
       "date": "2025-03-17",
@@ -3341,7 +3341,7 @@
       "holdingsBtc": 1118466,
       "holdingsUsd": 93963894512,
       "cumFlowBtc": 451393,
-      "cumFlowUsd": 32548234644
+      "cumFlowUsd": 32546869285
     },
     {
       "date": "2025-03-18",
@@ -3351,7 +3351,7 @@
       "holdingsBtc": 1121579,
       "holdingsUsd": 92753192542,
       "cumFlowBtc": 454506,
-      "cumFlowUsd": 32805675884
+      "cumFlowUsd": 32804310524
     },
     {
       "date": "2025-03-19",
@@ -3361,7 +3361,7 @@
       "holdingsBtc": 1124288,
       "holdingsUsd": 97675847892,
       "cumFlowBtc": 457215,
-      "cumFlowUsd": 33041028278
+      "cumFlowUsd": 33039662918
     },
     {
       "date": "2025-03-20",
@@ -3371,7 +3371,7 @@
       "holdingsBtc": 1124422,
       "holdingsUsd": 94657689483,
       "cumFlowBtc": 457349,
-      "cumFlowUsd": 33052308856
+      "cumFlowUsd": 33050943496
     },
     {
       "date": "2025-03-21",
@@ -3381,7 +3381,7 @@
       "holdingsBtc": 1126392,
       "holdingsUsd": 94686719248,
       "cumFlowBtc": 459319,
-      "cumFlowUsd": 33217910917
+      "cumFlowUsd": 33216545558
     },
     {
       "date": "2025-03-24",
@@ -3391,7 +3391,7 @@
       "holdingsBtc": 1127743,
       "holdingsUsd": 98704149790,
       "cumFlowBtc": 460670,
-      "cumFlowUsd": 33336155328
+      "cumFlowUsd": 33334789968
     },
     {
       "date": "2025-03-25",
@@ -3401,7 +3401,7 @@
       "holdingsBtc": 1128304,
       "holdingsUsd": 98645226716,
       "cumFlowBtc": 461231,
-      "cumFlowUsd": 33385202368
+      "cumFlowUsd": 33383837009
     },
     {
       "date": "2025-03-26",
@@ -3411,7 +3411,7 @@
       "holdingsBtc": 1128656,
       "holdingsUsd": 98109562743,
       "cumFlowBtc": 461583,
-      "cumFlowUsd": 33415800324
+      "cumFlowUsd": 33414434964
     },
     {
       "date": "2025-03-27",
@@ -3421,7 +3421,7 @@
       "holdingsBtc": 1129687,
       "holdingsUsd": 98528453329,
       "cumFlowBtc": 462614,
-      "cumFlowUsd": 33505721546
+      "cumFlowUsd": 33504356186
     },
     {
       "date": "2025-03-28",
@@ -3431,7 +3431,7 @@
       "holdingsBtc": 1130695,
       "holdingsUsd": 95410079351,
       "cumFlowBtc": 463622,
-      "cumFlowUsd": 33590778400
+      "cumFlowUsd": 33589413041
     },
     {
       "date": "2025-03-31",
@@ -3441,7 +3441,7 @@
       "holdingsBtc": 1128194,
       "holdingsUsd": 93114724618,
       "cumFlowBtc": 461121,
-      "cumFlowUsd": 33384360066
+      "cumFlowUsd": 33382994706
     },
     {
       "date": "2025-04-01",
@@ -3451,7 +3451,7 @@
       "holdingsBtc": 1126320,
       "holdingsUsd": 95929091138,
       "cumFlowBtc": 459247,
-      "cumFlowUsd": 33224750792
+      "cumFlowUsd": 33223385433
     },
     {
       "date": "2025-04-02",
@@ -3461,7 +3461,7 @@
       "holdingsBtc": 1125283,
       "holdingsUsd": 92824684693,
       "cumFlowBtc": 458210,
-      "cumFlowUsd": 33139208579
+      "cumFlowUsd": 33137843220
     },
     {
       "date": "2025-04-03",
@@ -3471,7 +3471,7 @@
       "holdingsBtc": 1124697,
       "holdingsUsd": 93545919428,
       "cumFlowBtc": 457624,
-      "cumFlowUsd": 33090468422
+      "cumFlowUsd": 33089103063
     },
     {
       "date": "2025-04-04",
@@ -3481,7 +3481,7 @@
       "holdingsBtc": 1126872,
       "holdingsUsd": 94499666220,
       "cumFlowBtc": 459799,
-      "cumFlowUsd": 33272864270
+      "cumFlowUsd": 33271498911
     },
     {
       "date": "2025-04-09",
@@ -3491,7 +3491,7 @@
       "holdingsBtc": 1119304,
       "holdingsUsd": 92448634054,
       "cumFlowBtc": 452231,
-      "cumFlowUsd": 32647787202
+      "cumFlowUsd": 32646421843
     },
     {
       "date": "2025-04-10",
@@ -3501,7 +3501,7 @@
       "holdingsBtc": 1118010,
       "holdingsUsd": 88940311643,
       "cumFlowBtc": 450937,
-      "cumFlowUsd": 32544846474
+      "cumFlowUsd": 32543481115
     },
     {
       "date": "2025-04-16",
@@ -3511,7 +3511,7 @@
       "holdingsBtc": 1116511,
       "holdingsUsd": 93818990196,
       "cumFlowBtc": 449438,
-      "cumFlowUsd": 32418887423
+      "cumFlowUsd": 32417522063
     },
     {
       "date": "2025-04-17",
@@ -3521,7 +3521,7 @@
       "holdingsBtc": 1115789,
       "holdingsUsd": 94799631544,
       "cumFlowBtc": 448716,
-      "cumFlowUsd": 32357544881
+      "cumFlowUsd": 32356179521
     },
     {
       "date": "2025-04-18",
@@ -3531,7 +3531,7 @@
       "holdingsBtc": 1116816,
       "holdingsUsd": 94333505160,
       "cumFlowBtc": 449743,
-      "cumFlowUsd": 32444291945
+      "cumFlowUsd": 32442926586
     },
     {
       "date": "2025-04-21",
@@ -3541,7 +3541,7 @@
       "holdingsBtc": 1117121,
       "holdingsUsd": 97772742360,
       "cumFlowBtc": 450048,
-      "cumFlowUsd": 32470986177
+      "cumFlowUsd": 32469620817
     },
     {
       "date": "2025-04-22",
@@ -3551,7 +3551,7 @@
       "holdingsBtc": 1119250,
       "holdingsUsd": 104637675175,
       "cumFlowBtc": 452177,
-      "cumFlowUsd": 32670024470
+      "cumFlowUsd": 32668659111
     },
     {
       "date": "2025-04-23",
@@ -3561,7 +3561,7 @@
       "holdingsBtc": 1130124,
       "holdingsUsd": 105938863474,
       "cumFlowBtc": 463051,
-      "cumFlowUsd": 33689363235
+      "cumFlowUsd": 33687997875
     },
     {
       "date": "2025-04-24",
@@ -3571,7 +3571,7 @@
       "holdingsBtc": 1139945,
       "holdingsUsd": 107179863192,
       "cumFlowBtc": 472872,
-      "cumFlowUsd": 34612752904
+      "cumFlowUsd": 34611387544
     },
     {
       "date": "2025-04-25",
@@ -3581,7 +3581,7 @@
       "holdingsBtc": 1144647,
       "holdingsUsd": 108408132347,
       "cumFlowBtc": 477574,
-      "cumFlowUsd": 35058073634
+      "cumFlowUsd": 35056708275
     },
     {
       "date": "2025-04-28",
@@ -3591,7 +3591,7 @@
       "holdingsBtc": 1148441,
       "holdingsUsd": 109150784133,
       "cumFlowBtc": 481368,
-      "cumFlowUsd": 35418665145
+      "cumFlowUsd": 35417299785
     },
     {
       "date": "2025-04-29",
@@ -3601,7 +3601,7 @@
       "holdingsBtc": 1155351,
       "holdingsUsd": 108916198103,
       "cumFlowBtc": 488278,
-      "cumFlowUsd": 36070078377
+      "cumFlowUsd": 36068713017
     },
     {
       "date": "2025-04-30",
@@ -3611,7 +3611,7 @@
       "holdingsBtc": 1156678,
       "holdingsUsd": 108938872002,
       "cumFlowBtc": 489605,
-      "cumFlowUsd": 36195058607
+      "cumFlowUsd": 36193693248
     },
     {
       "date": "2025-05-01",
@@ -3621,7 +3621,7 @@
       "holdingsBtc": 1156407,
       "holdingsUsd": 111622162547,
       "cumFlowBtc": 489334,
-      "cumFlowUsd": 36168900338
+      "cumFlowUsd": 36167534978
     },
     {
       "date": "2025-05-02",
@@ -3631,7 +3631,7 @@
       "holdingsBtc": 1159453,
       "holdingsUsd": 112385558994,
       "cumFlowBtc": 492380,
-      "cumFlowUsd": 36464148539
+      "cumFlowUsd": 36462783179
     },
     {
       "date": "2025-05-05",
@@ -3641,7 +3641,7 @@
       "holdingsBtc": 1167225,
       "holdingsUsd": 110575881478,
       "cumFlowBtc": 500152,
-      "cumFlowUsd": 37200421109
+      "cumFlowUsd": 37199055750
     },
     {
       "date": "2025-05-06",
@@ -3651,7 +3651,7 @@
       "holdingsBtc": 1171860,
       "holdingsUsd": 113481949756,
       "cumFlowBtc": 504787,
-      "cumFlowUsd": 37649270662
+      "cumFlowUsd": 37647905303
     },
     {
       "date": "2025-05-07",
@@ -3661,7 +3661,7 @@
       "holdingsBtc": 1171703,
       "holdingsUsd": 113723524719,
       "cumFlowBtc": 504630,
-      "cumFlowUsd": 37634032506
+      "cumFlowUsd": 37632667146
     },
     {
       "date": "2025-05-08",
@@ -3671,7 +3671,7 @@
       "holdingsBtc": 1172141,
       "holdingsUsd": 121027649022,
       "cumFlowBtc": 505068,
-      "cumFlowUsd": 37679257535
+      "cumFlowUsd": 37677892175
     },
     {
       "date": "2025-05-09",
@@ -3681,7 +3681,7 @@
       "holdingsBtc": 1173291,
       "holdingsUsd": 120833673285,
       "cumFlowBtc": 506218,
-      "cumFlowUsd": 37797692539
+      "cumFlowUsd": 37796327179
     },
     {
       "date": "2025-05-12",
@@ -3691,7 +3691,7 @@
       "holdingsBtc": 1177173,
       "holdingsUsd": 121013631606,
       "cumFlowBtc": 510100,
-      "cumFlowUsd": 38196762954
+      "cumFlowUsd": 38195397594
     },
     {
       "date": "2025-05-13",
@@ -3701,7 +3701,7 @@
       "holdingsBtc": 1176858,
       "holdingsUsd": 122547471009,
       "cumFlowBtc": 509785,
-      "cumFlowUsd": 38163961670
+      "cumFlowUsd": 38162596310
     },
     {
       "date": "2025-05-14",
@@ -3711,7 +3711,7 @@
       "holdingsBtc": 1175653,
       "holdingsUsd": 121733436633,
       "cumFlowBtc": 508580,
-      "cumFlowUsd": 38039189487
+      "cumFlowUsd": 38037824128
     },
     {
       "date": "2025-05-15",
@@ -3721,7 +3721,7 @@
       "holdingsBtc": 1178321,
       "holdingsUsd": 122293729984,
       "cumFlowBtc": 511248,
-      "cumFlowUsd": 38316091682
+      "cumFlowUsd": 38314726323
     },
     {
       "date": "2025-05-16",
@@ -3731,7 +3731,7 @@
       "holdingsBtc": 1180221,
       "holdingsUsd": 122152908907,
       "cumFlowBtc": 513148,
-      "cumFlowUsd": 38512741739
+      "cumFlowUsd": 38511376380
     },
     {
       "date": "2025-05-19",
@@ -3741,7 +3741,7 @@
       "holdingsBtc": 1182299,
       "holdingsUsd": 124869903998,
       "cumFlowBtc": 515226,
-      "cumFlowUsd": 38732212161
+      "cumFlowUsd": 38730846802
     },
     {
       "date": "2025-05-20",
@@ -3751,7 +3751,7 @@
       "holdingsBtc": 1188645,
       "holdingsUsd": 127046228810,
       "cumFlowBtc": 521572,
-      "cumFlowUsd": 39410493202
+      "cumFlowUsd": 39409127843
     },
     {
       "date": "2025-05-21",
@@ -3761,7 +3761,7 @@
       "holdingsBtc": 1191745,
       "holdingsUsd": 130733878297,
       "cumFlowBtc": 524672,
-      "cumFlowUsd": 39750561776
+      "cumFlowUsd": 39749196417
     },
     {
       "date": "2025-05-22",
@@ -3771,7 +3771,7 @@
       "holdingsBtc": 1197150,
       "holdingsUsd": 133748626790,
       "cumFlowBtc": 530077,
-      "cumFlowUsd": 40354422051
+      "cumFlowUsd": 40353056691
     },
     {
       "date": "2025-05-23",
@@ -3781,7 +3781,7 @@
       "holdingsBtc": 1205820,
       "holdingsUsd": 129420190330,
       "cumFlowBtc": 538747,
-      "cumFlowUsd": 41284969770
+      "cumFlowUsd": 41283604410
     },
     {
       "date": "2025-05-26",
@@ -3791,7 +3791,7 @@
       "holdingsBtc": 1209089,
       "holdingsUsd": 132352105204,
       "cumFlowBtc": 542016,
-      "cumFlowUsd": 41642808632
+      "cumFlowUsd": 41641443272
     },
     {
       "date": "2025-05-27",
@@ -3801,7 +3801,7 @@
       "holdingsBtc": 1208412,
       "holdingsUsd": 131690878806,
       "cumFlowBtc": 541339,
-      "cumFlowUsd": 41569030214
+      "cumFlowUsd": 41567664855
     },
     {
       "date": "2025-05-28",
@@ -3811,7 +3811,7 @@
       "holdingsBtc": 1211073,
       "holdingsUsd": 130577030998,
       "cumFlowBtc": 544000,
-      "cumFlowUsd": 41855937345
+      "cumFlowUsd": 41854571986
     },
     {
       "date": "2025-05-29",
@@ -3821,7 +3821,7 @@
       "holdingsBtc": 1215245,
       "holdingsUsd": 128296549982,
       "cumFlowBtc": 548172,
-      "cumFlowUsd": 42296386149
+      "cumFlowUsd": 42295020789
     },
     {
       "date": "2025-05-30",
@@ -3831,7 +3831,7 @@
       "holdingsBtc": 1213168,
       "holdingsUsd": 126209821968,
       "cumFlowBtc": 546095,
-      "cumFlowUsd": 42080309068
+      "cumFlowUsd": 42078943708
     },
     {
       "date": "2025-06-02",
@@ -3841,7 +3841,7 @@
       "holdingsBtc": 1205298,
       "holdingsUsd": 127647012372,
       "cumFlowBtc": 538225,
-      "cumFlowUsd": 41246837190
+      "cumFlowUsd": 41245471830
     },
     {
       "date": "2025-06-04",
@@ -3851,7 +3851,7 @@
       "holdingsBtc": 1206626,
       "holdingsUsd": 126398151896,
       "cumFlowBtc": 539553,
-      "cumFlowUsd": 41385949679
+      "cumFlowUsd": 41384584319
     },
     {
       "date": "2025-06-05",
@@ -3861,7 +3861,7 @@
       "holdingsBtc": 1207689,
       "holdingsUsd": 122665213268,
       "cumFlowBtc": 540616,
-      "cumFlowUsd": 41493918801
+      "cumFlowUsd": 41492553442
     },
     {
       "date": "2025-06-06",
@@ -3871,7 +3871,7 @@
       "holdingsBtc": 1205403,
       "holdingsUsd": 125841650340,
       "cumFlowBtc": 538330,
-      "cumFlowUsd": 41255264996
+      "cumFlowUsd": 41253899637
     },
     {
       "date": "2025-06-09",
@@ -3881,7 +3881,7 @@
       "holdingsBtc": 1204314,
       "holdingsUsd": 132837219161,
       "cumFlowBtc": 537241,
-      "cumFlowUsd": 41135147044
+      "cumFlowUsd": 41133781684
     },
     {
       "date": "2025-06-10",
@@ -3891,7 +3891,7 @@
       "holdingsBtc": 1207892,
       "holdingsUsd": 133230777494,
       "cumFlowBtc": 540819,
-      "cumFlowUsd": 41529801302
+      "cumFlowUsd": 41528435943
     },
     {
       "date": "2025-06-11",
@@ -3901,7 +3901,7 @@
       "holdingsBtc": 1211855,
       "holdingsUsd": 131691519381,
       "cumFlowBtc": 544782,
-      "cumFlowUsd": 41960458016
+      "cumFlowUsd": 41959092656
     },
     {
       "date": "2025-06-12",
@@ -3911,7 +3911,7 @@
       "holdingsBtc": 1213215,
       "holdingsUsd": 128262363676,
       "cumFlowBtc": 546142,
-      "cumFlowUsd": 42104238644
+      "cumFlowUsd": 42102873284
     },
     {
       "date": "2025-06-13",
@@ -3921,7 +3921,7 @@
       "holdingsBtc": 1214097,
       "holdingsUsd": 128838395314,
       "cumFlowBtc": 547024,
-      "cumFlowUsd": 42197835337
+      "cumFlowUsd": 42196469978
     },
     {
       "date": "2025-06-16",
@@ -3931,7 +3931,7 @@
       "holdingsBtc": 1216998,
       "holdingsUsd": 130040349753,
       "cumFlowBtc": 549925,
-      "cumFlowUsd": 42507816993
+      "cumFlowUsd": 42506451633
     },
     {
       "date": "2025-06-17",
@@ -3941,7 +3941,7 @@
       "holdingsBtc": 1220819,
       "holdingsUsd": 127685996370,
       "cumFlowBtc": 553746,
-      "cumFlowUsd": 42907457064
+      "cumFlowUsd": 42906091704
     },
     {
       "date": "2025-06-18",
@@ -3951,7 +3951,7 @@
       "holdingsBtc": 1223047,
       "holdingsUsd": 128316709833,
       "cumFlowBtc": 555974,
-      "cumFlowUsd": 43141209021
+      "cumFlowUsd": 43139843661
     },
     {
       "date": "2025-06-19",
@@ -3961,7 +3961,7 @@
       "holdingsBtc": 1225831,
       "holdingsUsd": 128310059849,
       "cumFlowBtc": 558758,
-      "cumFlowUsd": 43432615590
+      "cumFlowUsd": 43431250231
     },
     {
       "date": "2025-06-20",
@@ -3971,7 +3971,7 @@
       "holdingsBtc": 1226833,
       "holdingsUsd": 126753686527,
       "cumFlowBtc": 559760,
-      "cumFlowUsd": 43536140026
+      "cumFlowUsd": 43534774666
     },
     {
       "date": "2025-06-23",
@@ -3981,7 +3981,7 @@
       "holdingsBtc": 1226818,
       "holdingsUsd": 129330405201,
       "cumFlowBtc": 559745,
-      "cumFlowUsd": 43534558735
+      "cumFlowUsd": 43533193375
     },
     {
       "date": "2025-06-24",
@@ -3991,7 +3991,7 @@
       "holdingsBtc": 1230091,
       "holdingsUsd": 130563088831,
       "cumFlowBtc": 563018,
-      "cumFlowUsd": 43881958228
+      "cumFlowUsd": 43880592868
     },
     {
       "date": "2025-06-25",
@@ -4001,7 +4001,7 @@
       "holdingsBtc": 1235572,
       "holdingsUsd": 132700704626,
       "cumFlowBtc": 568499,
-      "cumFlowUsd": 44470618834
+      "cumFlowUsd": 44469253474
     },
     {
       "date": "2025-06-26",
@@ -4011,7 +4011,7 @@
       "holdingsBtc": 1240690,
       "holdingsUsd": 132790604052,
       "cumFlowBtc": 573617,
-      "cumFlowUsd": 45018396531
+      "cumFlowUsd": 45017031172
     },
     {
       "date": "2025-06-27",
@@ -4021,7 +4021,7 @@
       "holdingsBtc": 1242888,
       "holdingsUsd": 133129934641,
       "cumFlowBtc": 575815,
-      "cumFlowUsd": 45253831741
+      "cumFlowUsd": 45252466381
     },
     {
       "date": "2025-06-30",
@@ -4031,7 +4031,7 @@
       "holdingsBtc": 1247403,
       "holdingsUsd": 133688183674,
       "cumFlowBtc": 580330,
-      "cumFlowUsd": 45737718784
+      "cumFlowUsd": 45736353424
     },
     {
       "date": "2025-07-01",
@@ -4041,7 +4041,7 @@
       "holdingsBtc": 1248454,
       "holdingsUsd": 131976294588,
       "cumFlowBtc": 581381,
-      "cumFlowUsd": 45848821864
+      "cumFlowUsd": 45847456505
     },
     {
       "date": "2025-07-02",
@@ -4051,7 +4051,7 @@
       "holdingsBtc": 1246295,
       "holdingsUsd": 135706968774,
       "cumFlowBtc": 579222,
-      "cumFlowUsd": 45613731982
+      "cumFlowUsd": 45612366622
     },
     {
       "date": "2025-07-03",
@@ -4061,7 +4061,7 @@
       "holdingsBtc": 1247513,
       "holdingsUsd": 136763390600,
       "cumFlowBtc": 580440,
-      "cumFlowUsd": 45747259897
+      "cumFlowUsd": 45745894537
     },
     {
       "date": "2025-07-04",
@@ -4071,7 +4071,7 @@
       "holdingsBtc": 1250963,
       "holdingsUsd": 135139781542,
       "cumFlowBtc": 583890,
-      "cumFlowUsd": 46119958567
+      "cumFlowUsd": 46118593207
     },
     {
       "date": "2025-07-08",
@@ -4081,7 +4081,7 @@
       "holdingsBtc": 1256215,
       "holdingsUsd": 136874724219,
       "cumFlowBtc": 589142,
-      "cumFlowUsd": 46692206193
+      "cumFlowUsd": 46690840833
     },
     {
       "date": "2025-07-09",
@@ -4091,7 +4091,7 @@
       "holdingsBtc": 1256843,
       "holdingsUsd": 139865071043,
       "cumFlowBtc": 589770,
-      "cumFlowUsd": 46762091822
+      "cumFlowUsd": 46760726463
     },
     {
       "date": "2025-07-10",
@@ -4101,7 +4101,7 @@
       "holdingsBtc": 1258693,
       "holdingsUsd": 146047785091,
       "cumFlowBtc": 591620,
-      "cumFlowUsd": 46976749727
+      "cumFlowUsd": 46975384368
     },
     {
       "date": "2025-07-11",
@@ -4111,7 +4111,7 @@
       "holdingsBtc": 1266568,
       "holdingsUsd": 148925801227,
       "cumFlowBtc": 599495,
-      "cumFlowUsd": 47902709237
+      "cumFlowUsd": 47901343878
     },
     {
       "date": "2025-07-11",
@@ -4121,7 +4121,7 @@
       "holdingsBtc": 1269323,
       "holdingsUsd": 149249740078,
       "cumFlowBtc": 602250,
-      "cumFlowUsd": 48226648088
+      "cumFlowUsd": 48225282729
     },
     {
       "date": "2025-07-11",
@@ -4131,7 +4131,7 @@
       "holdingsBtc": 1269323,
       "holdingsUsd": 149249740078,
       "cumFlowBtc": 602250,
-      "cumFlowUsd": 48226648088
+      "cumFlowUsd": 48225282729
     },
     {
       "date": "2025-07-14",
@@ -4141,7 +4141,7 @@
       "holdingsBtc": 1277563,
       "holdingsUsd": 153133440939,
       "cumFlowBtc": 610490,
-      "cumFlowUsd": 49214325059
+      "cumFlowUsd": 49212959699
     },
     {
       "date": "2025-07-15",
@@ -4151,7 +4151,7 @@
       "holdingsBtc": 1280039,
       "holdingsUsd": 150765092684,
       "cumFlowBtc": 612966,
-      "cumFlowUsd": 49505952399
+      "cumFlowUsd": 49504587040
     },
     {
       "date": "2025-07-16",
@@ -4161,7 +4161,7 @@
       "holdingsBtc": 1283691,
       "holdingsUsd": 152350604481,
       "cumFlowBtc": 616618,
-      "cumFlowUsd": 49939377895
+      "cumFlowUsd": 49938012535
     },
     {
       "date": "2025-07-17",
@@ -4171,7 +4171,7 @@
       "holdingsBtc": 1290310,
       "holdingsUsd": 153900034944,
       "cumFlowBtc": 623237,
-      "cumFlowUsd": 50728850449
+      "cumFlowUsd": 50727485089
     },
     {
       "date": "2025-07-18",
@@ -4181,7 +4181,7 @@
       "holdingsBtc": 1294607,
       "holdingsUsd": 152793466691,
       "cumFlowBtc": 627534,
-      "cumFlowUsd": 51235995495
+      "cumFlowUsd": 51234630135
     },
     {
       "date": "2025-07-18",
@@ -4191,7 +4191,7 @@
       "holdingsBtc": 1294373,
       "holdingsUsd": 152765849298,
       "cumFlowBtc": 627300,
-      "cumFlowUsd": 51208378101
+      "cumFlowUsd": 51207012741
     },
     {
       "date": "2025-07-21",
@@ -4201,7 +4201,7 @@
       "holdingsBtc": 1298445,
       "holdingsUsd": 152474825232,
       "cumFlowBtc": 631372,
-      "cumFlowUsd": 51686548134
+      "cumFlowUsd": 51685182774
     },
     {
       "date": "2025-07-22",
@@ -4211,7 +4211,7 @@
       "holdingsBtc": 1296925,
       "holdingsUsd": 155665264759,
       "cumFlowBtc": 629852,
-      "cumFlowUsd": 51504107975
+      "cumFlowUsd": 51502742616
     },
     {
       "date": "2025-07-23",
@@ -4221,7 +4221,7 @@
       "holdingsBtc": 1296007,
       "holdingsUsd": 153979161913,
       "cumFlowBtc": 628934,
-      "cumFlowUsd": 51395039991
+      "cumFlowUsd": 51393674632
     },
     {
       "date": "2025-07-24",
@@ -4231,7 +4231,7 @@
       "holdingsBtc": 1295210,
       "holdingsUsd": 153349030178,
       "cumFlowBtc": 628137,
-      "cumFlowUsd": 51300677551
+      "cumFlowUsd": 51299312191
     },
     {
       "date": "2025-07-28",
@@ -4241,7 +4241,7 @@
       "holdingsBtc": 1297981,
       "holdingsUsd": 153253382479,
       "cumFlowBtc": 630908,
-      "cumFlowUsd": 51627851155
+      "cumFlowUsd": 51626485796
     },
     {
       "date": "2025-07-29",
@@ -4251,7 +4251,7 @@
       "holdingsBtc": 1299500,
       "holdingsUsd": 153254440305,
       "cumFlowBtc": 632427,
-      "cumFlowUsd": 51806991975
+      "cumFlowUsd": 51805626615
     },
     {
       "date": "2025-07-30",
@@ -4261,7 +4261,7 @@
       "holdingsBtc": 1300631,
       "holdingsUsd": 153253545825,
       "cumFlowBtc": 633558,
-      "cumFlowUsd": 51940257875
+      "cumFlowUsd": 51938892515
     },
     {
       "date": "2025-07-31",
@@ -4271,7 +4271,7 @@
       "holdingsBtc": 1300659,
       "holdingsUsd": 150565755585,
       "cumFlowBtc": 633586,
-      "cumFlowUsd": 51943499186
+      "cumFlowUsd": 51942133827
     },
     {
       "date": "2025-08-01",
@@ -4281,7 +4281,7 @@
       "holdingsBtc": 1294334,
       "holdingsUsd": 146581681696,
       "cumFlowBtc": 627261,
-      "cumFlowUsd": 51227200969
+      "cumFlowUsd": 51225835609
     },
     {
       "date": "2025-08-04",
@@ -4291,7 +4291,7 @@
       "holdingsBtc": 1293692,
       "holdingsUsd": 148841657930,
       "cumFlowBtc": 626619,
-      "cumFlowUsd": 51153337681
+      "cumFlowUsd": 51151972322
     },
     {
       "date": "2025-08-06",
@@ -4301,7 +4301,7 @@
       "holdingsBtc": 1287802,
       "holdingsUsd": 148134357332,
       "cumFlowBtc": 620729,
-      "cumFlowUsd": 50475817872
+      "cumFlowUsd": 50474452513
     },
     {
       "date": "2025-08-08",
@@ -4311,7 +4311,7 @@
       "holdingsBtc": 1288810,
       "holdingsUsd": 150383235390,
       "cumFlowBtc": 621737,
-      "cumFlowUsd": 50593435133
+      "cumFlowUsd": 50592069773
     },
     {
       "date": "2025-08-11",
@@ -4321,7 +4321,7 @@
       "holdingsBtc": 1293970,
       "holdingsUsd": 153596619905,
       "cumFlowBtc": 626897,
-      "cumFlowUsd": 51205936627
+      "cumFlowUsd": 51204571268
     },
     {
       "date": "2025-08-12",
@@ -4331,7 +4331,7 @@
       "holdingsBtc": 1295525,
       "holdingsUsd": 155609627520,
       "cumFlowBtc": 628452,
-      "cumFlowUsd": 51392712622
+      "cumFlowUsd": 51391347263
     },
     {
       "date": "2025-08-13",
@@ -4341,7 +4341,7 @@
       "holdingsBtc": 1296739,
       "holdingsUsd": 159973023681,
       "cumFlowBtc": 629666,
-      "cumFlowUsd": 51542478497
+      "cumFlowUsd": 51541113137
     },
     {
       "date": "2025-08-14",
@@ -4351,7 +4351,7 @@
       "holdingsBtc": 1296829,
       "holdingsUsd": 153531312976,
       "cumFlowBtc": 629756,
-      "cumFlowUsd": 51553133578
+      "cumFlowUsd": 51551768219
     },
     {
       "date": "2025-08-15",
@@ -4361,7 +4361,7 @@
       "holdingsBtc": 1300122,
       "holdingsUsd": 152682375309,
       "cumFlowBtc": 633049,
-      "cumFlowUsd": 51939853487
+      "cumFlowUsd": 51938488128
     },
     {
       "date": "2025-08-18",
@@ -4371,7 +4371,7 @@
       "holdingsBtc": 1300999,
       "holdingsUsd": 151288958473,
       "cumFlowBtc": 633926,
-      "cumFlowUsd": 52041836976
+      "cumFlowUsd": 52040471616
     },
     {
       "date": "2025-08-19",
@@ -4381,7 +4381,7 @@
       "holdingsBtc": 1299799,
       "holdingsUsd": 146690362906,
       "cumFlowBtc": 632726,
-      "cumFlowUsd": 51906409548
+      "cumFlowUsd": 51905044188
     },
     {
       "date": "2025-08-20",
@@ -4391,7 +4391,7 @@
       "holdingsBtc": 1296774,
       "holdingsUsd": 148190145624,
       "cumFlowBtc": 629701,
-      "cumFlowUsd": 51560724648
+      "cumFlowUsd": 51559359288
     },
     {
       "date": "2025-08-21",
@@ -4401,7 +4401,7 @@
       "holdingsBtc": 1293754,
       "holdingsUsd": 145521838046,
       "cumFlowBtc": 626681,
-      "cumFlowUsd": 51221034142
+      "cumFlowUsd": 51219668782
     },
     {
       "date": "2025-08-22",
@@ -4411,7 +4411,7 @@
       "holdingsBtc": 1293633,
       "holdingsUsd": 151236926434,
       "cumFlowBtc": 626560,
-      "cumFlowUsd": 51206888192
+      "cumFlowUsd": 51205522832
     },
     {
       "date": "2025-08-25",
@@ -4421,7 +4421,7 @@
       "holdingsBtc": 1291206,
       "holdingsUsd": 142197598654,
       "cumFlowBtc": 624133,
-      "cumFlowUsd": 50939608167
+      "cumFlowUsd": 50938242807
     },
     {
       "date": "2025-08-26",
@@ -4431,7 +4431,7 @@
       "holdingsBtc": 1292758,
       "holdingsUsd": 144514844232,
       "cumFlowBtc": 625685,
-      "cumFlowUsd": 51113103158
+      "cumFlowUsd": 51111737799
     },
     {
       "date": "2025-08-28",
@@ -4441,7 +4441,7 @@
       "holdingsBtc": 1291007,
       "holdingsUsd": 145334919374,
       "cumFlowBtc": 623934,
-      "cumFlowUsd": 50915984596
+      "cumFlowUsd": 50914619236
     },
     {
       "date": "2025-09-01",
@@ -4451,7 +4451,7 @@
       "holdingsBtc": 1292772,
       "holdingsUsd": 141223124305,
       "cumFlowBtc": 625699,
-      "cumFlowUsd": 51108794166
+      "cumFlowUsd": 51107428807
     },
     {
       "date": "2025-09-02",
@@ -4461,7 +4461,7 @@
       "holdingsBtc": 1292162,
       "holdingsUsd": 143750360646,
       "cumFlowBtc": 625089,
-      "cumFlowUsd": 51040932923
+      "cumFlowUsd": 51039567564
     },
     {
       "date": "2025-09-03",
@@ -4471,7 +4471,7 @@
       "holdingsBtc": 1294830,
       "holdingsUsd": 144705552360,
       "cumFlowBtc": 627757,
-      "cumFlowUsd": 51339099025
+      "cumFlowUsd": 51337733665
     },
     {
       "date": "2025-09-04",
@@ -4481,7 +4481,7 @@
       "holdingsBtc": 1297376,
       "holdingsUsd": 143646495647,
       "cumFlowBtc": 630303,
-      "cumFlowUsd": 51620994156
+      "cumFlowUsd": 51619628797
     },
     {
       "date": "2025-09-08",
@@ -4491,7 +4491,7 @@
       "holdingsBtc": 1294381,
       "holdingsUsd": 145064605229,
       "cumFlowBtc": 627308,
-      "cumFlowUsd": 51285336809
+      "cumFlowUsd": 51283971450
     },
     {
       "date": "2025-09-09",
@@ -4501,7 +4501,7 @@
       "holdingsBtc": 1296826,
       "holdingsUsd": 144660058458,
       "cumFlowBtc": 629753,
-      "cumFlowUsd": 51558074897
+      "cumFlowUsd": 51556709537
     },
     {
       "date": "2025-09-10",
@@ -4511,7 +4511,7 @@
       "holdingsBtc": 1297352,
       "holdingsUsd": 147877331447,
       "cumFlowBtc": 630279,
-      "cumFlowUsd": 51618030465
+      "cumFlowUsd": 51616665105
     },
     {
       "date": "2025-09-11",
@@ -4521,7 +4521,7 @@
       "holdingsBtc": 1303545,
       "holdingsUsd": 150611589300,
       "cumFlowBtc": 636472,
-      "cumFlowUsd": 52333569685
+      "cumFlowUsd": 52332204325
     },
     {
       "date": "2025-09-15",
@@ -4531,7 +4531,7 @@
       "holdingsBtc": 1311477,
       "holdingsUsd": 151319632655,
       "cumFlowBtc": 644404,
-      "cumFlowUsd": 53248772411
+      "cumFlowUsd": 53247407052
     },
     {
       "date": "2025-09-16",
@@ -4541,7 +4541,7 @@
       "holdingsBtc": 1316479,
       "holdingsUsd": 153807611756,
       "cumFlowBtc": 649406,
-      "cumFlowUsd": 53833168876
+      "cumFlowUsd": 53831803517
     },
     {
       "date": "2025-09-18",
@@ -4551,7 +4551,7 @@
       "holdingsBtc": 1318627,
       "holdingsUsd": 154434943800,
       "cumFlowBtc": 651554,
-      "cumFlowUsd": 54084738319
+      "cumFlowUsd": 54083372959
     },
     {
       "date": "2025-09-19",
@@ -4561,7 +4561,7 @@
       "holdingsBtc": 1318729,
       "holdingsUsd": 152564483311,
       "cumFlowBtc": 651656,
-      "cumFlowUsd": 54096538755
+      "cumFlowUsd": 54095173396
     },
     {
       "date": "2025-09-22",
@@ -4571,7 +4571,7 @@
       "holdingsBtc": 1319913,
       "holdingsUsd": 148802490717,
       "cumFlowBtc": 652840,
-      "cumFlowUsd": 54230018878
+      "cumFlowUsd": 54228653518
     },
     {
       "date": "2025-09-25",
@@ -4581,7 +4581,7 @@
       "holdingsBtc": 1319242,
       "holdingsUsd": 143844501324,
       "cumFlowBtc": 652169,
-      "cumFlowUsd": 54156855910
+      "cumFlowUsd": 54155490550
     },
     {
       "date": "2025-09-29",
@@ -4591,7 +4591,7 @@
       "holdingsBtc": 1313610,
       "holdingsUsd": 150231099603,
       "cumFlowBtc": 646537,
-      "cumFlowUsd": 53512751835
+      "cumFlowUsd": 53511386476
     },
     {
       "date": "2025-09-30",
@@ -4601,7 +4601,7 @@
       "holdingsBtc": 1317398,
       "holdingsUsd": 150272573019,
       "cumFlowBtc": 650325,
-      "cumFlowUsd": 53944840321
+      "cumFlowUsd": 53943474961
     },
     {
       "date": "2025-10-02",
@@ -4611,7 +4611,7 @@
       "holdingsBtc": 1328027,
       "holdingsUsd": 160188369736,
       "cumFlowBtc": 660954,
-      "cumFlowUsd": 55226924331
+      "cumFlowUsd": 55225558972
     },
     {
       "date": "2025-10-08",
@@ -4621,7 +4621,7 @@
       "holdingsBtc": 1358082,
       "holdingsUsd": 167510247647,
       "cumFlowBtc": 691009,
-      "cumFlowUsd": 58934005710
+      "cumFlowUsd": 58932640350
     },
     {
       "date": "2025-10-13",
@@ -4631,7 +4631,7 @@
       "holdingsBtc": 1363334,
       "holdingsUsd": 157157004416,
       "cumFlowBtc": 696261,
-      "cumFlowUsd": 59539424915
+      "cumFlowUsd": 59538059556
     },
     {
       "date": "2025-10-15",
@@ -4641,7 +4641,7 @@
       "holdingsBtc": 1361086,
       "holdingsUsd": 150813936474,
       "cumFlowBtc": 694013,
-      "cumFlowUsd": 59290337254
+      "cumFlowUsd": 59288971894
     },
     {
       "date": "2025-10-16",
@@ -4651,7 +4651,7 @@
       "holdingsBtc": 1360243,
       "holdingsUsd": 147175572114,
       "cumFlowBtc": 693170,
-      "cumFlowUsd": 59199126340
+      "cumFlowUsd": 59197760980
     },
     {
       "date": "2025-10-20",
@@ -4661,7 +4661,7 @@
       "holdingsBtc": 1354668,
       "holdingsUsd": 149783012704,
       "cumFlowBtc": 687595,
-      "cumFlowUsd": 58582709405
+      "cumFlowUsd": 58581344046
     },
     {
       "date": "2025-10-22",
@@ -4671,7 +4671,7 @@
       "holdingsBtc": 1351236,
       "holdingsUsd": 145374049271,
       "cumFlowBtc": 684163,
-      "cumFlowUsd": 58213474322
+      "cumFlowUsd": 58212108962
     },
     {
       "date": "2025-10-28",
@@ -4681,7 +4681,7 @@
       "holdingsBtc": 1356272,
       "holdingsUsd": 153132263636,
       "cumFlowBtc": 689199,
-      "cumFlowUsd": 58782072715
+      "cumFlowUsd": 58780707355
     },
     {
       "date": "2025-10-30",
@@ -4691,7 +4691,7 @@
       "holdingsBtc": 1349656,
       "holdingsUsd": 146178784986,
       "cumFlowBtc": 682583,
-      "cumFlowUsd": 58065505796
+      "cumFlowUsd": 58064140436
     },
     {
       "date": "2025-10-31",
@@ -4701,7 +4701,7 @@
       "holdingsBtc": 1350121,
       "holdingsUsd": 147912870688,
       "cumFlowBtc": 683048,
-      "cumFlowUsd": 58116448996
+      "cumFlowUsd": 58115083637
     },
     {
       "date": "2025-11-03",
@@ -4711,7 +4711,7 @@
       "holdingsBtc": 1348088,
       "holdingsUsd": 143649534142,
       "cumFlowBtc": 681015,
-      "cumFlowUsd": 57899816623
+      "cumFlowUsd": 57898451264
     },
     {
       "date": "2025-11-04",
@@ -4721,7 +4721,7 @@
       "holdingsBtc": 1346339,
       "holdingsUsd": 136610527603,
       "cumFlowBtc": 679266,
-      "cumFlowUsd": 57722348829
+      "cumFlowUsd": 57720983469
     },
     {
       "date": "2025-11-05",
@@ -4731,7 +4731,7 @@
       "holdingsBtc": 1341234,
       "holdingsUsd": 139312634346,
       "cumFlowBtc": 674161,
-      "cumFlowUsd": 57192097584
+      "cumFlowUsd": 57190732224
     },
     {
       "date": "2025-11-07",
@@ -4741,7 +4741,7 @@
       "holdingsBtc": 1339213,
       "holdingsUsd": 138319637080,
       "cumFlowBtc": 672140,
-      "cumFlowUsd": 56983360074
+      "cumFlowUsd": 56981994715
     },
     {
       "date": "2025-11-10",
@@ -4751,7 +4751,7 @@
       "holdingsBtc": 1336172,
       "holdingsUsd": 141606680133,
       "cumFlowBtc": 669099,
-      "cumFlowUsd": 56661076779
+      "cumFlowUsd": 56659711420
     },
     {
       "date": "2025-11-13",
@@ -4761,7 +4761,7 @@
       "holdingsBtc": 1341090,
       "holdingsUsd": 133592063449,
       "cumFlowBtc": 674017,
-      "cumFlowUsd": 57150981087
+      "cumFlowUsd": 57149615728
     },
     {
       "date": "2025-11-14",
@@ -4771,7 +4771,7 @@
       "holdingsBtc": 1337810,
       "holdingsUsd": 126428342728,
       "cumFlowBtc": 670737,
-      "cumFlowUsd": 56841008098
+      "cumFlowUsd": 56839642739
     },
     {
       "date": "2025-11-17",
@@ -4781,7 +4781,7 @@
       "holdingsBtc": 1324893,
       "holdingsUsd": 122023440236,
       "cumFlowBtc": 657820,
-      "cumFlowUsd": 55651344648
+      "cumFlowUsd": 55649979289
     },
     {
       "date": "2025-11-18",
@@ -4791,7 +4791,7 @@
       "holdingsBtc": 1322502,
       "holdingsUsd": 122879559179,
       "cumFlowBtc": 655429,
-      "cumFlowUsd": 55429186174
+      "cumFlowUsd": 55427820815
     },
     {
       "date": "2025-11-19",
@@ -4801,7 +4801,7 @@
       "holdingsBtc": 1316353,
       "holdingsUsd": 120395751545,
       "cumFlowBtc": 649280,
-      "cumFlowUsd": 54866788796
+      "cumFlowUsd": 54865423436
     },
     {
       "date": "2025-11-20",
@@ -4811,7 +4811,7 @@
       "holdingsBtc": 1318227,
       "holdingsUsd": 114075251712,
       "cumFlowBtc": 651154,
-      "cumFlowUsd": 55028958909
+      "cumFlowUsd": 55027593550
     },
     {
       "date": "2025-11-21",
@@ -4821,7 +4821,7 @@
       "holdingsBtc": 1313095,
       "holdingsUsd": 111703520984,
       "cumFlowBtc": 646022,
-      "cumFlowUsd": 54592385417
+      "cumFlowUsd": 54591020057
     },
     {
       "date": "2025-11-24",
@@ -4831,7 +4831,7 @@
       "holdingsBtc": 1308744,
       "holdingsUsd": 115517859653,
       "cumFlowBtc": 641671,
-      "cumFlowUsd": 54208339181
+      "cumFlowUsd": 54206973821
     },
     {
       "date": "2025-11-25",
@@ -4841,7 +4841,7 @@
       "holdingsBtc": 1308852,
       "holdingsUsd": 114295513989,
       "cumFlowBtc": 641779,
-      "cumFlowUsd": 54217770282
+      "cumFlowUsd": 54216404922
     },
     {
       "date": "2025-11-26",
@@ -4851,7 +4851,7 @@
       "holdingsBtc": 1310747,
       "holdingsUsd": 118581760623,
       "cumFlowBtc": 643674,
-      "cumFlowUsd": 54389208734
+      "cumFlowUsd": 54387843374
     },
     {
       "date": "2025-11-27",
@@ -4861,7 +4861,7 @@
       "holdingsBtc": 1310793,
       "holdingsUsd": 119697291143,
       "cumFlowBtc": 643720,
-      "cumFlowUsd": 54393409302
+      "cumFlowUsd": 54392043942
     },
     {
       "date": "2025-11-28",
@@ -4871,7 +4871,7 @@
       "holdingsBtc": 1310489,
       "holdingsUsd": 119126988420,
       "cumFlowBtc": 643416,
-      "cumFlowUsd": 54365774881
+      "cumFlowUsd": 54364409521
     },
     {
       "date": "2025-12-02",
@@ -4881,7 +4881,7 @@
       "holdingsBtc": 1311349,
       "holdingsUsd": 119736720059,
       "cumFlowBtc": 644276,
-      "cumFlowUsd": 54444299804
+      "cumFlowUsd": 54442934444
     },
     {
       "date": "2025-12-04",
@@ -4891,7 +4891,7 @@
       "holdingsBtc": 1311975,
       "holdingsUsd": 120824422141,
       "cumFlowBtc": 644902,
-      "cumFlowUsd": 54501950360
+      "cumFlowUsd": 54500585000
     },
     {
       "date": "2025-12-05",
@@ -4901,7 +4901,7 @@
       "holdingsBtc": 1311808,
       "holdingsUsd": 117203866184,
       "cumFlowBtc": 644735,
-      "cumFlowUsd": 54487029697
+      "cumFlowUsd": 54485664337
     },
     {
       "date": "2025-12-09",
@@ -4911,7 +4911,7 @@
       "holdingsBtc": 1309975,
       "holdingsUsd": 121421582750,
       "cumFlowBtc": 642902,
-      "cumFlowUsd": 54317128927
+      "cumFlowUsd": 54315763567
     },
     {
       "date": "2025-12-10",
@@ -4921,7 +4921,7 @@
       "holdingsBtc": 1310438,
       "holdingsUsd": 120607458664,
       "cumFlowBtc": 643365,
-      "cumFlowUsd": 54359741590
+      "cumFlowUsd": 54358376230
     },
     {
       "date": "2025-12-11",
@@ -4931,7 +4931,7 @@
       "holdingsBtc": 1313366,
       "holdingsUsd": 121541516372,
       "cumFlowBtc": 646293,
-      "cumFlowUsd": 54630704566
+      "cumFlowUsd": 54629339206
     },
     {
       "date": "2025-12-12",
@@ -4941,7 +4941,7 @@
       "holdingsBtc": 1312996,
       "holdingsUsd": 118534652888,
       "cumFlowBtc": 645923,
-      "cumFlowUsd": 54597301706
+      "cumFlowUsd": 54595936346
     },
     {
       "date": "2025-12-15",
@@ -4951,7 +4951,7 @@
       "holdingsBtc": 1313091,
       "holdingsUsd": 113474041493,
       "cumFlowBtc": 646018,
-      "cumFlowUsd": 54605511368
+      "cumFlowUsd": 54604146009
     },
     {
       "date": "2025-12-16",
@@ -4961,7 +4961,7 @@
       "holdingsBtc": 1308102,
       "holdingsUsd": 114922006189,
       "cumFlowBtc": 641029,
-      "cumFlowUsd": 54167207713
+      "cumFlowUsd": 54165842353
     },
     {
       "date": "2025-12-17",
@@ -4971,7 +4971,7 @@
       "holdingsBtc": 1305918,
       "holdingsUsd": 112582890419,
       "cumFlowBtc": 638845,
-      "cumFlowUsd": 53978925575
+      "cumFlowUsd": 53977560215
     },
     {
       "date": "2025-12-18",
@@ -4981,7 +4981,7 @@
       "holdingsBtc": 1310881,
       "holdingsUsd": 112027916478,
       "cumFlowBtc": 643808,
-      "cumFlowUsd": 54403063654
+      "cumFlowUsd": 54401698295
     },
     {
       "date": "2025-12-22",
@@ -4991,7 +4991,7 @@
       "holdingsBtc": 1307311,
       "holdingsUsd": 115771239545,
       "cumFlowBtc": 640238,
-      "cumFlowUsd": 54086915985
+      "cumFlowUsd": 54085550626
     },
     {
       "date": "2025-12-23",
@@ -5001,7 +5001,7 @@
       "holdingsBtc": 1306674,
       "holdingsUsd": 114241619282,
       "cumFlowBtc": 639601,
-      "cumFlowUsd": 54031223508
+      "cumFlowUsd": 54029858149
     },
     {
       "date": "2025-12-25",
@@ -5011,7 +5011,7 @@
       "holdingsBtc": 1302261,
       "holdingsUsd": 113520279168,
       "cumFlowBtc": 635188,
-      "cumFlowUsd": 53646534885
+      "cumFlowUsd": 53645169525
     },
     {
       "date": "2025-12-26",
@@ -5021,7 +5021,7 @@
       "holdingsBtc": 1299296,
       "holdingsUsd": 113423356609,
       "cumFlowBtc": 632223,
-      "cumFlowUsd": 53387702215
+      "cumFlowUsd": 53386336855
     },
     {
       "date": "2025-12-29",
@@ -5031,7 +5031,7 @@
       "holdingsBtc": 1298446,
       "holdingsUsd": 113108643848,
       "cumFlowBtc": 631373,
-      "cumFlowUsd": 53313658052
+      "cumFlowUsd": 53312292692
     },
     {
       "date": "2025-12-30",
@@ -5041,7 +5041,7 @@
       "holdingsBtc": 1299618,
       "holdingsUsd": 114882982155,
       "cumFlowBtc": 632545,
-      "cumFlowUsd": 53417259922
+      "cumFlowUsd": 53415894562
     },
     {
       "date": "2025-12-31",
@@ -5051,7 +5051,7 @@
       "holdingsBtc": 1299987,
       "holdingsUsd": 113746184527,
       "cumFlowBtc": 632914,
-      "cumFlowUsd": 53449546662
+      "cumFlowUsd": 53448181302
     },
     {
       "date": "2026-01-05",
@@ -5061,7 +5061,7 @@
       "holdingsBtc": 1303110,
       "holdingsUsd": 122323013887,
       "cumFlowBtc": 636037,
-      "cumFlowUsd": 53742702859
+      "cumFlowUsd": 53741337500
     },
     {
       "date": "2026-01-06",
@@ -5071,7 +5071,7 @@
       "holdingsBtc": 1310487,
       "holdingsUsd": 122821475719,
       "cumFlowBtc": 643414,
-      "cumFlowUsd": 54434090127
+      "cumFlowUsd": 54432724767
     },
     {
       "date": "2026-01-07",
@@ -5081,7 +5081,7 @@
       "holdingsBtc": 1309503,
       "holdingsUsd": 119531080274,
       "cumFlowBtc": 642430,
-      "cumFlowUsd": 54344270873
+      "cumFlowUsd": 54342905513
     },
     {
       "date": "2026-01-08",
@@ -5091,7 +5091,7 @@
       "holdingsBtc": 1302881,
       "holdingsUsd": 118596045906,
       "cumFlowBtc": 635808,
-      "cumFlowUsd": 53741496701
+      "cumFlowUsd": 53740131341
     },
     {
       "date": "2026-01-09",
@@ -5101,7 +5101,7 @@
       "holdingsBtc": 1298105,
       "holdingsUsd": 117498558222,
       "cumFlowBtc": 631032,
-      "cumFlowUsd": 53309194911
+      "cumFlowUsd": 53307829552
     },
     {
       "date": "2026-01-12",
@@ -5111,7 +5111,7 @@
       "holdingsBtc": 1295315,
       "holdingsUsd": 118117300798,
       "cumFlowBtc": 628242,
-      "cumFlowUsd": 53054780140
+      "cumFlowUsd": 53053414781
     },
     {
       "date": "2026-01-13",
@@ -5121,7 +5121,7 @@
       "holdingsBtc": 1299296,
       "holdingsUsd": 123932348502,
       "cumFlowBtc": 632223,
-      "cumFlowUsd": 53434504760
+      "cumFlowUsd": 53433139400
     },
     {
       "date": "2026-01-14",
@@ -5131,7 +5131,7 @@
       "holdingsBtc": 1304360,
       "holdingsUsd": 126464432498,
       "cumFlowBtc": 637287,
-      "cumFlowUsd": 53925485690
+      "cumFlowUsd": 53924120331
     },
     {
       "date": "2026-01-15",
@@ -5141,7 +5141,7 @@
       "holdingsBtc": 1311809,
       "holdingsUsd": 125392739559,
       "cumFlowBtc": 644736,
-      "cumFlowUsd": 54637518095
+      "cumFlowUsd": 54636152735
     },
     {
       "date": "2026-01-16",
@@ -5151,7 +5151,7 @@
       "holdingsBtc": 1316640,
       "holdingsUsd": 125744386560,
       "cumFlowBtc": 649567,
-      "cumFlowUsd": 55098897919
+      "cumFlowUsd": 55097532559
     },
     {
       "date": "2026-01-19",
@@ -5161,7 +5161,7 @@
       "holdingsBtc": 1312817,
       "holdingsUsd": 121513895162,
       "cumFlowBtc": 645744,
-      "cumFlowUsd": 54745042339
+      "cumFlowUsd": 54743676979
     },
     {
       "date": "2026-01-20",
@@ -5171,7 +5171,7 @@
       "holdingsBtc": 1310661,
       "holdingsUsd": 115745259307,
       "cumFlowBtc": 643588,
-      "cumFlowUsd": 54554644685
+      "cumFlowUsd": 54553279326
     },
     {
       "date": "2026-01-21",
@@ -5181,7 +5181,7 @@
       "holdingsBtc": 1306704,
       "holdingsUsd": 116771917312,
       "cumFlowBtc": 639631,
-      "cumFlowUsd": 54201032485
+      "cumFlowUsd": 54199667125
     },
     {
       "date": "2026-01-22",
@@ -5191,7 +5191,7 @@
       "holdingsBtc": 1297300,
       "holdingsUsd": 116060998550,
       "cumFlowBtc": 630227,
-      "cumFlowUsd": 53359717731
+      "cumFlowUsd": 53358352371
     },
     {
       "date": "2026-01-23",
@@ -5201,7 +5201,7 @@
       "holdingsBtc": 1296907,
       "holdingsUsd": 116040663042,
       "cumFlowBtc": 629834,
-      "cumFlowUsd": 53324554083
+      "cumFlowUsd": 53323188724
     },
     {
       "date": "2026-01-26",
@@ -5211,7 +5211,7 @@
       "holdingsBtc": 1295384,
       "holdingsUsd": 114317650954,
       "cumFlowBtc": 628311,
-      "cumFlowUsd": 53190149318
+      "cumFlowUsd": 53188783959
     },
     {
       "date": "2026-01-27",
@@ -5221,7 +5221,7 @@
       "holdingsBtc": 1295322,
       "holdingsUsd": 115435158861,
       "cumFlowBtc": 628249,
-      "cumFlowUsd": 53184624067
+      "cumFlowUsd": 53183258707
     },
     {
       "date": "2026-01-28",
@@ -5231,7 +5231,7 @@
       "holdingsBtc": 1293778,
       "holdingsUsd": 115356351547,
       "cumFlowBtc": 626705,
-      "cumFlowUsd": 53046957321
+      "cumFlowUsd": 53045591961
     },
     {
       "date": "2026-01-29",
@@ -5241,7 +5241,7 @@
       "holdingsBtc": 1293550,
       "holdingsUsd": 109322049860,
       "cumFlowBtc": 626477,
-      "cumFlowUsd": 53027688311
+      "cumFlowUsd": 53026322952
     },
     {
       "date": "2026-01-30",
@@ -5251,7 +5251,7 @@
       "holdingsBtc": 1287843,
       "holdingsUsd": 108321749695,
       "cumFlowBtc": 620770,
-      "cumFlowUsd": 52547666891
+      "cumFlowUsd": 52546301532
     },
     {
       "date": "2026-02-02",
@@ -5261,7 +5261,7 @@
       "holdingsBtc": 1277771,
       "holdingsUsd": 100518219591,
       "cumFlowBtc": 610698,
-      "cumFlowUsd": 51755334378
+      "cumFlowUsd": 51753969019
     },
     {
       "date": "2026-02-03",
@@ -5271,7 +5271,7 @@
       "holdingsBtc": 1283580,
       "holdingsUsd": 97117575334,
       "cumFlowBtc": 616507,
-      "cumFlowUsd": 52194851974
+      "cumFlowUsd": 52193486614
     },
     {
       "date": "2026-02-05",
@@ -5281,7 +5281,7 @@
       "holdingsBtc": 1274425,
       "holdingsUsd": 80022420175,
       "cumFlowBtc": 607352,
-      "cumFlowUsd": 51620000369
+      "cumFlowUsd": 51618635009
     },
     {
       "date": "2026-02-06",
@@ -5291,7 +5291,7 @@
       "holdingsBtc": 1270195,
       "holdingsUsd": 89583931902,
       "cumFlowBtc": 603122,
-      "cumFlowUsd": 51321668198
+      "cumFlowUsd": 51320302838
     },
     {
       "date": "2026-02-09",
@@ -5301,7 +5301,7 @@
       "holdingsBtc": 1271388,
       "holdingsUsd": 89126828862,
       "cumFlowBtc": 604315,
-      "cumFlowUsd": 51405299872
+      "cumFlowUsd": 51403934512
     },
     {
       "date": "2026-02-11",
@@ -5311,7 +5311,7 @@
       "holdingsBtc": 1275376,
       "holdingsUsd": 85481987124,
       "cumFlowBtc": 608303,
-      "cumFlowUsd": 51672595293
+      "cumFlowUsd": 51671229933
     },
     {
       "date": "2026-02-12",
@@ -5321,7 +5321,7 @@
       "holdingsBtc": 1272174,
       "holdingsUsd": 84228096192,
       "cumFlowBtc": 605101,
-      "cumFlowUsd": 51460597277
+      "cumFlowUsd": 51459231917
     },
     {
       "date": "2026-02-13",
@@ -5331,7 +5331,7 @@
       "holdingsBtc": 1269613,
       "holdingsUsd": 87364609756,
       "cumFlowBtc": 602540,
-      "cumFlowUsd": 51284369745
+      "cumFlowUsd": 51283004385
     },
     {
       "date": "2026-02-16",
@@ -5341,7 +5341,7 @@
       "holdingsBtc": 1265932,
       "holdingsUsd": 87169710227,
       "cumFlowBtc": 598859,
-      "cumFlowUsd": 51030902968
+      "cumFlowUsd": 51029537608
     },
     {
       "date": "2026-02-18",
@@ -5351,7 +5351,7 @@
       "holdingsBtc": 1264252,
       "holdingsUsd": 83971352347,
       "cumFlowBtc": 597179,
-      "cumFlowUsd": 50919317721
+      "cumFlowUsd": 50917952361
     },
     {
       "date": "2026-02-19",
@@ -5361,7 +5361,7 @@
       "holdingsBtc": 1262616,
       "holdingsUsd": 84560550060,
       "cumFlowBtc": 595543,
-      "cumFlowUsd": 50809750711
+      "cumFlowUsd": 50808385351
     },
     {
       "date": "2026-02-20",
@@ -5371,7 +5371,7 @@
       "holdingsBtc": 1260160,
       "holdingsUsd": 85671246707,
       "cumFlowBtc": 593087,
-      "cumFlowUsd": 50642780975
+      "cumFlowUsd": 50641415616
     },
     {
       "date": "2026-02-23",
@@ -5381,7 +5381,7 @@
       "holdingsBtc": 1261506,
       "holdingsUsd": 81525809225,
       "cumFlowBtc": 594433,
-      "cumFlowUsd": 50729767275
+      "cumFlowUsd": 50728401916
     },
     {
       "date": "2026-02-24",
@@ -5391,7 +5391,7 @@
       "holdingsBtc": 1258415,
       "holdingsUsd": 80624547497,
       "cumFlowBtc": 591342,
-      "cumFlowUsd": 50531732067
+      "cumFlowUsd": 50530366708
     },
     {
       "date": "2026-02-25",
@@ -5401,7 +5401,7 @@
       "holdingsBtc": 1261971,
       "holdingsUsd": 85804790372,
       "cumFlowBtc": 594898,
-      "cumFlowUsd": 50773514037
+      "cumFlowUsd": 50772148678
     },
     {
       "date": "2026-02-26",
@@ -5411,7 +5411,7 @@
       "holdingsBtc": 1267643,
       "holdingsUsd": 85553872568,
       "cumFlowBtc": 600570,
-      "cumFlowUsd": 51156320210
+      "cumFlowUsd": 51154954850
     },
     {
       "date": "2026-02-27",
@@ -5421,7 +5421,7 @@
       "holdingsBtc": 1273300,
       "holdingsUsd": 83859461602,
       "cumFlowBtc": 606227,
-      "cumFlowUsd": 51528889890
+      "cumFlowUsd": 51527524531
     },
     {
       "date": "2026-03-02",
@@ -5431,7 +5431,7 @@
       "holdingsBtc": 1273867,
       "holdingsUsd": 87682826083,
       "cumFlowBtc": 606794,
-      "cumFlowUsd": 51567917640
+      "cumFlowUsd": 51566552281
     },
     {
       "date": "2026-03-03",
@@ -5441,7 +5441,7 @@
       "holdingsBtc": 1279008,
       "holdingsUsd": 87402277898,
       "cumFlowBtc": 611935,
-      "cumFlowUsd": 51919232965
+      "cumFlowUsd": 51917867605
     },
     {
       "date": "2026-03-05",
@@ -5451,7 +5451,7 @@
       "holdingsBtc": 1287993,
       "holdingsUsd": 91302732587,
       "cumFlowBtc": 620920,
-      "cumFlowUsd": 52556158051
+      "cumFlowUsd": 52554792691
     },
     {
       "date": "2026-03-06",
@@ -5461,7 +5461,7 @@
       "holdingsBtc": 1285865,
       "holdingsUsd": 87578002028,
       "cumFlowBtc": 618792,
-      "cumFlowUsd": 52411223716
+      "cumFlowUsd": 52409858357
     },
     {
       "date": "2026-03-09",
@@ -5471,7 +5471,7 @@
       "holdingsBtc": 1280764,
       "holdingsUsd": 87645459778,
       "cumFlowBtc": 613691,
-      "cumFlowUsd": 52062151217
+      "cumFlowUsd": 52060785857
     },
     {
       "date": "2026-03-10",
@@ -5481,7 +5481,7 @@
       "holdingsBtc": 1282621,
       "holdingsUsd": 89733229735,
       "cumFlowBtc": 615548,
-      "cumFlowUsd": 52192068478
+      "cumFlowUsd": 52190703119
     },
     {
       "date": "2026-03-11",
@@ -5491,7 +5491,7 @@
       "holdingsBtc": 1286110,
       "holdingsUsd": 90295210880,
       "cumFlowBtc": 619037,
-      "cumFlowUsd": 52437024190
+      "cumFlowUsd": 52435658831
     },
     {
       "date": "2026-03-12",
@@ -5501,7 +5501,7 @@
       "holdingsBtc": 1287849,
       "holdingsUsd": 90833999014,
       "cumFlowBtc": 620776,
-      "cumFlowUsd": 52559678573
+      "cumFlowUsd": 52558313213
     },
     {
       "date": "2026-03-13",
@@ -5511,7 +5511,7 @@
       "holdingsBtc": 1288723,
       "holdingsUsd": 91427589791,
       "cumFlowBtc": 621650,
-      "cumFlowUsd": 52621683917
+      "cumFlowUsd": 52620318558
     },
     {
       "date": "2026-03-16",
@@ -5521,7 +5521,7 @@
       "holdingsBtc": 1291067,
       "holdingsUsd": 96683450163,
       "cumFlowBtc": 623994,
-      "cumFlowUsd": 52797217803
+      "cumFlowUsd": 52795852444
     },
     {
       "date": "2026-03-17",
@@ -5531,7 +5531,7 @@
       "holdingsBtc": 1293954,
       "holdingsUsd": 95667337371,
       "cumFlowBtc": 626881,
-      "cumFlowUsd": 53010665579
+      "cumFlowUsd": 53009300219
     },
     {
       "date": "2026-03-18",
@@ -5541,7 +5541,7 @@
       "holdingsBtc": 1296489,
       "holdingsUsd": 92368384735,
       "cumFlowBtc": 629416,
-      "cumFlowUsd": 53191271704
+      "cumFlowUsd": 53189906345
     },
     {
       "date": "2026-03-19",
@@ -5551,7 +5551,7 @@
       "holdingsBtc": 1294265,
       "holdingsUsd": 90492808550,
       "cumFlowBtc": 627192,
-      "cumFlowUsd": 53035773405
+      "cumFlowUsd": 53034408046
     },
     {
       "date": "2026-03-20",
@@ -5561,7 +5561,7 @@
       "holdingsBtc": 1292949,
       "holdingsUsd": 91149038582,
       "cumFlowBtc": 625876,
-      "cumFlowUsd": 52942999340
+      "cumFlowUsd": 52941633980
     },
     {
       "date": "2026-03-23",
@@ -5571,7 +5571,7 @@
       "holdingsBtc": 1292031,
       "holdingsUsd": 91571702261,
       "cumFlowBtc": 624958,
-      "cumFlowUsd": 52877936797
+      "cumFlowUsd": 52876571437
     },
     {
       "date": "2026-03-24",
@@ -5581,7 +5581,7 @@
       "holdingsBtc": 1294887,
       "holdingsUsd": 91332899266,
       "cumFlowBtc": 627814,
-      "cumFlowUsd": 53079380444
+      "cumFlowUsd": 53078015085
     },
     {
       "date": "2026-03-25",
@@ -5591,7 +5591,7 @@
       "holdingsBtc": 1292368,
       "holdingsUsd": 92147815723,
       "cumFlowBtc": 625295,
-      "cumFlowUsd": 52899771890
+      "cumFlowUsd": 52898406531
     },
     {
       "date": "2026-03-26",
@@ -5601,7 +5601,7 @@
       "holdingsBtc": 1291998,
       "holdingsUsd": 88849436302,
       "cumFlowBtc": 624925,
-      "cumFlowUsd": 52874327353
+      "cumFlowUsd": 52872961993
     },
     {
       "date": "2026-03-27",
@@ -5611,7 +5611,7 @@
       "holdingsBtc": 1290749,
       "holdingsUsd": 85645507252,
       "cumFlowBtc": 623676,
-      "cumFlowUsd": 52791452031
+      "cumFlowUsd": 52790086672
     },
     {
       "date": "2026-03-30",
@@ -5621,7 +5621,7 @@
       "holdingsBtc": 1287606,
       "holdingsUsd": 85931193391,
       "cumFlowBtc": 620533,
-      "cumFlowUsd": 52581697074
+      "cumFlowUsd": 52580331715
     },
     {
       "date": "2026-03-31",
@@ -5631,7 +5631,7 @@
       "holdingsBtc": 1288630,
       "holdingsUsd": 87912722566,
       "cumFlowBtc": 621557,
-      "cumFlowUsd": 52651556249
+      "cumFlowUsd": 52650190889
     },
     {
       "date": "2026-04-02",
@@ -5641,7 +5641,7 @@
       "holdingsBtc": 1287750,
       "holdingsUsd": 86143366620,
       "cumFlowBtc": 620677,
-      "cumFlowUsd": 52592689106
+      "cumFlowUsd": 52591323747
     },
     {
       "date": "2026-04-06",
@@ -5651,7 +5651,7 @@
       "holdingsBtc": 1287813,
       "holdingsUsd": 88670574055,
       "cumFlowBtc": 620740,
-      "cumFlowUsd": 52597026884
+      "cumFlowUsd": 52595661524
     },
     {
       "date": "2026-04-07",
@@ -5661,7 +5661,7 @@
       "holdingsBtc": 1294366,
       "holdingsUsd": 93078117933,
       "cumFlowBtc": 627293,
-      "cumFlowUsd": 53068254424
+      "cumFlowUsd": 53066889065
     },
     {
       "date": "2026-04-08",
@@ -5671,7 +5671,7 @@
       "holdingsBtc": 1293029,
       "holdingsUsd": 91916246564,
       "cumFlowBtc": 625956,
-      "cumFlowUsd": 52973212456
+      "cumFlowUsd": 52971847096
     },
     {
       "date": "2026-04-09",
@@ -5681,7 +5681,7 @@
       "holdingsBtc": 1290527,
       "holdingsUsd": 92657270451,
       "cumFlowBtc": 623454,
-      "cumFlowUsd": 52793573835
+      "cumFlowUsd": 52792208475
     },
     {
       "date": "2026-04-10",
@@ -5691,7 +5691,7 @@
       "holdingsBtc": 1295310,
       "holdingsUsd": 94554883943,
       "cumFlowBtc": 628237,
-      "cumFlowUsd": 53142722695
+      "cumFlowUsd": 53141357335
     },
     {
       "date": "2026-04-10",
@@ -5701,7 +5701,7 @@
       "holdingsBtc": 1295310,
       "holdingsUsd": 94554883943,
       "cumFlowBtc": 628237,
-      "cumFlowUsd": 53142722695
+      "cumFlowUsd": 53141357335
     },
     {
       "date": "2026-04-13",
@@ -5711,7 +5711,7 @@
       "holdingsBtc": 1298683,
       "holdingsUsd": 96681754618,
       "cumFlowBtc": 631610,
-      "cumFlowUsd": 53393829053
+      "cumFlowUsd": 53392463693
     },
     {
       "date": "2026-04-14",
@@ -5721,7 +5721,7 @@
       "holdingsBtc": 1296152,
       "holdingsUsd": 96147311054,
       "cumFlowBtc": 629079,
-      "cumFlowUsd": 53206081903
+      "cumFlowUsd": 53204716543
     },
     {
       "date": "2026-04-15",
@@ -5731,7 +5731,7 @@
       "holdingsBtc": 1300829,
       "holdingsUsd": 97349242301,
       "cumFlowBtc": 633756,
-      "cumFlowUsd": 53556091325
+      "cumFlowUsd": 53554725965
     },
     {
       "date": "2026-04-16",
@@ -5741,7 +5741,7 @@
       "holdingsBtc": 1303820,
       "holdingsUsd": 97999140004,
       "cumFlowBtc": 636747,
-      "cumFlowUsd": 53780904127
+      "cumFlowUsd": 53779538767
     },
     {
       "date": "2026-04-17",
@@ -5751,7 +5751,7 @@
       "holdingsBtc": 1303875,
       "holdingsUsd": 100526167789,
       "cumFlowBtc": 636802,
-      "cumFlowUsd": 53785144517
+      "cumFlowUsd": 53783779158
     },
     {
       "date": "2026-04-20",
@@ -5761,7 +5761,7 @@
       "holdingsBtc": 1311884,
       "holdingsUsd": 99525895996,
       "cumFlowBtc": 644811,
-      "cumFlowUsd": 54392746181
+      "cumFlowUsd": 54391380821
     },
     {
       "date": "2026-04-21",
@@ -5771,7 +5771,7 @@
       "holdingsBtc": 1315802,
       "holdingsUsd": 100459614261,
       "cumFlowBtc": 648729,
-      "cumFlowUsd": 54691879917
+      "cumFlowUsd": 54690514558
     },
     {
       "date": "2026-04-23",
@@ -5781,7 +5781,7 @@
       "holdingsBtc": 1319956,
       "holdingsUsd": 103327898022,
       "cumFlowBtc": 652883,
-      "cumFlowUsd": 55017060521
+      "cumFlowUsd": 55015695161
     },
     {
       "date": "2026-04-24",
@@ -5791,7 +5791,7 @@
       "holdingsBtc": 1322879,
       "holdingsUsd": 102472588522,
       "cumFlowBtc": 655806,
-      "cumFlowUsd": 55243481362
+      "cumFlowUsd": 55242116003
     },
     {
       "date": "2026-04-27",
@@ -5801,7 +5801,7 @@
       "holdingsBtc": 1322938,
       "holdingsUsd": 102348331066,
       "cumFlowBtc": 655865,
-      "cumFlowUsd": 55248045863
+      "cumFlowUsd": 55246680503
     },
     {
       "date": "2026-04-28",
@@ -5811,7 +5811,7 @@
       "holdingsBtc": 1320261,
       "holdingsUsd": 100759665795,
       "cumFlowBtc": 653188,
-      "cumFlowUsd": 55043742604
+      "cumFlowUsd": 55042377244
     },
     {
       "date": "2026-04-29",
@@ -5821,7 +5821,7 @@
       "holdingsBtc": 1318283,
       "holdingsUsd": 99863733905,
       "cumFlowBtc": 651210,
-      "cumFlowUsd": 54893903407
+      "cumFlowUsd": 54892538047
     },
     {
       "date": "2026-04-30",
@@ -5831,7 +5831,7 @@
       "holdingsBtc": 1316733,
       "holdingsUsd": 100474338617,
       "cumFlowBtc": 649660,
-      "cumFlowUsd": 54775629448
+      "cumFlowUsd": 54774264088
     },
     {
       "date": "2026-05-01",
@@ -5841,7 +5841,7 @@
       "holdingsBtc": 1318160,
       "holdingsUsd": 103124995348,
       "cumFlowBtc": 651087,
-      "cumFlowUsd": 54887269437
+      "cumFlowUsd": 54885904078
     },
     {
       "date": "2026-05-04",
@@ -5851,7 +5851,7 @@
       "holdingsBtc": 1324469,
       "holdingsUsd": 105761988642,
       "cumFlowBtc": 657396,
-      "cumFlowUsd": 55391058040
+      "cumFlowUsd": 55389692680
     },
     {
       "date": "2026-05-05",
@@ -5861,7 +5861,7 @@
       "holdingsBtc": 1331250,
       "holdingsUsd": 107708402250,
       "cumFlowBtc": 664177,
-      "cumFlowUsd": 55939693289
+      "cumFlowUsd": 55938327929
     },
     {
       "date": "2026-05-06",
@@ -5871,7 +5871,7 @@
       "holdingsBtc": 1337268,
       "holdingsUsd": 108904565111,
       "cumFlowBtc": 670195,
-      "cumFlowUsd": 56429787775
+      "cumFlowUsd": 56428422415
     },
     {
       "date": "2026-05-07",
@@ -5881,7 +5881,7 @@
       "holdingsBtc": 1337598,
       "holdingsUsd": 107015036277,
       "cumFlowBtc": 670525,
-      "cumFlowUsd": 56456189550
+      "cumFlowUsd": 56454824191
     },
     {
       "date": "2026-05-08",
@@ -5891,7 +5891,7 @@
       "holdingsBtc": 1334370,
       "holdingsUsd": 107001555743,
       "cumFlowBtc": 667297,
-      "cumFlowUsd": 56197340039
+      "cumFlowUsd": 56195974680
     },
     {
       "date": "2026-05-11",
@@ -5901,7 +5901,7 @@
       "holdingsBtc": 1331982,
       "holdingsUsd": 108858972833,
       "cumFlowBtc": 664909,
-      "cumFlowUsd": 56002175820
+      "cumFlowUsd": 56000810460
     },
     {
       "date": "2026-05-12",
@@ -5911,7 +5911,7 @@
       "holdingsBtc": 1332253,
       "holdingsUsd": 107226009674,
       "cumFlowBtc": 665180,
-      "cumFlowUsd": 56023987179
+      "cumFlowUsd": 56022621820
     },
     {
       "date": "2026-05-13",
@@ -5921,7 +5921,7 @@
       "holdingsBtc": 1329733,
       "holdingsUsd": 105432215835,
       "cumFlowBtc": 662660,
-      "cumFlowUsd": 55824180764
+      "cumFlowUsd": 55822815404
     },
     {
       "date": "2026-05-14",
@@ -5931,7 +5931,7 @@
       "holdingsBtc": 1321464,
       "holdingsUsd": 107143495027,
       "cumFlowBtc": 654391,
-      "cumFlowUsd": 55153735288
+      "cumFlowUsd": 55152369928
     },
     {
       "date": "2026-05-18",
@@ -5941,7 +5941,7 @@
       "holdingsBtc": 1320435,
       "holdingsUsd": 101599524231,
       "cumFlowBtc": 653362,
-      "cumFlowUsd": 55074559933
+      "cumFlowUsd": 55073194573
     },
     {
       "date": "2026-05-19",
@@ -5951,7 +5951,7 @@
       "holdingsBtc": 1317733,
       "holdingsUsd": 101159041723,
       "cumFlowBtc": 650660,
-      "cumFlowUsd": 54867134202
+      "cumFlowUsd": 54865768842
     },
     {
       "date": "2026-05-20",
@@ -5961,7 +5961,7 @@
       "holdingsBtc": 1306588,
       "holdingsUsd": 101229198822,
       "cumFlowBtc": 639515,
-      "cumFlowUsd": 54003664293
+      "cumFlowUsd": 54002298934
     },
     {
       "date": "2026-05-21",
@@ -5971,7 +5971,7 @@
       "holdingsBtc": 1305673,
       "holdingsUsd": 101251833648,
       "cumFlowBtc": 638600,
-      "cumFlowUsd": 53932708221
+      "cumFlowUsd": 53931342861
     },
     {
       "date": "2026-05-22",
@@ -5981,7 +5981,7 @@
       "holdingsBtc": 1304361,
       "holdingsUsd": 98406093892,
       "cumFlowBtc": 637288,
-      "cumFlowUsd": 53833725811
+      "cumFlowUsd": 53832360451
     },
     {
       "date": "2026-05-25",
@@ -5991,7 +5991,7 @@
       "holdingsBtc": 1303454,
       "holdingsUsd": 100690609288,
       "cumFlowBtc": 636381,
-      "cumFlowUsd": 53763660904
+      "cumFlowUsd": 53762295545
     },
     {
       "date": "2026-05-26",
@@ -6001,7 +6001,7 @@
       "holdingsBtc": 1302975,
       "holdingsUsd": 98799512648,
       "cumFlowBtc": 635902,
-      "cumFlowUsd": 53727340202
+      "cumFlowUsd": 53725974843
     },
     {
       "date": "2026-05-27",
@@ -6011,7 +6011,7 @@
       "holdingsBtc": 1298135,
       "holdingsUsd": 96472174697,
       "cumFlowBtc": 631062,
-      "cumFlowUsd": 53367650859
+      "cumFlowUsd": 53366285500
     },
     {
       "date": "2026-05-28",
@@ -6021,7 +6021,7 @@
       "holdingsBtc": 1290282,
       "holdingsUsd": 94851932942,
       "cumFlowBtc": 623209,
-      "cumFlowUsd": 52790356726
+      "cumFlowUsd": 52788991366
     },
     {
       "date": "2026-05-29",
@@ -6031,7 +6031,7 @@
       "holdingsBtc": 1284507,
       "holdingsUsd": 94240129632,
       "cumFlowBtc": 617434,
-      "cumFlowUsd": 52366663629
+      "cumFlowUsd": 52365298269
     },
     {
       "date": "2026-06-01",
@@ -6041,7 +6041,7 @@
       "holdingsBtc": 1277629,
       "holdingsUsd": 91113371110,
       "cumFlowBtc": 610556,
-      "cumFlowUsd": 51876163048
+      "cumFlowUsd": 51874797689
     },
     {
       "date": "2026-06-02",
@@ -6051,7 +6051,7 @@
       "holdingsBtc": 1277062,
       "holdingsUsd": 85126845768,
       "cumFlowBtc": 609989,
-      "cumFlowUsd": 51838367764
+      "cumFlowUsd": 51837002404
     },
     {
       "date": "2026-06-03",
@@ -6061,7 +6061,7 @@
       "holdingsBtc": 1263268,
       "holdingsUsd": 80899682720,
       "cumFlowBtc": 596195,
-      "cumFlowUsd": 50955000004
+      "cumFlowUsd": 50953634644
     },
     {
       "date": "2026-06-04",
@@ -6071,7 +6071,7 @@
       "holdingsBtc": 1263384,
       "holdingsUsd": 80611504772,
       "cumFlowBtc": 596311,
-      "cumFlowUsd": 50962401502
+      "cumFlowUsd": 50961036142
     },
     {
       "date": "2026-06-05",
@@ -6081,7 +6081,7 @@
       "holdingsBtc": 1263164,
       "holdingsUsd": 77093425248,
       "cumFlowBtc": 596091,
-      "cumFlowUsd": 50948974462
+      "cumFlowUsd": 50947609102
     },
     {
       "date": "2026-06-08",
@@ -6091,7 +6091,7 @@
       "holdingsBtc": 1256184,
       "holdingsUsd": 79218706468,
       "cumFlowBtc": 589111,
-      "cumFlowUsd": 50508794862
+      "cumFlowUsd": 50507429502
     },
     {
       "date": "2026-06-10",
@@ -6101,7 +6101,7 @@
       "holdingsBtc": 1254855,
       "holdingsUsd": 77110162128,
       "cumFlowBtc": 587782,
-      "cumFlowUsd": 50427128529
+      "cumFlowUsd": 50425763170
     },
     {
       "date": "2026-06-11",
@@ -6111,7 +6111,7 @@
       "holdingsBtc": 1252582,
       "holdingsUsd": 79618395750,
       "cumFlowBtc": 585509,
-      "cumFlowUsd": 50282648876
+      "cumFlowUsd": 50281283516
     },
     {
       "date": "2026-06-12",
@@ -6121,7 +6121,7 @@
       "holdingsBtc": 1251728,
       "holdingsUsd": 79532831907,
       "cumFlowBtc": 584655,
-      "cumFlowUsd": 50228387056
+      "cumFlowUsd": 50227021697
     },
     {
       "date": "2026-06-15",
@@ -6131,7 +6131,7 @@
       "holdingsBtc": 1253000,
       "holdingsUsd": 83044830400,
       "cumFlowBtc": 585927,
-      "cumFlowUsd": 50312691146
+      "cumFlowUsd": 50311325786
     },
     {
       "date": "2026-06-16",
@@ -6141,7 +6141,7 @@
       "holdingsBtc": 1252436,
       "holdingsUsd": 82180642135,
       "cumFlowBtc": 585363,
-      "cumFlowUsd": 50275683361
+      "cumFlowUsd": 50274318001
     },
     {
       "date": "2026-06-17",
@@ -6151,7 +6151,7 @@
       "holdingsBtc": 1251853,
       "holdingsUsd": 80676968512,
       "cumFlowBtc": 584780,
-      "cumFlowUsd": 50238111320
+      "cumFlowUsd": 50236745960
     },
     {
       "date": "2026-06-18",
@@ -6161,7 +6161,7 @@
       "holdingsBtc": 1250541,
       "holdingsUsd": 78632780044,
       "cumFlowBtc": 583468,
-      "cumFlowUsd": 50155614059
+      "cumFlowUsd": 50154248699
     },
     {
       "date": "2026-06-19",
@@ -6171,7 +6171,7 @@
       "holdingsBtc": 1249003,
       "holdingsUsd": 79280715226,
       "cumFlowBtc": 581930,
-      "cumFlowUsd": 50057989201
+      "cumFlowUsd": 50056623841
     },
     {
       "date": "2026-06-23",
@@ -6181,7 +6181,7 @@
       "holdingsBtc": 1248566,
       "holdingsUsd": 78216242271,
       "cumFlowBtc": 581493,
-      "cumFlowUsd": 50030613397
+      "cumFlowUsd": 50029248038
     },
     {
       "date": "2026-06-24",
@@ -6191,7 +6191,7 @@
       "holdingsBtc": 1246012,
       "holdingsUsd": 75985711778,
       "cumFlowBtc": 578939,
-      "cumFlowUsd": 49874862483
+      "cumFlowUsd": 49873497124
     },
     {
       "date": "2026-06-25",
@@ -6201,7 +6201,7 @@
       "holdingsBtc": 1238660,
       "holdingsUsd": 73952523109,
       "cumFlowBtc": 571587,
-      "cumFlowUsd": 49435921248
+      "cumFlowUsd": 49434555889
     },
     {
       "date": "2026-06-26",
@@ -6211,7 +6211,7 @@
       "holdingsBtc": 1227477,
       "holdingsUsd": 73651725517,
       "cumFlowBtc": 560404,
-      "cumFlowUsd": 48764912955
+      "cumFlowUsd": 48763547596
     },
     {
       "date": "2026-06-29",
@@ -6221,7 +6221,7 @@
       "holdingsBtc": 1218946,
       "holdingsUsd": 73335119083,
       "cumFlowBtc": 551873,
-      "cumFlowUsd": 48251664706
+      "cumFlowUsd": 48250299346
     },
     {
       "date": "2026-06-30",
@@ -6231,7 +6231,7 @@
       "holdingsBtc": 1215079,
       "holdingsUsd": 71111198340,
       "cumFlowBtc": 548006,
-      "cumFlowUsd": 48025352668
+      "cumFlowUsd": 48023987309
     },
     {
       "date": "2026-07-01",
@@ -6241,7 +6241,7 @@
       "holdingsBtc": 1211165,
       "holdingsUsd": 72623209589,
       "cumFlowBtc": 544092,
-      "cumFlowUsd": 47790663553
+      "cumFlowUsd": 47789298194
     },
     {
       "date": "2026-07-02",
@@ -6251,7 +6251,7 @@
       "holdingsBtc": 1206682,
       "holdingsUsd": 74191660222,
       "cumFlowBtc": 539609,
-      "cumFlowUsd": 47515030691
+      "cumFlowUsd": 47513665332
     },
     {
       "date": "2026-07-03",
@@ -6261,7 +6261,7 @@
       "holdingsBtc": 1207193,
       "holdingsUsd": 75473971942,
       "cumFlowBtc": 540120,
-      "cumFlowUsd": 47546978524
+      "cumFlowUsd": 47545613164
     },
     {
       "date": "2026-07-06",
@@ -6271,7 +6271,7 @@
       "holdingsBtc": 1209891,
       "holdingsUsd": 77435250199,
       "cumFlowBtc": 542818,
-      "cumFlowUsd": 47719655488
+      "cumFlowUsd": 47718290129
     },
     {
       "date": "2026-07-07",
@@ -6281,7 +6281,7 @@
       "holdingsBtc": 1214100,
       "holdingsUsd": 76880782107,
       "cumFlowBtc": 547027,
-      "cumFlowUsd": 47986183132
+      "cumFlowUsd": 47984817772
     },
     {
       "date": "2026-07-08",
@@ -6291,7 +6291,7 @@
       "holdingsBtc": 1214277,
       "holdingsUsd": 75573807643,
       "cumFlowBtc": 547204,
-      "cumFlowUsd": 47997199204
+      "cumFlowUsd": 47995833845
     },
     {
       "date": "2026-07-10",
@@ -6301,7 +6301,7 @@
       "holdingsBtc": 1211311,
       "holdingsUsd": 77679545350,
       "cumFlowBtc": 544238,
-      "cumFlowUsd": 47806994103
+      "cumFlowUsd": 47805628744
     },
     {
       "date": "2026-07-13",
@@ -6311,7 +6311,7 @@
       "holdingsBtc": 1212749,
       "holdingsUsd": 75511743720,
       "cumFlowBtc": 545676,
-      "cumFlowUsd": 47896531087
+      "cumFlowUsd": 47895165727
     },
     {
       "date": "2026-07-15",
@@ -6321,7 +6321,7 @@
       "holdingsBtc": 1208734,
       "holdingsUsd": 78225191046,
       "cumFlowBtc": 541661,
-      "cumFlowUsd": 47636693817
+      "cumFlowUsd": 47635328458
     },
     {
       "date": "2026-07-17",
@@ -6331,7 +6331,7 @@
       "holdingsBtc": 1210622,
       "holdingsUsd": 77351482068,
       "cumFlowBtc": 543549,
-      "cumFlowUsd": 47757325689
+      "cumFlowUsd": 47755960330
     },
     {
       "date": "2026-07-20",
@@ -6341,7 +6341,7 @@
       "holdingsBtc": 1215023,
       "holdingsUsd": 79235355650,
       "cumFlowBtc": 547950,
-      "cumFlowUsd": 48044328322
+      "cumFlowUsd": 48042962963
     },
     {
       "date": "2026-07-21",
@@ -6351,7 +6351,7 @@
       "holdingsBtc": 1217182,
       "holdingsUsd": 80962297005,
       "cumFlowBtc": 550109,
-      "cumFlowUsd": 48187936755
+      "cumFlowUsd": 48186571396
     },
     {
       "date": "2026-07-22",
@@ -6361,7 +6361,7 @@
       "holdingsBtc": 1220107,
       "holdingsUsd": 80632735467,
       "cumFlowBtc": 553034,
-      "cumFlowUsd": 48381240089
+      "cumFlowUsd": 48379874730
     },
     {
       "date": "2026-07-23",
@@ -6371,7 +6371,7 @@
       "holdingsBtc": 1221141,
       "holdingsUsd": 79436724053,
       "cumFlowBtc": 554068,
-      "cumFlowUsd": 48448503061
+      "cumFlowUsd": 48447137702
     },
     {
       "date": "2026-07-24",
@@ -6381,7 +6381,7 @@
       "holdingsBtc": 1217840,
       "holdingsUsd": 78043230429,
       "cumFlowBtc": 550767,
-      "cumFlowUsd": 48236964022
+      "cumFlowUsd": 48235598662
     },
     {
       "date": "2026-07-27",
@@ -6391,7 +6391,7 @@
       "holdingsBtc": 1214013,
       "holdingsUsd": 77325866048,
       "cumFlowBtc": 546940,
-      "cumFlowUsd": 47993205438
+      "cumFlowUsd": 47991840079
     },
     {
       "date": "2026-07-29",
@@ -6401,7 +6401,7 @@
       "holdingsBtc": 1212949,
       "holdingsUsd": 77502759117,
       "cumFlowBtc": 545876,
-      "cumFlowUsd": 47925219945
+      "cumFlowUsd": 47923854586
     },
     {
       "date": "2026-07-30",
@@ -6411,7 +6411,7 @@
       "holdingsBtc": 1211552,
       "holdingsUsd": 78413947389,
       "cumFlowBtc": 544479,
-      "cumFlowUsd": 47834803451
+      "cumFlowUsd": 47833438091
     },
     {
       "date": "2026-07-31",
@@ -6421,7 +6421,7 @@
       "holdingsBtc": 1216807,
       "holdingsUsd": 76446994901,
       "cumFlowBtc": 549734,
-      "cumFlowUsd": 48164953555
+      "cumFlowUsd": 48163588196
     },
     {
       "date": "2026-08-03",
@@ -6431,7 +6431,7 @@
       "holdingsBtc": 1213094,
       "holdingsUsd": 76990842482,
       "cumFlowBtc": 546021,
-      "cumFlowUsd": 47929302404
+      "cumFlowUsd": 47927937044
     },
     {
       "date": "2026-08-05",
@@ -6441,7 +6441,7 @@
       "holdingsBtc": 1218782,
       "holdingsUsd": 78737010109,
       "cumFlowBtc": 551709,
-      "cumFlowUsd": 48296764438
+      "cumFlowUsd": 48295399079
     },
     {
       "date": "2026-08-06",
@@ -6451,7 +6451,7 @@
       "holdingsBtc": 1223025,
       "holdingsUsd": 78600514583,
       "cumFlowBtc": 555952,
-      "cumFlowUsd": 48569450592
+      "cumFlowUsd": 48568085233
     },
     {
       "date": "2026-08-07",
@@ -6461,7 +6461,7 @@
       "holdingsBtc": 1224394,
       "holdingsUsd": 79452897934,
       "cumFlowBtc": 557321,
-      "cumFlowUsd": 48658287206
+      "cumFlowUsd": 48656921847
     },
     {
       "date": "2026-08-10",
@@ -6471,7 +6471,7 @@
       "holdingsBtc": 1226361,
       "holdingsUsd": 78379037069,
       "cumFlowBtc": 559288,
-      "cumFlowUsd": 48784001874
+      "cumFlowUsd": 48782636515
     },
     {
       "date": "2026-08-11",
@@ -6481,7 +6481,7 @@
       "holdingsBtc": 1223569,
       "holdingsUsd": 77735479816,
       "cumFlowBtc": 556496,
-      "cumFlowUsd": 48606621228
+      "cumFlowUsd": 48605255869
     },
     {
       "date": "2026-08-12",
@@ -6491,7 +6491,7 @@
       "holdingsBtc": 1223848,
       "holdingsUsd": 77606306699,
       "cumFlowBtc": 556775,
-      "cumFlowUsd": 48624313098
+      "cumFlowUsd": 48622947739
     },
     {
       "date": "2026-08-13",
@@ -6501,7 +6501,7 @@
       "holdingsBtc": 1222720,
       "holdingsUsd": 77551443952,
       "cumFlowBtc": 555647,
-      "cumFlowUsd": 48552769303
+      "cumFlowUsd": 48551403944
     },
     {
       "date": "2026-08-14",
@@ -6511,7 +6511,7 @@
       "holdingsBtc": 1220767,
       "holdingsUsd": 76878033771,
       "cumFlowBtc": 553694,
-      "cumFlowUsd": 48429778757
+      "cumFlowUsd": 48428413398
     },
     {
       "date": "2026-08-17",
@@ -6521,7 +6521,7 @@
       "holdingsBtc": 1220097,
       "holdingsUsd": 78676954565,
       "cumFlowBtc": 553024,
-      "cumFlowUsd": 48386574357
+      "cumFlowUsd": 48385208997
     },
     {
       "date": "2026-08-18",
@@ -6531,7 +6531,7 @@
       "holdingsBtc": 1227689,
       "holdingsUsd": 79408557346,
       "cumFlowBtc": 560616,
-      "cumFlowUsd": 48877635014
+      "cumFlowUsd": 48876269655
     },
     {
       "date": "2026-08-19",
@@ -6541,7 +6541,7 @@
       "holdingsBtc": 1229132,
       "holdingsUsd": 85178859891,
       "cumFlowBtc": 562059,
-      "cumFlowUsd": 48977634929
+      "cumFlowUsd": 48976269569
     },
     {
       "date": "2026-08-20",
@@ -6551,7 +6551,7 @@
       "holdingsBtc": 1242266,
       "holdingsUsd": 90700163697,
       "cumFlowBtc": 575193,
-      "cumFlowUsd": 49936572829
+      "cumFlowUsd": 49935207470
     },
     {
       "date": "2026-08-21",
@@ -6561,7 +6561,7 @@
       "holdingsBtc": 1243363,
       "holdingsUsd": 97387078391,
       "cumFlowBtc": 576290,
-      "cumFlowUsd": 50022495947
+      "cumFlowUsd": 50021130587
     },
     {
       "date": "2026-08-24",
@@ -6571,7 +6571,7 @@
       "holdingsBtc": 1246908,
       "holdingsUsd": 98482776424,
       "cumFlowBtc": 579835,
-      "cumFlowUsd": 50302485683
+      "cumFlowUsd": 50301120324
     },
     {
       "date": "2026-08-25",
@@ -6581,7 +6581,7 @@
       "holdingsBtc": 1247123,
       "holdingsUsd": 97932578396,
       "cumFlowBtc": 580050,
-      "cumFlowUsd": 50319368945
+      "cumFlowUsd": 50318003586
     },
     {
       "date": "2026-08-26",
@@ -6591,7 +6591,7 @@
       "holdingsBtc": 1255373,
       "holdingsUsd": 99207332665,
       "cumFlowBtc": 588300,
-      "cumFlowUsd": 50971334930
+      "cumFlowUsd": 50969969571
     },
     {
       "date": "2026-08-27",
@@ -6601,7 +6601,7 @@
       "holdingsBtc": 1262517,
       "holdingsUsd": 101348981431,
       "cumFlowBtc": 595444,
-      "cumFlowUsd": 51544821959
+      "cumFlowUsd": 51543456600
     },
     {
       "date": "2026-08-28",
@@ -6611,7 +6611,7 @@
       "holdingsBtc": 1258915,
       "holdingsUsd": 97992923879,
       "cumFlowBtc": 591842,
-      "cumFlowUsd": 51264445197
+      "cumFlowUsd": 51263079837
     },
     {
       "date": "2026-08-31",
@@ -6621,7 +6621,7 @@
       "holdingsBtc": 1258901,
       "holdingsUsd": 98902711949,
       "cumFlowBtc": 591828,
-      "cumFlowUsd": 51263345318
+      "cumFlowUsd": 51261979959
     },
     {
       "date": "2026-09-01",
@@ -6631,7 +6631,7 @@
       "holdingsBtc": 1261501,
       "holdingsUsd": 97638524834,
       "cumFlowBtc": 594428,
-      "cumFlowUsd": 51464581912
+      "cumFlowUsd": 51463216553
     },
     {
       "date": "2026-09-03",
@@ -6641,7 +6641,7 @@
       "holdingsBtc": 1261704,
       "holdingsUsd": 102531101239,
       "cumFlowBtc": 594631,
-      "cumFlowUsd": 51481078502
+      "cumFlowUsd": 51479713143
     },
     {
       "date": "2026-09-04",
@@ -6651,7 +6651,7 @@
       "holdingsBtc": 1268575,
       "holdingsUsd": 101073865354,
       "cumFlowBtc": 601502,
-      "cumFlowUsd": 52028526252
+      "cumFlowUsd": 52027160892
     },
     {
       "date": "2026-09-07",
@@ -6661,7 +6661,7 @@
       "holdingsBtc": 1269909,
       "holdingsUsd": 100439604531,
       "cumFlowBtc": 602836,
-      "cumFlowUsd": 52134034940
+      "cumFlowUsd": 52132669580
     },
     {
       "date": "2026-09-08",
@@ -6671,7 +6671,7 @@
       "holdingsBtc": 1270985,
       "holdingsUsd": 99705100103,
       "cumFlowBtc": 603912,
-      "cumFlowUsd": 52218444030
+      "cumFlowUsd": 52217078671
     },
     {
       "date": "2026-09-09",
@@ -6681,7 +6681,7 @@
       "holdingsBtc": 1269128,
       "holdingsUsd": 99352390969,
       "cumFlowBtc": 602055,
-      "cumFlowUsd": 52073070679
+      "cumFlowUsd": 52071705320
     },
     {
       "date": "2026-09-10",
@@ -6691,7 +6691,7 @@
       "holdingsBtc": 1268530,
       "holdingsUsd": 97088909772,
       "cumFlowBtc": 601457,
-      "cumFlowUsd": 52027301822
+      "cumFlowUsd": 52025936463
     },
     {
       "date": "2026-09-11",
@@ -6701,7 +6701,7 @@
       "holdingsBtc": 1264597,
       "holdingsUsd": 97637700704,
       "cumFlowBtc": 597524,
-      "cumFlowUsd": 51723640595
+      "cumFlowUsd": 51722275236
     },
     {
       "date": "2026-09-14",
@@ -6711,7 +6711,7 @@
       "holdingsBtc": 1264485,
       "holdingsUsd": 98851127520,
       "cumFlowBtc": 597412,
-      "cumFlowUsd": 51714884994
+      "cumFlowUsd": 51713519635
     },
     {
       "date": "2026-09-15",
@@ -6721,7 +6721,7 @@
       "holdingsBtc": 1265844,
       "holdingsUsd": 95677768089,
       "cumFlowBtc": 598771,
-      "cumFlowUsd": 51817603881
+      "cumFlowUsd": 51816238522
     },
     {
       "date": "2026-09-16",
@@ -6731,7 +6731,7 @@
       "holdingsBtc": 1261165,
       "holdingsUsd": 96031396313,
       "cumFlowBtc": 594092,
-      "cumFlowUsd": 51461321473
+      "cumFlowUsd": 51459956113
     },
     {
       "date": "2026-09-17",
@@ -6741,7 +6741,7 @@
       "holdingsBtc": 1259510,
       "holdingsUsd": 96162001517,
       "cumFlowBtc": 592437,
-      "cumFlowUsd": 51334964308
+      "cumFlowUsd": 51333598949
     },
     {
       "date": "2026-09-18",
@@ -6751,7 +6751,7 @@
       "holdingsBtc": 1258849,
       "holdingsUsd": 101809463229,
       "cumFlowBtc": 591776,
-      "cumFlowUsd": 51281505907
+      "cumFlowUsd": 51280140547
     },
     {
       "date": "2026-09-21",
@@ -6761,7 +6761,7 @@
       "holdingsBtc": 1264052,
       "holdingsUsd": 109460507097,
       "cumFlowBtc": 596979,
-      "cumFlowUsd": 51732059380
+      "cumFlowUsd": 51730694020
     },
     {
       "date": "2026-09-22",
@@ -6771,7 +6771,7 @@
       "holdingsBtc": 1280826,
       "holdingsUsd": 110404703589,
       "cumFlowBtc": 613753,
-      "cumFlowUsd": 53177945470
+      "cumFlowUsd": 53176580111
     },
     {
       "date": "2026-09-23",
@@ -6781,7 +6781,7 @@
       "holdingsBtc": 1283805,
       "holdingsUsd": 108325296270,
       "cumFlowBtc": 616732,
-      "cumFlowUsd": 53429308456
+      "cumFlowUsd": 53427943096
     },
     {
       "date": "2026-09-24",
@@ -6791,7 +6791,7 @@
       "holdingsBtc": 1287988,
       "holdingsUsd": 108687459854,
       "cumFlowBtc": 620915,
-      "cumFlowUsd": 53782292835
+      "cumFlowUsd": 53780927475
     },
     {
       "date": "2026-09-25",
@@ -6801,7 +6801,7 @@
       "holdingsBtc": 1290293,
       "holdingsUsd": 108504776987,
       "cumFlowBtc": 623220,
-      "cumFlowUsd": 53976127500
+      "cumFlowUsd": 53974762140
     },
     {
       "date": "2026-09-29",
@@ -6811,7 +6811,7 @@
       "holdingsBtc": 1292350,
       "holdingsUsd": 108090112087,
       "cumFlowBtc": 625277,
-      "cumFlowUsd": 54148171730
+      "cumFlowUsd": 54146806370
     },
     {
       "date": "2026-09-30",
@@ -6821,7 +6821,7 @@
       "holdingsBtc": 1292966,
       "holdingsUsd": 108035248111,
       "cumFlowBtc": 625893,
-      "cumFlowUsd": 54199642312
+      "cumFlowUsd": 54198276952
     },
     {
       "date": "2026-10-01",
@@ -6831,7 +6831,7 @@
       "holdingsBtc": 1291183,
       "holdingsUsd": 109555237748,
       "cumFlowBtc": 624110,
-      "cumFlowUsd": 54048357026
+      "cumFlowUsd": 54046991667
     },
     {
       "date": "2026-10-02",
@@ -6841,7 +6841,7 @@
       "holdingsBtc": 1291089,
       "holdingsUsd": 109103321014,
       "cumFlowBtc": 624016,
-      "cumFlowUsd": 54040413568
+      "cumFlowUsd": 54039048208
     },
     {
       "date": "2026-10-05",
@@ -6851,7 +6851,7 @@
       "holdingsBtc": 1294604,
       "holdingsUsd": 111010946612,
       "cumFlowBtc": 627531,
-      "cumFlowUsd": 54341821162
+      "cumFlowUsd": 54340455802
     },
     {
       "date": "2026-10-06",
@@ -6861,7 +6861,7 @@
       "holdingsBtc": 1294550,
       "holdingsUsd": 110735509254,
       "cumFlowBtc": 627477,
-      "cumFlowUsd": 54337202014
+      "cumFlowUsd": 54335836655
     },
     {
       "date": "2026-10-07",
@@ -6871,7 +6871,7 @@
       "holdingsBtc": 1293624,
       "holdingsUsd": 107726616217,
       "cumFlowBtc": 626551,
-      "cumFlowUsd": 54260089309
+      "cumFlowUsd": 54258723949
     },
     {
       "date": "2026-10-08",
@@ -6881,7 +6881,7 @@
       "holdingsBtc": 1289438,
       "holdingsUsd": 105337787752,
       "cumFlowBtc": 622365,
-      "cumFlowUsd": 53918123290
+      "cumFlowUsd": 53916757930
     },
     {
       "date": "2026-10-09",
@@ -6891,7 +6891,7 @@
       "holdingsBtc": 1288441,
       "holdingsUsd": 106353988697,
       "cumFlowBtc": 621368,
-      "cumFlowUsd": 53835826214
+      "cumFlowUsd": 53834460854
     },
     {
       "date": "2026-10-12",
@@ -6901,7 +6901,7 @@
       "holdingsBtc": 1286193,
       "holdingsUsd": 105136631303,
       "cumFlowBtc": 619120,
-      "cumFlowUsd": 53652069074
+      "cumFlowUsd": 53650703714
     },
     {
       "date": "2026-10-13",
@@ -6911,7 +6911,7 @@
       "holdingsBtc": 1285369,
       "holdingsUsd": 106816721784,
       "cumFlowBtc": 618296,
-      "cumFlowUsd": 53583593034
+      "cumFlowUsd": 53582227675
     },
     {
       "date": "2026-10-14",
@@ -6921,7 +6921,7 @@
       "holdingsBtc": 1287476,
       "holdingsUsd": 105014640784,
       "cumFlowBtc": 620403,
-      "cumFlowUsd": 53755453207
+      "cumFlowUsd": 53754087848
     },
     {
       "date": "2026-10-15",
@@ -6931,7 +6931,7 @@
       "holdingsBtc": 1284268,
       "holdingsUsd": 105478805871,
       "cumFlowBtc": 617195,
-      "cumFlowUsd": 53491975484
+      "cumFlowUsd": 53490610124
     },
     {
       "date": "2026-10-16",
@@ -6941,7 +6941,7 @@
       "holdingsBtc": 1284467,
       "holdingsUsd": 104684111879,
       "cumFlowBtc": 617394,
-      "cumFlowUsd": 53508193992
+      "cumFlowUsd": 53506828632
     },
     {
       "date": "2026-10-19",
@@ -6951,7 +6951,7 @@
       "holdingsBtc": 1284222,
       "holdingsUsd": 105097761927,
       "cumFlowBtc": 617149,
-      "cumFlowUsd": 53488143757
+      "cumFlowUsd": 53486778398
     },
     {
       "date": "2026-10-20",
@@ -6961,7 +6961,7 @@
       "holdingsBtc": 1289592,
       "holdingsUsd": 106956516590,
       "cumFlowBtc": 622519,
-      "cumFlowUsd": 53933522214
+      "cumFlowUsd": 53932156854
     },
     {
       "date": "2026-10-21",
@@ -6971,7 +6971,7 @@
       "holdingsBtc": 1289954,
       "holdingsUsd": 108387959165,
       "cumFlowBtc": 622881,
-      "cumFlowUsd": 53963939144
+      "cumFlowUsd": 53962573785
     },
     {
       "date": "2026-10-22",
@@ -6981,7 +6981,7 @@
       "holdingsBtc": 1289737,
       "holdingsUsd": 104864852617,
       "cumFlowBtc": 622664,
-      "cumFlowUsd": 53946295490
+      "cumFlowUsd": 53944930131
     },
     {
       "date": "2026-10-23",
@@ -6991,7 +6991,7 @@
       "holdingsBtc": 1287122,
       "holdingsUsd": 104357329001,
       "cumFlowBtc": 620049,
-      "cumFlowUsd": 53734276416
+      "cumFlowUsd": 53732911056
     },
     {
       "date": "2026-10-26",
@@ -7001,7 +7001,7 @@
       "holdingsBtc": 1286714,
       "holdingsUsd": 102948430216,
       "cumFlowBtc": 619641,
-      "cumFlowUsd": 53701632830
+      "cumFlowUsd": 53700267470
     },
     {
       "date": "2026-10-27",
@@ -7011,7 +7011,7 @@
       "holdingsBtc": 1288135,
       "holdingsUsd": 104080676814,
       "cumFlowBtc": 621062,
-      "cumFlowUsd": 53816448933
+      "cumFlowUsd": 53815083574
     },
     {
       "date": "2026-10-28",
@@ -7021,7 +7021,7 @@
       "holdingsBtc": 1290009,
       "holdingsUsd": 104812341144,
       "cumFlowBtc": 622936,
-      "cumFlowUsd": 53968710140
+      "cumFlowUsd": 53967344781
     },
     {
       "date": "2026-10-29",
@@ -7031,7 +7031,7 @@
       "holdingsBtc": 1291999,
       "holdingsUsd": 100492108580,
       "cumFlowBtc": 624926,
-      "cumFlowUsd": 54123492997
+      "cumFlowUsd": 54122127637
     },
     {
       "date": "2026-10-30",
@@ -7041,7 +7041,7 @@
       "holdingsBtc": 1292441,
       "holdingsUsd": 99751139205,
       "cumFlowBtc": 625368,
-      "cumFlowUsd": 54157606743
+      "cumFlowUsd": 54156241383
     },
     {
       "date": "2026-11-02",
@@ -7051,7 +7051,7 @@
       "holdingsBtc": 1283763,
       "holdingsUsd": 98431411151,
       "cumFlowBtc": 616690,
-      "cumFlowUsd": 53492228642
+      "cumFlowUsd": 53490863283
     },
     {
       "date": "2026-11-03",
@@ -7061,7 +7061,7 @@
       "holdingsBtc": 1277635,
       "holdingsUsd": 98808138586,
       "cumFlowBtc": 610562,
-      "cumFlowUsd": 53018309038
+      "cumFlowUsd": 53016943679
     },
     {
       "date": "2026-11-05",
@@ -7071,7 +7071,7 @@
       "holdingsBtc": 1277922,
       "holdingsUsd": 97082533093,
       "cumFlowBtc": 610849,
-      "cumFlowUsd": 53040112159
+      "cumFlowUsd": 53038746799
     },
     {
       "date": "2026-11-06",
@@ -7081,7 +7081,7 @@
       "holdingsBtc": 1271579,
       "holdingsUsd": 96298000112,
       "cumFlowBtc": 604506,
-      "cumFlowUsd": 52559750172
+      "cumFlowUsd": 52558384812
     },
     {
       "date": "2026-11-09",
@@ -7091,7 +7091,7 @@
       "holdingsBtc": 1266661,
       "holdingsUsd": 95327994864,
       "cumFlowBtc": 599588,
-      "cumFlowUsd": 52189625033
+      "cumFlowUsd": 52188259673
     },
     {
       "date": "2026-11-10",
@@ -7101,7 +7101,7 @@
       "holdingsBtc": 1263971,
       "holdingsUsd": 93151970442,
       "cumFlowBtc": 596898,
-      "cumFlowUsd": 51991377763
+      "cumFlowUsd": 51990012403
     },
     {
       "date": "2026-11-11",
@@ -7111,7 +7111,7 @@
       "holdingsBtc": 1258775,
       "holdingsUsd": 93058252453,
       "cumFlowBtc": 591702,
-      "cumFlowUsd": 51607249797
+      "cumFlowUsd": 51605884438
     },
     {
       "date": "2026-11-12",
@@ -7121,7 +7121,7 @@
       "holdingsBtc": 1259202,
       "holdingsUsd": 89869120820,
       "cumFlowBtc": 592129,
-      "cumFlowUsd": 51637724744
+      "cumFlowUsd": 51636359385
     },
     {
       "date": "2026-11-13",
@@ -7131,7 +7131,7 @@
       "holdingsBtc": 1258377,
       "holdingsUsd": 85867292496,
       "cumFlowBtc": 591304,
-      "cumFlowUsd": 51581429599
+      "cumFlowUsd": 51580064239
     },
     {
       "date": "2026-11-16",
@@ -7141,7 +7141,7 @@
       "holdingsBtc": 1251824,
       "holdingsUsd": 81139213325,
       "cumFlowBtc": 584751,
-      "cumFlowUsd": 51156685174
+      "cumFlowUsd": 51155319814
     },
     {
       "date": "2026-11-17",
@@ -7151,7 +7151,7 @@
       "holdingsBtc": 1250806,
       "holdingsUsd": 81143762783,
       "cumFlowBtc": 583733,
-      "cumFlowUsd": 51090644277
+      "cumFlowUsd": 51089278917
     },
     {
       "date": "2026-11-18",
@@ -7161,7 +7161,7 @@
       "holdingsBtc": 1248336,
       "holdingsUsd": 78622335935,
       "cumFlowBtc": 581263,
-      "cumFlowUsd": 50935079453
+      "cumFlowUsd": 50933714094
     },
     {
       "date": "2026-11-19",
@@ -7171,7 +7171,7 @@
       "holdingsBtc": 1246970,
       "holdingsUsd": 77203940413,
       "cumFlowBtc": 579897,
-      "cumFlowUsd": 50850505981
+      "cumFlowUsd": 50849140621
     },
     {
       "date": "2026-11-20",
@@ -7181,7 +7181,7 @@
       "holdingsBtc": 1246687,
       "holdingsUsd": 73323883438,
       "cumFlowBtc": 579614,
-      "cumFlowUsd": 50833861339
+      "cumFlowUsd": 50832495979
     },
     {
       "date": "2026-11-23",
@@ -7191,7 +7191,7 @@
       "holdingsBtc": 1223458,
       "holdingsUsd": 74863358316,
       "cumFlowBtc": 556385,
-      "cumFlowUsd": 49412479526
+      "cumFlowUsd": 49411114166
     },
     {
       "date": "2026-11-24",
@@ -7201,7 +7201,7 @@
       "holdingsBtc": 1221872,
       "holdingsUsd": 72995696309,
       "cumFlowBtc": 554799,
-      "cumFlowUsd": 49317730506
+      "cumFlowUsd": 49316365146
     },
     {
       "date": "2026-11-25",
@@ -7211,7 +7211,7 @@
       "holdingsBtc": 1209709,
       "holdingsUsd": 73046475499,
       "cumFlowBtc": 542636,
-      "cumFlowUsd": 48583285874
+      "cumFlowUsd": 48581920514
     },
     {
       "date": "2026-11-26",
@@ -7221,7 +7221,7 @@
       "holdingsBtc": 1203393,
       "holdingsUsd": 72799945469,
       "cumFlowBtc": 536320,
-      "cumFlowUsd": 48201195854
+      "cumFlowUsd": 48199830494
     },
     {
       "date": "2026-11-30",
@@ -7231,7 +7231,7 @@
       "holdingsBtc": 1195751,
       "holdingsUsd": 71194416665,
       "cumFlowBtc": 528678,
-      "cumFlowUsd": 47746194995
+      "cumFlowUsd": 47744829635
     },
     {
       "date": "2026-12-01",
@@ -7241,7 +7241,7 @@
       "holdingsBtc": 1187832,
       "holdingsUsd": 70826312261,
       "cumFlowBtc": 520759,
-      "cumFlowUsd": 47274012424
+      "cumFlowUsd": 47272647065
     },
     {
       "date": "2026-12-02",
@@ -7251,7 +7251,7 @@
       "holdingsBtc": 1182695,
       "holdingsUsd": 69609394710,
       "cumFlowBtc": 515622,
-      "cumFlowUsd": 46971666121
+      "cumFlowUsd": 46970300762
     },
     {
       "date": "2026-12-03",
@@ -7261,7 +7261,7 @@
       "holdingsBtc": 1186123,
       "holdingsUsd": 62571226366,
       "cumFlowBtc": 519050,
-      "cumFlowUsd": 47152502480
+      "cumFlowUsd": 47151137120
     },
     {
       "date": "2026-12-04",
@@ -7271,7 +7271,7 @@
       "holdingsBtc": 1181615,
       "holdingsUsd": 53679729629,
       "cumFlowBtc": 514542,
-      "cumFlowUsd": 46947708007
+      "cumFlowUsd": 46946342647
     },
     {
       "date": "2026-12-07",
@@ -7281,7 +7281,7 @@
       "holdingsBtc": 1158266,
       "holdingsUsd": 54900731213,
       "cumFlowBtc": 491193,
-      "cumFlowUsd": 45840987121
+      "cumFlowUsd": 45839621762
     },
     {
       "date": "2026-12-08",
@@ -7291,7 +7291,7 @@
       "holdingsBtc": 1171638,
       "holdingsUsd": 55399285970,
       "cumFlowBtc": 504565,
-      "cumFlowUsd": 46473263688
+      "cumFlowUsd": 46471898329
     },
     {
       "date": "2026-12-09",
@@ -7301,7 +7301,7 @@
       "holdingsBtc": 1174555,
       "holdingsUsd": 59243367899,
       "cumFlowBtc": 507482,
-      "cumFlowUsd": 46620394222
+      "cumFlowUsd": 46619028862
     },
     {
       "date": "2026-12-10",
@@ -7311,7 +7311,7 @@
       "holdingsBtc": 1176294,
       "holdingsUsd": 55149403185,
       "cumFlowBtc": 509221,
-      "cumFlowUsd": 46701925550
+      "cumFlowUsd": 46700560191
     },
     {
       "date": "2026-12-11",
@@ -7321,7 +7321,7 @@
       "holdingsBtc": 1175295,
       "holdingsUsd": 55161906683,
       "cumFlowBtc": 508222,
-      "cumFlowUsd": 46655037965
+      "cumFlowUsd": 46653672605
     },
     {
       "date": "2026-12-14",
@@ -7331,7 +7331,7 @@
       "holdingsBtc": 1167004,
       "holdingsUsd": 53335070330,
       "cumFlowBtc": 499931,
-      "cumFlowUsd": 46276118040
+      "cumFlowUsd": 46274752680
     },
     {
       "date": "2026-12-15",
@@ -7341,7 +7341,7 @@
       "holdingsBtc": 1166469,
       "holdingsUsd": 51602022328,
       "cumFlowBtc": 499396,
-      "cumFlowUsd": 46252450817
+      "cumFlowUsd": 46251085457
     },
     {
       "date": "2026-12-16",
@@ -7351,7 +7351,7 @@
       "holdingsBtc": 1160913,
       "holdingsUsd": 51059658667,
       "cumFlowBtc": 493840,
-      "cumFlowUsd": 46008084991
+      "cumFlowUsd": 46006719632
     },
     {
       "date": "2026-12-17",
@@ -7361,7 +7361,7 @@
       "holdingsBtc": 1157067,
       "holdingsUsd": 51802873097,
       "cumFlowBtc": 489994,
-      "cumFlowUsd": 45835896302
+      "cumFlowUsd": 45834530943
     },
     {
       "date": "2026-12-18",
@@ -7371,7 +7371,7 @@
       "holdingsBtc": 1153004,
       "holdingsUsd": 52688420237,
       "cumFlowBtc": 485931,
-      "cumFlowUsd": 45650230813
+      "cumFlowUsd": 45648865454
     },
     {
       "date": "2026-12-21",
@@ -7381,7 +7381,27 @@
       "holdingsBtc": 1153120,
       "holdingsUsd": 51885775989,
       "cumFlowBtc": 486047,
-      "cumFlowUsd": 45655450348
+      "cumFlowUsd": 45654084988
+    },
+    {
+      "date": "2026-12-22",
+      "flowBtc": -6805,
+      "flowUsd": -326479470,
+      "price": 47976.41,
+      "holdingsBtc": 1146315,
+      "holdingsUsd": 54996078429,
+      "cumFlowBtc": 479242,
+      "cumFlowUsd": 45327605518
+    },
+    {
+      "date": "2026-12-23",
+      "flowBtc": 0,
+      "flowUsd": 0,
+      "price": 46931.73,
+      "holdingsBtc": 1146315,
+      "holdingsUsd": 53798546075,
+      "cumFlowBtc": 479242,
+      "cumFlowUsd": 45327605518
     }
   ]
 }

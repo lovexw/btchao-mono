@@ -2700,6 +2700,66 @@
           "btc": 0
         }
       ]
+    },
+    {
+      "asOf": "2026-12-23",
+      "fetchedAt": "2026-12-23T19:12:55.915Z",
+      "totalBtc": 1146315,
+      "totalUsd": 53854361666,
+      "funds": [
+        {
+          "ticker": "IBIT",
+          "btc": 698641.9
+        },
+        {
+          "ticker": "FBTC",
+          "btc": 166514.1
+        },
+        {
+          "ticker": "GBTC",
+          "btc": 115952
+        },
+        {
+          "ticker": "BTC",
+          "btc": 62014.1
+        },
+        {
+          "ticker": "BITB",
+          "btc": 32596.4
+        },
+        {
+          "ticker": "ARKB",
+          "btc": 25904.2
+        },
+        {
+          "ticker": "HODL",
+          "btc": 14066.1
+        },
+        {
+          "ticker": "MSBT",
+          "btc": 11864.1
+        },
+        {
+          "ticker": "BRRR",
+          "btc": 5811
+        },
+        {
+          "ticker": "EZBC",
+          "btc": 5110.7
+        },
+        {
+          "ticker": "BTCO",
+          "btc": 4949.9
+        },
+        {
+          "ticker": "BTCW",
+          "btc": 1737
+        },
+        {
+          "ticker": "DEFI",
+          "btc": 0
+        }
+      ]
     }
   ]
 }
