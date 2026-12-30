@@ -2247,7 +2247,7 @@ body::before {
     .index-bar {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    /* 第 5 项独占一行，避免 2 列网格末行挂单 */
+    /* 末项（减半倒计时）独占一行，避免 2 列网格末行挂单 */
     .index-bar > .index-item:last-child {
         grid-column: 1 / -1;
     }
