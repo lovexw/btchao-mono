@@ -1,5 +1,6 @@
-import {bookModel} from './book-model.js?v=54';
-import {local,VENUES,NAMES,spanLabel} from './format.js?v=54';
+import {bookModel} from './book-model.js?v=55';
+import {breadth} from './metrics.js?v=55';
+import {local,VENUES,NAMES,spanLabel} from './format.js?v=55';
 
 // All displayed values come from the selected period or earlier, even during replay.
 export function createLens(root,tools){
@@ -33,7 +34,7 @@ export function createLens(root,tools){
       <section class="ob-at"><div class="ob-sub">${head}</div>
         <div id="obScoreline"></div><div id="obAttribution"></div>
         <details><summary>买卖两侧分别贡献了多少？</summary>
-        按两端买卖金额对称拆分指数变化，买单增加或卖单减少会推高指数，四舍五入可能产生尾差。中间价和覆盖范围也可能变化。相同价档的增减见下方热力图。</details>
+        只在两端统计半径相同时拆分指数变化。买单增加或卖单减少会推高指数，四舍五入可能产生尾差。中间价也可能变化。相同价档的增减见下方热力图。</details>
       </section>
       <section class="ob-depth"><div class="ob-sub"><b>中间价附近的挂单</b><small>累计 · 万美元</small></div><div id="obBands"></div>
         <small>按各所中间价向两侧累计。覆盖不足时列出六所实际共同半径，各行可能相同，不能相加。</small>
@@ -48,7 +49,7 @@ export function createLens(root,tools){
       <div class="ob-walls" id="obWalls"></div>
       <svg id="obFlow" tabindex="0" role="img" aria-label="价格与最大买卖档的移动轨迹，左右键查时刻，点圆点或回车定位"></svg>
       <output id="obFlowRead"></output>
-      <small>每 10 分钟分别找出买卖两侧金额最大的可见 500 美元档。圆点标在价档中间，空心点为覆盖不全。价档移动不能证明同一笔订单改价。</small></section>
+      <small>每个时段分别找出买卖两侧金额最大的 500 美元档，六所合计时优先取六所都完整覆盖的价档，没有才取可见最大档。圆点标在价档中间，空心点为覆盖不全。价档移动不能证明同一笔订单改价。</small></section>
     <section class="ob-section"><div class="ob-sub"><b>挂单增减热力图</b><button id="obWide" type="button">展开所有价档</button></div>
       <div class="ob-key ob-heat-key"><i></i>增加 <i></i>减少 <i></i>持平 <i></i>不可比 <span id="obPolicy"></span></div>
       <svg id="obHeat" tabindex="0" role="img" aria-label="每 10 分钟挂单金额增减，上下键查价格，左右键查时间，回车定位"></svg>
@@ -69,14 +70,16 @@ export function createLens(root,tools){
     const curr=tools.strength(latest.row,venue);
     ids('obScoreline').innerHTML='<strong class="'+color(curr.score==null?0:curr.score-50)+'">'+score(curr.score)+'</strong> / 100　'+
       (d?'较 '+spanLabel(span)+'前 <b class="'+color(d.diff)+'">'+sign(d.diff)+' 分</b>':'对比数据不足');
-    const scores=latest.scores.filter(Number.isFinite);
-    const bulls=scores.filter(v=>v>50).length,bears=scores.filter(v=>v<50).length;
-    const spread=scores.length>1?' · 最大分差 '+fmt(Math.max(...scores)-Math.min(...scores),1):'';
+    const {bid:bulls,ask:bears,spread:gap,thin}=breadth(latest.row);
+    const spread=(gap==null?'':' · 最大分差 '+fmt(gap,1))+(thin.length?' · '+thin.join('、')+' 深度太小未计入':'');
     ids('obSpread').textContent='买单占优 '+bulls+' 所 · 卖单占优 '+bears+' 所'+spread;
     ids('obKey').innerHTML=VENUES.map((v,i)=>'<button type="button" data-series="'+i+'" class="ob-series ob-'+v+'" aria-pressed="'+!hidden.has(i)+'">'+NAMES[i]+'　'+score(latest.scores[i])+'</button>').join('')+'<small>50 分为均衡 · 点名称显隐曲线</small>';
     const out=ids('obAttribution');
     if(!d){
-      ids('obInsight').textContent='当前或对比时段可见挂单不足，无法拆分指数变化。';
+      const prior=model.levels(base?.row,venue);
+      ids('obInsight').textContent=prior&&curr.score!=null?
+        '统计半径从 '+radius(prior.span)+' 变为 '+radius(curr.span)+'，两个时段覆盖的价格范围不同，暂不拆分指数变化。':
+        '当前或对比时段可见挂单不足，无法拆分指数变化。';
       out.textContent='缺少可比数据，保留可见时段。';return;
     }
     const [b,s]=d.changes;
@@ -104,10 +107,12 @@ export function createLens(root,tools){
     ids('obClose').textContent=(settings.venue==='all'?'六所中间价中位数':names[settings.venue]+' 中间价')+'　'+usd(latest.price);
     ids('obWalls').innerHTML=latest.peaks.map((peak,k)=>{
       const prev=base?.peaks[k];
-      const shift=prev&&peak?peak.p-prev.p:null;
+      // 六所合计里，本期的完整覆盖档与上期的部分覆盖档不是同一种量法，不比较移动。
+      const mixed=settings.venue==='all'&&prev&&peak&&prev.partial!==peak.partial;
+      const shift=prev&&peak&&!mixed?peak.p-prev.p:null;
       return '<div><b class="'+(k?'ob-neg':'ob-pos')+'">'+sideName(k)+'单　'+(peak?band(peak.p):'无覆盖')+'</b>'+
         (peak?'　'+(peak.partial?'≥ ':'')+value(peak.value)+' 万美元':'')+
-        '<small>'+(shift==null?'无可比档':spanLabel(settings.span)+'前 '+band(prev.p)+(prev.partial?' *':'')+'　'+
+        '<small>'+(shift==null?(mixed?'两期覆盖不同，不比较移动':'无可比档'):spanLabel(settings.span)+'前 '+band(prev.p)+(prev.partial?' *':'')+'　'+
          (shift?'向'+(shift>0?'上':'下')+'移动 '+usd(Math.abs(shift)):'位置不变'))+'</small></div>';
     }).join('');
   }

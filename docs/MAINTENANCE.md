@@ -123,6 +123,8 @@ systemctl list-timers btchao-sites-sync.timer              # 看下次触发
 
 - [x] **depth 数据改为甲骨文自采（2026-12-21，完全脱离作者云端）**：新增 `deploy/depth-ten/collect.py`（纯标准库）与 `deploy/systemd/btchao-depth-collect.service`：每分钟 :03 并发抓 Binance(data-api)/Coinbase(level=2)/OKX(books-full 5000)/MEXC(limit=5000)/Kraken(500)/Upbit(USDT-BTC) 公开订单簿，整十分钟按交集可见范围、500 美元档、±0.5/1/2/5% 共同窗口聚合，n≥8 才出有效行；写 `/ten/latest.json`（1008 段）+ `/ten/recent.json`（末 4 段，前端增量）+ `/opt/btchao-state/depth-collect/{history.json,archive/}`。Bybit 对甲骨文美国 IP 403，第六所改用 MEXC（Bybit→MEXC 同步改 `format.js`/文案/测试/CSS）。删除 `mirror.py`、mirror 单元与对 onrender 的一切依赖。**待办**：① 观察 `journalctl -u btchao-depth-collect` 首周成功率（每分钟六所全成率）；② 归档约 12MB/月；③ 向作者确认授权（保留署名与水印）
 
+- [x] **depth 上游跟进评估（2026-12-30）**：上游 12-25 起改为单页三标签（实时订单簿 / 历史挂单 / 合约与清算），新增 K 线墙图、AI 看大单、经济日历、强平与 Hyperliquid 持仓；比并入的 12-20 版多 50 提交 / 90 文件 / 约 +1.1 万行，依赖作者云端 9 个接口与访客浏览器直连十多个交易所 WebSocket。**决策**：不整体跟进（与「脱离作者云端」「简洁、重点突出」冲突），保持六所自采 10 分钟单页；仅 cherry-pick 纯前端统计修正（`metrics.js` 的 `outranks` 最大墙优先完整覆盖档、`breadth`+`MIN_SHARE=0.005` 薄盘不计分差/家数；`book-model.js` 跨期同半径才拆解、`frame`/`pressureZone` 用 `outranks`；`book-lens.js` 覆盖不同不比较墙移动并注明半径差异），资源版本 `?v=55`。**运行现状**：自采 9 天（12-21 22:50 至 12-30 21:10）共 1286 段全部有效、n=10 占 100%、服务 0 重启、归档 4.18MB；归档与 7 天窗口已备份到本机工作区 `depth-data-backup/`（sha256 与甲骨文一致），`backup-depth-data.sh` 可随时再次拉取。**待办**：① 后续上游更新按同一原则评估，只收不影响自采的统计修正；② 本地备份目前手动，需要可加每日定时拉取；③ 作者授权仍待沟通
+
 ### 内容侧（逐站微调，改哪只 add 哪）
 - [ ] **过目 §3 配置总表**：各站 data-name / data-desc / data-meta 目前是初稿代拟，按自己口径逐站修订，只动各站 index.html
 - [ ] hold 的「慢」/ quantum 的「⚛️」favicon 已统一为标准 Logo；想恢复主题图标从提交 `151a129` 取回旧版
@@ -157,5 +159,6 @@ systemctl list-timers btchao-sites-sync.timer              # 看下次触发
 | btchao-mono | 本次 feat 提交 | 新增 sites/depth 分站（迁自 nisen0808-web/btc-spot-depth，@PhyrexNi）：删 GitHub 留言区与 onrender 增量拉取，CSP 收紧并放行统一页脚，接 btc-shared 页脚与 favicon，登记 sites.json / sync-shared.sh / 主站卡片 18（JSON-LD 同步）/ README 映射 / §3 页脚表 | 本轮 feat 提交 |
 | btchao-mono | 本次 feat 提交 | depth 升级到上游六所 10 分钟版：重写前端为同源镜像数据 + 首屏盘口速览 summary.js + 纸白主题 theme.css + 去留言区；新增 deploy/depth-ten/mirror.py 与 btchao-depth-mirror systemd 单元（每 30 秒增量镜像到发布目录 /ten/）；sync.py 支持 keep 路径保护；旧 hourly 数据与多所采集脚本移除 | 本轮 feat 提交 |
 | btchao-mono | 本次 feat 提交 | depth 数据源从作者云端镜像改为甲骨文自采：新增 `deploy/depth-ten/collect.py` + `btchao-depth-collect.service`（每分钟抓六所、每 10 分钟发布 latest.json + recent.json）；Bybit→MEXC（Bybit 对美 IP 403）；`data.js` 增量改读 `/ten/recent.json`；删 mirror 脚本/单元；新增 `test_collect.py`、更新 docs | 本轮 feat 提交 |
+| btchao-mono | 本次 feat 提交 | depth 选择性采纳上游统计修正（不整体跟进 3 标签 / AI / 合约清算版）：`outranks` 最大墙优先完整覆盖档、`breadth` 薄盘不计分差与多空家数、跨期强弱同半径才拆解、最大墙覆盖不同不比较移动；`?v=55`；新增 3 项测试；README / MAINTENANCE 更新 | 本轮 feat 提交 |
 
 回滚任一轮 = `git revert <提交号> && push`（不要 reset 已 push 的提交，Pages 依赖前向提交）。

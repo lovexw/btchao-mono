@@ -1,4 +1,4 @@
-import {SLOT,HOUR,VENUES,NAMES} from './format.js?v=54';
+import {SLOT,HOUR,VENUES,NAMES} from './format.js?v=55';
 
 const chosen=(r,v)=>!r?[]:v==='all'?r.markets:r.markets.filter(m=>m.id===v);
 export function band(m,p){
@@ -42,6 +42,17 @@ export function strength(row,venue='all',cap=1){
  }
  const total=venue==='all'?6:1;
  return {score:pairs===total&&buy+sell>0?100*buy/(buy+sell):null,buy,sell,pairs,total,span};
+}
+// 挂单占比极小的交易所会被小单带出极端分数：照常列出分数，但不参与分差和多空家数。
+export const MIN_SHARE=.005;
+export function breadth(row){
+ const near=strength(row),list=VENUES.map((id,i)=>({...strength(row,id),name:NAMES[i]}));
+ const pool=list.reduce((sum,v)=>sum+v.buy+v.sell,0);
+ for(const v of list)v.thin=v.score!=null&&v.buy+v.sell<pool*MIN_SHARE;
+ const counted=list.filter(v=>v.score!=null&&!v.thin),scores=counted.map(v=>v.score);
+ return {near,list,counted,thin:list.filter(v=>v.thin).map(v=>v.name),
+  bid:scores.filter(v=>v>50).length,ask:scores.filter(v=>v<50).length,
+  spread:scores.length>1?Math.max(...scores)-Math.min(...scores):null};
 }
 export function stats(r,lo,hi){
  const min=Math.min(...r.markets.map(m=>m.lo)),max=Math.max(...r.markets.map(m=>m.hi));
@@ -94,12 +105,19 @@ export function depthRanks(rows,lows,idx,lookback,side,venue,threshold=15000000)
  walls.sort((a,b)=>b.hours-a.hours||b.now-a.now||a.j-b.j);
  return {up,down,walls,observed,pairs,partialCount,hasBase:!!then};
 }
+// 六所合计选最大墙时，优先取六所都完整覆盖的价档：远处只有某一所看得到的档位
+// 金额再大，也不能让它当一分钟的「最大墙」，否则看上去像墙突然跳了几千美元。
+export function outranks(v,best,pooled){
+ if(!(v?.value>0))return false;
+ if(!best)return true;
+ if(pooled&&v.partial!==best.partial)return !v.partial;
+ return v.value>best.value||v.value===best.value&&best.partial&&!v.partial;
+}
 export function pressureZone(row,side,n,lows){
  const values=lows.map(p=>rankValue(row,p,side,'all'));
  let peak=-1;
  for(let j=0;j<values.length;j++){
-  const v=values[j],best=values[peak];
-  if(v?.value>0&&(!best||v.value>best.value||(v.value===best.value&&best.partial&&!v.partial)))peak=j;
+  if(outranks(values[j],values[peak],true))peak=j;
  }
  if(peak<0)return null;
  let a=peak,b=peak;

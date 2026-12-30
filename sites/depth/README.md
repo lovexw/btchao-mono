@@ -50,6 +50,17 @@
 - 与上游的差异：上游对超出覆盖的 extra 比例截断得更保守（略低于其可见覆盖），本实现直接取可见覆盖上限；
   金额在 10 美元细档上聚合，窗口边界误差不超过一档（约 $10），对百万美元级金额可忽略。档宽、n≥8、交集定义一致。
 
+## 上游跟进（2026-12-30 评估）
+
+上游 2026-12-25 起改为单页三标签（实时订单簿 / 历史挂单 / 合约与清算），并加入 K 线墙图、AI 看大单、经济日历、强平与 Hyperliquid 持仓等；截至 12-29 比我们并入的 12-20 版多 50 个提交、90 个文件、约 +1.1 万行。新增功能依赖作者云端 9 个接口（`public-ten/day`、`public-minute/{latest,day,perps,event}`、`public-orders/{walls,latest,levels,ai,here}`）与访客浏览器直连十多个交易所 WebSocket，无法在「脱离作者云端」前提下整体跟进，也与简洁、重点突出的定位冲突。
+
+因此本站保持「六所自采 10 分钟」单页，只 cherry-pick 不依赖新数据源、能修正统计口径的改动（2026-12-30）：
+
+- `metrics.js`：新增 `outranks`（六所合计最大墙优先取六所都完整覆盖的价档，远端只有一所看得到的档不再当最大墙）、`breadth` + `MIN_SHARE=0.005`（挂单占比低于 0.5% 的交易所不计入分差与多空家数，分数照常列出）；
+- `book-model.js`：跨期强弱拆解要求两端统计半径一致（`span` 相同），否则不给对比结论；`frame` 改用 `outranks`；
+- `book-lens.js`：分差/多空家数改用 `breadth` 并注明「深度太小未计入」；统计半径不同时写明无法拆分；两期最大墙覆盖完整度不同时不比较移动；
+- 资源版本 `?v=54` → `?v=55`；`tests/book-model.test.js` 新增 3 项覆盖上述规则。
+
 ## 相对上游的改动
 
 | 改动 | 原因 |
@@ -62,6 +73,7 @@
 | CSP 收紧为 `connect-src 'self'`、`img-src 'self' https://tc.xiaowuleyi.com`、`style-src 'self' 'unsafe-inline'` | 只留同源数据；放行统一页脚注入样式与赞助二维码 |
 | 接入统一页脚 `btc-shared/footer.js`、`_template` favicon、meta description / theme-color | btchao 分站规范 |
 | 数据源：作者云端镜像 → 甲骨文自采 `deploy/depth-ten/collect.py` + `btchao-depth-collect.service` | 完全脱离作者云端；不再受 onrender 可用性/延迟/CORS 影响 |
+| 采纳上游统计口径修正：`outranks` / `breadth` / 跨期同半径 / 最大墙覆盖不同不比较移动（2026-12-30） | 上游 12-22、12-23 修复了最大墙被远端部分覆盖档带偏、薄盘交易所带偏分差、覆盖变化时仍比较强弱等问题；均为纯前端逻辑，不依赖作者云端 |
 | `tests/archive.test.js` 改为同源自采地址与 `recent.json`；新增 `tests/summary.test.js`、`deploy/depth-ten/test_collect.py` | 跟随上述改动 |
 
 其余页面结构、统计口径、图表与测试逻辑均与上游一致（上游自带的 16 项测试保留）。

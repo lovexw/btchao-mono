@@ -1,4 +1,4 @@
-import {SLOT,VENUES} from './format.js?v=54';
+import {SLOT,VENUES} from './format.js?v=55';
 // 同源数据：甲骨文 btchao-depth-collect 每分钟直采六所订单簿，每 10 分钟写一次 /ten/*.json
 export const ENDPOINT='/ten/latest.json';
 export const RECENT='/ten/recent.json';

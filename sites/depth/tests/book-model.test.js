@@ -101,3 +101,46 @@ test('six series, time-linked price bands and mixed cells are usable in the publ
   node('#obDivergence').onkeydown({key:'Enter'});
   assert.equal(selections[0][0],299);
 });
+
+test('pooled largest wall prefers a band all six venues cover in full',()=>{
+  const row={t:0,n:9,mid:42250,markets:VENUES.map((id,j)=>{
+    const bins=new Map();
+    if(j===0||j===5)bins.set(41500,[9e6,0]);
+    bins.set(42000,[1e5,1e5]);
+    return {id,mid:42250,lo:j===0||j===5?41500:42000,hi:43000,extra:[null,null,null,null],bins};
+  })};
+  const far=metrics.rankValue(row,41500,0,'all'),near=metrics.rankValue(row,42000,0,'all');
+  assert.equal(far.partial,true);assert.equal(far.value,18e6);
+  assert.equal(near.partial,false);assert.equal(near.value,6e5);
+  assert.equal(metrics.outranks(far,{value:6e5,partial:false},true),false);
+  assert.equal(metrics.outranks(far,{value:6e5,partial:false},false),true);
+  assert.equal(metrics.outranks({value:1,partial:false},{value:9e6,partial:true},true),true);
+  const zone=metrics.pressureZone(row,0,1,[41500,42000]);
+  assert.equal(zone.peak,42000);
+  assert.equal(zone.amount,6e5);
+  assert.equal(zone.partial,false);
+});
+
+test('venues with a negligible share stay out of the venue spread and vote count',()=>{
+  const row={t:0,n:9,mid:42250,markets:VENUES.map((id,j)=>{
+    const tiny=j===5;
+    const extra=[.005,.01,.02,.05].map(span=>[span,tiny?1:100,tiny?0:100]);
+    return {id,mid:42250,lo:42000,hi:42500,extra,bins:new Map()};
+  })};
+  const b=metrics.breadth(row);
+  assert.deepEqual(b.thin,[NAMES[5]]);
+  assert.equal(b.counted.length,5);
+  assert.equal(b.spread,0);
+  assert.equal(b.bid+b.ask,0);
+  assert.equal(b.list[5].score,100);
+});
+
+test('score changes are only decomposed when both windows have the same statistical radius',()=>{
+  const make=span=>{const r=frame(10);r.markets.forEach((m,i)=>m.extra[1]=[span,1e6*(i+1),1e6*(6-i)]);return r;};
+  const wide=make(.01),narrow=make(.005);
+  assert.equal(lens.levels(wide,'all').span,.01);
+  assert.equal(lens.levels(narrow,'all').span,.005);
+  assert.equal(lens.compare(wide,narrow,'all'),null);
+  assert.equal(lens.compare(wide,narrow,'okx'),null);
+  assert.ok(lens.compare(wide,make(.01),'all'));
+});

@@ -1,4 +1,5 @@
-import {HOUR,SLOT,VENUES} from './format.js?v=54';
+import {HOUR,SLOT,VENUES} from './format.js?v=55';
+import {outranks} from './metrics.js?v=55';
 
 // Every amount is an average for a closed ten-minute window. All times are UTC seconds.
 export function bookModel({rankValue,strength,samePriceChange}){
@@ -12,9 +13,9 @@ export function bookModel({rankValue,strength,samePriceChange}){
 
   function compare(current,prior,venue){
     const a=levels(current,venue),b=levels(prior,venue);
-    if(!a||!b)return null;
+    if(!a||!b||a.span!==b.span)return null;
     const basis=(a.buy+a.sell)*(b.buy+b.sell);
-    // Exact symmetric decomposition of 100*B/(B+S), including changes in scope.
+    // Exact symmetric decomposition of 100*B/(B+S), at equal coverage radii.
     const factors=[50*(a.sell+b.sell)/basis,-50*(a.buy+b.buy)/basis];
     const changes=['buy','sell'].map((key,k)=>{
       const delta=a[key]-b[key];
@@ -32,8 +33,7 @@ export function bookModel({rankValue,strength,samePriceChange}){
       let best=null;
       for(const p of lows){
         const r=rankValue(row,p,side,venue);
-        if(r?.value>0&&(!best||r.value>best.value||
-          (r.value===best.value&&best.partial&&!r.partial)))best={...r,p,side};
+        if(outranks(r,best,venue==='all'))best={...r,p,side};
       }
       return best;
     });
