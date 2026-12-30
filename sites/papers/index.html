@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>比特币密码学论文雷达 · btchao.com</title>
+  <meta name="description" content="每天检查 IACR ePrint 的新论文，只挑与比特币相关的，翻成中文，并告诉你它为什么重要。">
+  <meta name="robots" content="max-snippet:-1, max-image-preview:large">
+  <link rel="canonical" href="https://papers.btchao.com/">
+  <meta property="og:title" content="比特币密码学论文雷达">
+  <meta property="og:description" content="IACR ePrint 每天几十篇新论文，这里只留下与比特币相关的那几篇，翻成中文。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://papers.btchao.com/">
+  <meta property="og:site_name" content="比特囤币">
+  <meta name="theme-color" content="#FFFBF2">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="btc-shared/styles/tokens.css">
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <span class="btc-tag">btchao.com 家族</span>
+      <h1>比特币密码学论文雷达</h1>
+      <p class="lede">盯住 IACR ePrint 每天的新稿，只留下与比特币有关的那几篇，翻成中文，并告诉你它为什么重要。</p>
+    </div>
+    <div class="top-r">
+      <span class="pill" id="updated" role="status">加载中…</span>
+    </div>
+  </header>
+
+  <section class="intro">
+    <p>IACR ePrint 是国际密码学研究协会的预印本库。比特币的签名、扩容、隐私与后量子迁移这些方向的研究，大多先出现在这里。</p>
+    <p>本站每日自动检查 eprint 新稿，命中比特币主题的会摘出来翻译；下面先回填了 2026 年一批重点论文。所有条目都是预印本，未经同行评审，数字与结论以原文为准。</p>
+  </section>
+
+  <div class="toolbar">
+    <div class="filters" role="group" aria-label="按级别筛选">
+      <button type="button" class="fbtn active" data-level="all" aria-pressed="true">全部</button>
+      <button type="button" class="fbtn" data-level="core" aria-pressed="false">核心</button>
+      <button type="button" class="fbtn" data-level="related" aria-pressed="false">相关</button>
+    </div>
+    <span class="count" id="count"></span>
+  </div>
+
+  <main class="list" id="list" aria-live="polite"></main>
+
+  <div class="state" id="empty" hidden>没有符合条件的论文。</div>
+  <div class="state" id="err" hidden>论文数据暂时取不到，请稍后再试。</div>
+
+  <div id="btc-footer"></div>
+</div>
+
+<script src="btc-shared/footer.js?v=2" defer
+  data-name="比特币密码学论文雷达"
+  data-desc="IACR ePrint 上比特币相关论文的中文速递"
+  data-repo="lovexw/btchao-mono"
+  data-meta="论文来源 IACR ePrint（eprint.iacr.org），均为预印本，未经同行评审；仅供研究参考，不构成投资建议。"></script>
+<script src="app.js?v=1" defer></script>
+</body>
+</html>

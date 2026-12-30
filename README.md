@@ -22,6 +22,7 @@
 | `sites/brand` | [brand.btchao.com](https://brand.btchao.com) | 比特币品牌素材库（Logo / 颜色 / 规范 / 语录，源仓库 bitcoin-brand-kit） |
 | `sites/draw` | [lottery.btchao.com](https://lottery.btchao.com) | BTC 区块开奖平台（哈希末尾往前取 6 个数字，迁自 btc-draw 仓库；子域名 lottery 为登记例外）。**开放查询 API**，接口文档见 [sites/draw/API.md](sites/draw/API.md) |
 | `sites/qday` | [qday.btchao.com](https://qday.btchao.com) | 比特币金丝雀 · 量子威胁看板（链上 P2PK 金丝雀 / ECDLP 论文预警 / 量子电路成本 / 公钥暴露）。数据由 `scripts/qday/collect.py` 定时采集 |
+| `sites/papers` | [papers.btchao.com](https://papers.btchao.com) | 比特币密码学论文雷达：每日检查 IACR ePrint 新稿，只挑比特币相关论文，翻成中文并给出「意味着什么」；数据在 `data/papers.json` |
 | `sites/depth` | [depth.btchao.com](https://depth.btchao.com) | BTC 现货挂单深度（六所 10 分钟）：Binance / Coinbase / OKX / MEXC / Kraken / Upbit 订单簿的 10 分钟挂单均值、买卖盘强弱指数、分价热力图、区间走势、盘口拆解与大额挂单记录，首屏盘口速览。页面与图表来自 [nisen0808-web/btc-spot-depth](https://github.com/nisen0808-web/btc-spot-depth)（@PhyrexNi）；数据由甲骨文 `deploy/depth-ten/collect.py` 每分钟直采六所并自行聚合到站点 `/ten/`（不依赖作者云端） |
 | `sites/chart` | [chart.btchao.com](https://chart.btchao.com) | ChartDesk 看盘台：在线 K 线图表 + 29 种指标 + 18 种划线工具 + 四图联动；默认 BTC-USD，数据 Yahoo/FRED/Coinbase。融合自 [0xh0ll0w/ChartDesk](https://github.com/0xh0ll0w/ChartDesk)（AGPL-3.0），Python API 跑在 `deploy/chart-api` 容器 |
 | `workers/orderflow` | [btcgo.btchao.com](https://btcgo.btchao.com) | BTC 实时订单流（Worker，二期） |

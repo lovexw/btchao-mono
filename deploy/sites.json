@@ -108,6 +108,13 @@
       "json_cache": 300
     },
     {
+      "id": "papers",
+      "domain": "papers.btchao.com",
+      "src": "sites/papers",
+      "out": "sites/papers",
+      "json_cache": 300
+    },
+    {
       "id": "depth",
       "domain": "depth.btchao.com",
       "src": "sites/depth",
