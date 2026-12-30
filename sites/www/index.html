@@ -6,8 +6,8 @@
 
     <!-- ===== SEO 基础标签 ===== -->
     <title>比特币导航 - 精选BTC工具、白皮书、定投指数与每日行情 | 比特囤币</title>
-    <meta name="description" content="比特币导航（btchao.com）为比特币长期主义者精选实用工具与资源：比特币白皮书、AHR999定投指数、实时BTC/CNY/USD行情换算、恐惧贪婪指数与美元指数、冷钱包教程、BIP39离线助记词、每日比特币新闻与链上地址查询，一站式比特币工具入口。">
-    <meta name="keywords" content="比特币导航,BTC工具,比特币白皮书,AHR999指数,定投策略,比特币汇率换算,恐惧贪婪指数,美元指数,冷钱包教程,BIP39助记词,比特币新闻,囤币,Bitcoin">
+    <meta name="description" content="比特币导航（btchao.com）为比特币长期主义者精选实用工具与资源：比特币白皮书、AHR999定投指数、实时BTC/CNY/USD行情换算、恐惧贪婪指数、美元指数与BTC/黄金比价、冷钱包教程、BIP39离线助记词、每日比特币新闻与链上地址查询，一站式比特币工具入口。">
+    <meta name="keywords" content="比特币导航,BTC工具,比特币白皮书,AHR999指数,定投策略,比特币汇率换算,恐惧贪婪指数,美元指数,黄金比价,伦敦金,冷钱包教程,BIP39助记词,比特币新闻,囤币,Bitcoin">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
     <meta name="applicable-device" content="pc,mobile">
     <meta name="author" content="btchao.com">
@@ -104,7 +104,7 @@
     </script>
 
     <!-- 版本号 ?v= 必须在每次修改 css/js 后同步更新，详见 AGENTS.md「每次更新必做清单」 -->
-    <link rel="stylesheet" href="styles.css?v=20261002a">
+    <link rel="stylesheet" href="styles.css?v=20261230a">
 </head>
 <body>
     <!-- 微信浏览器警告提示 -->
@@ -267,7 +267,7 @@
             <div class="rate-bar-time">更新于: <span id="price-update-time">-</span></div>
         </div>
 
-        <!-- 市场情绪与宏观指标条：恐惧贪婪指数 + 美元指数 + AHR999 + 减半倒计时 -->
+        <!-- 市场情绪与宏观指标条：恐惧贪婪指数 + 美元指数 + AHR999 + 减半倒计时 + BTC/黄金比价 -->
         <div class="index-bar">
             <div class="index-item">
                 <span class="index-symbol">恐惧贪婪指数</span>
@@ -311,6 +311,18 @@
                 <div class="index-viz">
                     <div class="halving-progress"><span id="halving-fill" class="halving-fill"></span></div>
                     <span id="halving-meta" class="index-meta">正在获取数据…</span>
+                </div>
+            </div>
+            <div class="index-item" id="gold-item">
+                <span class="index-symbol">BTC / 黄金比价</span>
+                <span class="index-value-row">
+                    <span id="gold-ratio" class="index-value">--</span>
+                    <span class="index-unit">盎司</span>
+                    <span id="gold-badge" class="index-badge" style="visibility:hidden">加载中</span>
+                </span>
+                <div class="index-viz">
+                    <div class="gx-bar"><span id="gold-marker" class="gx-marker" style="visibility:hidden"></span></div>
+                    <span id="gold-meta" class="index-meta">正在获取数据…</span>
                 </div>
             </div>
         </div>
@@ -583,7 +595,7 @@
         <!-- 页脚 -->
         <footer class="footer">
             <p class="footer-about">
-                比特币导航（btchao.com）是面向比特币长期主义者的工具与资源导航站，收录比特币白皮书、技术百科、AHR999 定投指数、实时 BTC 汇率换算、恐惧贪婪指数与美元指数、冷钱包教程、BIP39 助记词工具、每日比特币新闻等精选内容，助你一站式获取比特币学习与囤币所需的全部工具。
+                比特币导航（btchao.com）是面向比特币长期主义者的工具与资源导航站，收录比特币白皮书、技术百科、AHR999 定投指数、实时 BTC 汇率换算、恐惧贪婪指数、美元指数与 BTC/黄金比价、冷钱包教程、BIP39 助记词工具、每日比特币新闻等精选内容，助你一站式获取比特币学习与囤币所需的全部工具。
             </p>
             <p class="footer-copyright">© 2026 btchao.com · 愿你穿越牛熊周期，归来仍是囤币少年。</p>
             <p class="footer-note">Bitcoin: A Peer-to-Peer Electronic Cash System</p>
@@ -593,6 +605,6 @@
         </footer>
     </div>
 
-    <script src="script.js?v=20261002a"></script>
+    <script src="script.js?v=20261230a"></script>
 </body>
 </html>

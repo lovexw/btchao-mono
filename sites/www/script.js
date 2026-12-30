@@ -547,8 +547,9 @@ function updatePriceDisplay() {
             : new Date().toLocaleTimeString();
     }
 
-    // 周期模块的回撤/价格差值随行情同步刷新
+    // 周期模块的回撤/价格差值、黄金比价随行情同步刷新
     updateCycleLiveStats();
+    renderGoldRatio();
 }
 
 function updateCalculatorValues(source) {
@@ -788,6 +789,212 @@ function renderDxyFromCache() {
     if (cached && cached.price) renderDxyIndex(cached);
 }
 
+// ===== BTC/黄金比价（黄金与比特币强弱） =====
+// 比价 = BTC/USD ÷ 伦敦金现货（美元/盎司），即 1 BTC 能换多少盎司黄金；
+// 强弱按近 90 天「BTC 涨跌幅 − 黄金涨跌幅」判定：差值为负 = 黄金强，为正 = BTC 强。
+const GOLD_SPOT_CACHE_KEY = 'btchao_gold_spot_cache_v1';
+const GOLD_HIST_CACHE_KEY = 'btchao_gold_hist_cache_v1';
+const BTC_CHANGES_CACHE_KEY = 'btchao_btc_changes_cache_v1';
+const GOLD_HIST_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 日线历史本地缓存 7 天
+const GOLD_HIST_KEEP = 420;                        // 只留最近 420 根日线（约 20 个月，够回溯 1 年）
+const GOLD_REL_DAYS = 90;                          // 强弱判断窗口（天）
+const GOLD_REL_BAR_RANGE = 50;                     // 强弱条量程：±50 个百分点封顶
+const GOLD_REL_EVEN = 3;                           // 差值 ±3 个百分点以内视为均势
+let goldSpot = 0;      // 伦敦金现货（美元/盎司）
+let goldHist = null;   // [[日期, 收盘价], ...] 按日期升序
+let btcChanges = null; // 来自 overview 的 d30 / d90 / d365 涨跌幅（%）
+
+// 伦敦金现货：腾讯行情 hf_XAU（与美元指数同一接口形式，script 注入取全局变量 v_hf_XAU）
+function fetchGoldSpot() {
+    return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        const timer = setTimeout(() => {
+            cleanup();
+            reject(new Error('timeout'));
+        }, 6000);
+
+        function cleanup() {
+            clearTimeout(timer);
+            if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        script.setAttribute('charset', 'gbk'); // 接口返回 GBK 编码，须在插入前声明
+        script.onload = () => {
+            try {
+                const raw = window.v_hf_XAU;
+                cleanup();
+                if (!raw) throw new Error('no data');
+                const fields = raw.split('~');
+                // 字段：0=最新价 1=涨跌幅% 4=最高 5=最低 7=昨收 12=日期
+                const price = parseFloat(fields[0]);
+                if (!price) throw new Error('bad data');
+                resolve({
+                    price,
+                    prevClose: parseFloat(fields[7]),
+                    high: parseFloat(fields[4]),
+                    low: parseFloat(fields[5])
+                });
+            } catch (error) {
+                reject(error);
+            }
+        };
+        script.onerror = () => {
+            cleanup();
+            reject(new Error('network'));
+        };
+        script.src = 'https://qt.gtimg.cn/q=hf_XAU&r=' + Date.now();
+        document.head.appendChild(script);
+    });
+}
+
+// 伦敦金日线（算黄金各周期涨跌幅用）：新浪外盘期货日线 JSONP，国内可直连；
+// 全量约 690KB（gzip 约 100KB），本地缓存 7 天，过期才重新拉取
+function applyGoldHistCache(maxAgeMs) {
+    const cached = readIndicatorCache(GOLD_HIST_CACHE_KEY);
+    if (!cached || !Array.isArray(cached.rows) || !cached.rows.length) return false;
+    if (maxAgeMs && Date.now() - cached.ts > maxAgeMs) return false;
+    goldHist = cached.rows;
+    return true;
+}
+
+function loadGoldHistory() {
+    if (applyGoldHistCache(GOLD_HIST_TTL_MS)) {
+        renderGoldRatio();
+        return;
+    }
+    if (!goldHist) applyGoldHistCache(0); // 过期数据先顶上，拉到新数据再替换
+    renderGoldRatio();
+
+    const script = document.createElement('script');
+    const timer = setTimeout(() => cleanup(), 15000);
+
+    function cleanup() {
+        clearTimeout(timer);
+        if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    script.setAttribute('charset', 'gbk');
+    script.onload = () => {
+        const raw = window._btchao_xau;
+        cleanup();
+        try {
+            delete window._btchao_xau;
+        } catch (error) {
+            window._btchao_xau = undefined;
+        }
+        if (!Array.isArray(raw) || !raw.length) return;
+        const rows = raw.slice(-GOLD_HIST_KEEP)
+            .map((row) => [row.date, parseFloat(row.close)])
+            .filter((row) => row[0] && row[1] > 0);
+        if (rows.length < 60) return; // 数据不完整不覆盖旧缓存
+        goldHist = rows;
+        writeIndicatorCache(GOLD_HIST_CACHE_KEY, { ts: Date.now(), rows });
+        renderGoldRatio();
+    };
+    script.onerror = cleanup;
+    script.src = 'https://stock2.finance.sina.com.cn/futures/api/jsonp.php/var%20_btchao_xau=/GlobalFuturesService.getGlobalFuturesDailyKLine?symbol=XAU&r=' + Date.now();
+    document.head.appendChild(script);
+}
+
+// 取 days 天前（含当天更早）最近一个交易日的收盘价，算相对当前金价的涨跌幅（%）
+function goldChangePct(days, currentPrice) {
+    if (!goldHist || !goldHist.length || !currentPrice) return null;
+    const target = Date.now() - days * 86400000;
+    for (let i = goldHist.length - 1; i >= 0; i--) {
+        const ts = Date.parse(goldHist[i][0] + 'T00:00:00Z');
+        if (!isNaN(ts) && ts <= target) {
+            return (currentPrice / goldHist[i][1] - 1) * 100;
+        }
+    }
+    return null;
+}
+
+function goldStrengthStyle(diff) {
+    if (diff <= -GOLD_REL_EVEN) return { label: '黄金强', color: '#c98a00', bg: 'rgba(201, 138, 0, 0.12)' };
+    if (diff >= GOLD_REL_EVEN) return { label: 'BTC强', color: '#00b578', bg: 'rgba(0, 181, 120, 0.12)' };
+    return { label: '均势', color: '#8a8a8a', bg: 'rgba(0, 0, 0, 0.06)' };
+}
+
+function fmtSignedPct(value) {
+    return (value > 0 ? '+' : '') + value.toFixed(1) + '%';
+}
+
+function renderGoldRatio() {
+    const valueEl = document.getElementById('gold-ratio');
+    const badgeEl = document.getElementById('gold-badge');
+    const markerEl = document.getElementById('gold-marker');
+    const metaEl = document.getElementById('gold-meta');
+    if (!valueEl || !badgeEl || !markerEl || !metaEl) return;
+
+    // 腾讯伦敦金不可用时，退回新浪日线最新收盘价
+    const gold = goldSpot || (goldHist && goldHist.length ? goldHist[goldHist.length - 1][1] : 0);
+    if (!btcToUsd || !gold) return;
+
+    valueEl.innerText = (btcToUsd / gold).toFixed(2);
+
+    const goldChg = goldChangePct(GOLD_REL_DAYS, gold);
+    const btcChg = btcChanges && typeof btcChanges.d90 === 'number' ? btcChanges.d90 : null;
+    if (goldChg === null || btcChg === null) {
+        // 历史数据或 overview 未就绪：先展示比价与金价，强弱位留空
+        valueEl.style.color = '';
+        badgeEl.style.visibility = 'hidden';
+        markerEl.style.visibility = 'hidden';
+        metaEl.innerText = `伦敦金 $${gold.toFixed(2)}/盎司 · 腾讯行情`;
+        return;
+    }
+
+    const diff = btcChg - goldChg;
+    const style = goldStrengthStyle(diff);
+    valueEl.style.color = style.color;
+    badgeEl.innerText = style.label;
+    badgeEl.style.color = style.color;
+    badgeEl.style.background = style.bg;
+    badgeEl.style.visibility = 'visible';
+    markerEl.style.visibility = 'visible';
+    markerEl.style.borderColor = style.color;
+    // 标记点按相对强弱在 ±50 个百分点量程上定位，缩进 4% 避免端点被裁切
+    markerEl.style.left = (50 + Math.min(1, Math.max(-1, diff / GOLD_REL_BAR_RANGE)) * 46) + '%';
+    metaEl.innerText = `近${GOLD_REL_DAYS}日 黄金 ${fmtSignedPct(goldChg)} · BTC ${fmtSignedPct(btcChg)}`;
+
+    // 悬停提示：换算口径 + 30 日 / 90 日 / 1 年三个窗口
+    const itemEl = document.getElementById('gold-item');
+    if (itemEl) {
+        const windows = [[30, 'd30', '近30日'], [90, 'd90', '近90日'], [365, 'd365', '近1年']]
+            .map(([days, key, label]) => {
+                const g = goldChangePct(days, gold);
+                const b = btcChanges && typeof btcChanges[key] === 'number' ? btcChanges[key] : null;
+                return g !== null && b !== null ? `${label} 黄金 ${fmtSignedPct(g)} / BTC ${fmtSignedPct(b)}` : null;
+            })
+            .filter(Boolean);
+        itemEl.title = `1 BTC 可兑换的伦敦金现货盎司数。强弱按近 ${GOLD_REL_DAYS} 日涨跌幅差（BTC − 黄金）判定：左端黄金强、右端 BTC 强，±${GOLD_REL_BAR_RANGE} 个百分点封顶。\n${windows.join('；')}`;
+    }
+}
+
+async function refreshGoldSpot() {
+    try {
+        const data = await fetchGoldSpot();
+        goldSpot = data.price;
+        writeIndicatorCache(GOLD_SPOT_CACHE_KEY, data);
+        renderGoldRatio();
+    } catch (error) {
+        console.warn('伦敦金现货获取失败，保留当前显示');
+    }
+}
+
+function initGoldRatio() {
+    const cachedSpot = readIndicatorCache(GOLD_SPOT_CACHE_KEY);
+    if (cachedSpot && cachedSpot.price) goldSpot = cachedSpot.price;
+    btcChanges = readIndicatorCache(BTC_CHANGES_CACHE_KEY);
+    applyGoldHistCache(GOLD_HIST_TTL_MS);
+    renderGoldRatio();
+
+    refreshGoldSpot();
+    setInterval(refreshGoldSpot, 60000); // 与 BTC 行情、美元指数同频刷新
+
+    // 日线历史体积较大，等首屏行情渲染完再拉，避免和主行情抢带宽
+    setTimeout(loadGoldHistory, 1500);
+}
+
 // AHR999 与减半倒计时：来自本站仪表盘 db.btchao.com 的 /api/overview（自带跨域头，边缘缓存 60s）
 // 该接口由 btc-dashboard 项目提供，若字段调整需同步本站
 const DASHBOARD_OVERVIEW_URL = 'https://db.btchao.com/api/overview';
@@ -851,6 +1058,12 @@ async function fetchDashboardOverview() {
             renderHalving(data.halving);
             writeIndicatorCache(HALVING_CACHE_KEY, data.halving);
         }
+        // BTC 各周期涨跌幅：给黄金强弱换算用（d30 / d90 / d365）
+        if (data.changes) {
+            btcChanges = data.changes;
+            writeIndicatorCache(BTC_CHANGES_CACHE_KEY, data.changes);
+            renderGoldRatio();
+        }
     } catch (error) {
         console.warn('AHR999/减半数据获取失败，保留当前显示');
     }
@@ -880,6 +1093,8 @@ function initMarketIndicators() {
     renderHalvingFromCache();
     fetchDashboardOverview();
     setInterval(fetchDashboardOverview, 10 * 60 * 1000); // 指数与区块高度变化慢，10 分钟刷新足够
+
+    initGoldRatio();
 
     initCyclePanel();
     updateCycleLiveStats();

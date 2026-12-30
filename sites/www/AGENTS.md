@@ -28,7 +28,7 @@
 
 - 无痕窗口（无缓存环境）打开线上站，普通刷新（非强制刷新）确认新样式/脚本已生效
 - 至少检查 1280 / 768 / 375 三档宽度的排版
-- 检查浏览器控制台无报错，行情条与指标条（恐惧贪婪 / 美元指数 / AHR999 / 减半倒计时）有数据
+- 检查浏览器控制台无报错，行情条与指标条（恐惧贪婪 / 美元指数 / AHR999 / 减半倒计时 / BTC 黄金比价）有数据
 
 ### 3. 导航卡片改动需同步三处
 
@@ -49,6 +49,9 @@
 | 恐惧贪婪指数 | api.alternative.me（跨域可用） | db.btchao.com/api/overview 的 `fgi` 字段 + localStorage 缓存 | 30min |
 | 美元指数 DXY | 腾讯行情 qt.gtimg.cn（script 注入，返回 GBK 编码全局变量 `v_whUSDX`） | localStorage 缓存 | 60s |
 | AHR999 + 减半倒计时 | db.btchao.com/api/overview（`valuation.ahr999`、`halving` 字段） | localStorage 缓存 | 10min |
+| BTC 黄金比价 · 伦敦金现价 | 腾讯行情 qt.gtimg.cn（`hf_XAU` → `v_hf_XAU`） | localStorage 缓存；腾讯失败退回新浪日线最新收盘价 | 60s |
+| BTC 黄金比价 · 黄金日线历史 | 新浪外盘期货日线 JSONP（`GlobalFuturesService.getGlobalFuturesDailyKLine?symbol=XAU`，全量约 690KB / gzip 约 100KB） | localStorage 缓存 7 天（只存最近 420 根），首屏后 1.5s 再加载；算近 30/90/365 日金价涨跌幅（锚点取 N 天前最近一个交易日收盘） | 7 天 |
+| BTC 黄金比价 · BTC 涨跌幅 | db.btchao.com/api/overview 的 `changes`（`d30` / `d90` / `d365`） | localStorage 缓存 | 10min |
 
 - 腾讯行情接口返回的是「全局变量赋值」脚本而非 JSON，用 `<script>` 标签注入绕开跨域，`charset` 必须声明为 `gbk`
 - **db.btchao.com/api/overview 由 `btc-dashboard` 项目（Cloudflare Pages Functions）提供**，若该项目的字段结构调整（如 `valuation.ahr999`、`halving.*`），必须同步修改本站 `script.js`

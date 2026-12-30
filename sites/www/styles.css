@@ -2014,11 +2014,11 @@ body::before {
     }
 }
 
-/* ===== 市场情绪与宏观指标条（恐惧贪婪 + 美元指数 + AHR999 + 减半倒计时） ===== */
+/* ===== 市场情绪与宏观指标条（恐惧贪婪 + 美元指数 + AHR999 + 减半倒计时 + BTC/黄金比价） ===== */
 /* 与 rate-bar 保持同一视觉语言：暖白渐变底、橙色描边、同圆角同内边距 */
 .index-bar {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 14px 24px;
     background: linear-gradient(135deg, #FFFBF2 0%, #FFFFFF 100%);
     border: 1px solid rgba(255, 153, 0, 0.25);
@@ -2054,6 +2054,14 @@ body::before {
     color: var(--accent-color);
     font-family: 'JetBrains Mono', monospace;
     line-height: 1.3;
+}
+
+.index-unit {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-left: -4px;
+    white-space: nowrap;
 }
 
 .index-badge {
@@ -2200,9 +2208,48 @@ body::before {
     transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@media (max-width: 1024px) {
+/* BTC/黄金强弱条：左端黄金强（金）→ 中线比价持平 → 右端比特币强（绿），标记点按相对涨跌幅定位 */
+.gx-bar {
+    position: relative;
+    width: 100%;
+    max-width: 150px;
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #E0A526 0%, rgba(224, 165, 38, 0.18) 45%, #E3E3E3 50%, rgba(0, 181, 120, 0.18) 55%, #00B578 100%);
+}
+
+.gx-bar::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -2px;
+    bottom: -2px;
+    width: 1px;
+    background: rgba(0, 0, 0, 0.15);
+    transform: translateX(-50%);
+}
+
+.gx-marker {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid var(--accent-color);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    transform: translate(-50%, -50%);
+    transition: left 0.8s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+}
+
+@media (max-width: 1200px) {
     .index-bar {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    /* 第 5 项独占一行，避免 2 列网格末行挂单 */
+    .index-bar > .index-item:last-child {
+        grid-column: 1 / -1;
     }
 }
 
