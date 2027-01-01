@@ -2931,9 +2931,9 @@
     },
     {
       "asOf": "2026-12-31",
-      "fetchedAt": "2026-12-31T20:03:03.234Z",
+      "fetchedAt": "2027-01-01T03:04:28.900Z",
       "totalBtc": 1155262,
-      "totalUsd": 56914551575,
+      "totalUsd": 56822361644,
       "funds": [
         {
           "ticker": "IBIT",
