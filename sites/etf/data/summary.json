@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2027-01-01T20:14:03.950Z",
+  "generatedAt": "2027-01-02T02:51:19.547Z",
   "btcPrice": {
-    "usd": 49004.55,
-    "snapshotUsd": 49004.55,
+    "usd": 47211.56,
+    "snapshotUsd": 47211.56,
     "source": "coinbase"
   },
   "holdings": {
     "asOf": "2026-12-31",
     "stale": false,
     "totalBtc": 1155262,
-    "totalUsdSnapshot": 56702168155,
-    "totalUsdLive": 56613094442,
+    "totalUsdSnapshot": 54587275678,
+    "totalUsdLive": 54541721229,
     "pctOf21m": 5.501,
     "fundCount": 12,
     "funds": [
@@ -19,7 +19,7 @@
         "name": "iShares Bitcoin Trust (Blackrock)",
         "exchange": "NASDAQ",
         "btc": 703823.6,
-        "usd": 34544816558,
+        "usd": 33256354847,
         "pctOf21m": 3.352
       },
       {
@@ -27,7 +27,7 @@
         "name": "Fidelity Wise Origin Bitcoin Fund",
         "exchange": "CBOE",
         "btc": 171208,
-        "usd": 8403169421,
+        "usd": 8089745783,
         "pctOf21m": 0.815
       },
       {
@@ -35,7 +35,7 @@
         "name": "Grayscale Bitcoin Trust",
         "exchange": "NYSE",
         "btc": 115082.5,
-        "usd": 5648437835,
+        "usd": 5437760905,
         "pctOf21m": 0.548
       },
       {
@@ -43,7 +43,7 @@
         "name": "Grayscale Bitcoin Mini Trust",
         "exchange": "NYSE",
         "btc": 62166.7,
-        "usd": 3051243589,
+        "usd": 2937437498,
         "pctOf21m": 0.296
       },
       {
@@ -51,7 +51,7 @@
         "name": "Bitwise Bitcoin ETF",
         "exchange": "NYSE",
         "btc": 32775.3,
-        "usd": 1608665475,
+        "usd": 1548665044,
         "pctOf21m": 0.156
       },
       {
@@ -59,7 +59,7 @@
         "name": "Vaneck Bitcoin Trust",
         "exchange": "CBOE",
         "btc": 14065.6,
-        "usd": 690362715,
+        "usd": 664613384,
         "pctOf21m": 0.067
       },
       {
@@ -67,7 +67,7 @@
         "name": "Morgan Stanley (MSBT) Bitcoin Trust ETP",
         "exchange": "NYSE",
         "btc": 11909.9,
-        "usd": 584557424,
+        "usd": 562754446,
         "pctOf21m": 0.057
       },
       {
@@ -75,7 +75,7 @@
         "name": "Valkyrie Bitcoin Fund",
         "exchange": "NASDAQ",
         "btc": 5810.7,
-        "usd": 285198685,
+        "usd": 274561269,
         "pctOf21m": 0.028
       },
       {
@@ -83,7 +83,7 @@
         "name": "Franklin Bitcoin ETF",
         "exchange": "CBOE",
         "btc": 5109.5,
-        "usd": 250782639,
+        "usd": 241428882,
         "pctOf21m": 0.024
       },
       {
@@ -91,7 +91,7 @@
         "name": "Invesco Galaxy Bitcoin ETF",
         "exchange": "CBOE",
         "btc": 4949.9,
-        "usd": 242949209,
+        "usd": 233887625,
         "pctOf21m": 0.024
       },
       {
@@ -99,7 +99,7 @@
         "name": "WisdomTree Bitcoin Fund",
         "exchange": "CBOE",
         "btc": 1737,
-        "usd": 85254808,
+        "usd": 82074952,
         "pctOf21m": 0.008
       },
       {
@@ -119,21 +119,6 @@
   },
   "recent": [
     {
-      "date": "2026-12-17",
-      "IBIT": 0,
-      "FBTC": 0,
-      "GBTC": 0,
-      "BTC": 0,
-      "BITB": 0,
-      "HODL": 0,
-      "MSBT": 0,
-      "BRRR": 0,
-      "EZBC": 0,
-      "BTCO": 0,
-      "BTCW": 0,
-      "DEFI": 0
-    },
-    {
       "date": "2026-12-18",
       "IBIT": 0,
       "FBTC": 0,
@@ -143,21 +128,21 @@
       "HODL": 0,
       "MSBT": 0,
       "BRRR": 0,
-      "EZBC": 2.5,
+      "EZBC": 2.4,
       "BTCO": 0,
       "BTCW": 0,
       "DEFI": 0
     },
     {
       "date": "2026-12-21",
-      "IBIT": -103.3,
-      "FBTC": -115.2,
+      "IBIT": -99.4,
+      "FBTC": -110.9,
       "GBTC": -0.9,
-      "BTC": 9.5,
-      "BITB": -46.9,
+      "BTC": 9.1,
+      "BITB": -45.1,
       "HODL": 0,
-      "MSBT": 2.1,
-      "BRRR": 7.6,
+      "MSBT": 2,
+      "BRRR": 7.3,
       "EZBC": 0,
       "BTCO": 0,
       "BTCW": 0,
@@ -166,7 +151,7 @@
     {
       "date": "2026-12-22",
       "IBIT": 0,
-      "FBTC": 5.3,
+      "FBTC": 5.1,
       "GBTC": 0,
       "BTC": 0,
       "BITB": 0,
@@ -180,12 +165,12 @@
     },
     {
       "date": "2026-12-23",
-      "IBIT": 198.8,
+      "IBIT": 191.4,
       "FBTC": 0,
-      "GBTC": -41.3,
-      "BTC": 5.4,
-      "BITB": 8.8,
-      "HODL": -8.9,
+      "GBTC": -39.7,
+      "BTC": 5.2,
+      "BITB": 8.4,
+      "HODL": -8.6,
       "MSBT": 0,
       "BRRR": 0,
       "EZBC": 0,
@@ -211,7 +196,7 @@
     {
       "date": "2026-12-25",
       "IBIT": 0,
-      "FBTC": 142.9,
+      "FBTC": 137.6,
       "GBTC": 0,
       "BTC": 0,
       "BITB": 0,
@@ -225,8 +210,8 @@
     },
     {
       "date": "2026-12-28",
-      "IBIT": 78.9,
-      "FBTC": 68.3,
+      "IBIT": 75.9,
+      "FBTC": 65.7,
       "GBTC": -0.9,
       "BTC": -0.1,
       "BITB": 0,
@@ -240,10 +225,10 @@
     },
     {
       "date": "2026-12-29",
-      "IBIT": -14.4,
-      "FBTC": 13.9,
+      "IBIT": -13.9,
+      "FBTC": 13.3,
       "GBTC": -0.2,
-      "BTC": 2.2,
+      "BTC": 2.1,
       "BITB": 0,
       "HODL": 0,
       "MSBT": 0,
@@ -255,14 +240,14 @@
     },
     {
       "date": "2026-12-30",
-      "IBIT": -8.9,
+      "IBIT": -8.5,
       "FBTC": 0,
-      "GBTC": -0.3,
+      "GBTC": -0.2,
       "BTC": 0,
       "BITB": 0,
-      "HODL": -12.4,
+      "HODL": -11.9,
       "MSBT": 0,
-      "BRRR": 2.3,
+      "BRRR": 2.2,
       "EZBC": 0,
       "BTCO": 0,
       "BTCW": 0,
